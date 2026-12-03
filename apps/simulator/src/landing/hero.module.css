@@ -1,0 +1,40 @@
+/* Top bar and first screen. White page with the StemGrid plate's hole grid, brand orange FF8303, dark brown ink,
+   one typeface (Bricolage Grotesque, narrow and heavy for the title). The colour comes from the 3D scene. */
+.bar, .hero { --brand: #FF8303; --ink: #24150C; --hole: #FFDDB8; font-family: 'Bricolage Grotesque', system-ui, sans-serif; color: var(--ink); }
+.bar { position: absolute; z-index: 20; top: 0; left: 0; right: 0; }
+.barIn { display: flex; align-items: center; justify-content: space-between; height: 84px; padding: 0 clamp(20px, 3.4vw, 52px); }
+.logo { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 24px; line-height: 1; letter-spacing: -.03em; }
+.login { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 16px; padding: 10px 0; }
+.login:hover { text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+
+.hero { position: relative; isolation: isolate; overflow: hidden; background: #fff; min-height: max(660px, 100svh); }
+.hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -2;
+  background: radial-gradient(circle, var(--hole) 3.4px, #0000 4.2px) 50% 100% / 36px 36px;
+  mask-image: linear-gradient(#0000 34%, #000 92%);
+}
+.canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; display: block; object-fit: contain; object-position: 50% 100%; touch-action: pan-y; opacity: 0; transition: opacity .15s; }
+.canvas[data-ready] { opacity: 1; }
+.copy { position: relative; display: flex; flex-direction: column; align-items: center; padding: clamp(96px, 13.4svh, 142px) 20px 0; text-align: center; pointer-events: none; }
+.copy a { pointer-events: auto; }
+.title { margin: 0; max-width: 15em; font-weight: 800; font-stretch: 84%; font-size: min(5vw, 8.4svh, 74px); line-height: .96; letter-spacing: -.02em; text-wrap: balance; }
+
+/* the button is a switch: a bolt in an orange knob that slides across when you reach for it */
+.go {
+  position: relative; display: inline-flex; align-items: center; height: 52px; margin-top: clamp(20px, 3.2svh, 30px); padding: 0 25px 0 60px; border-radius: 26px;
+  background: var(--ink); color: #fff; text-decoration: none; font-weight: 700; font-size: 17px; white-space: nowrap; transition: padding .28s cubic-bezier(.3, 1.3, .5, 1), background .2s, color .2s;
+}
+.go i { position: absolute; top: 6px; left: 6px; width: 40px; height: 40px; border-radius: 50%; background: var(--brand); color: var(--ink); display: grid; place-items: center; transition: left .28s cubic-bezier(.3, 1.3, .5, 1), background .2s; }
+.go:hover, .go:focus-visible { background: var(--brand); color: var(--ink); padding: 0 60px 0 25px; }
+.go:hover i, .go:focus-visible i { left: calc(100% - 46px); background: #fff; }
+.go:active { scale: .97; }
+.bar a:focus-visible, .hero a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 31px; }
+
+@media (max-width: 860px) {
+  .barIn { height: 68px; }
+  .logo { font-size: 22px; gap: 7px; } .logo svg { width: 42px; height: 37px; }
+  .copy { padding-top: 84px; }
+  .title { font-size: min(10vw, 62px); }
+  .go { margin-top: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .go, .go i { transition: none; } }

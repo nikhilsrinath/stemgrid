@@ -1,0 +1,22 @@
+/* Leagues: the page takes the colour of the league Max is in. */
+.leagues { position: relative; overflow: hidden; isolation: isolate; min-height: max(660px, 100svh); background: #FFDCC2; color: #24150C; font-family: 'Bricolage Grotesque', system-ui, sans-serif; transition: background-color .8s .4s; }
+.leagues[data-league='1'] { background-color: #DCE6F1; }
+.leagues[data-league='2'] { background-color: #FFE48F; }
+.leagues[data-league='3'] { background-color: #DDCEFF; }
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: manipulation; }
+.copy { position: absolute; left: 7vw; top: 44%; width: min(31vw, 480px); pointer-events: none; }
+.copy h2 { margin: 0; font-weight: 800; font-stretch: 84%; font-size: min(5vw, 9.6svh, 76px); line-height: .96; letter-spacing: -.02em; text-wrap: balance; }
+.copy p { margin: clamp(14px, 2.2svh, 24px) 0 0; font-size: clamp(16px, 1.4vw, 20px); line-height: 1.5; font-weight: 500; text-wrap: pretty; }
+.list { display: flex; gap: clamp(9px, 1.1vw, 18px); margin: clamp(14px, 2.4svh, 26px) 0 0; padding: 0; list-style: none; font-weight: 700; font-size: clamp(13px, 1.15vw, 16px); }
+.list li { display: flex; align-items: center; gap: 7px; }
+.list i { width: 15px; height: 17px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #C4622D; transition: transform .4s cubic-bezier(.3, 1.8, .5, 1); }
+.list li:nth-child(2) i { background: #7F90A6; } .list li:nth-child(3) i { background: #D18F00; } .list li:nth-child(4) i { background: #6A35E8; }
+.list li[data-on] i { transform: scale(1.5); }
+.list li[data-on] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+@media (max-aspect-ratio: 1/1) {
+  .copy { left: 22px; right: 22px; width: auto; top: clamp(48px, 7svh, 90px); text-align: center; }
+  .copy h2 { font-size: min(10.4vw, 6.4svh, 80px); }
+  .copy p { max-width: 31em; margin-inline: auto; }
+  .list { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .leagues, .list i { transition: none; } }

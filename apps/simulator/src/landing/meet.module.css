@@ -1,0 +1,42 @@
+/* Max introduces himself. White like the hero, until the robot switches on and its light fills the screen. */
+.track { --ink: #24150C; position: relative; height: 360svh; background: #fff; font-family: 'Bricolage Grotesque', system-ui, sans-serif; color: var(--ink); }
+/* the hero's plate holes run on a little way */
+.track::before { content: ''; position: absolute; inset: 0 0 auto; height: 360px; background: radial-gradient(circle, #FFDDB8 3.4px, #0000 4.2px) 50% 0 / 36px 36px; mask-image: linear-gradient(#000, #0000); }
+.pin { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: hidden; isolation: isolate; }
+
+.light { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: #FFE9C9; clip-path: circle(0 at var(--x, 75%) var(--y, 60%)); transition: clip-path .45s ease-in; }
+.light i { position: absolute; left: var(--x, 75%); top: var(--y, 60%); width: 300vmax; height: 300vmax; margin: -150vmax 0 0 -150vmax; background: repeating-conic-gradient(#FFDBA6 0 11.25deg, #0000 0 22.5deg); animation: turn 70s linear infinite paused; }
+.pin[data-lit] .light { clip-path: circle(150vmax at var(--x) var(--y)); transition: clip-path .9s cubic-bezier(.5, 0, .3, 1); }
+.pin[data-lit] .light i { animation-play-state: running; }
+@keyframes turn { to { transform: rotate(1turn); } }
+
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.lines { position: absolute; z-index: 1; left: clamp(20px, 7vw, 130px); top: 0; bottom: 0; width: min(44vw, 680px); pointer-events: none; }
+.line { position: absolute; inset: 0; margin: 0; visibility: hidden; font-weight: 800; font-stretch: 84%; font-size: min(4.5vw, 9svh, 68px); line-height: 1; letter-spacing: -.02em; height: max-content; margin-block: auto; text-wrap: balance; }
+.line:first-child { font-size: min(8vw, 17svh, 124px); line-height: .92; }
+.line:last-child { font-size: min(5.6vw, 12svh, 88px); line-height: .96; max-width: 6em; }
+.line[data-on] { visibility: visible; }
+.word { display: inline-block; opacity: 0; transform: translateY(.35em) rotate(4deg); transform-origin: 0 100%; }
+.line[data-on] .word { animation: say .34s cubic-bezier(.3, 1.6, .5, 1) var(--d) forwards; }
+@keyframes say { to { opacity: 1; transform: none; } }
+
+@media (max-aspect-ratio: 1/1) {
+  .lines { left: 22px; right: 22px; width: auto; top: 84px; bottom: auto; height: 34svh; }
+  .line { text-align: center; margin-inline: auto; font-size: min(8.4vw, 5.4svh, 64px); }
+  .line:first-child { font-size: min(16vw, 10svh, 120px); }
+  .line:last-child { font-size: min(12vw, 7svh, 88px); }
+}
+
+/* no motion: one screen, all three lines, the robot already built */
+.track[data-still] { height: auto; }
+.track[data-still] .pin { position: relative; }
+.track[data-still] .lines { display: flex; flex-direction: column; justify-content: center; gap: .6em; }
+.track[data-still] .line { position: static; max-width: none; margin-block: 0; font-size: min(3vw, 5svh, 40px); }
+.track[data-still] .line:first-child { font-size: min(6vw, 10svh, 84px); }
+.track[data-still] .word { opacity: 1; transform: none; animation: none; }
+.track[data-still] .light { transition: none; }
+.track[data-still] .light i { animation: none; }
+@media (max-aspect-ratio: 1/1) {
+  .track[data-still] .line { font-size: min(6vw, 3.4svh, 40px); } .track[data-still] .line:first-child { font-size: min(12vw, 7svh, 80px); }
+  .track[data-still] .lines { gap: 14px; }
+}
