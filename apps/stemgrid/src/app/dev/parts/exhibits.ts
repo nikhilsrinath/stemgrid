@@ -1,6 +1,6 @@
 // What the gallery can show. Each exhibit builds its own objects and controls, and cleans up after itself.
 import * as THREE from 'three';
-import { buildBreadboard, buildCapacitor, buildJumper, buildLed, buildResistor, placeOnBoard, type PartObject } from '@stemgrid/parts';
+import { buildBattery9v, buildButton, buildBreadboard, buildCapacitor, buildJumper, buildLed, buildResistor, placeOnBoard, type PartObject } from '@stemgrid/parts';
 import { CAPACITOR_VALUES, CATALOG, E12_VALUES, JUMPER_COLORS, LED_COLORS, type CapacitorValue, type Hole, type LedColor, type PartId } from '@stemgrid/circuit';
 
 export type Control =
@@ -107,7 +107,7 @@ function partExhibit<V extends string | number>(o: {
       controls.push(...(o.extra ?? []));
       if (o.lit) controls.push({ kind: 'range', id: 'brightness', label: 'Glow', min: 0, max: 1, step: 0.01, value: 0 });
       if (o.pressable) controls.push({ kind: 'hold', id: 'pressed', label: 'Hold to press' });
-      controls.push({ kind: 'toggle', id: 'damaged', label: o.part === 'resistor' ? 'Burnt' : 'Popped', value: false });
+      if (['led', 'resistor', 'capacitor'].includes(o.part)) controls.push({ kind: 'toggle', id: 'damaged', label: o.part === 'resistor' ? 'Burnt' : 'Popped', value: false });
       controls.push({ kind: 'toggle', id: 'legs', label: 'Show legs', value: false });
       return {
         object: root, size, controls,
@@ -139,6 +139,12 @@ const capacitor = partExhibit<CapacitorValue>({
   show: v => `${v} µF`, build: v => buildCapacitor(v),
 });
 
-export const EXHIBITS: ExhibitDef[] = [led, resistor, capacitor, breadboard];
+const button = partExhibit<'black' | 'red' | 'blue' | 'yellow'>({
+  id: 'button', title: 'Push button', part: 'button', size: 14, values: ['black', 'red', 'blue', 'yellow'], initial: 'black', valueLabel: 'Cap colour',
+  build: v => buildButton(v), pressable: true,
+});
+const battery = partExhibit<'9V'>({ id: 'battery', title: '9 V battery + snap clip', part: 'battery9v', size: 70, values: ['9V'], initial: '9V', valueLabel: '', build: () => buildBattery9v() });
+
+export const EXHIBITS: ExhibitDef[] = [led, resistor, capacitor, button, battery, breadboard];
 export { partExhibit };
 export { placeOnBoard };

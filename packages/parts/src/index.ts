@@ -9,3 +9,5 @@ export { buildLed, LED_LEGS } from './led.ts';
 export { buildResistor, RESISTOR_DROP } from './resistor.ts';
 export { buildCapacitor, CAP_SIZE, CAP_LEGS } from './capacitor.ts';
 export { smokePuff } from './effects.ts';
+export { buildButton, PRESS_TRAVEL, type ButtonCap } from './button.ts';
+export { buildBattery9v, BATTERY_SIZE } from './battery.ts';
