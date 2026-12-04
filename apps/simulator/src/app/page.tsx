@@ -1,5 +1,7 @@
+import CanvasGuard from '../landing/CanvasGuard';
 import Finale from '../landing/Finale';
 import Fly from '../landing/Fly';
+import Footer from '../landing/Footer';
 import Hero from '../landing/Hero';
 import Hop from '../landing/Hop';
 import Leagues from '../landing/Leagues';
@@ -13,6 +15,7 @@ export default function Home() {
   return (
     <main className={s.page} id="top">
       <SmoothScroll />
+      <CanvasGuard />
       <TopBar />
       <Hero />
       <Meet />
@@ -21,6 +24,7 @@ export default function Home() {
       <Leagues />
       <Fly />
       <Finale />
+      <Footer />
     </main>
   );
 }

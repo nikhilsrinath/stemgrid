@@ -28,7 +28,7 @@ export default function Streak() {
   }, []);
 
   return (
-    <section ref={section} className={s.streak} data-hot={hot || undefined} aria-labelledby="streak-h">
+    <section ref={section} className={s.streak} data-snap data-hot={hot || undefined} aria-labelledby="streak-h">
       <canvas ref={canvas} className={s.canvas} role="img" aria-label="Max tosses a spark onto each day of the week, and the streak flame grows day by day" />
       <div className={s.copy}>
         <h2 id="streak-h">Keep your fire burning</h2>

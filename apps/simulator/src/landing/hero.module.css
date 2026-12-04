@@ -1,13 +1,22 @@
 /* Top bar and first screen. White page with the StemGrid plate's hole grid, brand orange FF8303, dark brown ink,
    one typeface (Bricolage Grotesque, narrow and heavy for the title). The colour comes from the 3D scene. */
 .bar, .hero { --brand: #FF8303; --ink: #24150C; --hole: #FFDDB8; font-family: 'Bricolage Grotesque', system-ui, sans-serif; color: var(--ink); }
-.bar { position: absolute; z-index: 20; top: 0; left: 0; right: 0; }
-.barIn { display: flex; align-items: center; justify-content: space-between; height: 84px; padding: 0 clamp(20px, 3.4vw, 52px); }
-.logo { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 24px; line-height: 1; letter-spacing: -.03em; }
-.login { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 16px; padding: 10px 0; }
-.login:hover { text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+/* the top bar stays put over every screen: white, a hairline underneath, logo left and one chunky button right */
+.bar { position: fixed; z-index: 50; top: 0; left: 0; right: 0; height: var(--bar, 64px); background: #fff; border-bottom: 2px solid #EFE7E0; }
+.barIn { display: flex; align-items: center; justify-content: space-between; height: 100%; max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+.logo { display: inline-flex; align-items: center; gap: 8px; color: var(--brand); text-decoration: none; font-weight: 800; font-size: 26px; line-height: 1; letter-spacing: -.035em; }
+.logo svg { width: 40px; height: 35px; }
+/* a button you press into the page: its darker underside disappears as it goes down */
+.start {
+  display: inline-flex; align-items: center; height: 42px; padding: 0 22px; border-radius: 12px;
+  background: var(--brand); color: #fff; text-decoration: none; text-transform: uppercase;
+  font-weight: 800; font-size: 14px; letter-spacing: .06em; white-space: nowrap;
+  box-shadow: 0 4px 0 #C25E00; transition: filter .15s, transform .08s, box-shadow .08s;
+}
+.start:hover { filter: brightness(1.06); }
+.start:active { transform: translateY(4px); box-shadow: 0 0 0 #C25E00; }
 
-.hero { position: relative; isolation: isolate; overflow: hidden; background: #fff; min-height: max(660px, 100svh); }
+.hero { position: relative; isolation: isolate; overflow: hidden; background: #fff; height: 100vh; height: 100dvh; }
 .hero::before {
   content: ''; position: absolute; inset: 0; z-index: -2;
   background: radial-gradient(circle, var(--hole) 3.4px, #0000 4.2px) 50% 100% / 36px 36px;
@@ -31,10 +40,10 @@
 .bar a:focus-visible, .hero a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 31px; }
 
 @media (max-width: 860px) {
-  .barIn { height: 68px; }
-  .logo { font-size: 22px; gap: 7px; } .logo svg { width: 42px; height: 37px; }
+  .logo { font-size: 23px; gap: 6px; } .logo svg { width: 36px; height: 32px; }
+  .start { height: 38px; padding: 0 16px; font-size: 13px; }
   .copy { padding-top: 84px; }
   .title { font-size: min(10vw, 62px); }
   .go { margin-top: 20px; }
 }
-@media (prefers-reduced-motion: reduce) { .go, .go i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .go, .go i, .start { transition: none; } }

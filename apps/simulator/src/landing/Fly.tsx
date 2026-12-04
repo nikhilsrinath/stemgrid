@@ -31,7 +31,7 @@ export default function Fly() {
   }, []);
 
   return (
-    <section ref={section} className={s.fly} data-phase={phase} aria-labelledby="fly-h">
+    <section ref={section} className={s.fly} data-snap data-phase={phase} aria-labelledby="fly-h">
       {[0, 1, 2, 3].map(i => <div key={i} className={s.sky} data-on={i === phase || undefined} aria-hidden="true" />)}
       <canvas ref={canvas} className={s.canvas} role="img" aria-label="Max surfs a rocket-powered phone through the clouds, from morning to night" />
       <div className={s.copy}>

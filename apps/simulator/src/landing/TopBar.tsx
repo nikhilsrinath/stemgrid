@@ -20,7 +20,7 @@ export default function TopBar() {
     <div className={s.bar}>
       <nav className={s.barIn} aria-label="Main">
         <Link href="/" className={s.logo} aria-label="StemGrid home"><Head />stemgrid</Link>
-        <Link href={appHref('/login')} className={s.login}>Log in</Link>
+        <Link href={appHref('/simulator')} className={s.start}>Get started</Link>
       </nav>
     </div>
   );

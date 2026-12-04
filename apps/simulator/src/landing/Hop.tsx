@@ -47,7 +47,7 @@ export default function Hop() {
   }, []);
 
   return (
-    <section ref={section} className={s.hop} aria-labelledby="hop-h">
+    <section ref={section} className={s.hop} data-snap aria-labelledby="hop-h">
       <canvas ref={canvas} className={s.canvas} aria-hidden="true" />
       <h2 id="hop-h" className={s.words} aria-label="Fun. Easy. Real.">
         {WORDS.map((w, i) => (

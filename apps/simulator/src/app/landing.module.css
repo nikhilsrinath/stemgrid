@@ -18,11 +18,21 @@
   font-size: 16.5px;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  --bar: 64px;                                   /* the fixed top bar's height (TopBar.tsx); screens keep their words below it */
 }
+@media (max-width: 860px) { .page { --bar: 58px; } }
 .page *, .page *::before, .page *::after { box-sizing: border-box; }
 /* iPad Safari shrinks the whole page to fit anything that pokes out sideways (white strips at the edge):
    clip at the root too, not just on .page */
 :global(html):has(.page), :global(body):has(.page) { overflow-x: clip; }
+/* every screen is one viewport tall and marked data-snap. On a computer SmoothScroll.tsx glides between them;
+   under a finger the browser's own snapping does it, one screen per swipe */
+@media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  :global(html):has(.page) { scroll-snap-type: y mandatory; }
+  .page :global([data-snap]) { scroll-snap-align: start; scroll-snap-stop: always; }
+}
+/* the 3D scenes shouldn't feel like pictures: no selecting, dragging or long-press image menu (CanvasGuard.tsx stops right-click) */
+.page canvas, .page img[data-scene] { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .page a:focus-visible, .page button:focus-visible, .page input:focus-visible { outline: 2.2px solid var(--red); outline-offset: 3.3px; border-radius: 8.8px; }
 .hero a:focus-visible { outline-color: #fff; }
 

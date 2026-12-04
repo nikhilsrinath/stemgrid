@@ -36,7 +36,7 @@ export default function Hero() {
   const power = (on: boolean) => () => stage.current?.all(on);
 
   return (
-    <header className={s.hero}>
+    <header className={s.hero} data-snap>
       <div className={s.copy}>
         <h1 className={s.title}>Learn electronics in the most fun and easiest way</h1>
         <Link href={appHref('/simulator')} className={s.go} onMouseEnter={power(true)} onMouseLeave={power(false)} onFocus={power(true)} onBlur={power(false)}>
@@ -46,7 +46,7 @@ export default function Hero() {
       </div>
       <canvas ref={canvas} className={s.canvas} data-ready={state === 'ready' || undefined} role="img" aria-label="The StemGrid mascot, an orange robot, plugging a cable into an LED, a motor, a buzzer and other electronic parts" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {state === 'failed' && <img src="/mascot/hero.webp" alt="" className={s.canvas} data-ready="" />}
+      {state === 'failed' && <img src="/mascot/hero.webp" alt="" className={s.canvas} data-ready="" data-scene="" draggable={false} />}
     </header>
   );
 }

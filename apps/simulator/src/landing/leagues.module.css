@@ -1,22 +1,93 @@
-/* Leagues: the page takes the colour of the league Max is in. */
-.leagues { position: relative; overflow: hidden; isolation: isolate; min-height: max(660px, 100svh); background: #FFDCC2; color: #24150C; font-family: 'Bricolage Grotesque', system-ui, sans-serif; transition: background-color .8s .4s; }
-.leagues[data-league='1'] { background-color: #DCE6F1; }
-.leagues[data-league='2'] { background-color: #FFE48F; }
-.leagues[data-league='3'] { background-color: #DDCEFF; }
-.canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: manipulation; }
-.copy { position: absolute; left: 7vw; top: 44%; width: min(31vw, 480px); pointer-events: none; }
-.copy h2 { margin: 0; font-weight: 800; font-stretch: 84%; font-size: min(5vw, 9.6svh, 76px); line-height: .96; letter-spacing: -.02em; text-wrap: balance; }
-.copy p { margin: clamp(14px, 2.2svh, 24px) 0 0; font-size: clamp(16px, 1.4vw, 20px); line-height: 1.5; font-weight: 500; text-wrap: pretty; }
-.list { display: flex; gap: clamp(9px, 1.1vw, 18px); margin: clamp(14px, 2.4svh, 26px) 0 0; padding: 0; list-style: none; font-weight: 700; font-size: clamp(13px, 1.15vw, 16px); }
-.list li { display: flex; align-items: center; gap: 7px; }
-.list i { width: 15px; height: 17px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #C4622D; transition: transform .4s cubic-bezier(.3, 1.8, .5, 1); }
-.list li:nth-child(2) i { background: #7F90A6; } .list li:nth-child(3) i { background: #D18F00; } .list li:nth-child(4) i { background: #6A35E8; }
-.list li[data-on] i { transform: scale(1.5); }
-.list li[data-on] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
-@media (max-aspect-ratio: 1/1) {
-  .copy { left: 22px; right: 22px; width: auto; top: clamp(48px, 7svh, 90px); text-align: center; }
-  .copy h2 { font-size: min(10.4vw, 6.4svh, 80px); }
-  .copy p { max-width: 31em; margin-inline: auto; }
-  .list { justify-content: center; }
+/* Leagues: the page, the badge and the ladder take the colours of the league Max is standing on (--rim, --plate,
+   set inline from Leagues.tsx; registered below so they glide from one league to the next). Legend goes dark. */
+@property --rim { syntax: '<color>'; inherits: true; initial-value: #b8551f; }
+@property --plate { syntax: '<color>'; inherits: true; initial-value: #f0965a; }
+
+.leagues {
+  --ink: #24150C; --soft: #5c4636;
+  position: relative; overflow: hidden; isolation: isolate; height: 100vh; height: 100dvh;
+  background: #FFDCC6; color: var(--ink); font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  transition: background-color .8s, color .8s, --rim .8s, --plate .8s;
 }
-@media (prefers-reduced-motion: reduce) { .leagues, .list i { transition: none; } }
+.leagues[data-league='1'] { background-color: #F3DDC6; }
+.leagues[data-league='2'] { background-color: #E5EAF1; }
+.leagues[data-league='3'] { background-color: #FFEBA8; }
+.leagues[data-league='4'] { background-color: #D6F2EE; }
+.leagues[data-league='5'] { background-color: #D9EAFF; }
+.leagues[data-league='6'] { background-color: #ECDFFF; }
+.leagues[data-league='7'] { background-color: #1E1030; --ink: #fff; --soft: #E3D6F5; }
+/* a glow of the league's colour behind the tower, and the plate's hole grid fading up from the floor */
+.leagues::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(42vmax 46vmax at 66% 58%, color-mix(in srgb, var(--plate) 70%, transparent), transparent 70%); }
+.leagues::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle, color-mix(in srgb, var(--rim) 22%, transparent) 3px, transparent 3.8px) 50% 100% / 34px 34px; mask-image: linear-gradient(transparent 40%, #000); }
+
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: manipulation; }
+
+.copy { position: absolute; left: 7vw; top: 0; bottom: 0; width: min(36vw, 520px); display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
+.eyebrow {
+  align-self: flex-start; margin: 0 0 clamp(12px, 2svh, 20px); padding: 6px 13px 7px; border-radius: 99px;
+  background: var(--rim); color: #fff; font-size: 14px; font-weight: 700; letter-spacing: .02em; transition: background-color .8s;
+}
+.copy h2 { margin: 0; font-weight: 800; font-stretch: 84%; font-size: min(5vw, 9.4svh, 76px); line-height: .96; letter-spacing: -.02em; text-wrap: balance; }
+.text { margin: clamp(12px, 2svh, 22px) 0 0; color: var(--soft); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; font-weight: 500; text-wrap: pretty; transition: color .8s; }
+
+/* the league he's in: a metal hex badge with a bolt, and its name */
+.now { display: flex; align-items: center; gap: 16px; margin-top: clamp(16px, 3svh, 30px); }
+.badge {
+  position: relative; flex: none; width: clamp(58px, 5.6vw, 76px); aspect-ratio: .88;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--rim) 70%, #fff), var(--rim) 60%);
+  filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--rim) 45%, transparent));
+}
+.badge i {
+  position: absolute; inset: 11%; clip-path: inherit;
+  background: radial-gradient(120% 90% at 30% 15%, #fff, var(--plate) 45%, color-mix(in srgb, var(--plate) 70%, var(--rim)));
+  animation: stamp .6s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+.badge i::after {        /* the bolt */
+  content: ''; position: absolute; inset: 22% 26%;
+  clip-path: polygon(58% 0, 14% 59%, 45% 59%, 38% 100%, 86% 37.5%, 54% 37.5%);
+  background: #fff; filter: drop-shadow(0 1px 0 var(--rim));
+}
+.nowText { display: flex; flex-direction: column; }
+.nowText small { color: var(--soft); font-size: 14px; font-weight: 700; letter-spacing: .02em; transition: color .8s; }
+.nowText strong { font-weight: 800; font-stretch: 84%; font-size: min(3.6vw, 6.4svh, 52px); line-height: 1; letter-spacing: -.02em; color: var(--rim); animation: rise .5s cubic-bezier(.3, 1.5, .5, 1) both; }
+.leagues[data-league='7'] .nowText strong { background: linear-gradient(90deg, #ff2d55, #ffc53d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes stamp { from { transform: scale(.4) rotate(-40deg); opacity: 0; } }
+@keyframes rise { from { transform: translateY(.4em); opacity: 0; } }
+
+/* the ladder: eight hexes on a track that fills as he climbs */
+.ladder { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); margin: clamp(18px, 3.4svh, 34px) 0 0; padding: 0; list-style: none; }
+.ladder::before, .ladder::after { content: ''; position: absolute; top: 11px; left: 6.25%; height: 4px; border-radius: 2px; translate: 0 -50%; }
+.ladder::before { right: 6.25%; background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.ladder::after { width: calc(87.5% * var(--fill)); background: linear-gradient(90deg, #b8551f, var(--rim)); transition: width .6s cubic-bezier(.4, 0, .2, 1); }
+.ladder li { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.ladder i {
+  width: 20px; height: 22px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: color-mix(in srgb, var(--ink) 18%, #fff); transition: transform .45s cubic-bezier(.3, 1.8, .5, 1), background .4s;
+}
+.ladder li[data-done] i, .ladder li[data-on] i { background: linear-gradient(160deg, var(--plate), var(--rim)); }
+.ladder li[data-on] i { transform: scale(1.45); filter: drop-shadow(0 0 6px var(--plate)); }
+.ladder span { font-size: 12.5px; font-weight: 700; font-stretch: 84%; white-space: nowrap; opacity: .5; transition: opacity .3s; }
+.ladder li[data-done] span { opacity: .8; }
+.ladder li[data-on] span { opacity: 1; }
+
+@media (max-aspect-ratio: 1/1) {
+  .leagues::before { background: radial-gradient(70vmax 50vmax at 50% 78%, color-mix(in srgb, var(--plate) 70%, transparent), transparent 70%); }
+  .canvas { mask-image: linear-gradient(transparent calc(var(--copy, 50%) - 10px), #000 calc(var(--copy, 50%) + 60px)); }
+  .copy { left: 20px; right: 20px; width: auto; top: calc(var(--bar, 0px) + clamp(16px, 3svh, 44px)); bottom: auto; align-items: center; text-align: center; }
+  .eyebrow { align-self: center; }
+  .copy h2 { font-size: min(10vw, 5.6svh, 72px); }
+  .text { max-width: 31em; font-size: clamp(15px, 2svh, 18px); }
+  .now { margin-top: clamp(12px, 2svh, 22px); }
+  .badge { width: clamp(46px, 6.4svh, 66px); }
+  .nowText { text-align: left; }
+  .nowText strong { font-size: min(9vw, 5svh, 48px); }
+  .ladder { width: min(100%, 520px); margin-top: clamp(14px, 2.4svh, 26px); }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 560px) {
+  .ladder span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leagues, .eyebrow, .text, .ladder i, .ladder::after { transition: none; }
+  .badge i, .nowText strong { animation: none; }
+}

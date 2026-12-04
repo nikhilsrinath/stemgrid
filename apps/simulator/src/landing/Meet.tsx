@@ -38,7 +38,7 @@ export default function Meet() {
     const read = () => {
       const r = el.getBoundingClientRect(), H = innerHeight;
       if (!asked && r.top < H * 1.6) load();
-      const p = -r.top / Math.max(1, r.height - H);
+      const p = -r.top / Math.max(1, r.height - H);   // 0, .5 and 1 at the three snap marks
       const b = calm ? 2 : r.top > H * 0.45 ? -1 : p < 0.27 ? 0 : p < 0.6 ? 1 : 2;
       if (b === now.current) return;
       now.current = b; setBeat(b); stage.current?.beat(b, talkFor(b));
@@ -50,6 +50,7 @@ export default function Meet() {
 
   return (
     <section ref={track} className={s.track} data-still={still || undefined} aria-label="Meet Max">
+      {[0, 1, 2].map(i => <i key={i} className={s.mark} data-snap aria-hidden="true" />)}
       <div className={s.pin} data-lit={light ? '' : undefined} style={light ? ({ '--x': `${light[0] * 100}%`, '--y': `${light[1] * 100}%` } as CSSProperties) : undefined}>
         <div className={s.light} aria-hidden="true"><i /></div>
         <div className={s.lines}>
