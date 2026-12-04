@@ -1,0 +1,66 @@
+/* Little sounds, made on the spot with Web Audio (no files): taps, right and wrong, Max's voice blips, the snap of
+   a part going in, and the fanfares. Off when the learner mutes it (kept in localStorage['sg:sound']). */
+let ctx: AudioContext | null = null, master: GainNode | null = null;
+let muted = typeof localStorage !== 'undefined' && localStorage.getItem('sg:sound') === 'off';
+
+export const isMuted = () => muted;
+export function setMuted(on: boolean) {
+  muted = on;
+  try { localStorage.setItem('sg:sound', on ? 'off' : 'on'); } catch { /* fine */ }
+  if (on) speechSynthesis?.cancel();
+}
+
+function audio() {
+  if (muted || typeof window === 'undefined') return null;
+  if (!ctx) {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.32; master.connect(ctx.destination);
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+
+function tone(freq: number, at: number, dur: number, { type = 'sine' as OscillatorType, vol = 0.5, to = 0, attack = 0.008 } = {}) {
+  const a = audio(); if (!a || !master) return;
+  const t = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+
+function noise(at: number, dur: number, vol = 0.2, freq = 1800) {
+  const a = audio(); if (!a || !master) return;
+  const t = a.currentTime + at, n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = vol;
+  s.connect(f); f.connect(g); g.connect(master); s.start(t);
+}
+
+export const sfx = {
+  tap: () => tone(620, 0, 0.06, { type: 'triangle', vol: 0.25 }),
+  pick: () => { tone(740, 0, 0.07, { type: 'triangle', vol: 0.3 }); tone(990, 0.04, 0.08, { type: 'triangle', vol: 0.2 }); },
+  right: () => { tone(880, 0, 0.14, { vol: 0.42 }); tone(1320, 0.09, 0.24, { vol: 0.38 }); },
+  wrong: () => { tone(220, 0, 0.18, { type: 'square', vol: 0.12, to: 180 }); tone(196, 0.13, 0.22, { type: 'square', vol: 0.1, to: 150 }); },
+  match: () => { tone(988, 0, 0.09, { vol: 0.35 }); tone(1480, 0.05, 0.12, { vol: 0.25 }); },
+  snap: () => { noise(0, 0.05, 0.5, 2600); tone(320, 0, 0.08, { type: 'triangle', vol: 0.3, to: 180 }); },
+  whoosh: () => noise(0, 0.28, 0.25, 900),
+  pop: () => { noise(0, 0.32, 0.8, 700); tone(160, 0, 0.3, { type: 'sawtooth', vol: 0.18, to: 60 }); },
+  hum: () => { tone(110, 0, 0.9, { type: 'sine', vol: 0.18, attack: 0.2 }); tone(660, 0.05, 0.5, { vol: 0.2, to: 990 }); },
+  blip: (i = 0) => tone(520 + ((i * 37) % 5) * 55, 0, 0.045, { type: 'triangle', vol: 0.06 }),
+  fanfare: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.28 + (i === 3 ? 0.3 : 0), { type: 'triangle', vol: 0.32 })),
+  level: () => [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.07, 0.3, { type: 'triangle', vol: 0.26 })),
+  flame: () => { noise(0, 0.5, 0.25, 500); tone(300, 0.05, 0.5, { vol: 0.25, to: 900 }); },
+  count: () => tone(1180, 0, 0.05, { type: 'triangle', vol: 0.18 }),
+};
+
+/** Reads a part's name aloud, if the device has a voice. */
+export function speak(text: string) {
+  if (muted || typeof speechSynthesis === 'undefined') return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text), voices = speechSynthesis.getVoices();
+  u.voice = voices.find(v => v.lang === 'en-IN') ?? voices.find(v => v.lang.startsWith('en')) ?? null;
+  u.rate = 0.95; u.pitch = 1.1; speechSynthesis.speak(u);
+}

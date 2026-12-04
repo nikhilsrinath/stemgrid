@@ -11,6 +11,18 @@ function start() {
   const room = new RoomEnvironment(), pmrem = new THREE.PMREMGenerator(gl); env = pmrem.fromScene(room, 0.04).texture; room.dispose(); pmrem.dispose();
   gl.setScissorTest(true);
 }
+/* Draws a scene once, straight away, and returns the picture as a data URL (still renders, like the onboarding's
+   part pictures). The scene gets the shared room lighting if it has none. */
+export function snapshot(scene, camera, w, h) {
+  if (!gl) start();
+  scene.environment ??= env;
+  const c = gl.domElement;
+  if (c.width < w || c.height < h) gl.setSize(Math.max(c.width, w), Math.max(c.height, h), false);
+  gl.setViewport(0, 0, w, h); gl.setScissor(0, 0, w, h); gl.setClearColor(0x000000, 0); gl.clear(); gl.render(scene, camera);
+  const out = document.createElement('canvas'); out.width = w; out.height = h;
+  out.getContext('2d').drawImage(c, 0, c.height - h, w, h, 0, 0, w, h);
+  return out.toDataURL('image/png');
+}
 export function sharedRenderer(canvas) {
   if (!gl) start(); users++;
   const ctx = canvas.getContext('2d'); let ratio = 1, ready = false, gone = false, last = null;

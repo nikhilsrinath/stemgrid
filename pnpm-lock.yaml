@@ -165,6 +165,13 @@ importers:
         version: 5.9.3
 
   packages/mascot:
+    dependencies:
+      '@stemgrid/circuit':
+        specifier: workspace:*
+        version: link:../circuit
+      '@stemgrid/parts':
+        specifier: workspace:*
+        version: link:../parts
     devDependencies:
       esbuild:
         specifier: ^0.28.2

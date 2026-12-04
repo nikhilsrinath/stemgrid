@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { safeNext } from '@/lib/safe-next';
+import type { Role } from '@/lib/types';
 import Onboarding, { OnboardingShell } from './Onboarding';
 
 export const metadata: Metadata = { title: 'Welcome · StemGrid' };
@@ -22,5 +23,9 @@ export default async function OnboardingPage({ searchParams }: PageProps<'/onboa
       </OnboardingShell>
     );
   }
-  return <Onboarding profile={profile} next={next} />;
+  // the role they picked in the guest onboarding (/start), if they came that way
+  const { supabase } = await getSession();
+  const { data: lp } = await supabase.from('learner_progress').select('answers').eq('user_id', user.id).maybeSingle<{ answers: { role?: string } }>();
+  const guessed: Role | null = ({ student: 'student', parent: 'student', teacher: 'teacher', hobbyist: 'maker' } as Record<string, Role>)[lp?.answers?.role ?? ''] ?? null;
+  return <Onboarding profile={profile.role ? profile : { ...profile, role: guessed }} next={next} />;
 }

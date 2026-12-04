@@ -46,7 +46,7 @@ export default function Fly() {
             <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path fill="#00C3FF" d="M3.6 2.3v19.4L13.3 12z" /><path fill="#00E06A" d="m3.6 2.3 9.7 9.7 3-3z" /><path fill="#FF3A44" d="m3.6 21.7 9.7-9.7 3 3z" /><path fill="#FFCE00" d="m16.3 9 4.6 2.5c.6.3.6.7 0 1L16.3 15l-3-3z" /></svg>
             <span><small>Coming soon on</small>Google Play</span>
           </span>
-          <Link href={appHref('/simulator')} className={`${hero.go} ${s.go}`}>
+          <Link href={appHref('/start')} className={`${hero.go} ${s.go}`}>
             <i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13.6 2 4.5 13.6h6L9.8 22l9.7-12.4h-6.3z" /></svg></i>
             Continue on web
           </Link>

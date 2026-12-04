@@ -39,7 +39,7 @@ export default function Finale() {
       <div className={s.copy}>
         <h2 id="finale-h">Learn electronics with <span>Max</span></h2>
         <p>Snap, wire and code your first circuit today.</p>
-        <Link href={appHref('/simulator')} className={`${hero.go} ${s.go}`} onMouseEnter={cheer(true)} onMouseLeave={cheer(false)} onFocus={cheer(true)} onBlur={cheer(false)}>
+        <Link href={appHref('/start')} className={`${hero.go} ${s.go}`} onMouseEnter={cheer(true)} onMouseLeave={cheer(false)} onFocus={cheer(true)} onBlur={cheer(false)}>
           <i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13.6 2 4.5 13.6h6L9.8 22l9.7-12.4h-6.3z" /></svg></i>
           Get started
         </Link>
