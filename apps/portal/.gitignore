@@ -17,5 +17,5 @@ next-env.d.ts
 /supabase/.branches/
 /dev/.activation-link
 
-# copied from apps/simulator/supabase/migrations by scripts/local.mjs (one shared Supabase project)
+# copied from apps/stemgrid/supabase/migrations by scripts/local.mjs (one shared Supabase project)
 /supabase/migrations/

@@ -1,16 +1,18 @@
 {
-  "name": "stemgrid",
+  "name": "stemgrid-workspace",
   "private": true,
   "scripts": {
-    "dev": "pnpm --parallel --filter lab --filter simulator dev",
-    "dev:lab": "pnpm --filter lab dev",
+    "dev": "pnpm --parallel --filter lab --filter stemgrid dev",
+    "dev:app": "pnpm --filter stemgrid dev",
     "dev:sim": "pnpm --filter simulator dev",
-    "build": "pnpm --filter lab --filter simulator --filter portal build",
-    "build:lab": "pnpm --filter lab build",
-    "build:sim": "pnpm --filter simulator build",
-    "preview": "pnpm --filter lab preview",
+    "dev:lab": "pnpm --filter lab dev",
     "dev:portal": "pnpm --filter portal dev",
+    "build": "pnpm --filter lab --filter stemgrid --filter portal build",
+    "build:app": "pnpm --filter stemgrid build",
+    "build:sim": "pnpm --filter simulator build",
+    "build:lab": "pnpm --filter lab build",
     "build:portal": "pnpm --filter portal build",
+    "preview": "pnpm --filter lab preview",
     "portal:local": "pnpm --filter portal local",
     "portal:reset": "pnpm --filter portal reset"
   }

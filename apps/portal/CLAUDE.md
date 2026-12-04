@@ -5,7 +5,7 @@ The SaaS that member institutes use (`learn.stemgrid.in`) and the StemGrid team'
 **Prime directive:** this app never changes the services site, the simulator app or `packages/tokens`. Cookies are host-only (never pass a cookie `domain`).
 
 **Shared Supabase project (owner decision, 25 Nov 2026, overriding brief §0/§1):** the portal uses the simulator's project `stemgrid` (ref `otynoieladqnxrhkfhfs`). Consequences:
-- One migration history: portal migrations live in `apps/simulator/supabase/migrations/` (`20261126100000_portal_core.sql`, `20261126100100_reference_data.sql`); push from `apps/simulator`. Never grant/revoke on simulator tables or change project-wide defaults from a portal migration.
+- One migration history: portal migrations live in `apps/stemgrid/supabase/migrations/` (`20261126100000_portal_core.sql`, `20261126100100_reference_data.sql`); push from `apps/stemgrid`. Never grant/revoke on simulator tables or change project-wide defaults from a portal migration.
 - One auth user pool: admins/teachers with an existing simulator account sign in with that password (activation and invites link the existing user, never overwrite the password). The simulator's `handle_new_user` trigger also gives portal users a `profiles` row; harmless.
 - Project auth settings stay the simulator's (min password 8, sign-up on, JWT 1 h). Student passwords are `pinPassword(pin)` = `sgpin-<PIN>` so 6-digit PINs pass the minimum; the proxy's session check (not the JWT lifetime) ends old sessions.
 - The console reads `institution_enquiries` with the portal's own service client (same project); `ENQUIRIES_*` env vars are optional overrides.
@@ -33,9 +33,9 @@ Local env is generated into `.env.development.local` (read by `next dev` only, n
 
 Pages repeat the checks (`pageMember(slug, roles)`, `pageStaff()`); server actions use `requireMember(roles)` / `requireStaff()` and `assertWritable()`. Never trust an `institute_id` from the browser: derive it from the session.
 
-## Data (`apps/simulator/supabase/migrations/20261126*`)
+## Data (`apps/stemgrid/supabase/migrations/20261126*`)
 
-- RLS on every table. Portal users **read** through the API (policies in `apps/simulator/supabase/migrations/20261126100000_portal_core.sql`); they **write** only their own `student_projects` and thumbnails. All other writes are server code with the service-role key (`supabaseAdmin()`, `import 'server-only'`) after checking role and institute.
+- RLS on every table. Portal users **read** through the API (policies in `apps/stemgrid/supabase/migrations/20261126100000_portal_core.sql`); they **write** only their own `student_projects` and thumbnails. All other writes are server code with the service-role key (`supabaseAdmin()`, `import 'server-only'`) after checking role and institute.
 - Helpers: `portal_institute_id()`, `portal_role()`, `is_teacher_of(batch)`, `teaches_student(student)`, `in_batch(batch)`.
 - Server-only SQL (service role): `student_limit`, `teacher_limit`, `record_active_student`, `assign_wave_place` (wave place + member number in one locked transaction; a place is taken only on payment), `next_invoice_number`.
 - `institutes.status` changes only through `src/lib/lifecycle.ts` (`approveInstitute`, `recordPayment`, `scheduleTraining`, `goLive`/`markOnboardingComplete`, `pauseFreePeriod`, `endFreePeriod`, `startGrace`, `suspend`, `reactivate`, `lapse`, `cancelMembership`, `rejectInstitute`), each writing `activity_log`. A trigger (`institutes_status_guard`) refuses disallowed transitions.
@@ -44,7 +44,7 @@ Pages repeat the checks (`pageMember(slug, roles)`, `pageStaff()`); server actio
 - `apps/portal/supabase/seed.sql` is local only (`dev_force_status` for the toolbar). Demo data: `scripts/seed-demo.mjs`. `scripts/local.mjs` copies the simulator's migration folder into the portal's local Supabase stack before `db reset`, so local mirrors the shared project.
 - Students log in with `<username>@<institute_id>.students.invalid` + `pinPassword(PIN)`. Raise the project's sign-in rate limit before real classes: every student sign-in reaches Auth from the server's IP.
 
-**TinkerAI tutorials** (the simulator's guided projects): the console's **Tutorials** page (`console/(app)/tutorials/`, actions in `console/tutorial-actions.ts`) edits the simulator's `tutorials` table with the service role, logged as `tutorial.*`. Steps are JSON checked by `src/lib/tutorials.ts`, which mirrors the format in `apps/simulator/src/lib/tutorials.ts`.
+**TinkerAI tutorials** (the simulator's guided projects): the console's **Tutorials** page (`console/(app)/tutorials/`, actions in `console/tutorial-actions.ts`) edits the simulator's `tutorials` table with the service role, logged as `tutorial.*`. Steps are JSON checked by `src/lib/tutorials.ts`, which mirrors the format in `apps/stemgrid/src/lib/tutorials.ts`.
 
 ## Key modules (`src/lib/`)
 

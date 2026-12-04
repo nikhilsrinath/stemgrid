@@ -4,7 +4,7 @@ How `learn.stemgrid.in` and `admin.stemgrid.in` go live. Follow it in order.
 
 **Owner decision (25 Nov 2026):** the portal lives in the **same Supabase project as the simulator** (`stemgrid`, ref `otynoieladqnxrhkfhfs`), not a separate one. What that means:
 - One database: the portal's tables sit next to the simulator's (`profiles`, `projects`, `institution_enquiries`). The portal's migrations only add portal tables, functions, buckets and storage policies; they don't change the simulator's.
-- One migration history, kept in `apps/simulator/supabase/migrations/`. Always push migrations **from `apps/simulator`**.
+- One migration history, kept in `apps/stemgrid/supabase/migrations/`. Always push migrations **from `apps/stemgrid`**.
 - One login system: a teacher or admin who already has a simulator account signs in to the portal with the same password. Students' logins are created by the portal (username + PIN), and those accounts could technically also open the simulator site. Sign-ins on the two websites stay separate: each site keeps its own cookie (`simulator.`, `learn.`, `admin.` are separate hosts).
 - No change to the project's login settings is needed: student PINs are stored with a fixed prefix, so the 8-character minimum stays.
 
@@ -44,7 +44,7 @@ Supabase dashboard → project **stemgrid** → **Project Settings → API Keys*
 | Project name | `stemgrid-portal` |
 | Framework preset | Next.js |
 | **Root Directory** | `apps/portal` |
-| Include files outside the root directory in the build step | **On** (the build copies the simulator engine from `apps/simulator`) |
+| Include files outside the root directory in the build step | **On** (the build uses the simulator package in `packages/simulator`) |
 | Install / Build command | leave the defaults. If install fails with a pnpm version error, set Install Command to `npx pnpm@11.22.0 install --frozen-lockfile` |
 | Node.js version | 22.x or newer |
 
@@ -140,13 +140,13 @@ Clean up test data before real members join (member numbers count from the first
 ## Changing the database later
 
 ```bash
-cd apps/simulator                     # the shared project's migration folder
+cd apps/stemgrid                      # the shared project's migration folder
 supabase link --project-ref otynoieladqnxrhkfhfs
 supabase db push --dry-run            # check what will run
 supabase db push
 ```
 
-New portal migrations go into `apps/simulator/supabase/migrations/` too. Push them **before** deploying code that needs them.
+New portal migrations go into `apps/stemgrid/supabase/migrations/` too. Push them **before** deploying code that needs them.
 
 ## Troubleshooting
 
