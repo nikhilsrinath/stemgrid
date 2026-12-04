@@ -19,15 +19,17 @@ export function AuthCard({ close, swap, children }: {
   return (
     <div className={o.page}>
       <MaxProvider screen="auth">
-        <header className={s.top}>
-          <div className={s.topIn}>
-            <Link href={close} className={s.close} aria-label="Close">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
-            </Link>
-            {swap && <Link href={swap.href} className={s.switch}>{swap.label}</Link>}
-          </div>
-        </header>
-        <main className={s.main}>{children}</main>
+        <div className={s.shell}>
+          <header className={s.top}>
+            <div className={s.topIn}>
+              <Link href={close} className={s.close} aria-label="Close">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
+              </Link>
+              {swap && <Link href={swap.href} className={s.switch}>{swap.label}</Link>}
+            </div>
+          </header>
+          <main className={s.main}>{children}</main>
+        </div>
       </MaxProvider>
     </div>
   );
