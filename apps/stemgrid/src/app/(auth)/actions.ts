@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
-import { siteOrigin } from '@/lib/origin';
+import { providersOn, siteOrigin } from '@/lib/origin';
 import { safeNext } from '@/lib/safe-next';
 
 export type FormState = { error?: string; done?: boolean; email?: string } | undefined;
@@ -19,7 +19,7 @@ function friendly(msg: string) {
   if (m.includes('password') && (m.includes('least') || m.includes('short') || m.includes('weak'))) return 'Pick a longer password: at least 8 characters.';
   if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return 'Too many tries in a short time. Wait a minute, then try again.';
   if (m.includes('same as the old') || m.includes('different from the old')) return 'Your new password has to be different from your old one.';
-  if (m.includes('provider is not enabled') || m.includes('unsupported provider')) return "Google sign-in isn't switched on yet. Use your email for now.";
+  if (m.includes('provider is not enabled') || m.includes('unsupported provider')) return "That sign-in option isn't switched on yet. Use your email for now.";
   return 'Something went wrong. Try again in a moment.';
 }
 
@@ -52,15 +52,25 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   return { done: true, email };
 }
 
-export async function signInWithGoogle(form: FormData) {
+/* "Continue with Google / Apple": off to the provider, back through /auth/callback. */
+export async function signInWithProvider(form: FormData) {
+  const provider = str(form, 'provider') === 'apple' ? 'apple' : 'google';
   const next = safeNext(str(form, 'next'));
+  const back = str(form, 'from') === 'signup' ? '/signup' : '/login';
+  const fail = (msg: string): never => {
+    const q = new URLSearchParams({ error: msg });
+    if (next !== '/projects') q.set('next', next);
+    redirect(`${back}?${q}`);
+  };
+  // Supabase answers a switched-off provider with a bare JSON error page, so ask first
+  if (!(await providersOn())[provider]) fail(friendly('provider is not enabled'));
   const supabase = await supabaseServer();
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
+    provider,
     options: { redirectTo: `${await siteOrigin()}/auth/callback?next=${encodeURIComponent(next)}` },
   });
-  if (error || !data.url) redirect(`/login?error=${encodeURIComponent(friendly(error?.message ?? ''))}`);
-  redirect(data.url);
+  if (error || !data.url) fail(friendly(error?.message ?? ''));
+  redirect(data!.url!);
 }
 
 export async function forgotPassword(_: FormState, form: FormData): Promise<FormState> {

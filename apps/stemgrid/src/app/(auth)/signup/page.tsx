@@ -1,19 +1,19 @@
 import type { Metadata } from 'next';
-import { googleEnabled } from '@/lib/origin';
+import { providerButtons } from '@/lib/origin';
 import { safeNext } from '@/lib/safe-next';
-import { SignupFlow } from '../forms';
+import { InstitutionFlow } from '../forms';
+import { SignupForm } from '../learner';
 
-export const metadata: Metadata = { title: 'Create an account · StemGrid' };
+export async function generateMetadata({ searchParams }: PageProps<'/signup'>): Promise<Metadata> {
+  const as = (await searchParams).as;
+  return { title: as === 'institution' ? 'Partner with StemGrid' : 'Create your profile · StemGrid' };
+}
 
-/* /signup for individuals, /signup?as=institution for schools and organisations. */
+/* /signup is the learner sign-up. /signup?as=institution is the separate enquiry form for schools and organisations
+   (linked from the footer and the onboarding); the learner page never shows it. */
 export default async function SignupPage({ searchParams }: PageProps<'/signup'>) {
   const q = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-  return (
-    <SignupFlow
-      next={safeNext(one(q.next))}
-      google={await googleEnabled()}
-      initial={one(q.as) === 'institution' ? 'institution' : 'individual'}
-    />
-  );
+  if (one(q.as) === 'institution') return <InstitutionFlow />;
+  return <SignupForm next={safeNext(one(q.next))} error={one(q.error)?.slice(0, 200)} providers={await providerButtons()} />;
 }

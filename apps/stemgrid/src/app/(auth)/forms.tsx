@@ -3,10 +3,7 @@
 import Link from 'next/link';
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
-import {
-  forgotPassword, resetPassword, signIn, signInWithGoogle, signUp, submitEnquiry,
-  type EnquiryState, type FormState,
-} from './actions';
+import { submitEnquiry, type EnquiryState } from './actions';
 import AuthSplit, { type AuthAside } from '@/ui/AuthSplit';
 import s from '@/ui/ui.module.css';
 import a from '@/ui/auth.module.css';
@@ -42,27 +39,6 @@ function Oops({ msg }: { msg?: string | null }) {
   return <div className={a.error} role="alert"><span aria-hidden="true">!</span><span>{msg}</span></div>;
 }
 
-const Eye = ({ off }: { off: boolean }) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />
-    {off && <path d="m3 3 18 18" />}
-  </svg>
-);
-
-function Password({ name = 'password', label = 'Password', autoComplete, hint, extra, placeholder = 'Enter your password' }: { name?: string; label?: string; autoComplete: string; hint?: string; extra?: ReactNode; placeholder?: string }) {
-  const [show, setShow] = useState(false);
-  return (
-    <div className={a.field}>
-      <label className={a.label} htmlFor={name}>{label}{extra}</label>
-      <div className={a.pw}>
-        <input id={name} className={a.input} name={name} type={show ? 'text' : 'password'} placeholder={placeholder} autoComplete={autoComplete} required minLength={autoComplete === 'new-password' ? 8 : undefined} />
-        <button type="button" className={a.eye} onClick={() => setShow(v => !v)} aria-label={show ? 'Hide password' : 'Show password'}><Eye off={show} /></button>
-      </div>
-      {hint && <span className={a.hint}>{hint}</span>}
-    </div>
-  );
-}
-
 function Field({ label, opt, children, hint }: { label: string; opt?: boolean; children: ReactNode; hint?: string }) {
   return (
     <label className={a.field}>
@@ -96,139 +72,24 @@ function Chips({ legend, name, options, type = 'checkbox', opt, required }: { le
   );
 }
 
-const GoogleLogo = () => (
-  <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" /><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" /><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" /><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" /></svg>
-);
-
-function GoogleButton({ next, enabled, verb }: { next: string; enabled: boolean; verb: string }) {
-  if (!enabled) return null;
-  return (
-    <>
-      <form action={signInWithGoogle}>
-        <input type="hidden" name="next" value={next} />
-        <GoogleSubmit verb={verb} />
-      </form>
-      <div className={a.divider}>or</div>
-    </>
-  );
-}
-function GoogleSubmit({ verb }: { verb: string }) {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className={`${a.btn} ${a.btnGhost} ${a.block}`} disabled={pending}>
-      {pending ? <span className={a.spinner} aria-hidden="true" /> : <GoogleLogo />}{verb} with Google
-    </button>
-  );
-}
-
-const withNext = (path: string, next: string) => (next && next !== '/projects' ? `${path}?next=${encodeURIComponent(next)}` : path);
-
-/* ---------------------------------------------------------------- sign in */
-export function LoginForm({ next, error, google }: { next: string; error?: string; google: boolean }) {
-  const [state, action] = useActionState<FormState, FormData>(signIn, undefined);
-  return (
-    <>
-      <h1 className={a.h1}>Sign in to StemGrid</h1>
-      <div className={a.form}>
-        <Oops msg={state?.error ?? error} />
-        <GoogleButton next={next} enabled={google} verb="Continue" />
-        <form action={action} className={a.form}>
-          <input type="hidden" name="next" value={next} />
-          <Field label="Email">
-            <input className={a.input} name="email" type="email" placeholder="you@example.com" autoComplete="email" required autoFocus />
-          </Field>
-          <Password autoComplete="current-password" extra={<Link href="/forgot-password">Forgot password?</Link>} />
-          <Go>Sign in</Go>
-        </form>
-      </div>
-      <p className={a.foot}>New to StemGrid? <Link href={withNext('/signup', next)}>Create an account</Link></p>
-      <p className={a.fine}>For institutions: <Link href="/signup?as=institution">Partner with us</Link></p>
-    </>
-  );
-}
-
-/* ---------------------------------------------------------------- sign up: Individual or Institution */
-export type Audience = 'individual' | 'institution';
-
-const PERSON = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>;
-const BUILDING = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-5h6v5M9 11h.01M15 11h.01" /></svg>;
-
-const ASIDES: Record<Audience, Omit<AuthAside, 'active'>> = {
-  individual: {
-    title: 'Start building with StemGrid',
-    steps: ['Create your account', 'Pick your username', 'Build your first circuit'],
-  },
-  institution: {
-    title: 'Bring StemGrid to your campus',
-    steps: ['Your institution', 'Point of contact', 'What you need'],
-  },
+/* ---------------------------------------------------------------- institution enquiry (3 steps, one form) */
+/* /signup?as=institution: schools and organisations. An enquiry, not an account; the learner sign-up
+   (learner.tsx) never shows it. */
+const INSTITUTION_ASIDE: Omit<AuthAside, 'active'> = {
+  title: 'Bring StemGrid to your campus',
+  steps: ['Your institution', 'Point of contact', 'What you need'],
 };
 
-export function SignupFlow({ next, google, initial }: { next: string; google: boolean; initial: Audience }) {
-  const [who, setWho] = useState<Audience>(initial);
+export function InstitutionFlow() {
   const [step, setStep] = useState(0);
-  const pick = (w: Audience) => {
-    setWho(w);
-    const u = new URL(location.href);
-    if (w === 'institution') u.searchParams.set('as', 'institution'); else u.searchParams.delete('as');
-    history.replaceState(null, '', u);
-  };
   return (
-    <AuthSplit aside={{ ...ASIDES[who], active: who === 'institution' ? step : 0 }} wide={who === 'institution'}>
-      {step < 3 && (
-        <>
-          <h1 className={a.h1}>{who === 'individual' ? 'Create your account' : 'Partner with StemGrid'}</h1>
-          <div className={a.who} role="radiogroup" aria-label="Who is this account for?">
-            <button type="button" role="radio" aria-checked={who === 'individual'} className={a.whoBtn} onClick={() => pick('individual')}>
-              {PERSON}Individual
-            </button>
-            <button type="button" role="radio" aria-checked={who === 'institution'} className={a.whoBtn} onClick={() => pick('institution')}>
-              {BUILDING}Institution
-            </button>
-          </div>
-        </>
-      )}
-      {who === 'individual' ? <IndividualForm next={next} google={google} /> : <InstitutionForm step={step} setStep={setStep} />}
+    <AuthSplit aside={{ ...INSTITUTION_ASIDE, active: step }} wide>
+      {step < 3 && <h1 className={a.h1}>Partner with StemGrid</h1>}
+      <InstitutionForm step={step} setStep={setStep} />
     </AuthSplit>
   );
 }
 
-function IndividualForm({ next, google }: { next: string; google: boolean }) {
-  const [state, action] = useActionState<FormState, FormData>(signUp, undefined);
-  if (state?.done) {
-    return (
-      <div className={a.done}>
-        <div className={a.tick}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg></div>
-        <h2 className={a.h1}>Check your inbox</h2>
-        <p className={a.sub}>We sent a link to <b>{state.email}</b>. Open it on this device to confirm your email, and you&apos;re in.</p>
-        <div className={a.notice}>Nothing there? It can take a minute. Check your spam folder too.</div>
-        <p className={a.foot}>Wrong email? <a href={withNext('/signup', next)}>Start again</a></p>
-      </div>
-    );
-  }
-  return (
-    <>
-      <div className={a.form}>
-        <Oops msg={state?.error} />
-        <GoogleButton next={next} enabled={google} verb="Sign up" />
-        <form action={action} className={a.form}>
-          <input type="hidden" name="next" value={next} />
-          <Field label="Full name">
-            <input className={a.input} name="name" autoComplete="name" required maxLength={50} />
-          </Field>
-          <Field label="Email">
-            <input className={a.input} name="email" type="email" placeholder="you@example.com" autoComplete="email" required />
-          </Field>
-          <Password autoComplete="new-password" placeholder="At least 8 characters" />
-          <Go>Create account</Go>
-        </form>
-      </div>
-      <p className={a.foot}>Already have an account? <Link href={withNext('/login', next)}>Sign in</Link></p>
-    </>
-  );
-}
-
-/* ---------------------------------------------------------------- institution enquiry (3 steps, one form) */
 const ORG_TYPES = ['School', 'Coaching centre / academy', 'College / university', 'Tinkering or STEM lab', 'Company (CSR / L&D)', 'NGO / foundation', 'Government body', 'Distributor / reseller', 'Other'];
 const CURRICULA = ['CBSE', 'ICSE / ISC', 'State board', 'IB', 'Cambridge (IGCSE)', 'Other'];
 const LEARNERS = ['Under 200', '200 – 500', '500 – 1,000', '1,000 – 3,000', '3,000+'];
@@ -372,49 +233,7 @@ function InstitutionForm({ step, setStep }: { step: number; setStep: (n: number)
           <Go pending={pending}>{step < 2 ? 'Continue' : 'Send enquiry'}</Go>
         </div>
       </form>
-      <p className={a.foot}>Already partnered with us? <Link href="/login">Sign in</Link></p>
-    </>
-  );
-}
-
-/* ---------------------------------------------------------------- forgot / reset */
-export function ForgotForm() {
-  const [state, action] = useActionState<FormState, FormData>(forgotPassword, undefined);
-  if (state?.done) {
-    return (
-      <>
-        <h1 className={a.h1}>Check your inbox</h1>
-        <p className={a.sub}>If there&apos;s an account for <b>{state.email}</b>, we&apos;ve sent it a link to pick a new password.</p>
-        <Link href="/login" className={`${a.btn} ${a.btnGhost} ${a.block}`}>Back to sign in</Link>
-      </>
-    );
-  }
-  return (
-    <>
-      <h1 className={a.h1}>Forgot your password?</h1>
-      <form action={action} className={a.form}>
-        <Oops msg={state?.error} />
-        <Field label="Email">
-          <input className={a.input} name="email" type="email" placeholder="you@example.com" autoComplete="email" required autoFocus />
-        </Field>
-        <Go>Send the link</Go>
-      </form>
-      <p className={a.foot}>Remembered it? <Link href="/login">Sign in</Link></p>
-    </>
-  );
-}
-
-export function ResetForm() {
-  const [state, action] = useActionState<FormState, FormData>(resetPassword, undefined);
-  return (
-    <>
-      <h1 className={a.h1}>Pick a new password</h1>
-      <form action={action} className={a.form}>
-        <Oops msg={state?.error} />
-        <Password autoComplete="new-password" label="New password" placeholder="New password" />
-        <Password name="again" autoComplete="new-password" label="Type it again" placeholder="Repeat it" />
-        <Go>Save new password</Go>
-      </form>
+      <p className={a.foot}>Signing up to learn yourself? <Link href="/signup">Create a learner account</Link></p>
     </>
   );
 }

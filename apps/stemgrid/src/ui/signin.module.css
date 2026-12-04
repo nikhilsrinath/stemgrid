@@ -1,0 +1,95 @@
+/* Sign in, sign up and the password pages for learners: one calm column on a white page, Max greeting from above,
+   the same chunky buttons as the onboarding (src/onboard/onboard.module.css), then Google and Apple side by side. */
+
+.top { position: relative; z-index: 5; }
+.topIn { max-width: 1080px; margin: 0 auto; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 16px; }
+.close {
+  width: 44px; height: 44px; border-radius: 12px; color: #a1a1aa; display: grid; place-items: center; transition: background .15s, color .15s;
+}
+.close:hover { background: var(--soft); color: var(--ink); }
+.close svg { width: 24px; height: 24px; }
+.switch {
+  --c: #fff; --d: var(--line2);
+  display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border: 2px solid var(--line2); border-radius: 14px;
+  background: var(--c); box-shadow: 0 3px 0 var(--d); color: var(--blue-dk); font: 800 14px/1 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: .04em; text-transform: uppercase; text-decoration: none; transition: transform .08s, box-shadow .08s, background .15s;
+}
+.switch:hover { background: var(--soft); }
+.switch:active { transform: translateY(3px); box-shadow: 0 0 0 var(--d); }
+
+.main { width: 100%; max-width: 420px; margin: 0 auto; padding: 4px 20px 48px; display: flex; flex-direction: column; animation: rise .38s var(--ease); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* Max and his bubble */
+.hello { display: flex; align-items: flex-end; gap: 4px; min-height: 132px; margin: 0 -8px 6px; }
+.hello > div:last-child { margin-bottom: 34px; font-size: 16px; }
+.oops { border-color: #f5b5b7 !important; background: var(--rose-tint) !important; color: #9f1d22 !important; }
+.oops::before { border-right-color: #f5b5b7 !important; }
+.oops::after { border-right-color: var(--rose-tint) !important; }
+
+.h1 { margin: 0 0 20px; font-size: 26px; font-weight: 800; letter-spacing: -.02em; text-align: center; }
+.sub { margin: -10px 0 22px; color: var(--sub); font-size: 15px; line-height: 1.5; text-align: center; }
+.sub b { color: var(--ink); }
+
+.form { display: flex; flex-direction: column; gap: 12px; }
+
+/* fields: soft grey, with a blue ring when you are typing in one */
+.field { position: relative; display: block; }
+.input {
+  width: 100%; height: 54px; padding: 0 16px; border: 2px solid var(--line); border-radius: 16px; background: var(--soft);
+  color: var(--ink); font: 600 16px 'Plus Jakarta Sans', system-ui, sans-serif; outline: none; transition: border-color .15s, background .15s;
+}
+.input::placeholder { color: #a1a1aa; font-weight: 500; }
+.input:focus { border-color: #84cdf9; background: #fff; }
+.withAside .input { padding-right: 112px; }
+.aside { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 2px; }
+.eye {
+  width: 38px; height: 38px; border: 0; border-radius: 10px; background: none; color: #a1a1aa; display: grid; place-items: center; cursor: pointer;
+}
+.eye:hover { color: var(--ink); background: rgba(0, 0, 0, .04); }
+.forgot { padding: 8px 8px; color: #a1a1aa; font: 800 13px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; }
+.forgot:hover { color: var(--blue-dk); }
+.label { display: block; margin: 0 0 6px 4px; font-size: 13px; font-weight: 700; color: var(--sub); }
+
+.go { width: 100%; margin-top: 6px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .45); border-top-color: #fff; animation: spin .8s linear infinite; }
+.spinnerDark { border-color: #e4e4e7; border-top-color: var(--ink); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.or { display: flex; align-items: center; gap: 14px; margin: 22px 0; color: #a1a1aa; font-size: 13px; font-weight: 800; letter-spacing: .08em; }
+.or::before, .or::after { content: ''; flex: 1; height: 2px; background: var(--line); border-radius: 2px; }
+
+.social { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.social form { display: contents; }
+.socialBtn {
+  --d: var(--line2);
+  height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 2px solid var(--line2); border-radius: 16px;
+  background: #fff; box-shadow: 0 4px 0 var(--d); color: var(--ink); font: 800 15px/1 'Plus Jakarta Sans', system-ui, sans-serif;
+  cursor: pointer; transition: transform .08s, box-shadow .08s, background .15s; -webkit-tap-highlight-color: transparent;
+}
+.socialBtn:hover:not(:disabled) { background: var(--soft); }
+.socialBtn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 var(--d); }
+.socialBtn:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 3px; }
+.socialBtn:disabled { cursor: default; opacity: .7; }
+.socialBtn svg { width: 20px; height: 20px; flex: none; }
+
+.foot { margin: 26px 0 0; text-align: center; color: var(--sub); font-size: 15px; font-weight: 600; }
+.foot a { color: var(--blue-dk); font-weight: 800; text-decoration: none; }
+.foot a:hover { text-decoration: underline; }
+.fine { margin: 22px auto 0; max-width: 320px; text-align: center; color: #a1a1aa; font-size: 13px; line-height: 1.55; }
+.fine a { color: #71717a; font-weight: 700; text-decoration: none; }
+.fine a:hover { text-decoration: underline; }
+
+.mail { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 22px; background: var(--blue-tint); color: var(--blue-dk); }
+.mail svg { width: 34px; height: 34px; }
+.note { padding: 14px 16px; border-radius: 16px; background: var(--soft); color: var(--sub); font-size: 14px; line-height: 1.5; text-align: center; }
+
+@media (max-width: 480px) {
+  .topIn { height: 64px; }
+  .hello { min-height: 108px; }
+  .h1 { font-size: 23px; }
+  .social { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .main { animation: none; }
+}
