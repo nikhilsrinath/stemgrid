@@ -50,6 +50,9 @@ test('E12 values run from 10 Ω to 1 MΩ and include the usual ones', () => {
   assert.equal(E12_VALUES[0], 10);
   assert.equal(E12_VALUES[E12_VALUES.length - 1], 1_000_000);
   for (const v of [220, 330, 470, 1000, 10_000]) assert.ok(E12_VALUES.includes(v), `missing ${v}`);
+  assert.equal(new Set(E12_VALUES).size, E12_VALUES.length, 'a value appears twice');
+  assert.equal(E12_VALUES.length, 61);
+  assert.ok(E12_VALUES.every((v, i) => i === 0 || v > E12_VALUES[i - 1]), 'not ascending');
 });
 
 test('the catalog describes all seven parts, with the LED\'s long leg as anode', () => {

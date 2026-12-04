@@ -5,3 +5,7 @@ export { buildBreadboard, holeXZ, BOARD_SIZE } from './breadboard.ts';
 export { buildJumper, wireCurve, INSERT_DEPTH } from './jumper.ts';
 export { placeOnBoard } from './place.ts';
 export * as materials from './materials.ts';
+export { buildLed, LED_LEGS } from './led.ts';
+export { buildResistor, RESISTOR_DROP } from './resistor.ts';
+export { buildCapacitor, CAP_SIZE, CAP_LEGS } from './capacitor.ts';
+export { smokePuff } from './effects.ts';

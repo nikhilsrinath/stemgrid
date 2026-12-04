@@ -28,7 +28,7 @@ export interface PartMeta<V> {
 const DECADE = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
 /** E12 resistor values, 10 Ω to 1 MΩ. */
 export const E12_VALUES: readonly number[] = [
-  ...[1, 10, 100, 1000, 10_000, 100_000].flatMap(m => DECADE.map(d => d * m)),
+  ...[1, 10, 100, 1000, 10_000].flatMap(m => DECADE.map(d => d * m)),
   1_000_000,
 ];
 
