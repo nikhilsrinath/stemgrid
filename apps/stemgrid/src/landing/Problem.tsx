@@ -286,7 +286,7 @@ export default function Problem() {
       const img = new Image();
       img.src = BOX_IMG;
       const [THREE] = await Promise.all([
-        // @ts-expect-error three ships no types here (the engine is plain JS); keep it pinned at 0.160
+        // three.js comes from this app's own dependency now (the newer version); this section is not on the page
         import('three'),
         img.decode(),
       ]);

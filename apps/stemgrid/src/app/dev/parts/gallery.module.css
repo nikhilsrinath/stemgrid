@@ -1,0 +1,23 @@
+.root { position: fixed; inset: 0; display: grid; grid-template-columns: 260px 1fr; font-family: Poppins, system-ui, sans-serif; color: #2b2622;
+  background: radial-gradient(120% 90% at 60% 40%, #fbfaf7 0%, #efece5 70%, #e6e2d9 100%); }
+.side { padding: 22px 18px; border-right: 1px solid #e2ddd2; background: rgba(255,255,255,0.55); backdrop-filter: blur(8px); overflow-y: auto; }
+.title { font-size: 15px; font-weight: 700; margin: 0 0 2px; }
+.sub { font-size: 12px; color: #8a8378; margin: 0 0 18px; }
+.groupLabel { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #a29a8d; margin: 16px 0 6px; }
+.item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 10px; font: inherit; font-size: 14px; color: inherit; cursor: pointer; }
+.item:hover { background: rgba(43,140,255,0.08); }
+.active { background: #2b8cff; color: #fff; }
+.active:hover { background: #2b8cff; }
+.stage { position: relative; overflow: hidden; }
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.panel { position: absolute; right: 18px; top: 18px; width: 250px; background: rgba(255,255,255,0.82); border: 1px solid #e6e1d7; border-radius: 16px; padding: 14px 16px; backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(60,45,30,0.08); }
+.control { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: #6d665c; }
+.control:last-child { margin-bottom: 0; }
+.control select, .control input[type=range] { width: 100%; font: inherit; font-weight: 500; color: #2b2622; }
+.control select { padding: 7px 8px; border-radius: 9px; border: 1px solid #ddd6ca; background: #fff; }
+.toggle { flex-direction: row; align-items: center; justify-content: space-between; }
+.hold { border: 0; border-radius: 10px; padding: 10px; font: inherit; font-weight: 600; background: #1f1f23; color: #fff; cursor: pointer; user-select: none; }
+.hold:active { background: #2b8cff; }
+.readout { position: absolute; left: 18px; bottom: 16px; font: 500 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #8a8378; }
+.live { position: absolute; left: 18px; top: 18px; background: rgba(31,31,35,0.88); color: #f5f3ee; border-radius: 14px; padding: 12px 14px; font: 500 12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; }
+.short { color: #ff6a5a; font-weight: 700; }
