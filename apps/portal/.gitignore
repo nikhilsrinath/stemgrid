@@ -5,9 +5,8 @@ next-env.d.ts
 *.tsbuildinfo
 .env*.local
 
-# copied from apps/simulator by scripts/copy-sim.mjs (predev / prebuild)
+# the simulator pictures, copied from packages/simulator/assets by its copy-assets script (predev / prebuild)
 /public/assets/
-/src/simulator/engine/
 
 # local testing state (scripts/local.mjs, /dev pages)
 /dev/.state.json

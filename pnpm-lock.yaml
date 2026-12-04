@@ -43,6 +43,9 @@ importers:
 
   apps/portal:
     dependencies:
+      '@stemgrid/simulator':
+        specifier: workspace:*
+        version: link:../../packages/simulator
       '@supabase/ssr':
         specifier: ^0.12.7
         version: 0.12.7(@supabase/supabase-js@2.119.2)
@@ -64,9 +67,6 @@ importers:
       server-only:
         specifier: ^0.0.1
         version: 0.0.1
-      three:
-        specifier: 0.160.0
-        version: 0.160.0
     devDependencies:
       '@types/node':
         specifier: ^22

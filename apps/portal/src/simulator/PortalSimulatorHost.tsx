@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-// The engine, markup and styles are copied unchanged from apps/simulator/src/simulator by
-// scripts/copy-sim.mjs (predev / prebuild), so there is one source of truth and no drift.
-import { startSimulator, type Simulator } from '@/simulator/engine/engine';
-import styles from '@/simulator/engine/styles';
-import markup from '@/simulator/engine/markup';
+// The engine, markup and styles come from the shared simulator package (packages/simulator),
+// the same copy the main app and the stand-alone simulator use.
+import { startSimulator, type Simulator } from '@stemgrid/simulator/engine';
+import styles from '@stemgrid/simulator/styles';
+import markup from '@stemgrid/simulator/markup';
 import { cleanName, createProject, saveProject, uploadThumbnail, type Owner } from '@/lib/projects';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { initials, type BuildData } from '@/lib/types';
