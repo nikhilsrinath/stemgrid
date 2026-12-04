@@ -4,9 +4,18 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./engine": { "types": "./src/engine.d.ts", "default": "./src/engine.js" },
-    "./markup": { "types": "./src/markup.d.ts", "default": "./src/markup.js" },
-    "./styles": { "types": "./src/styles.d.ts", "default": "./src/styles.js" },
+    "./engine": {
+      "types": "./src/engine.d.ts",
+      "default": "./src/engine.js"
+    },
+    "./markup": {
+      "types": "./src/markup.d.ts",
+      "default": "./src/markup.js"
+    },
+    "./styles": {
+      "types": "./src/styles.d.ts",
+      "default": "./src/styles.js"
+    },
     "./types": "./src/types.ts",
     "./canvas": "./src/SimulatorCanvas.tsx"
   },
@@ -16,5 +25,8 @@
   "peerDependencies": {
     "react": "^19",
     "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@types/react": "^19"
   }
 }

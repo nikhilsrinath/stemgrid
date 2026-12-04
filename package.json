@@ -7,7 +7,7 @@
     "dev:sim": "pnpm --filter simulator dev",
     "dev:lab": "pnpm --filter lab dev",
     "dev:portal": "pnpm --filter portal dev",
-    "build": "pnpm --filter lab --filter stemgrid --filter portal build",
+    "build": "pnpm --filter lab --filter stemgrid --filter simulator --filter portal build",
     "build:app": "pnpm --filter stemgrid build",
     "build:sim": "pnpm --filter simulator build",
     "build:lab": "pnpm --filter lab build",

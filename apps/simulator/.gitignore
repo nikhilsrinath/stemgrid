@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
+
+# the simulator pictures, copied from packages/simulator/assets by its copy-assets script (predev / prebuild)
+/public/assets/
