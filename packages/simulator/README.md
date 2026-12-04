@@ -11,10 +11,12 @@ lists it in `transpilePackages`.
 | `@stemgrid/simulator/styles` | its stylesheet (styles `html`, `body` and every `button`: add it only while mounted) |
 | `@stemgrid/simulator/types` | `BuildData`, what `serialize()` returns |
 | `@stemgrid/simulator/canvas` | `SimulatorCanvas`, a host with no accounts or saving |
+| `@stemgrid/simulator/copy-assets` | `copyAssets(publicDir)`, copies the part pictures into an app |
 
 **Pictures.** The engine loads part pictures from `/assets/` (`IMG = '/assets/'`). They live in `assets/` here.
-Every app that shows the simulator runs `node ../../packages/simulator/scripts/copy-assets.mjs public` in its
-`predev` and `prebuild`, and gitignores `public/assets/modules/` and `public/assets/products/`.
+Every app that shows the simulator calls `copyAssets(path.join(process.cwd(), 'public'))` (from
+`@stemgrid/simulator/copy-assets`) at the top of its `next.config.ts`, which Next.js loads for every dev start and
+build, so no build hook is needed; it gitignores `public/assets/modules/` and `public/assets/products/`.
 
 three.js is pinned to **0.160.0**; keep it pinned.
 

@@ -73,7 +73,7 @@ Stemgrid/
 | `pnpm preview` | Preview the built Lab site |
 | `pnpm portal:local` / `portal:reset` | The portal's local test mode (see section 9) |
 
-There is **no linter and no test suite**. `pnpm build` in the Next.js apps also type-checks. Verify changes by hand in the browser. Every app that shows the simulator copies its part pictures from `packages/simulator/assets` into `public/assets/` in `predev`/`prebuild` (gitignored).
+There is **no linter and no test suite**. `pnpm build` in the Next.js apps also type-checks. Verify changes by hand in the browser. Every app that shows the simulator copies its part pictures from `packages/simulator/assets` into `public/assets/` from its `next.config.ts` (`copyAssets()`, on every dev start and build; gitignored).
 
 ---
 

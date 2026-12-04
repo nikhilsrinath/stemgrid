@@ -17,7 +17,11 @@
       "default": "./src/styles.js"
     },
     "./types": "./src/types.ts",
-    "./canvas": "./src/SimulatorCanvas.tsx"
+    "./canvas": "./src/SimulatorCanvas.tsx",
+    "./copy-assets": {
+      "types": "./scripts/copy-assets.d.mts",
+      "default": "./scripts/copy-assets.mjs"
+    }
   },
   "dependencies": {
     "three": "0.160.0"

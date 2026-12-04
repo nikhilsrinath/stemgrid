@@ -3,9 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node ../../packages/simulator/scripts/copy-assets.mjs public",
     "dev": "next dev --port 3002",
-    "prebuild": "node scripts/guard-build.mjs && node ../../packages/simulator/scripts/copy-assets.mjs public",
+    "prebuild": "node scripts/guard-build.mjs",
     "build": "next build",
     "start": "next start --port 3002",
     "local": "node scripts/local.mjs",

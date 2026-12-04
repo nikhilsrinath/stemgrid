@@ -20,7 +20,7 @@ The SaaS that member institutes use (`learn.stemgrid.in`) and the StemGrid team'
 | `pnpm dev:portal` / `pnpm build:portal` | Dev server / production build (build also type-checks) |
 | `cd apps/portal && supabase test db` | RLS policy tests (`supabase/tests/rls_test.sql`) |
 
-The simulator engine comes from the shared package `@stemgrid/simulator` (`packages/simulator`, listed in `transpilePackages`). `predev`/`prebuild` run its `scripts/copy-assets.mjs`, which copies the part pictures into `public/assets/` (gitignored). Change the simulator in `packages/simulator`, never in the portal. `prebuild` also runs `scripts/guard-build.mjs`, which fails any production build with `PORTAL_MODE=local`, `PAYMENTS_PROVIDER=mock` or `ENQUIRIES_SOURCE=fixtures`.
+The simulator engine comes from the shared package `@stemgrid/simulator` (`packages/simulator`, listed in `transpilePackages`). `next.config.ts` calls its `copyAssets()` on every dev start and build, which copies the part pictures into `public/assets/` (gitignored). Change the simulator in `packages/simulator`, never in the portal. `prebuild` also runs `scripts/guard-build.mjs`, which fails any production build with `PORTAL_MODE=local`, `PAYMENTS_PROVIDER=mock` or `ENQUIRIES_SOURCE=fixtures`.
 
 Local env is generated into `.env.development.local` (read by `next dev` only, never by `next build`) by `scripts/local.mjs`. Production env: `.env.example`.
 

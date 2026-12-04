@@ -18,7 +18,7 @@ It's a Next.js (App Router, Turbopack) app. Its routes:
 - This app is `apps/stemgrid` in the StemGrid pnpm monorepo (`Desktop/Stemgrid`). The other apps: `apps/lab` (the Astro Lab on Wheels site), `apps/portal` (the institute portal) and `apps/simulator` (the simulator on its own, for testing). Install with `pnpm install` at the repo root.
 - `pnpm dev` (in this folder, or `pnpm dev:app` at the root) starts the dev server at http://localhost:3001. `pnpm dev` at the root runs this and the Lab site (:4321).
 - `pnpm build` creates a production build and also type-checks. `pnpm start` serves that build.
-- `predev` and `prebuild` copy the simulator's part pictures from `packages/simulator/assets` into `public/assets/modules` and `public/assets/products` (gitignored).
+- `next.config.ts` calls `copyAssets()` from `@stemgrid/simulator/copy-assets` on every dev start and build, which copies the simulator's part pictures from `packages/simulator/assets` into `public/assets/modules` and `public/assets/products` (gitignored).
 - There is no linter or test suite. To check a change, test it by hand in the browser.
 
 Poppins loads from Google Fonts by name in `src/app/layout.tsx`. Don't switch it to `next/font`: the simulator draws "Poppins" by name onto canvas textures.
