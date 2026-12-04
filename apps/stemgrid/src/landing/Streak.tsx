@@ -1,7 +1,7 @@
 'use client';
 
 /* The fourth screen: the daily streak. Max tosses a spark onto each day, the big flame grows with the count, and
-   every seventh day it burns blue. Tap the scene to add a day. It is streak-stage.js in the stemgrid-app repo (see Hero.tsx). */
+   every seventh day it burns blue. Tap the scene to add a day. It is streak-stage.js in packages/mascot (see Hero.tsx). */
 
 import { useEffect, useRef, useState } from 'react';
 import { STAGE } from './stage';

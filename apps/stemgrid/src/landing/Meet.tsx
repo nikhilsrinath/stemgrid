@@ -3,7 +3,7 @@
 /* The second screen: Max introduces himself. The screen stays put while you scroll through three lines,
    and Max acts each one out: jumps in and waves, juggles the parts, then the parts build themselves into a
    robot that switches on and fills the screen with light. Without motion, all three lines and the finished
-   robot are shown at once. The scene is meet-stage.js in the stemgrid-app repo (see Hero.tsx). */
+   robot are shown at once. The scene is meet-stage.js in packages/mascot (see Hero.tsx). */
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { STAGE } from './stage';

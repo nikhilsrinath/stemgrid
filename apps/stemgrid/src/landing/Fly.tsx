@@ -1,7 +1,7 @@
 'use client';
 
 /* The last screen: the apps are coming, the web is ready. Max surfs a rocket phone from morning to night; the sky
-   follows. Tap the scene for a trick. It is fly-stage.js in the stemgrid-app repo (see Hero.tsx). */
+   follows. Tap the scene for a trick. It is fly-stage.js in packages/mascot (see Hero.tsx). */
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';

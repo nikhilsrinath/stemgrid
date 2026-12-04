@@ -1,7 +1,7 @@
 'use client';
 
 /* The third screen: three big words that Max hops along. Each one squashes and lights up as Max lands on it;
-   point at a word (or tap it) to call Max over. The scene is hop-stage.js in the stemgrid-app repo (see Hero.tsx). */
+   point at a word (or tap it) to call Max over. The scene is hop-stage.js in packages/mascot (see Hero.tsx). */
 
 import { useEffect, useRef, useState } from 'react';
 import { STAGE } from './stage';

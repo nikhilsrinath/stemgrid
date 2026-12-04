@@ -3,7 +3,7 @@
 /* The landing page's first screen: a title, one button, and the mascot floating among little electronics
    characters. The mascot plugs a cable into each part and makes it work; tap one to choose. Reaching for
    the button (hover or keyboard focus) powers every part at once.
-   The scene is public/mascot/stage.js, built from the stemgrid-app repo (mascot/build-stage.mjs). It
+   The scene is public/mascot/stage.js, built from packages/mascot (build-stage.mjs). It
    carries its own, newer three.js, so it is loaded at run time and never mixes with the simulator's. */
 
 import Link from 'next/link';

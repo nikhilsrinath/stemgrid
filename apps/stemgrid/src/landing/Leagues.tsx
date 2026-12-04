@@ -2,7 +2,7 @@
 
 /* The fifth screen: the eight weekly leagues. Max climbs a spiral tower of league platforms, from Copper at the
    bottom to Legend at the top, takes the crown and slides back down. The big badge, the ladder and the page colour
-   follow the league he is standing on. It is league-stage.js in the stemgrid-app repo (see Hero.tsx); the colours
+   follow the league he is standing on. It is league-stage.js in packages/mascot (see Hero.tsx); the colours
    below match its METALS. */
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';

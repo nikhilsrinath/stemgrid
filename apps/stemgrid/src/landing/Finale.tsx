@@ -2,7 +2,7 @@
 
 /* The final call: Max at the centre of an atom, the six parts circling him like electrons. His eyes follow the pointer;
    reaching for the button spins the orbits up and gets him cheering, and a tap on him makes him jump. It is
-   orbit-stage.js in the stemgrid-app repo (see Hero.tsx). */
+   orbit-stage.js in packages/mascot (see Hero.tsx). */
 
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
