@@ -3,7 +3,16 @@
 // the current through each ideal battery.
 import { solveLinear } from './linalg.ts';
 import { LED_MODEL, VT, junction, ledBrightness, limitJunction } from './led.ts';
-import type { ElementSpec, ElementState, Net, Snapshot } from './types.ts';
+import { applyDamage, type Heat } from './damage.ts';
+import type { DamageEvent, ElementSpec, ElementState, Net, Snapshot } from './types.ts';
+
+/** Everything a circuit remembers, so a rebuilt circuit (a part added, a value changed) carries on. */
+export interface CircuitMemory {
+  time: number;
+  capVolts: Record<string, number>;
+  damaged: Record<string, true>;
+  heat: Record<string, number>;
+}
 
 /** Every net is tied to the reference by this tiny conductance, so floating parts solve to 0 V. */
 export const GMIN = 1e-12;
@@ -15,6 +24,12 @@ const MAX_ITERATIONS = 100;
 const VOLT_TOL = 1e-6;
 /** Net for the point between an LED's junction and its series resistance. */
 const inner = (id: string) => id + '#j';
+/** step() never advances more than this at once (a background tab can hand us seconds) ... */
+export const MAX_STEP = 0.25;
+/** ... and splits it into sub-steps of at most this. */
+export const SUB_STEP = 1e-3;
+/** solve() treats each capacitor as holding its charge: a companion model with this tiny step. */
+const HOLD_STEP = 1e-9;
 
 interface System { G: Float64Array[]; rhs: Float64Array }
 
@@ -25,9 +40,19 @@ export class Circuit {
   private sources: string[] = [];           // ids of ideal batteries (internalOhms 0), each with a current unknown
   private _time = 0;
   private vj = new Map<string, number>();  // each LED's junction voltage from the last solve (warm start)
+  private h = HOLD_STEP;                    // the time step capacitors are stamped with
+  private capVolts: Record<string, number> = {};
+  private damaged: Record<string, true> = {};
+  private heat: Heat = {};
 
-  constructor(elements: ElementSpec[]) {
+  constructor(elements: ElementSpec[], memory?: CircuitMemory) {
     this.specs = elements.map(e => ({ ...e }));
+    if (memory) {
+      this._time = memory.time;
+      this.capVolts = { ...memory.capVolts };
+      this.damaged = { ...memory.damaged };
+      this.heat = { ...memory.heat };
+    }
     const all: Net[] = [];
     const add = (n: Net) => { if (!all.includes(n)) all.push(n); };
     const firstBattery = this.specs.find(e => e.kind === 'battery');
@@ -49,10 +74,36 @@ export class Circuit {
     if (patch.ohms !== undefined && e.kind === 'resistor') e.ohms = patch.ohms;
   }
 
-  /** The circuit's state now, without advancing time. */
+  /** What to keep when the circuit is rebuilt: pass it to the new Circuit's constructor. */
+  getState(): CircuitMemory {
+    return { time: this._time, capVolts: { ...this.capVolts }, damaged: { ...this.damaged }, heat: { ...this.heat } };
+  }
+
+  /** The circuit's state now, without advancing time (capacitors hold their charge). */
   solve(): Snapshot {
+    this.h = HOLD_STEP;
     const { x, converged } = this.operatingPoint();
-    return this.snapshot(x, converged);
+    return this.snapshot(x, converged, []);
+  }
+
+  /** Advances time by dt seconds (at most MAX_STEP, in sub-steps of at most SUB_STEP): capacitors charge,
+   *  and parts that stay over their limits break. The snapshot lists every break during this call. */
+  step(dt: number): Snapshot {
+    const total = Math.min(Math.max(dt, 0), MAX_STEP);
+    const n = Math.max(1, Math.ceil(total / SUB_STEP - 1e-9));
+    const events: DamageEvent[] = [];
+    let x: Float64Array = new Float64Array(0), converged = true;
+    for (let k = 0; k < n; k++) {
+      this.h = total / n || HOLD_STEP;
+      const r = this.operatingPoint();
+      x = r.x; converged &&= r.converged;
+      const states = this.states(x);
+      for (const e of this.specs) if (e.kind === 'capacitor' && !this.damaged[e.id]) this.capVolts[e.id] = states[e.id].voltage;
+      events.push(...applyDamage(this.specs, states, this.h, this.heat, this.damaged));
+      this._time += total / n;
+    }
+    this.h = HOLD_STEP;
+    return this.snapshot(x, converged, events);
   }
 
   /** Newton–Raphson over the LEDs (one pass when there are none). If it fails, gmin stepping: start with
@@ -81,7 +132,7 @@ export class Circuit {
       if (!x) return null;
       let limited = false;
       for (const e of this.specs) {
-        if (e.kind !== 'led') continue;
+        if (e.kind !== 'led' || this.damaged[e.id]) continue;
         const m = LED_MODEL[e.color], nVt = m.n * VT, old = this.vj.get(e.id) ?? 0;
         const vNew = this.at(x, e.anode) - this.at(x, inner(e.id));
         const r = limitJunction(vNew, old, nVt, m.Is);
@@ -116,7 +167,18 @@ export class Circuit {
   }
 
   private stamp(sys: System, e: ElementSpec) {
+    if (this.damaged[e.id]) {
+      const [a, b] = terminals(e);
+      this.conductance(sys, a, b, 1 / OPEN_OHMS);
+      return;
+    }
     switch (e.kind) {
+      case 'capacitor': {                             // backward Euler: i = C/h·(v − v_prev)
+        const g = e.farads / this.h;
+        this.conductance(sys, e.pos, e.neg, g);
+        this.current(sys, e.neg, e.pos, g * (this.capVolts[e.id] ?? 0));
+        break;
+      }
       case 'resistor': this.conductance(sys, e.a, e.b, 1 / Math.max(e.ohms, WIRE_OHMS)); break;
       case 'wire': this.conductance(sys, e.a, e.b, 1 / WIRE_OHMS); break;
       case 'switch': this.conductance(sys, e.a, e.b, 1 / (e.closed ? WIRE_OHMS : OPEN_OHMS)); break;
@@ -144,23 +206,37 @@ export class Circuit {
     }
   }
 
-  private snapshot(x: Float64Array, converged: boolean): Snapshot {
-    const v = (n: Net) => { const i = this.row(n); return i >= 0 ? x[i] : 0; };
+  private snapshot(x: Float64Array, converged: boolean, events: DamageEvent[]): Snapshot {
     const voltages: Record<Net, number> = {};
-    for (const n of this.nets) if (!n.includes('#')) voltages[n] = v(n);
-    const elements: Record<string, ElementState> = {};
+    for (const n of this.nets) if (!n.includes('#')) voltages[n] = this.at(x, n);
+    const elements = this.states(x);
     let shortCircuit = false;
+    for (const e of this.specs) if (e.kind === 'battery' && elements[e.id].current > SHORT_AMPS) shortCircuit = true;
+    return { time: this._time, voltages, elements, events, shortCircuit, converged };
+  }
+
+  /** Each element's current, voltage and power from a solution x. */
+  private states(x: Float64Array): Record<string, ElementState> {
+    const v = (n: Net) => this.at(x, n);
+    const elements: Record<string, ElementState> = {};
     for (const e of this.specs) {
       let current = 0, voltage = 0;
-      switch (e.kind) {
+      const broken = !!this.damaged[e.id];
+      if (broken) {
+        const [a, b] = terminals(e);
+        voltage = v(a) - v(b); current = voltage / OPEN_OHMS;
+      } else switch (e.kind) {
+        case 'capacitor':
+          voltage = v(e.pos) - v(e.neg);
+          current = (e.farads / this.h) * (voltage - (this.capVolts[e.id] ?? 0));
+          break;
         case 'resistor': voltage = v(e.a) - v(e.b); current = voltage / Math.max(e.ohms, WIRE_OHMS); break;
         case 'wire': voltage = v(e.a) - v(e.b); current = voltage / WIRE_OHMS; break;
         case 'switch': voltage = v(e.a) - v(e.b); current = voltage / (e.closed ? WIRE_OHMS : OPEN_OHMS); break;
         case 'battery':
           voltage = v(e.pos) - v(e.neg);
           // positive when the battery delivers power (current leaves its + terminal)
-          current = e.internalOhms > 0 ? (e.volts - voltage) / e.internalOhms : -x[this.index.size + this.sources.indexOf(e.id)];
-          if (current > SHORT_AMPS) shortCircuit = true;
+          current = e.internalOhms > 0 ? (e.volts - voltage) / e.internalOhms : -(x[this.index.size + this.sources.indexOf(e.id)] ?? 0);
           break;
         case 'led':
           voltage = v(e.anode) - v(e.cathode);
@@ -168,12 +244,12 @@ export class Circuit {
           break;
         default: break;
       }
-      const state: ElementState = { current, voltage, power: Math.abs(current * voltage), damaged: false };
+      const state: ElementState = { current, voltage, power: Math.abs(current * voltage), damaged: broken };
       if (e.kind === 'switch') state.closed = e.closed;
-      if (e.kind === 'led') state.brightness = ledBrightness(current);
+      if (e.kind === 'led') state.brightness = broken ? 0 : ledBrightness(current);
       elements[e.id] = state;
     }
-    return { time: this._time, voltages, elements, events: [], shortCircuit, converged };
+    return elements;
   }
 }
 
