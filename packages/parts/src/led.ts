@@ -84,12 +84,12 @@ export function buildLed(color: LedColor): PartObject {
   let flicker = 0, level = 0;
   const part = shell({
     group, legTips, legs: { anode: [anode], cathode: [cathode] }, body: [],
-    onState(s, prev) {
+    onState(s, prev, quiet) {
       level = s.damaged ? 0 : s.brightness;
       epoxy.color.copy(tint).multiplyScalar(s.damaged ? 0.2 : 1);
       epoxy.roughness = s.damaged ? 0.6 : 0.12;
       crack.visible = s.damaged; scorch.visible = s.damaged;
-      if (s.damaged && !prev.damaged) puffs.add(smokePuff(group, new THREE.Vector3(0, RIM.h + BODY.h + 2, 0), 1));
+      if (s.damaged && !prev.damaged && !quiet) puffs.add(smokePuff(group, new THREE.Vector3(0, RIM.h + BODY.h + 2, 0), 1));
       epoxy.emissive.set(s.highlight && !level ? 0x2b8cff : GLOW[color]);
       if (s.highlight && !level) epoxy.emissiveIntensity = 0.15;
     },

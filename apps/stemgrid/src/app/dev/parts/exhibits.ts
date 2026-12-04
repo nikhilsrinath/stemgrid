@@ -7,7 +7,8 @@ export type Control =
   | { kind: 'select'; id: string; label: string; options: { value: string; label: string }[]; value: string }
   | { kind: 'range'; id: string; label: string; min: number; max: number; step: number; value: number }
   | { kind: 'toggle'; id: string; label: string; value: boolean }
-  | { kind: 'hold'; id: string; label: string };
+  | { kind: 'hold'; id: string; label: string }
+  | { kind: 'action'; id: string; label: string };
 
 export interface Exhibit {
   object: THREE.Object3D;
@@ -145,6 +146,8 @@ const button = partExhibit<'black' | 'red' | 'blue' | 'yellow'>({
 });
 const battery = partExhibit<'9V'>({ id: 'battery', title: '9 V battery + snap clip', part: 'battery9v', size: 70, values: ['9V'], initial: '9V', valueLabel: '', build: () => buildBattery9v() });
 
-export const EXHIBITS: ExhibitDef[] = [led, resistor, capacitor, button, battery, breadboard];
+import { DEMO_EXHIBITS } from './demos';
+
+export const EXHIBITS: ExhibitDef[] = [led, resistor, capacitor, button, battery, breadboard, ...DEMO_EXHIBITS];
 export { partExhibit };
 export { placeOnBoard };

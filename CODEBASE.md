@@ -24,7 +24,7 @@ Business background (services, programs, kit, pricing model, brand voice) is in 
 | **Institute portal** | Portal for institutes plus the StemGrid console (section 9) | `apps/portal` | Next.js 16 + Supabase | https://learn.stemgrid.in, https://admin.stemgrid.in | http://localhost:3002 |
 | **Simulator (stand-alone)** | Only the simulator, for building and testing it alone; no accounts; not deployed | `apps/simulator` | Next.js 16 | (none) | http://localhost:3003 |
 
-Shared packages: `packages/simulator` (`@stemgrid/simulator`, the one copy of the 3D engine, used by the main app, the portal and the stand-alone simulator), `packages/mascot` (`@stemgrid/mascot`, Max's source; builds the landing page's `public/mascot/stage.js`), `packages/tokens` (brand CSS tokens).
+Shared packages: `packages/simulator` (`@stemgrid/simulator`, the one copy of the 3D engine, used by the main app, the portal and the stand-alone simulator), `packages/mascot` (`@stemgrid/mascot`, Max's source; builds the landing page's `public/mascot/stage.js`), `packages/tokens` (brand CSS tokens), `packages/circuit` (`@stemgrid/circuit`, the real circuit solver, breadboard grid and part catalog for real-electronics lessons, with the repo's only automated tests: `pnpm test`) and `packages/parts` (`@stemgrid/parts`, the hobby-electronics parts in 3D, built in code at real size). The parts and solver are shown at http://localhost:3001/dev/parts (development only). Design: `docs/superpowers/specs/2026-12-04-electronics-parts-design.md`.
 
 The main app and the Lab site link to each other:
 - `apps/lab` → main app: the "Simulator" link in the header and footer uses `SIMULATOR_URL` from `apps/lab/src/lib/site.ts`. It reads `PUBLIC_SIMULATOR_URL`, defaulting to `http://localhost:3001` in dev and `https://simulator.stemgrid.in` in production.
@@ -53,6 +53,8 @@ Stemgrid/
 ├── packages/
 │   ├── simulator/                @stemgrid/simulator: the 3D engine, its part pictures (assets/) and copy-assets script
 │   ├── mascot/                   @stemgrid/mascot: Max (source/, exports/*.glb, build-stage.mjs → apps/stemgrid/public/mascot/stage.js)
+│   ├── circuit/                  @stemgrid/circuit: circuit solver, breadboard grid, part catalog (pure TS, node --test)
+│   ├── parts/                    @stemgrid/parts: breadboard, LED, resistor, capacitor, button, 9 V battery, jumpers in 3D
 │   └── tokens/                   @stemgrid/tokens: shared brand CSS tokens
 └── apps/
     ├── stemgrid/                 the main app (Next.js), see section 5
@@ -73,7 +75,7 @@ Stemgrid/
 | `pnpm preview` | Preview the built Lab site |
 | `pnpm portal:local` / `portal:reset` | The portal's local test mode (see section 9) |
 
-There is **no linter and no test suite**. `pnpm build` in the Next.js apps also type-checks. Verify changes by hand in the browser. Every app that shows the simulator copies its part pictures from `packages/simulator/assets` into `public/assets/` from its `next.config.ts` (`copyAssets()`, on every dev start and build; gitignored).
+There is **no linter**, and the only automated tests are `packages/circuit`'s (`pnpm test` at the root). `pnpm build` in the Next.js apps also type-checks. Verify changes by hand in the browser. Every app that shows the simulator copies its part pictures from `packages/simulator/assets` into `public/assets/` from its `next.config.ts` (`copyAssets()`, on every dev start and build; gitignored).
 
 ---
 

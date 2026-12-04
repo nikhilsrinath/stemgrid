@@ -79,9 +79,9 @@ export function buildCapacitor(uF: CapacitorValue): PartObject {
   const puffs = new Puffs();
   return shell({
     group, legTips, legs: { pos: [pos], neg: [neg] }, body: [sleeveMat, lipMat],
-    onState(s, prev) {
+    onState(s, prev, quiet) {
       top.visible = !s.damaged; bulge.visible = s.damaged;
-      if (s.damaged && !prev.damaged) puffs.add(smokePuff(group, new THREE.Vector3(0, lift + h + 1, 0), 1.2));
+      if (s.damaged && !prev.damaged && !quiet) puffs.add(smokePuff(group, new THREE.Vector3(0, lift + h + 1, 0), 1.2));
     },
     onUpdate: dt => puffs.update(dt),
     onDispose: () => puffs.dispose(),

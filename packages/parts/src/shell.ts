@@ -13,7 +13,7 @@ export interface ShellOptions {
   legs: Record<string, THREE.Mesh[]>;
   /** The part's own body materials, tinted on hover. */
   body: THREE.MeshStandardMaterial[];
-  onState?(next: VisualState, prev: VisualState): void;
+  onState?(next: VisualState, prev: VisualState, quiet: boolean): void;
   onUpdate?(dt: number): void;
   onDispose?(): void;
 }
@@ -26,14 +26,14 @@ export function shell(o: ShellOptions): PartObject {
   return {
     group: o.group,
     legTips: o.legTips,
-    setState(s) {
+    setState(s, quiet = false) {
       const prev = state; state = { ...state, ...s };
       if (state.highlight !== prev.highlight) o.body.forEach((m, i) => {
         if (state.highlight) m.emissive.copy(HIGHLIGHT).multiplyScalar(0.16); else m.emissive.copy(baseEmissive[i]);
       });
       if (state.legHighlight !== prev.legHighlight) for (const [id, meshes] of Object.entries(o.legs))
         for (const m of meshes) m.material = id === state.legHighlight ? legLit : legMaterial.get(m) ?? metalTin;
-      o.onState?.(state, prev);
+      o.onState?.(state, prev, quiet);
     },
     update(dt) { o.onUpdate?.(dt); },
     dispose() {

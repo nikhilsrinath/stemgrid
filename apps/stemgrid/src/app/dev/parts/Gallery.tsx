@@ -83,7 +83,7 @@ export default function Gallery() {
     ctx.controls.autoRotate = true;
     ctx.controls.update();
     setControls(ex.controls);
-    setValues(Object.fromEntries(ex.controls.filter(c => c.kind !== 'hold').map(c => [c.id, (c as { value: string | number | boolean }).value])));
+    setValues(Object.fromEntries(ex.controls.filter(c => c.kind !== 'hold' && c.kind !== 'action').map(c => [c.id, (c as { value: string | number | boolean }).value])));
     return () => { ex.object.removeFromParent(); };
   }, [current]);
 
@@ -131,6 +131,9 @@ export default function Gallery() {
                 <label key={c.id} className={`${s.control} ${s.toggle}`}>{c.label}
                   <input type="checkbox" checked={Boolean(values[c.id] ?? c.value)} onChange={e => change(c.id, e.target.checked)} />
                 </label>
+              );
+              if (c.kind === 'action') return (
+                <button key={c.id} className={`${s.control} ${s.hold}`} onClick={() => change(c.id, true)}>{c.label}</button>
               );
               return (
                 <button key={c.id} className={`${s.control} ${s.hold}`}

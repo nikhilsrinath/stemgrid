@@ -20,7 +20,8 @@ export interface PartObject {
   group: THREE.Group;
   /** Each leg's tip, in the group's own space, keyed by the catalog's leg ids. */
   legTips: Record<string, THREE.Vector3>;
-  setState(s: Partial<VisualState>): void;
+  /** quiet: show the state without its effects (no smoke), for a part rebuilt already broken. */
+  setState(s: Partial<VisualState>, quiet?: boolean): void;
   /** Runs effects (smoke, glow flicker). Call every frame with seconds since the last. */
   update(dt: number): void;
   /** Frees what this part alone owns. Shared materials stay. */

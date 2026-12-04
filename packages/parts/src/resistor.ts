@@ -66,10 +66,10 @@ export function buildResistor(ohms: number, spanPitches = 4): PartObject {
   const puffs = new Puffs();
   return shell({
     group, legTips, legs: { a: [a], b: [b] }, body: [bodyMat],
-    onState(s, prev) {
+    onState(s, prev, quiet) {
       bodyMat.color.set(s.damaged ? 0x3a2416 : 0xdcc59a); bodyMat.roughness = s.damaged ? 0.95 : 0.55; bodyMat.clearcoat = s.damaged ? 0 : 0.25;
       bands.forEach((m, i) => { m.material = s.damaged ? scorched : bandBase[i]; });
-      if (s.damaged && !prev.damaged) puffs.add(smokePuff(group, new THREE.Vector3(0, 1.5, 0), 0.8));
+      if (s.damaged && !prev.damaged && !quiet) puffs.add(smokePuff(group, new THREE.Vector3(0, 1.5, 0), 0.8));
     },
     onUpdate: dt => puffs.update(dt),
     onDispose() { puffs.dispose(); scorched.dispose(); },
