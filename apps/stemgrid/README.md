@@ -1,41 +1,41 @@
-# StemGrid: Quark Kit simulator
+# StemGrid
 
-A 3D, in-browser simulator of the StemGrid Quark kit. You drag modules onto the base plate, wire them with Zap connectors, and code them in Python.
+The main StemGrid app: the fun, daily way to learn electronics, with Max the mascot. It holds the landing page,
+sign-up and login, onboarding, projects, profile, TinkerAI tutorials, the course page and the 3D simulator of the
+StemGrid Quark kit (from the shared package `packages/simulator`).
 
 ## How to run
 
-This app lives in `apps/simulator` of the StemGrid monorepo and deploys to simulator.stemgrid.in. The services site (`apps/web`) links to it from its top bar. It is built with Next.js and needs Node.js 20.9 or newer.
+This app lives in `apps/stemgrid` of the StemGrid monorepo and deploys to stemgrid.in and simulator.stemgrid.in
+(one deployment, two domains). The Lab on Wheels site (`apps/lab`) links to it from its top bar. It is built with
+Next.js and needs Node.js 20.9 or newer.
 
 ```
 pnpm install      (run once, from the repo root)
-pnpm dev:sim      (or `pnpm dev` from the root to run this and the services site together)
+pnpm dev:app      (or `pnpm dev` from the root to run this and the Lab site together)
 ```
 
-Open http://localhost:3001 and press **Run simulator**. For a production build, run `pnpm build` and then `pnpm start` in this folder.
-
-The 3D engine (Three.js 0.160.0) installs from npm. The Poppins font loads from Google Fonts, so you need an internet connection.
+Open http://localhost:3001. For a production build, run `pnpm build` and then `pnpm start` in this folder.
+Copy `.env.example` to `.env.local` and fill it in first (Supabase keys and the rest).
 
 ## What's in the folder
 
 ```
-apps/simulator/
+apps/stemgrid/
 ├── src/
-│   ├── app/              Next.js routes: / (landing page) and /simulator
-│   └── simulator/        the simulator engine (3D scene, sensors, Python, OLED, servo, buzzer)
-├── public/assets/        the module photos and the X1 console image
-├── legacy/               the original single-file prototype, kept for comparison
-│                         (double-click legacy/Start StemGrid.bat to run it)
+│   ├── app/              Next.js routes: / (landing), login/signup, onboarding, projects, profile,
+│   │                     tinkerai, course, /simulator, /api/contact
+│   ├── landing/          the landing page sections (Max's 3D scenes come from public/mascot/stage.js)
+│   ├── simulator/        SimulatorHost (hosts the engine, saves builds) and the TinkerAI tutor
+│   ├── lib/, ui/         Supabase clients, projects, shared UI
+│   └── proxy.ts          sessions, sign-in redirects, the two-domain routing
+├── public/               brand, mascot scenes, landing and TinkerAI pictures
+│                         (the simulator's part pictures are copied in at dev/build time)
+├── supabase/             the one migration history for the shared Supabase project (the portal's too)
 └── README.md
 ```
 
-## Modules
+The Poppins font loads from Google Fonts, so you need an internet connection. Sound (buzzer, servo hum) starts
+after your first click on the page: browsers block audio until then.
 
-| Type | Modules |
-|---|---|
-| Brain | Quark C3 controller |
-| Sensors | Ultrasonic, DHT11 temperature and humidity, Light, IR receiver and remote, RFID |
-| Inputs | Potentiometer, Dual push button |
-| Outputs | OLED display, Servo motor, Buzzer |
-| Wiring | Base plate, Zap connector |
-
-Sound (buzzer, servo hum) starts after your first click on the page. Browsers block audio until then.
+More detail for contributors: `CLAUDE.md` here, and `packages/simulator/README.md` for the engine.

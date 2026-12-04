@@ -1,4 +1,4 @@
-/* Social, contact, app-store and legal links, from the environment (see apps/simulator/.env and .env.example).
+/* Social, contact, app-store and legal links, from the environment (see apps/stemgrid/.env and .env.example).
    Anything left blank is simply not shown: the footer hides a link with no address, and a column with no links.
    Each variable is written out in full so Next.js can inline it into the page. */
 const v = (x?: string) => (x ?? '').trim();

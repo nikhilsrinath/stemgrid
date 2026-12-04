@@ -1,5 +1,7 @@
 # StemGrid Institute Portal: build brief for the coding agent
 
+> **Layout update, 4 Dec 2026:** this brief predates the monorepo restructure. `apps/simulator` is now `apps/stemgrid` (the main app), `apps/web` is now `apps/lab`, and the engine lives in `packages/simulator` (`@stemgrid/simulator`; the portal imports it, no copy script). `apps/simulator` is now a small stand-alone simulator. See `CODEBASE.md` for the current layout.
+
 Read this whole file before writing code. Also read `CODEBASE.md`, `apps/simulator/CLAUDE.md` and `apps/simulator/AGENTS.md`. This brief adds a **new product** to the monorepo. It does not change how the existing sites, signups or the simulator work.
 
 ---

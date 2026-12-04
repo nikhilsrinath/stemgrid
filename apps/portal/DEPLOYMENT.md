@@ -153,7 +153,7 @@ New portal migrations go into `apps/stemgrid/supabase/migrations/` too. Push the
 | Problem | Fix |
 |---|---|
 | Build: "Refusing to build: local testing mode is set" | Remove `PORTAL_MODE` / `PAYMENTS_PROVIDER=mock` / `ENQUIRIES_SOURCE=fixtures` from Vercel |
-| Build: "copy-sim: missing …" | Turn on "Include files outside the root directory" |
+| Build: "copy-assets: missing …" or cannot resolve `@stemgrid/simulator` | Turn on "Include files outside the root directory" |
 | "We couldn't send the email just now" at activation | Check `RESEND_API_KEY`, `MAIL_FROM`, and that the domain is verified in Resend (Resend → Logs) |
 | Staff can't open the console | They need a `staff_users` row (step 5) and an authenticator code |
 | A teacher's invite says the email already has a StemGrid account | They use their simulator password; if they forgot it, reset it on simulator.stemgrid.in first |
