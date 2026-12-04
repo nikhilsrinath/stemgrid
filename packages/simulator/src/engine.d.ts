@@ -1,4 +1,4 @@
-import type { BuildData } from '@/lib/types';
+import type { BuildData } from './types';
 
 /* What's on the table, for TinkerAI's step checks. Only modules sitting on a plate (not being dragged). */
 export type TableFacts = {

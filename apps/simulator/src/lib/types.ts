@@ -23,11 +23,9 @@ export type ProjectSummary = {
 
 export type Project = ProjectSummary & { data: BuildData };
 
-/* What the simulator engine's serialize() returns (see engine.js, SAVE + LOAD). */
-export type BuildData = {
-  v?: number;
-  [key: string]: unknown;
-};
+/* What the simulator engine's serialize() returns: defined by the engine package. */
+import type { BuildData } from '@stemgrid/simulator/types';
+export type { BuildData };
 
 /* What the simulator page needs to know about the viewer. */
 export type Viewer = {

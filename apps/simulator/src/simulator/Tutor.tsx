@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Simulator, PointSpec, TableFacts } from '@/simulator/engine';
+import type { Simulator, PointSpec, TableFacts } from '@stemgrid/simulator/engine';
 import { currentStep, partName, PARTS, readingOf, tryOk, type Memory, type Step, type Tutorial } from '@/lib/tutorials';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { createProject } from '@/lib/projects';

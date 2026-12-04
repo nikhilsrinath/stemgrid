@@ -1,0 +1,20 @@
+{
+  "name": "@stemgrid/simulator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./engine": { "types": "./src/engine.d.ts", "default": "./src/engine.js" },
+    "./markup": { "types": "./src/markup.d.ts", "default": "./src/markup.js" },
+    "./styles": { "types": "./src/styles.d.ts", "default": "./src/styles.js" },
+    "./types": "./src/types.ts",
+    "./canvas": "./src/SimulatorCanvas.tsx"
+  },
+  "dependencies": {
+    "three": "0.160.0"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  }
+}

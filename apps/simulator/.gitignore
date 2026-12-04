@@ -7,3 +7,7 @@ next-env.d.ts
 
 # waitlist sign-ups (dev storage)
 /data/
+
+# the simulator pictures, copied from packages/simulator/assets by its copy-assets script (predev / prebuild)
+/public/assets/modules/
+/public/assets/products/

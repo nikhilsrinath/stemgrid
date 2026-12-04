@@ -1,4 +1,4 @@
-import type { TableFacts } from '@/simulator/engine';
+import type { TableFacts } from '@stemgrid/simulator/engine';
 
 /* TinkerAI tutorials. Rows live in Supabase (`tutorials`, migration 20261129100000); the StemGrid
    team edits them on the console (apps/portal, Tutorials page, which checks the steps). `steps` is a JSON array; each step is one of:
