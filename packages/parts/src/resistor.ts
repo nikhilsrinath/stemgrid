@@ -35,6 +35,7 @@ const band = (c: string) => {
     m = c === 'gold'
       ? new THREE.MeshPhysicalMaterial({ color: 0xd8a63a, metalness: 0.85, roughness: 0.35, name: 'band-gold' })
       : new THREE.MeshPhysicalMaterial({ color: BAND_COLOURS[c], roughness: 0.5, clearcoat: 0.3, name: `band-${c}` });
+    m.userData.shared = true;
     bandMaterial.set(c, m);
   }
   return m;

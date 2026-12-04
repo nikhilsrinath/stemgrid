@@ -7,4 +7,4 @@ export {
   CATALOG, E12_VALUES, LED_COLORS, JUMPER_COLORS, CAPACITOR_VALUES, CAPACITOR_RATING, resistorBands,
   type PartId, type PartMeta, type LegDef, type JumperColor, type CapacitorValue,
 } from './catalog.ts';
-export { toElements, type Placement } from './placements.ts';
+export { RESISTOR_REACH, placementProblem, toElements, type Placement } from './placements.ts';

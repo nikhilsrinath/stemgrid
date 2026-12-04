@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import type { LedColor } from '@stemgrid/circuit';
 import type { PartObject } from './types.ts';
-import { canvasTexture, metalSteel, metalTin } from './materials.ts';
+import { canvasTexture, markShared, metalSteel, metalTin } from './materials.ts';
 import { shell } from './shell.ts';
 import { Puffs, smokePuff } from './effects.ts';
 
@@ -36,11 +36,11 @@ function domeGeometry(): THREE.LatheGeometry {
 }
 
 let haloTex: THREE.Texture | null = null;
-const halo = () => haloTex ??= canvasTexture(128, 128, ctx => {
+const halo = () => haloTex ??= markShared(canvasTexture(128, 128, ctx => {
   const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
   g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(0.25, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
-});
+}));
 
 export function buildLed(color: LedColor): PartObject {
   const group = new THREE.Group(); group.name = `led-${color}`;

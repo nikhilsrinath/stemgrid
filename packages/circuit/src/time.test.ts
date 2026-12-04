@@ -58,3 +58,11 @@ test('opening a switch mid-run keeps the capacitor charged', () => {
   const later = run(c, 1).elements.c.voltage;
   within(later, charged, 0.01, 'held charge');
 });
+
+test('after a step, the capacitor reports the charging current flowing through it', () => {
+  const c = new Circuit(rc());
+  const s = c.step(FRAME);
+  assert.ok(s.elements.r.current > 0.008, `resistor ${s.elements.r.current}`);
+  within(s.elements.c.current, s.elements.r.current, 0.01, 'capacitor current equals series resistor current');
+  assert.ok(s.elements.c.power > 0, 'capacitor power');
+});

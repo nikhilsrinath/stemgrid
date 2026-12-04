@@ -44,3 +44,5 @@ now.events;                                // [{ id, kind: 'pop' | 'burn' }] new
 
 - `pnpm test` runs the tests (Node's built-in runner; Node 24 runs the TypeScript directly).
 - `pnpm check` type-checks. Use only type syntax Node can strip (no `enum`), and end relative imports in `.ts`.
+- `placementProblem(p)` says why a part can't sit in its holes (fixed leg spacing in any of four turns, a
+  resistor reaching 3–8 holes), or null. `toElements` throws with the same message, so check first for learners.

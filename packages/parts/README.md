@@ -25,5 +25,7 @@ led.dispose();                                   // frees what the part owns (sh
 
 ## Develop
 
-- `pnpm check` type-checks.
+- `pnpm check` type-checks; `pnpm test` runs the disposal and placement tests (Node, no DOM).
 - See every part, and live circuits, at http://localhost:3001/dev/parts (`pnpm dev:app`; development only).
+- Anything cached at module level and reused by several parts is marked with `markShared()` (or
+  `userData.shared`), and `dispose()` never frees it. `placeOnBoard` throws if a leg would miss its hole by over 0.5 mm.

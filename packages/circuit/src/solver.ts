@@ -93,17 +93,21 @@ export class Circuit {
     const n = Math.max(1, Math.ceil(total / SUB_STEP - 1e-9));
     const events: DamageEvent[] = [];
     let x: Float64Array = new Float64Array(0), converged = true;
+    const flowing: Record<string, ElementState> = {};   // capacitor currents, which need the sub-step's h
     for (let k = 0; k < n; k++) {
       this.h = total / n || HOLD_STEP;
       const r = this.operatingPoint();
       x = r.x; converged &&= r.converged;
       const states = this.states(x);
+      for (const e of this.specs) if (e.kind === 'capacitor') flowing[e.id] = states[e.id];
       for (const e of this.specs) if (e.kind === 'capacitor' && !this.damaged[e.id]) this.capVolts[e.id] = states[e.id].voltage;
       events.push(...applyDamage(this.specs, states, this.h, this.heat, this.damaged));
       this._time += total / n;
     }
     this.h = HOLD_STEP;
-    return this.snapshot(x, converged, events);
+    const snap = this.snapshot(x, converged, events);
+    for (const [id, st] of Object.entries(flowing)) if (!snap.elements[id].damaged) snap.elements[id] = { ...st, damaged: false };
+    return snap;
   }
 
   /** Newton–Raphson over the LEDs (one pass when there are none). If it fails, gmin stepping: start with

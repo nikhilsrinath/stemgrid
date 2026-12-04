@@ -51,7 +51,7 @@ export const DEMOS: Demo[] = [
 ];
 
 const ohms = (v: number) => v >= 1e6 ? `${v / 1e6} MΩ` : v >= 1000 ? `${v / 1000} kΩ` : `${v} Ω`;
-const span = (a: Hole, b: Hole) => Math.round(Math.hypot(holeGrid(a).x - holeGrid(b).x, holeGrid(a).y - holeGrid(b).y));
+const span = (a: Hole, b: Hole) => (Math.hypot(holeGrid(a).x - holeGrid(b).x, holeGrid(a).y - holeGrid(b).y));
 
 function demoExhibit(demo: Demo): ExhibitDef {
   return {

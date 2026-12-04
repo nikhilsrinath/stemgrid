@@ -1,13 +1,13 @@
 // A small puff of smoke when a part pops or burns: soft sprites that rise, spread and fade.
 import * as THREE from 'three';
-import { canvasTexture } from './materials.ts';
+import { canvasTexture, markShared } from './materials.ts';
 
 let puffTexture: THREE.Texture | null = null;
-const texture = () => puffTexture ??= canvasTexture(64, 64, ctx => {
+const texture = () => puffTexture ??= markShared(canvasTexture(64, 64, ctx => {
   const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
   g.addColorStop(0, 'rgba(120,118,115,0.85)'); g.addColorStop(0.5, 'rgba(140,138,134,0.35)'); g.addColorStop(1, 'rgba(150,148,144,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
-});
+}));
 
 const LIFE = 1.8;
 
