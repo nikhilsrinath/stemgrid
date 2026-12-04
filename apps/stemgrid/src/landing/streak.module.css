@@ -1,0 +1,17 @@
+/* The streak: lights out, so the fire does the lighting. */
+.streak { --glow: 60vw 70svh at 36% 66%; position: relative; overflow: hidden; isolation: isolate; height: 100vh; height: 100dvh; background: #1C0D06; color: #fff; font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+.streak::before, .streak::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(var(--glow), #7A2A00, #0000); transition: opacity .6s; }
+.streak::after { background: radial-gradient(var(--glow), #0B3C9E, #0000); opacity: 0; }
+.streak[data-hot]::before { opacity: 0; }
+.streak[data-hot]::after { opacity: 1; }
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: manipulation; }
+.copy { position: absolute; top: 0; bottom: 0; right: clamp(20px, 6vw, 120px); width: min(34vw, 500px); display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
+.copy h2 { margin: 0; font-weight: 800; font-stretch: 84%; font-size: min(5.4vw, 11svh, 84px); line-height: .96; letter-spacing: -.02em; text-wrap: balance; }
+.copy p { margin: clamp(16px, 2.6svh, 28px) 0 0; font-size: clamp(17px, 1.45vw, 20px); line-height: 1.5; font-weight: 500; color: #FFDDBF; text-wrap: pretty; }
+@media (max-aspect-ratio: 1/1) {
+  .streak { --glow: 110vw 60svh at 60% 72%; }
+  .copy { left: 22px; right: 22px; width: auto; top: 0; bottom: auto; padding-top: calc(var(--bar, 0px) + clamp(24px, 5svh, 70px)); align-items: center; text-align: center; }
+  .copy h2 { font-size: min(11.6vw, 7svh, 84px); }
+  .copy p { max-width: 31em; }
+}
+@media (prefers-reduced-motion: reduce) { .streak::before, .streak::after { transition: none; } }

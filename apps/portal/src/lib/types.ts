@@ -56,7 +56,7 @@ export type Subscription = {
 };
 
 /* What the simulator engine's serialize() returns (see engine.js, SAVE + LOAD). */
-export type BuildData = { v?: number; [key: string]: unknown };
+export type { BuildData } from '@stemgrid/simulator/types';
 
 export type FormState = { error?: string; ok?: string; data?: unknown } | null;
 

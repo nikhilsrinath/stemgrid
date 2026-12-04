@@ -1,0 +1,13 @@
+{
+  "name": "@stemgrid/mascot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:stage": "node build-stage.mjs ../../apps/stemgrid/public/mascot/stage.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}

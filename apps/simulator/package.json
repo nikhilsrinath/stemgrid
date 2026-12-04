@@ -3,17 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --port 3001",
+    "dev": "next dev --port 3003",
     "build": "next build",
-    "start": "next start --port 3001"
+    "start": "next start --port 3003"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.119.2",
+    "@stemgrid/simulator": "workspace:*",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "three": "0.160.0"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "^22",

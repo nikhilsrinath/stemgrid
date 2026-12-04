@@ -5,5 +5,5 @@ next-env.d.ts
 *.tsbuildinfo
 .env*.local
 
-# waitlist sign-ups (dev storage)
-/data/
+# the simulator pictures, copied from packages/simulator/assets by its copy-assets script (predev / prebuild)
+/public/assets/

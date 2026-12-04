@@ -1,0 +1,89 @@
+/* Landing page footer: StemGrid orange, link columns in the manner of a big learning app, then the last line.
+   Social, contact, app and legal addresses come from the environment (src/lib/links.ts): a link with no address
+   isn't shown, and nor is a column left with no links. The apps show "Soon" until their store links are set. */
+
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { appHref, APP_URL } from '@/lib/hosts';
+import { LINKS } from '@/lib/links';
+import f from './footer.module.css';
+
+type Item = { label: ReactNode; href?: string; soon?: boolean };
+type Group = { title: string; items: Item[] };
+
+const tel = (p: string) => `tel:${p.replace(/[^\d+]/g, '')}`;
+
+function Entry({ label, href, soon }: Item) {
+  if (soon) return <li><span className={f.soon}>{label}<small>Soon</small></span></li>;
+  const inApp = href!.startsWith('/') || (!!APP_URL && href!.startsWith(APP_URL));
+  if (inApp) return <li><Link href={href!}>{label}</Link></li>;
+  const away = /^https?:/.test(href!);
+  return <li><a href={href} {...(away ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{label}</a></li>;
+}
+
+function Column({ title, items }: Group) {
+  const shown = items.filter(i => i.href || i.soon);
+  if (!shown.length) return null;
+  const id = `ft-${title.toLowerCase().replace(/\W+/g, '-')}`;
+  return (
+    <nav aria-labelledby={id} className={f.group}>
+      <h3 id={id}>{title}</h3>
+      <ul>{shown.map((i, n) => <Entry key={n} {...i} />)}</ul>
+    </nav>
+  );
+}
+
+export default function Footer() {
+  const L = LINKS;
+  const about: Group = { title: 'About us', items: [
+    { label: 'Courses', href: appHref('/course') },
+    { label: 'Lab on Wheels', href: L.site },
+    { label: 'Careers', href: L.careers },
+    { label: 'Contact us', href: `${L.site}/#contact` },
+  ] };
+  const products: Group = { title: 'Products', items: [
+    { label: 'StemGrid Simulator', href: appHref('/simulator') },
+    { label: 'TinkerAI tutorials', href: appHref('/tinkerai') },
+    { label: 'StemGrid for Schools', href: appHref('/signup?as=institution') },
+  ] };
+  const apps: Group = { title: 'Apps', items: [
+    { label: 'StemGrid for Android', href: L.android, soon: !L.android },
+    { label: 'StemGrid for iOS', href: L.ios, soon: !L.ios },
+  ] };
+  const help: Group = { title: 'Help and support', items: [
+    { label: 'FAQs', href: L.faq },
+    { label: 'Email us', href: L.email && `mailto:${L.email}` },
+    { label: 'Call us', href: L.phone && tel(L.phone) },
+    { label: 'WhatsApp', href: L.whatsapp },
+  ] };
+  const legal: Group = { title: 'Privacy and terms', items: [
+    { label: 'Terms of use', href: L.terms },
+    { label: 'Privacy policy', href: L.privacy },
+  ] };
+  const social: Group = { title: 'Social', items: [
+    { label: 'Blog', href: L.blog },
+    { label: 'Instagram', href: L.instagram },
+    { label: 'YouTube', href: L.youtube },
+    { label: 'LinkedIn', href: L.linkedin },
+    { label: 'X (Twitter)', href: L.x },
+    { label: 'Facebook', href: L.facebook },
+  ] };
+
+  return (
+    <footer className={f.foot} data-snap>
+      <div className={f.in}>
+        <div className={f.cols}>
+          <Column {...about} />
+          <Column {...products} />
+          <Column {...apps} />
+          <Column {...help} />
+          <div className={f.stack}><Column {...legal} /><Column {...social} /></div>
+        </div>
+        <div className={f.last}>
+          <Link href="/" className={f.word} aria-label="StemGrid home">stemgrid</Link>
+          <p>© {new Date().getFullYear()} StemGrid. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

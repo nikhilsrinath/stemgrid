@@ -1,0 +1,36 @@
+/* Landing page footer (Footer.tsx): StemGrid orange, white headings, soft white links, the same 1000px column as the
+   top bar. */
+.foot { --brand: #FF8303; position: relative; isolation: isolate; background: var(--brand); color: #fff; font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+/* the final screen's dots carry on into the footer and fade out (pinned to the screen, like finale.module.css) */
+.foot::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgb(196 86 0 / .32) 3.2px, transparent 4px) fixed 0 0 / 30px 30px;
+  mask-image: linear-gradient(#000, transparent 70%);
+}
+.in { max-width: 1000px; margin: 0 auto; padding: clamp(44px, 7svh, 72px) 20px 28px; }
+
+.cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 28px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 32px; }
+.stack:empty { display: none; }
+.group h3 { margin: 0 0 14px; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.group ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 11px; }
+.group a, .soon { color: rgb(255 255 255 / .8); text-decoration: none; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.group a { transition: color .15s; }
+.group a:hover { color: #fff; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.group a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 4px; color: #fff; }
+.soon { display: inline-flex; align-items: center; gap: 7px; color: rgb(255 255 255 / .62); }
+.soon small { padding: 2px 7px 3px; border-radius: 99px; background: rgb(255 255 255 / .22); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+
+.last { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-top: clamp(36px, 6svh, 56px); padding-top: 20px; border-top: 2px solid rgb(255 255 255 / .25); }
+.word { color: #fff; text-decoration: none; font-weight: 800; font-size: 26px; letter-spacing: -.035em; line-height: 1; }
+.word:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 6px; }
+.last p { margin: 0; color: rgb(255 255 255 / .8); font-size: 14px; font-weight: 600; }
+
+@media (max-width: 860px) {
+  .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
+  .group h3 { font-size: 17px; }
+  .group a, .soon { font-size: 14px; }
+}

@@ -1,6 +1,6 @@
 /* TinkerAI tutorials, edited on the console. The table (`tutorials`) and the step format live with
-   the simulator: apps/simulator/supabase/migrations/20261129100000_tinkerai_tutorials.sql and
-   apps/simulator/src/lib/tutorials.ts. Keep PART_IDS and the checks below in step with that file. */
+   the simulator: apps/stemgrid/supabase/migrations/20261129100000_tinkerai_tutorials.sql and
+   apps/stemgrid/src/lib/tutorials.ts. Keep PART_IDS and the checks below in step with that file. */
 
 export type TutorialRow = {
   id: string; slug: string; title: string; summary: string; level: 'easy' | 'medium' | 'hard';

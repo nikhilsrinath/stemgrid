@@ -1,26 +1,7 @@
-import Finale from '../landing/Finale';
-import Fly from '../landing/Fly';
-import Hero from '../landing/Hero';
-import Hop from '../landing/Hop';
-import Leagues from '../landing/Leagues';
-import Meet from '../landing/Meet';
-import SmoothScroll from '../landing/SmoothScroll';
-import Streak from '../landing/Streak';
-import TopBar from '../landing/TopBar';
-import s from './landing.module.css';
+import SimulatorCanvas from '@stemgrid/simulator/canvas';
 
-export default function Home() {
-  return (
-    <main className={s.page} id="top">
-      <SmoothScroll />
-      <TopBar />
-      <Hero />
-      <Meet />
-      <Hop />
-      <Streak />
-      <Leagues />
-      <Fly />
-      <Finale />
-    </main>
-  );
+/* The simulator on its own, for building and testing it without the main app.
+   ?demo and ?demo=parts work here too: the engine reads them itself. */
+export default function Page() {
+  return <SimulatorCanvas />;
 }

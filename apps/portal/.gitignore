@@ -5,9 +5,8 @@ next-env.d.ts
 *.tsbuildinfo
 .env*.local
 
-# copied from apps/simulator by scripts/copy-sim.mjs (predev / prebuild)
+# the simulator pictures, copied from packages/simulator/assets by its copy-assets script (predev / prebuild)
 /public/assets/
-/src/simulator/engine/
 
 # local testing state (scripts/local.mjs, /dev pages)
 /dev/.state.json
@@ -18,5 +17,5 @@ next-env.d.ts
 /supabase/.branches/
 /dev/.activation-link
 
-# copied from apps/simulator/supabase/migrations by scripts/local.mjs (one shared Supabase project)
+# copied from apps/stemgrid/supabase/migrations by scripts/local.mjs (one shared Supabase project)
 /supabase/migrations/

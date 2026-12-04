@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mascot playground</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --cyan: #12c4f2; --deep: #0883b3; --ink: #0d1626; --soft: #5a6b82; --line: #dcecf4; --gold: #ffab00; --tile: #f0f9fd; --tile2: #dcf4fd; --on: #04202c; --page: #123a7a; }
+:root[data-theme=orange] { --cyan: #FF8303; --ink: #26190f; --gold: #0d6fd6; --tile: #fff5ea; --tile2: #ffe6cb; --on: #2a1200; --page: #8a2f08; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { display: grid; grid-template-columns: minmax(0, 1fr) 372px; font: 600 15px/1.3 Montserrat, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--page); }
+#stage { position: relative; min-width: 0; min-height: 0; }
+aside { position: relative; z-index: 1; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#view:active { cursor: grabbing; }
+#stage > .now { position: absolute; left: 0; right: 0; bottom: 92px; text-align: center; pointer-events: none; }
+#now { display: inline-block; font-weight: 800; font-size: 24px; letter-spacing: -.01em; color: #fff; text-shadow: 0 2px 10px rgba(4, 5, 40, .5); }
+#stage > .tools { position: absolute; left: 0; right: 0; bottom: 28px; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+.tools button { pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border: 0; border-radius: 23px; background: #fff; color: var(--ink); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 6px 20px rgba(4, 5, 40, .26); transition: background .15s, color .15s; }
+.tools svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.tools button:hover { background: var(--tile2); }
+.tools button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.tools button:disabled { opacity: .5; cursor: progress; }
+#stage > #hint { position: absolute; top: 30px; left: 0; right: 0; text-align: center; color: #fff; text-shadow: 0 1px 8px rgba(4, 5, 40, .55); font-size: 14px; pointer-events: none; transition: opacity .4s; }
+#hint.gone { opacity: 0; }
+#colour { position: absolute; z-index: 1; top: 24px; left: 28px; display: flex; gap: 4px; padding: 5px; border: 0; border-radius: 28px; background: #fff; cursor: pointer; box-shadow: 0 6px 20px rgba(4, 5, 40, .26); }
+#colour::before { content: ''; position: absolute; top: 5px; left: 5px; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+#colour[aria-checked=true]::before { transform: translateX(48px); }
+#colour i { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 9px solid transparent; background-clip: padding-box; }
+#colour i:first-child { background-color: #12c4f2; } #colour i:last-child { background-color: #FF8303; }
+@media (max-width: 1180px) { #stage > #hint { top: 92px; } }
+aside { min-height: 0; padding: 28px 24px 28px 0; display: flex; }
+.panel { flex: 1; min-height: 0; background: #fff; border-radius: 30px; padding: 24px 18px 18px; display: flex; flex-direction: column; box-shadow: 0 14px 50px rgba(4, 5, 40, .26); }
+h1 { font-size: 20px; font-weight: 800; padding: 0 6px 16px; letter-spacing: -.01em; }
+#list { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; grid-auto-rows: minmax(96px, 1fr); padding: 4px; scrollbar-width: thin; }
+.emo { border: 0; background: var(--tile); border-radius: 20px; padding: 11px 6px 10px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transition: background .15s, transform .15s; }
+.emo canvas { width: 74px; height: 47px; border-radius: 16px; outline: 4px solid var(--cyan); outline-offset: -1px; }
+.emo:hover { background: var(--tile2); }
+.emo:active { transform: scale(.95); }
+.emo[aria-pressed=true] { background: var(--cyan); color: var(--on); }
+.emo[aria-pressed=true] canvas { outline-color: #fff; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 860px) {
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  aside { padding: 0; min-width: 0; }
+  .panel { border-radius: 26px 26px 0 0; padding: 14px 0 max(14px, env(safe-area-inset-bottom)); min-width: 0; }
+  h1 { display: none; }
+  #list { display: flex; overflow: auto hidden; padding: 4px 16px; }
+  .emo { flex: 0 0 96px; }
+  #stage > .now { bottom: 76px; } #now { font-size: 20px; }
+  #stage > .tools { bottom: 18px; } .tools button { width: 46px; padding: 0; justify-content: center; } .tools span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #colour { top: 14px; left: 50%; margin-left: -51px; }
+  #stage > #hint { top: 80px; padding: 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) { #colour::before, .emo, .tools button, #hint { transition: none; } }
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="view" aria-label="3D mascot. Drag to turn it."></canvas>
+  <button id="colour" type="button" role="switch" aria-checked="false" aria-label="Orange colour" title="Change colour"><i></i><i></i></button>
+  <p id="hint">Drag to turn. Tap to poke. Double-tap to twirl.</p>
+  <div class="now"><span id="now" aria-live="polite">Happy</span></div>
+  <div class="tools">
+    <button id="tour" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg><span>Play all</span></button>
+    <button id="spin" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4h-4"/></svg><span>Turntable</span></button>
+    <button id="reset" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Reset view</span></button>
+    <button id="glb" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-4 5 5 5-5M5 20h14"/></svg><span>Download .glb</span></button>
+  </div>
+</main>
+<aside><div class="panel"><h1>Emotions</h1><div id="list"></div></div></aside>
+<script type="module">/*BUNDLE*/</script>
+</body>
+</html>
