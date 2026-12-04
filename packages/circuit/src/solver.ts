@@ -2,6 +2,7 @@
 // contribution ("stamp") and solves it. x holds every net's voltage (the reference net is 0 V) followed by
 // the current through each ideal battery.
 import { solveLinear } from './linalg.ts';
+import { LED_MODEL, VT, junction, ledBrightness, limitJunction } from './led.ts';
 import type { ElementSpec, ElementState, Net, Snapshot } from './types.ts';
 
 /** Every net is tied to the reference by this tiny conductance, so floating parts solve to 0 V. */
@@ -10,6 +11,10 @@ const WIRE_OHMS = 1e-3;
 const OPEN_OHMS = 1e12;
 /** A battery delivering more than this is treated as a short circuit. */
 export const SHORT_AMPS = 1;
+const MAX_ITERATIONS = 100;
+const VOLT_TOL = 1e-6;
+/** Net for the point between an LED's junction and its series resistance. */
+const inner = (id: string) => id + '#j';
 
 interface System { G: Float64Array[]; rhs: Float64Array }
 
@@ -19,6 +24,7 @@ export class Circuit {
   private nets: Net[] = [];                 // every net, reference first
   private sources: string[] = [];           // ids of ideal batteries (internalOhms 0), each with a current unknown
   private _time = 0;
+  private vj = new Map<string, number>();  // each LED's junction voltage from the last solve (warm start)
 
   constructor(elements: ElementSpec[]) {
     this.specs = elements.map(e => ({ ...e }));
@@ -27,6 +33,7 @@ export class Circuit {
     const firstBattery = this.specs.find(e => e.kind === 'battery');
     if (firstBattery && firstBattery.kind === 'battery') add(firstBattery.neg);
     for (const e of this.specs) for (const n of terminals(e)) add(n);
+    for (const e of this.specs) if (e.kind === 'led') add(inner(e.id));
     this.nets = all;
     all.slice(1).forEach((n, i) => this.index.set(n, i));
     for (const e of this.specs) if (e.kind === 'battery' && e.internalOhms <= 0) this.sources.push(e.id);
@@ -44,13 +51,53 @@ export class Circuit {
 
   /** The circuit's state now, without advancing time. */
   solve(): Snapshot {
-    const nodes = this.index.size, size = nodes + this.sources.length;
-    const sys: System = { G: Array.from({ length: size }, () => new Float64Array(size)), rhs: new Float64Array(size) };
-    for (let i = 0; i < nodes; i++) sys.G[i][i] += GMIN;
-    for (const e of this.specs) this.stamp(sys, e);
-    const x = size ? solveLinear(sys.G, sys.rhs) : new Float64Array(0);
-    return this.snapshot(x ?? new Float64Array(size), x !== null);
+    const { x, converged } = this.operatingPoint();
+    return this.snapshot(x, converged);
   }
+
+  /** Newton–Raphson over the LEDs (one pass when there are none). If it fails, gmin stepping: start with
+   *  a large conductance from every net to the reference, which makes the system easy, and shrink it. */
+  private operatingPoint(): { x: Float64Array; converged: boolean } {
+    const saved = new Map(this.vj);
+    const first = this.newton(0);
+    if (first) return { x: first, converged: true };
+    this.vj = new Map(saved);
+    let x: Float64Array | null = null;
+    for (let g = 1e-3; g >= 1e-11; g /= 10) { x = this.newton(g); if (!x) break; }
+    if (x) { const last = this.newton(0); if (last) return { x: last, converged: true }; }
+    this.vj = saved;
+    return { x: new Float64Array(this.index.size + this.sources.length), converged: false };
+  }
+
+  private newton(extraG: number): Float64Array | null {
+    const nodes = this.index.size, size = nodes + this.sources.length;
+    if (!size) return new Float64Array(0);
+    let prev: Float64Array | null = null;
+    for (let it = 0; it < MAX_ITERATIONS; it++) {
+      const sys: System = { G: Array.from({ length: size }, () => new Float64Array(size)), rhs: new Float64Array(size) };
+      for (let i = 0; i < nodes; i++) sys.G[i][i] += GMIN + extraG;
+      for (const e of this.specs) this.stamp(sys, e);
+      const x = solveLinear(sys.G, sys.rhs);
+      if (!x) return null;
+      let limited = false;
+      for (const e of this.specs) {
+        if (e.kind !== 'led') continue;
+        const m = LED_MODEL[e.color], nVt = m.n * VT, old = this.vj.get(e.id) ?? 0;
+        const vNew = this.at(x, e.anode) - this.at(x, inner(e.id));
+        const r = limitJunction(vNew, old, nVt, m.Is);
+        if (r.limited || Math.abs(r.v - old) > VOLT_TOL) limited = true;
+        this.vj.set(e.id, r.v);
+      }
+      let moved = prev === null;
+      if (prev) for (let i = 0; i < size; i++) if (Math.abs(x[i] - prev[i]) > VOLT_TOL * (1 + Math.abs(x[i]))) { moved = true; break; }
+      if (!limited && !moved) return x;
+      if (!limited && !this.specs.some(e => e.kind === 'led')) return x;   // linear: one solve is exact
+      prev = x;
+    }
+    return null;
+  }
+
+  private at(x: Float64Array, n: Net): number { const i = this.row(n); return i >= 0 ? x[i] : 0; }
 
   private row(n: Net): number { return this.index.get(n) ?? -1; }
 
@@ -85,6 +132,14 @@ export class Circuit {
         }
         break;
       }
+      case 'led': {
+        const m = LED_MODEL[e.color], nVt = m.n * VT, j = inner(e.id), vd = this.vj.get(e.id) ?? 0;
+        const { i, g } = junction(vd, m.Is, nVt);
+        this.conductance(sys, e.anode, j, g);
+        this.current(sys, e.anode, j, i - g * vd);
+        this.conductance(sys, j, e.cathode, 1 / m.Rs);
+        break;
+      }
       default: break;
     }
   }
@@ -92,7 +147,7 @@ export class Circuit {
   private snapshot(x: Float64Array, converged: boolean): Snapshot {
     const v = (n: Net) => { const i = this.row(n); return i >= 0 ? x[i] : 0; };
     const voltages: Record<Net, number> = {};
-    for (const n of this.nets) voltages[n] = v(n);
+    for (const n of this.nets) if (!n.includes('#')) voltages[n] = v(n);
     const elements: Record<string, ElementState> = {};
     let shortCircuit = false;
     for (const e of this.specs) {
@@ -107,10 +162,15 @@ export class Circuit {
           current = e.internalOhms > 0 ? (e.volts - voltage) / e.internalOhms : -x[this.index.size + this.sources.indexOf(e.id)];
           if (current > SHORT_AMPS) shortCircuit = true;
           break;
+        case 'led':
+          voltage = v(e.anode) - v(e.cathode);
+          current = (v(inner(e.id)) - v(e.cathode)) / LED_MODEL[e.color].Rs;
+          break;
         default: break;
       }
       const state: ElementState = { current, voltage, power: Math.abs(current * voltage), damaged: false };
       if (e.kind === 'switch') state.closed = e.closed;
+      if (e.kind === 'led') state.brightness = ledBrightness(current);
       elements[e.id] = state;
     }
     return { time: this._time, voltages, elements, events: [], shortCircuit, converged };
