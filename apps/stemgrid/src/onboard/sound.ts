@@ -54,6 +54,10 @@ export const sfx = {
   level: () => [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.07, 0.3, { type: 'triangle', vol: 0.26 })),
   flame: () => { noise(0, 0.5, 0.25, 500); tone(300, 0.05, 0.5, { vol: 0.25, to: 900 }); },
   count: () => tone(1180, 0, 0.05, { type: 'triangle', vol: 0.18 }),
+  click: () => { noise(0, 0.03, 0.5, 3400); tone(1500, 0, 0.03, { type: 'square', vol: 0.06 }); },
+  unclick: () => { noise(0, 0.025, 0.3, 2600); tone(1100, 0, 0.025, { type: 'square', vol: 0.04 }); },
+  zap: () => tone(260, 0.02, 0.22, { type: 'sawtooth', vol: 0.06, to: 1200 }),
+  tick: () => tone(2200, 0, 0.018, { type: 'square', vol: 0.04 }),
 };
 
 /** Reads a part's name aloud, if the device has a voice. */

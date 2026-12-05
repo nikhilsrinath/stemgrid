@@ -285,25 +285,6 @@
 .confetti i { position: absolute; top: -20px; animation: fall linear both; }
 @keyframes fall { to { transform: translate(var(--drift), 105vh) rotate(var(--rot)); } }
 
-/* ---------------------------------------------------------------- home */
-.homeStats { display: flex; gap: 10px; flex-wrap: wrap; }
-.homeStats span { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 2px solid var(--line); border-radius: 99px; font-weight: 800; font-size: 15px; }
-.homeStats i { font-style: normal; }
-.path { display: flex; flex-direction: column; gap: 12px; }
-.unit { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 18px; color: #a1a1aa; }
-.unit b { display: block; font-size: 16px; }
-.unit small { font-size: 13px; }
-.unit .linkBtn { margin-left: auto; }
-.unitIcon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #ececf0; font-size: 18px; flex: none; }
-.unitDone { color: var(--ink); }
-.unitDone .unitIcon { background: var(--green); color: #fff; font-weight: 900; }
-.unitNext { color: var(--ink); border-color: #ffd0d2; background: #fff8f8; }
-.homeCta { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 26px 0 18px; }
-.homeCta .btn { width: min(380px, 100%); }
-.weekMini { display: flex; gap: 6px; justify-content: center; }
-.dayMini { width: 28px; height: 28px; border-radius: 50%; background: #ececf0; color: #a1a1aa; display: grid; place-items: center; font-size: 11px; font-weight: 800; }
-.dayMini.dayDone { background: #ff8a00; color: #fff; }
-
 /* ---------------------------------------------------------------- leave sheet */
 .sheetBack { position: fixed; inset: 0; z-index: 20; background: rgba(24, 24, 27, .36); display: flex; align-items: flex-end; justify-content: center; animation: fade .2s; }
 @keyframes fade { from { opacity: 0; } }

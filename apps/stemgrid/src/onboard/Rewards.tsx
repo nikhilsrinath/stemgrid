@@ -1,14 +1,13 @@
 'use client';
 
 /* After the build: one reward per screen, each its own little moment (the lesson's numbers, the Maker level, the
-   first day of the streak, a streak goal), then "Save your progress", and the guest's home. */
+   first day of the streak, a streak goal), then "Save your progress". The guest's home is in Home.tsx. */
 
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { STREAK_GOALS, liveStreak, week, type Learner, type StreakGoal } from '@/lib/learner';
 import { MaxSpot, Say, useMax } from './Max';
 import { sfx } from './sound';
-import { BottomBar, Button, Frame, TopBar, Tile } from './ui';
+import { BottomBar, Button, Frame, Tile } from './ui';
 import o from './onboard.module.css';
 
 /* counts up from 0, ticking */
@@ -147,46 +146,6 @@ export function Save({ onCreate, onLater }: { onCreate: () => void; onLater: () 
           <Button primary kind="primary" onClick={onCreate}>Create a free account</Button>
           <Button kind="outline" onClick={onLater}>Later</Button>
         </div>
-      </div>
-    </Frame>
-  );
-}
-
-export function Home({ learner, onCreate, onRedo }: { learner: Learner; onCreate: () => void; onRedo: () => void }) {
-  const streak = liveStreak(learner), days = week(learner);
-  const back = learner.streak.last !== null && streak === 0;
-  return (
-    <Frame top={<TopBar />}>
-      <div className={o.homeStats}>
-        <span title="Day streak"><i aria-hidden="true">🔥</i>{streak}</span>
-        <span title="Total XP"><i aria-hidden="true">⚡</i>{learner.xp} XP</span>
-        <span title="Maker level"><i aria-hidden="true">🏅</i>Level {learner.level}</span>
-      </div>
-      <div className={o.ask2}>
-        <MaxSpot size={120} />
-        <Say text={back ? 'Welcome back! Your streak went out, but one lesson lights it again.' : streak ? 'Nice work! Save your progress and the next lesson is ready for you.' : 'Ready when you are!'} mood={back ? 'happy' : 'wave'} />
-      </div>
-      <div className={o.path}>
-        <div className={`${o.unit} ${o.unitDone}`}>
-          <span className={o.unitIcon} aria-hidden="true">✓</span>
-          <div><b>Lesson 1 · Your first circuit</b><small>Battery, resistor, LED and wire</small></div>
-          <button type="button" className={o.linkBtn} onClick={onRedo}>Practise again</button>
-        </div>
-        <div className={`${o.unit} ${o.unitNext}`}>
-          <span className={o.unitIcon} aria-hidden="true">🔒</span>
-          <div><b>Lesson 2 · Push the button</b><small>Make your LED light only when you press</small></div>
-        </div>
-        <div className={o.unit}>
-          <span className={o.unitIcon} aria-hidden="true">🔒</span>
-          <div><b>Lesson 3 · Brighter and dimmer</b><small>What different resistors do</small></div>
-        </div>
-      </div>
-      <div className={o.homeCta}>
-        <Button primary onClick={onCreate}>Create a free account to continue</Button>
-        <Link href="/simulator" className={o.linkBtn}>Or play in the free simulator</Link>
-      </div>
-      <div className={o.weekMini} aria-label="This week">
-        {days.map(d => <span key={d.date} className={`${o.dayMini} ${d.done ? o.dayDone : ''}`}>{d.letter}</span>)}
       </div>
     </Frame>
   );

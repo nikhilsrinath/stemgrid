@@ -15,7 +15,8 @@ import { AGES, AGE_ASK, CLASS, EXPERIENCE, GOALS, HEARD, LESSON, PLAN, PROMISES,
 import Build from './Build';
 import Lesson from './Lesson';
 import { MaxProvider, MaxSpot, Say, useMax } from './Max';
-import { Complete, GoalPick, Home, LevelUp, Save, Streak } from './Rewards';
+import { Complete, GoalPick, LevelUp, Save, Streak } from './Rewards';
+import { Home } from './Home';
 import { sfx } from './sound';
 import type { Mood, Pictures } from './stage';
 import { BottomBar, Button, Frame, Tile, TopBar, useKeys } from './ui';
