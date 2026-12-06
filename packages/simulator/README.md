@@ -69,4 +69,5 @@ The code is split into sections with `/* ===== SECTION ===== */` banners. Search
 - World units: the base plate is a 16×16 hole grid (`PLATE`). A module's `foot` and `ports` are in its local frame, with the Zap socket at the front (+z).
 - Numeric ranges and behaviour are meant to match the real parts (DHT11 range and refresh rate, the servo's 0–180°, the passive buzzer playing any pitch, and so on). Comments cite the brochure or product photos. Keep that realism when changing modules.
 - The RGB LED exists only in the simulator. It is not one of the 13 kit modules.
+- The Arduino Uno R3 (`uno`, `buildUno`) is a display model at real size (68.6 × 53.3 mm, 1 unit = 10 mm), built from the R3 reference layout with plain silkscreen (no Arduino logo). It has no Zap ports (`ports: []`), so nothing can be cabled to it and it runs no code; the inspector has a branch for modules without ports.
 
