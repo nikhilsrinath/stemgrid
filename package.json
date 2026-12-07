@@ -16,5 +16,7 @@
     "portal:local": "pnpm --filter portal local",
     "portal:reset": "pnpm --filter portal reset",
     "test": "pnpm --filter @stemgrid/circuit --filter @stemgrid/parts test"
+
+    g
   }
 }
