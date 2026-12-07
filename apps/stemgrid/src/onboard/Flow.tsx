@@ -2,13 +2,16 @@
 
 /* The guest onboarding at /start, in five acts: Max says hi; a few tap-only questions; the first lesson and a real
    build; the rewards; and only then "Save your progress". Progress lives in src/lib/learner.ts (localStorage for
-   guests). A guest who has finished sees their progress (Home) instead of the questions again. */
+   guests). A guest who has finished sees their progress (Home) instead of the questions again.
+   With `member` (a signed-in learner's progress, from /learn/<lesson>) it starts at the lesson, saves to the account
+   through record_lesson() / set_streak_goal(), and ends back on /learn. */
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { HOME_HREF } from '@/lib/hosts';
+import { recordLesson, setStreakGoal } from '@/app/(app)/learn/actions';
 import {
-  FIRST_LESSON, finishLesson, loadLearner, saveLearner,
+  FIRST_LESSON, finishLesson, fromRow, loadLearner, saveLearner, today,
   type Answers, type Learner, type StreakGoal,
 } from '@/lib/learner';
 import { AGES, AGE_ASK, CLASS, EXPERIENCE, GOALS, HEARD, LESSON, PLAN, PROMISES, WHO, type ClassChoice, type Option } from './content';
@@ -20,6 +23,8 @@ import { Home } from './Home';
 import { sfx } from './sound';
 import type { Mood, Pictures } from './stage';
 import { BottomBar, Button, Frame, Tile, TopBar, useKeys } from './ui';
+import { Icon } from './icons';
+import iconStyles from './icons.module.css';
 import o from './onboard.module.css';
 
 type Screen =
@@ -28,7 +33,10 @@ type Screen =
 
 const ACT2: Screen[] = ['goal', 'who', 'age', 'class', 'heard', 'promise', 'level', 'plan'];
 
-function sequence(a: Answers): Screen[] {
+const MEMBER: Screen[] = ['lesson', 'build', 'complete', 'levelup', 'streak', 'streakgoal'];
+
+function sequence(a: Answers, member: boolean): Screen[] {
+  if (member) return MEMBER;
   return [
     'hi', 'party', 'goal', 'who',
     ...(a.role === 'student' || a.role === 'parent' ? ['age' as const] : []),
@@ -37,30 +45,31 @@ function sequence(a: Answers): Screen[] {
   ];
 }
 
-export default function Flow() {
-  const [learner, setLearner] = useState<Learner | null>(null);
-  const [screen, setScreen] = useState<Screen>('hi');
+export default function Flow({ member }: { member?: Learner }) {
+  const [learner, setLearner] = useState<Learner | null>(member ?? null);
+  const [screen, setScreen] = useState<Screen>(member ? 'lesson' : 'hi');
   const [sub, setSub] = useState(0);                 // bumps when a screen changes inside (so Max re-finds his spot)
 
   useEffect(() => {
+    if (member) return;
     const l = loadLearner(); setLearner(l);
     if (l.finished) setScreen('home');
     // development only: /start?at=build jumps to a screen
     const at = process.env.NODE_ENV === 'development' ? new URLSearchParams(location.search).get('at') : null;
     if (at) setScreen(at as Screen);
-  }, []);
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className={o.page}>
       <MaxProvider screen={`${screen}:${sub}`}>
-        {learner && <Screens learner={learner} setLearner={setLearner} screen={screen} setScreen={setScreen} bump={() => setSub(s => s + 1)} />}
+        {learner && <Screens member={!!member} learner={learner} setLearner={setLearner} screen={screen} setScreen={setScreen} bump={() => setSub(s => s + 1)} />}
       </MaxProvider>
     </div>
   );
 }
 
-function Screens({ learner, setLearner, screen, setScreen, bump }: {
-  learner: Learner; setLearner: (l: Learner) => void; screen: Screen; setScreen: (s: Screen) => void; bump: () => void;
+function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
+  member: boolean; learner: Learner; setLearner: (l: Learner) => void; screen: Screen; setScreen: (s: Screen) => void; bump: () => void;
 }) {
   const router = useRouter();
   const { guide, mod } = useMax();
@@ -71,8 +80,9 @@ function Screens({ learner, setLearner, screen, setScreen, bump }: {
   const [classChoice, setClassChoice] = useState<ClassChoice | null>(null);
   useKeys();
 
-  const a = learner.answers, seq = sequence(a);
-  const update = useCallback((l: Learner) => { setLearner(l); saveLearner(l); }, [setLearner]);
+  const a = learner.answers, seq = sequence(a, member);
+  const update = useCallback((l: Learner) => { setLearner(l); if (!member) saveLearner(l); }, [setLearner, member]);
+  const finish = () => router.replace('/learn');
   const answer = (patch: Answers) => update({ ...learner, answers: { ...learner.answers, ...patch } });
   const go = (s: Screen) => { setScreen(s); window.scrollTo({ top: 0 }); };
   const next = () => { const i = seq.indexOf(screen); go(seq[Math.min(seq.length - 1, i + 1)]); };
@@ -103,7 +113,7 @@ function Screens({ learner, setLearner, screen, setScreen, bump }: {
       </div>
       <div className={layout === 'grid' ? o.grid : o.list}>
         {options.map((opt, i) => (
-          <Tile key={opt.id} index={i} icon={opt.icon} label={opt.label} note={opt.note} layout={layout} selected={value === opt.id} onClick={() => set(opt.id)} />
+          <Tile key={opt.id} index={i} icon={<Icon name={opt.icon} />} label={opt.label} note={opt.note} layout={layout} selected={value === opt.id} onClick={() => set(opt.id)} />
         ))}
       </div>
     </Frame>
@@ -150,7 +160,7 @@ function Screens({ learner, setLearner, screen, setScreen, bump }: {
           <ul className={o.promises}>
             {PROMISES(a).map((p, i) => (
               <li key={p.title} style={{ animationDelay: `${0.5 + i * 0.25}s` }} onAnimationStart={() => setTimeout(() => sfx.pick(), 0)}>
-                <span aria-hidden="true">{p.icon}</span><div><b>{p.title}</b><small>{p.note}</small></div>
+                <span aria-hidden="true" className={iconStyles.once} style={{ '--d': `${0.7 + i * 0.25}s` } as React.CSSProperties}><Icon name={p.icon} size={36} /></span><div><b>{p.title}</b><small>{p.note}</small></div>
               </li>
             ))}
           </ul>
@@ -178,6 +188,7 @@ function Screens({ learner, setLearner, screen, setScreen, bump }: {
       view = <Build progress={LESSON.length / (LESSON.length + 1)} onExit={() => setLeaving(true)} onDone={() => {
         const r = finishLesson(learner, FIRST_LESSON, firstTry, LESSON.length, ['battery', 'led', 'resistor', 'wire']);
         update(r.learner); setResult({ gained: r.gained, accuracy: r.accuracy, levelUp: r.levelUp }); next();
+        if (member) recordLesson(FIRST_LESSON, firstTry, LESSON.length, today()).then(res => { if (res.ok) setLearner(fromRow(res.row)); }).catch(() => {});
       }} />;
       break;
     case 'complete':
@@ -187,10 +198,13 @@ function Screens({ learner, setLearner, screen, setScreen, bump }: {
       view = <LevelUp level={learner.level} onNext={next} />;
       break;
     case 'streak':
-      view = <Streak learner={learner} onNext={() => go(learner.streak.goal ? 'save' : 'streakgoal')} />;
+      view = <Streak learner={learner} onNext={() => (learner.streak.goal ? (member ? finish() : go('save')) : go('streakgoal'))} />;
       break;
     case 'streakgoal':
-      view = <GoalPick initial={learner.streak.goal} onPick={(g: StreakGoal) => { update({ ...learner, streak: { ...learner.streak, goal: g } }); next(); }} />;
+      view = <GoalPick initial={learner.streak.goal} onPick={(g: StreakGoal) => {
+        update({ ...learner, streak: { ...learner.streak, goal: g } });
+        if (member) setStreakGoal(g).catch(() => {}).finally(finish); else next();
+      }} />;
       break;
     case 'save':
       view = <Save onCreate={() => { update({ ...learner, finished: true }); create(); }} onLater={() => { update({ ...learner, finished: true }); go('home'); }} />;
@@ -209,7 +223,7 @@ function Screens({ learner, setLearner, screen, setScreen, bump }: {
             <h2 id="leave-h">Wait, don’t go!</h2>
             <p>You’re only a few minutes away from lighting up your first LED.</p>
             <Button primary kind="primary" onClick={() => setLeaving(false)}>Keep learning</Button>
-            <Button kind="ghost" onClick={() => router.push(HOME_HREF)}>Leave</Button>
+            <Button kind="ghost" onClick={() => (member ? finish() : router.push(HOME_HREF))}>Leave</Button>
           </div>
         </div>
       )}

@@ -224,7 +224,7 @@ See `apps/stemgrid/README.md` ("What's in the folder").
 `src/simulator/SimulatorHost.tsx` hosts the engine from `@stemgrid/simulator` and owns saving. The engine itself, the rules for editing it and its architecture are in `packages/simulator/README.md`.
 
 ### 5.8 Data: Supabase
-- Project **stemgrid** (ref `otynoieladqnxrhkfhfs`, region ap-south-1). Postgres 17.
+- Project **StemGrid Testing** (ref `zypjfcqsdghofsulpvoh`, region ap-northeast-2, Supabase account info@stemgrid.in; moved from `otynoieladqnxrhkfhfs` on 7 Dec 2026). Postgres 17.
 - Schema lives in `supabase/migrations/`; apply with `supabase db push`. Auth settings in `supabase/config.toml`; apply with `supabase config push` (CLI 2.106 fails on the storage section: set `[storage] enabled = false` temporarily, push, then restore).
 - Auth: email + password (confirmation on, min length 8) and Google OAuth (only shown when enabled in Supabase). Redirect URLs allowed: `http://localhost:3001/**` and `https://simulator.stemgrid.in/**`. Before launch, set up custom SMTP: the built-in mailer only sends a few emails an hour.
 

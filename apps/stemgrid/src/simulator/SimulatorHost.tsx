@@ -12,6 +12,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { initials, type BuildData, type Viewer } from '@/lib/types';
 import type { Tutorial } from '@/lib/tutorials';
 import Tutor from './Tutor';
+import { isParked } from '@/lib/parked';
 
 type Props = {
   viewer: Viewer;
@@ -178,7 +179,7 @@ export default function SimulatorHost({ viewer, project, tutorial }: Props) {
     };
 
     /* ---------------- app bar wiring ---------------- */
-    const goHome = () => router.push(tut ? '/tinkerai' : viewer ? '/projects' : '/');
+    const goHome = () => router.push(tut ? '/tinkerai' : viewer ? (isParked('/projects') ? '/learn' : '/projects') : '/');
     homeBtn.addEventListener('click', goHome);
     homeBtn.title = tut ? 'Back to TinkerAI' : viewer ? 'Back to your projects' : 'Back to the StemGrid home page';
     saveBtn.addEventListener('click', saveNow);
@@ -342,9 +343,10 @@ function AccountMenu({ viewer, onSignIn, onBeforeLeave }: { viewer: Viewer; onSi
       {open && (
         <div className="acct-menu" role="menu">
           <div className="acct-who"><b>{viewer.name}</b>{viewer.username && <span>@{viewer.username}</span>}</div>
-          <Link role="menuitem" href="/projects" onClick={() => setOpen(false)}>My projects</Link>
-          <Link role="menuitem" href="/tinkerai" onClick={() => setOpen(false)}>TinkerAI</Link>
-          <Link role="menuitem" href="/course" onClick={() => setOpen(false)}>Course</Link>
+          <Link role="menuitem" href="/learn" onClick={() => setOpen(false)}>Learn</Link>
+          {!isParked('/projects') && <Link role="menuitem" href="/projects" onClick={() => setOpen(false)}>My projects</Link>}
+          {!isParked('/tinkerai') && <Link role="menuitem" href="/tinkerai" onClick={() => setOpen(false)}>TinkerAI</Link>}
+          {!isParked('/course') && <Link role="menuitem" href="/course" onClick={() => setOpen(false)}>Course</Link>}
           <a role="menuitem" href="/simulator" onClick={e => { e.preventDefault(); setOpen(false); onBeforeLeave(); location.assign('/simulator'); }}>New project</a>
           <Link role="menuitem" href="/profile" onClick={() => setOpen(false)}>Profile</Link>
           <button role="menuitem" className="out" onClick={signOut}>Sign out</button>

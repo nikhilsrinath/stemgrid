@@ -1,15 +1,16 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { APP_HOST, APP_URL, HOME_HOST, HOME_URL } from '@/lib/hosts';
+import { isParked } from '@/lib/parked';
 
 /* Runs before every page request:
    - refreshes the Supabase session cookie (Server Components can't write cookies)
    - signed-out visitors to account pages go to /login?next=...
-   - signed-in visitors to /login or /signup go to their projects
+   - signed-in visitors to /login or /signup go to their home, /learn
    - signed-in users who haven't finished onboarding go to /onboarding */
-const PRIVATE = ['/projects', '/tinkerai', '/course', '/profile', '/onboarding'];
+const PRIVATE = ['/learn', '/projects', '/tinkerai', '/course', '/profile', '/onboarding'];
 const AUTH_ONLY_GUESTS = ['/login', '/signup', '/forgot-password'];
-const NEEDS_PROFILE = ['/projects', '/tinkerai', '/course', '/profile', '/simulator/'];
+const NEEDS_PROFILE = ['/learn', '/projects', '/tinkerai', '/course', '/profile', '/simulator/'];
 
 const ONBOARDED = 'sg_onboarded';
 
@@ -66,12 +67,16 @@ export async function proxy(request: NextRequest) {
     return res;
   };
 
+  // parked pages (src/lib/parked.ts) are off for now: everyone goes to the learner home
+  if (isParked(path) || (path === '/simulator' && request.nextUrl.searchParams.has('tutorial') && isParked('/tinkerai'))) {
+    return redirect(uid ? '/learn' : '/login', uid ? undefined : { next: '/learn' });
+  }
   if (!uid && under(path, PRIVATE)) {
     return redirect('/login', { next: path + request.nextUrl.search });
   }
   // (the institution enquiry form on /signup?as=institution stays open to signed-in users)
   if (uid && under(path, AUTH_ONLY_GUESTS) && !(path === '/signup' && request.nextUrl.searchParams.get('as') === 'institution')) {
-    return redirect('/projects');
+    return redirect('/learn');
   }
   // Once a user is onboarded we note it in a cookie (holding their id), so later clicks skip the
   // profile lookup, a round trip to Supabase. It only gates the onboarding redirect, nothing private.

@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { providersOn, siteOrigin } from '@/lib/origin';
 import { safeNext } from '@/lib/safe-next';
+import { isParked } from '@/lib/parked';
 
 export type FormState = { error?: string; done?: boolean; email?: string } | undefined;
 
@@ -38,7 +39,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   if (!name) return { error: 'Tell us your name.' };
   if (!EMAIL.test(email)) return { error: 'That email address doesn\'t look right.' };
   if (password.length < 8) return { error: 'Pick a longer password: at least 8 characters.' };
-  const next = safeNext(str(form, 'next'), '/projects');
+  const next = safeNext(str(form, 'next'), '/learn');
   const supabase = await supabaseServer();
   const { data, error } = await supabase.auth.signUp({
     email, password,
@@ -59,7 +60,7 @@ export async function signInWithProvider(form: FormData) {
   const back = str(form, 'from') === 'signup' ? '/signup' : '/login';
   const fail = (msg: string): never => {
     const q = new URLSearchParams({ error: msg });
-    if (next !== '/projects') q.set('next', next);
+    if (next !== '/learn') q.set('next', next);
     redirect(`${back}?${q}`);
   };
   // Supabase answers a switched-off provider with a bare JSON error page, so ask first
@@ -91,7 +92,7 @@ export async function resetPassword(_: FormState, form: FormData): Promise<FormS
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: friendly(error.message) };
-  redirect('/projects?msg=password');
+  redirect(isParked('/projects') ? '/profile' : '/projects?msg=password');
 }
 
 /* ---------------------------------------------------------------- institution enquiries */

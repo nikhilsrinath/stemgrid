@@ -19,7 +19,7 @@ The current products keep working exactly as they do today. Treat these as froze
 | Free accounts | `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/callback`, `/onboarding`, `/projects`, `/profile` | No changes to pages, server actions, `proxy.ts`, or redirect rules |
 | Institution enquiry form | `/signup?as=institution`, `submitEnquiry`, `institution_enquiries` table | No changes to the form, the action, the table schema or its RLS. The portal **reads** this table from the server only (section 6) |
 | Simulator engine and saving | `src/simulator/*`, `SimulatorHost.tsx`, `src/lib/projects.ts` | No behaviour change. The only allowed change is the mechanical engine extraction in section 9, done as its own PR |
-| Simulator Supabase project | ref `otynoieladqnxrhkfhfs` | No new tables, no migration, no auth-config change, no new redirect URLs |
+| Simulator Supabase project | ref `zypjfcqsdghofsulpvoh` (was `otynoieladqnxrhkfhfs` until 7 Dec 2026) | No new tables, no migration, no auth-config change, no new redirect URLs |
 | Shared tokens | `packages/tokens` | Read-only. Don't edit existing tokens |
 
 Rules that follow from this:

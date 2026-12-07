@@ -17,11 +17,11 @@ export default function Saved() {
   const run = async () => {
     setState('saving');
     const has = typeof localStorage !== 'undefined' && localStorage.getItem(KEY);
-    if (!has) { router.replace('/tinkerai'); return; }
+    if (!has) { router.replace('/learn'); return; }
     const res = await claimGuestProgress(loadLearner()).catch(() => ({ ok: false as const, error: 'network' }));
     if (!res.ok) { setState('failed'); return; }
     clearLearner(); setState('saved');
-    setTimeout(() => router.replace('/tinkerai'), 1400);
+    setTimeout(() => router.replace('/learn'), 1400);
   };
   useEffect(() => { if (once.current) return; once.current = true; run(); });   // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -36,7 +36,7 @@ export default function Saved() {
               <h1 className={o.bigTitle}>We couldn’t save just now</h1>
               <p className={o.lead}>Your progress is still safe on this device.</p>
               <button type="button" className={`${o.btn} ${o.btn_primary}`} onClick={run}>Try again</button>
-              <button type="button" className={o.linkBtn} onClick={() => router.replace('/tinkerai')}>Skip for now</button>
+              <button type="button" className={o.linkBtn} onClick={() => router.replace('/learn')}>Skip for now</button>
             </>
           )}
         </div>

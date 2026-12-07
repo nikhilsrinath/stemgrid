@@ -58,9 +58,9 @@ export function MaxProvider({ children, screen }: { children: ReactNode; screen:
     raf = requestAnimationFrame(tick);
     const onResize = () => { until = performance.now() + 300; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); };
     addEventListener('resize', onResize);
-    // a spot can also come and go inside a screen (Max popping up mid-lesson)
-    const had = { spot: !!root.querySelector('[data-max-spot]') };
-    const mo = new MutationObserver(() => { const has = !!root.querySelector('[data-max-spot]'); if (has !== had.spot) { had.spot = has; onResize(); } });
+    // a spot can also come, go or be swapped for another inside a screen (Max popping up mid-lesson, the next question)
+    let had = root.querySelector('[data-max-spot]');
+    const mo = new MutationObserver(() => { const now = root.querySelector('[data-max-spot]'); if (now !== had) { had = now; onResize(); } });
     mo.observe(root, { childList: true, subtree: true });
     return () => { cancelAnimationFrame(raf); removeEventListener('resize', onResize); mo.disconnect(); };
   }, [screen, ctx.guide]);

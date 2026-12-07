@@ -4,7 +4,7 @@ The SaaS that member institutes use (`learn.stemgrid.in`) and the StemGrid team'
 
 **Prime directive:** this app never changes the services site, the simulator app or `packages/tokens`. Cookies are host-only (never pass a cookie `domain`).
 
-**Shared Supabase project (owner decision, 25 Nov 2026, overriding brief §0/§1):** the portal uses the simulator's project `stemgrid` (ref `otynoieladqnxrhkfhfs`). Consequences:
+**Shared Supabase project (owner decision, 25 Nov 2026, overriding brief §0/§1):** the portal uses the simulator's project **StemGrid Testing** (ref `zypjfcqsdghofsulpvoh`; was `stemgrid`/`otynoieladqnxrhkfhfs` until 7 Dec 2026). Consequences:
 - One migration history: portal migrations live in `apps/stemgrid/supabase/migrations/` (`20261126100000_portal_core.sql`, `20261126100100_reference_data.sql`); push from `apps/stemgrid`. Never grant/revoke on simulator tables or change project-wide defaults from a portal migration.
 - One auth user pool: admins/teachers with an existing simulator account sign in with that password (activation and invites link the existing user, never overwrite the password). The simulator's `handle_new_user` trigger also gives portal users a `profiles` row; harmless.
 - Project auth settings stay the simulator's (min password 8, sign-up on, JWT 1 h). Student passwords are `pinPassword(pin)` = `sgpin-<PIN>` so 6-digit PINs pass the minimum; the proxy's session check (not the JWT lifetime) ends old sessions.

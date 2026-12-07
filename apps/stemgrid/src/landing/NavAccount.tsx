@@ -16,7 +16,7 @@ export default function NavAccount({ className }: { className?: string }) {
     return () => data.subscription.unsubscribe();
   }, []);
   return (
-    <Link href={appHref(signedIn ? '/projects' : '/login')} className={className} style={{ visibility: signedIn === null ? 'hidden' : undefined }}>
+    <Link href={appHref(signedIn ? '/learn' : '/login')} className={className} style={{ visibility: signedIn === null ? 'hidden' : undefined }}>
       {signedIn ? 'My projects' : 'Sign in'}
     </Link>
   );

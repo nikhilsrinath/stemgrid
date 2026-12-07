@@ -14,7 +14,7 @@ import type { Providers } from '@/lib/origin';
 import o from '@/onboard/onboard.module.css';
 import s from '@/ui/signin.module.css';
 
-const withNext = (path: string, next: string) => (next && next !== '/projects' ? `${path}?next=${encodeURIComponent(next)}` : path);
+const withNext = (path: string, next: string) => (next && next !== '/learn' ? `${path}?next=${encodeURIComponent(next)}` : path);
 const fromStart = (next: string) => next.startsWith('/start');
 const closeHref = (next: string) => (fromStart(next) ? '/start' : HOME_HREF);
 

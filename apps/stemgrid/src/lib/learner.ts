@@ -103,3 +103,20 @@ export function week(l: Learner, day = today()) {
     return { letter: 'MTWTFSS'[i], date, done: l.streak.days.includes(date), today: date === day, future: date > day };
   });
 }
+
+/** A learner_progress row, as the server returns it (dates are YYYY-MM-DD strings). */
+export type ProgressRow = {
+  xp: number; level: number; streak_count: number; streak_best: number; streak_last: string | null;
+  streak_goal: number | null; active_days: string[]; lessons: Record<string, LessonResult>; parts: string[]; answers: Answers;
+  updated_at?: string;
+};
+
+/** A signed-in learner's row, in the same shape as a guest's progress (a missing row is a fresh learner). */
+export function fromRow(r: ProgressRow | null | undefined): Learner {
+  if (!r) return { ...fresh(), finished: true };
+  return {
+    v: 1, answers: r.answers ?? {}, xp: r.xp, level: r.level,
+    streak: { count: r.streak_count, best: r.streak_best, last: r.streak_last, goal: (r.streak_goal as StreakGoal | null) ?? null, days: r.active_days ?? [] },
+    lessons: r.lessons ?? {}, parts: (r.parts ?? []) as PartName[], finished: true, updatedAt: r.updated_at ?? new Date().toISOString(),
+  };
+}

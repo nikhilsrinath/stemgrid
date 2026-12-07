@@ -38,8 +38,9 @@ export default function AppNav({ viewer }: { viewer?: NonNullable<Viewer> }) {
   return (
     <nav className={s.appNav}>
       <div className={s.appNavIn}>
-        <Link href="/projects" className={s.logo} aria-label="Your projects"><BrandLogo height={38} /></Link>
+        <Link href="/learn" className={s.logo} aria-label="StemGrid home"><BrandLogo height={38} /></Link>
         <div className={s.navLinks}>
+          <Link href="/learn" aria-current={here('/learn')}>Learn</Link>
           <Link href="/projects" aria-current={here('/projects')}>My projects</Link>
           <Link href="/tinkerai" aria-current={here('/tinkerai')}>TinkerAI</Link>
           <Link href="/course" aria-current={here('/course')}>Course <span className={s.navSoon}>Soon</span></Link>
@@ -53,6 +54,7 @@ export default function AppNav({ viewer }: { viewer?: NonNullable<Viewer> }) {
             {open && (
               <div className={s.menu} role="menu">
                 <div className={s.menuWho}><b>{viewer.name}</b>{viewer.username && <span>@{viewer.username}</span>}</div>
+                <Link role="menuitem" href="/learn" onClick={() => setOpen(false)}>Learn</Link>
                 <Link role="menuitem" href="/projects" onClick={() => setOpen(false)}>My projects</Link>
                 <Link role="menuitem" href="/tinkerai" onClick={() => setOpen(false)}>TinkerAI</Link>
                 <Link role="menuitem" href="/course" onClick={() => setOpen(false)}>Course</Link>

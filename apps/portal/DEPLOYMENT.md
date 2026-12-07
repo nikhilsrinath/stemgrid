@@ -2,7 +2,7 @@
 
 How `learn.stemgrid.in` and `admin.stemgrid.in` go live. Follow it in order.
 
-**Owner decision (25 Nov 2026):** the portal lives in the **same Supabase project as the simulator** (`stemgrid`, ref `otynoieladqnxrhkfhfs`), not a separate one. What that means:
+**Owner decision (25 Nov 2026):** the portal lives in the **same Supabase project as the simulator** (**StemGrid Testing**, ref `zypjfcqsdghofsulpvoh`, Supabase account info@stemgrid.in; was `stemgrid`/`otynoieladqnxrhkfhfs` until 7 Dec 2026), not a separate one. What that means:
 - One database: the portal's tables sit next to the simulator's (`profiles`, `projects`, `institution_enquiries`). The portal's migrations only add portal tables, functions, buckets and storage policies; they don't change the simulator's.
 - One migration history, kept in `apps/stemgrid/supabase/migrations/`. Always push migrations **from `apps/stemgrid`**.
 - One login system: a teacher or admin who already has a simulator account signs in to the portal with the same password. Students' logins are created by the portal (username + PIN), and those accounts could technically also open the simulator site. Sign-ins on the two websites stay separate: each site keeps its own cookie (`simulator.`, `learn.`, `admin.` are separate hosts).
@@ -24,7 +24,7 @@ Never set `PORTAL_MODE`, `PAYMENTS_PROVIDER=mock` or `ENQUIRIES_SOURCE=fixtures`
 ## 1. Keys from the stemgrid Supabase project
 
 Supabase dashboard → project **stemgrid** → **Project Settings → API Keys** (or **API**). Note:
-- **Project URL**: `https://otynoieladqnxrhkfhfs.supabase.co`
+- **Project URL**: `https://zypjfcqsdghofsulpvoh.supabase.co`
 - **Publishable / anon key** (public)
 - **service_role / secret key** (**secret**: server only)
 
@@ -53,7 +53,7 @@ Supabase dashboard → project **stemgrid** → **Project Settings → API Keys*
 
 | Name | Value |
 |---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://otynoieladqnxrhkfhfs.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://zypjfcqsdghofsulpvoh.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the publishable / anon key (step 1) |
 | `SUPABASE_SERVICE_ROLE_KEY` | the service_role / secret key (step 1, **secret**) |
 | `NEXT_PUBLIC_PORTAL_URL` | `https://learn.stemgrid.in` |
@@ -141,7 +141,7 @@ Clean up test data before real members join (member numbers count from the first
 
 ```bash
 cd apps/stemgrid                      # the shared project's migration folder
-supabase link --project-ref otynoieladqnxrhkfhfs
+supabase link --project-ref zypjfcqsdghofsulpvoh
 supabase db push --dry-run            # check what will run
 supabase db push
 ```

@@ -1,6 +1,6 @@
 /* The onboarding's 3D: public/mascot/onboard.js, built from packages/mascot (pnpm --filter @stemgrid/mascot
    build:onboard). It carries its own three.js, so it is loaded at run time. Raise v after every rebuild. */
-export const ONBOARD = '/mascot/onboard.js?v=7';
+export const ONBOARD = '/mascot/onboard.js?v=21';
 
 export type Mood =
   | 'happy' | 'excited' | 'laughing' | 'winking' | 'cool' | 'thinking' | 'curious' | 'surprised' | 'sad' | 'love'
@@ -22,12 +22,16 @@ export type Guide = Actor & {
   destroy(): void;
 };
 
-export type BenchEvent = 'grab' | 'drop' | 'placed' | 'wire-start' | 'wired' | 'lit' | 'pop' | 'fixed';
-export type Bench = Actor & {
-  readonly stage: 'led' | 'wire' | 'wiring' | 'done';
+/** The parts the learner places in the first build. */
+export type BuildPart = 'battery' | 'resistor' | 'led';
+export type BenchEvent = 'grab' | 'near' | 'drop' | 'wrong' | 'placed' | 'ready' | 'switch' | 'lit' | 'pop' | 'fixed';
+export type Bench = {
+  readonly stage: BuildPart | 'switch' | 'done';
   readonly ready: boolean;
   readonly reading: { ma: number; lit: boolean; popped: boolean };
   auto(): void;
+  /** lights up what's next and Max points at it */
+  nudge(): void;
   skip(): void;
   fix(): void;
   flow(on: boolean): void;
@@ -38,7 +42,7 @@ export type Pictures = Partial<Record<'battery' | 'led' | 'resistor' | 'wire' | 
 
 export type OnboardModule = {
   guide(canvas: HTMLCanvasElement, o?: { theme?: string; still?: boolean; onTap?: () => void }): Guide;
-  bench(canvas: HTMLCanvasElement, o?: { theme?: string; still?: boolean; onEvent?: (e: BenchEvent) => void }): Bench;
+  bench(canvas: HTMLCanvasElement, o?: { theme?: string; still?: boolean; onEvent?: (e: BenchEvent, detail?: string) => void }): Bench;
   portraits(size?: number, only?: string[]): Pictures;
 };
 

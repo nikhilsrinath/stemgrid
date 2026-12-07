@@ -7,7 +7,7 @@ import { safeNext } from '@/lib/safe-next';
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
   const code = url.searchParams.get('code');
-  const next = safeNext(url.searchParams.get('next'), '/projects');
+  const next = safeNext(url.searchParams.get('next'), '/learn');
   const back = (path: string) => NextResponse.redirect(new URL(path, url.origin));
 
   const err = url.searchParams.get('error_description');

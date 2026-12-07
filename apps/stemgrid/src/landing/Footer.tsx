@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { appHref, APP_URL } from '@/lib/hosts';
 import { LINKS } from '@/lib/links';
+import { isParked } from '@/lib/parked';
 import f from './footer.module.css';
 
 type Item = { label: ReactNode; href?: string; soon?: boolean };
@@ -36,14 +37,14 @@ function Column({ title, items }: Group) {
 export default function Footer() {
   const L = LINKS;
   const about: Group = { title: 'About us', items: [
-    { label: 'Courses', href: appHref('/course') },
+    ...(isParked('/course') ? [] : [{ label: 'Courses', href: appHref('/course') }]),
     { label: 'Lab on Wheels', href: L.site },
     { label: 'Careers', href: L.careers },
     { label: 'Contact us', href: `${L.site}/#contact` },
   ] };
   const products: Group = { title: 'Products', items: [
     { label: 'StemGrid Simulator', href: appHref('/simulator') },
-    { label: 'TinkerAI tutorials', href: appHref('/tinkerai') },
+    ...(isParked('/tinkerai') ? [] : [{ label: 'TinkerAI tutorials', href: appHref('/tinkerai') }]),
     { label: 'StemGrid for Schools', href: appHref('/signup?as=institution') },
   ] };
   const apps: Group = { title: 'Apps', items: [
