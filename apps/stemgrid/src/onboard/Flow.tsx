@@ -61,7 +61,7 @@ export default function Flow({ member }: { member?: Learner }) {
 
   return (
     <div className={o.page}>
-      <MaxProvider screen={`${screen}:${sub}`}>
+      <MaxProvider party screen={`${screen}:${sub}`}>
         {learner && <Screens member={!!member} learner={learner} setLearner={setLearner} screen={screen} setScreen={setScreen} bump={() => setSub(s => s + 1)} />}
       </MaxProvider>
     </div>

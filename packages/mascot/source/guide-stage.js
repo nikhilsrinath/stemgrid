@@ -12,6 +12,15 @@ import { actor } from './actor.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const REACT = ['laughing', 'love', 'surprised', 'winking'];
 
+/** Points the guide's camera (fov 22, aspect already set) at Max. The party stage uses it too, to stand its own Max
+    exactly where this one is drawn. */
+export function frameGuide(camera) {
+  const top = 3.55, bottom = -0.3, wide = 2.9, t = Math.tan(11 * Math.PI / 180);
+  const d = Math.max((top - bottom) / (2 * t), wide / (2 * t * camera.aspect));
+  const mid = (top + bottom) / 2;
+  camera.position.set(0, mid + 0.6, d); camera.lookAt(0, mid, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+}
+
 export function guide(canvas, { theme = 'orange', still = false, onTap } = {}) {
   const T = THEMES[theme], renderer = sharedRenderer(canvas);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -32,11 +41,7 @@ export function guide(canvas, { theme = 'orange', still = false, onTap } = {}) {
   const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 60);
   function resize() {
     const W = canvas.clientWidth, H = canvas.clientHeight; if (!W || !H) return;
-    renderer.setSize(W, H, false); camera.aspect = W / H;
-    const top = 3.55, bottom = -0.3, wide = 2.9, t = Math.tan(11 * Math.PI / 180);
-    const d = Math.max((top - bottom) / (2 * t), wide / (2 * t * camera.aspect));
-    const mid = (top + bottom) / 2;
-    camera.position.set(0, mid + 0.6, d); camera.lookAt(0, mid, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    renderer.setSize(W, H, false); camera.aspect = W / H; frameGuide(camera);
   }
 
   const move = e => {

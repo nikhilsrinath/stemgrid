@@ -39,7 +39,27 @@ function noise(at: number, dur: number, vol = 0.2, freq = 1800) {
   s.connect(f); f.connect(g); g.connect(master); s.start(t);
 }
 
+/* a burst of noise whose pitch slides from f0 to f1: wind, rockets, swooshes */
+function sweep(at: number, dur: number, vol: number, f0: number, f1: number, q = 1.2) {
+  const a = audio(); if (!a || !master) return;
+  const t = a.currentTime + at, n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = buf; f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.02);
+}
+
 export const sfx = {
+  /* the rewards' big show (party-stage) */
+  zoom: () => { sweep(0, 0.7, 0.5, 300, 2400); tone(220, 0, 0.6, { type: 'sawtooth', vol: 0.05, to: 660 }); },
+  pass: () => sweep(0, 0.55, 0.55, 2600, 260, 1.6),
+  spiral: () => [1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637].forEach((f, i) => tone(f, i * 0.11, 0.16, { type: 'triangle', vol: 0.12 })),
+  land: () => { tone(150, 0, 0.45, { vol: 0.6, to: 40 }); noise(0, 0.35, 0.7, 380); tone(1568, 0.06, 0.4, { vol: 0.18 }); tone(2093, 0.1, 0.5, { vol: 0.14 }); },
+  ignite: () => { sweep(0, 0.5, 0.35, 160, 420, 0.8); tone(70, 0, 0.5, { type: 'sawtooth', vol: 0.06, to: 110, attack: 0.1 }); },
+  launch: () => { tone(110, 0, 0.5, { vol: 0.5, to: 45 }); noise(0, 0.3, 0.6, 300); sweep(0.02, 1.1, 0.6, 220, 3200, 0.9); tone(330, 0.05, 0.9, { type: 'triangle', vol: 0.12, to: 1320 }); },
+  twinkle: () => { tone(2093, 0, 0.25, { vol: 0.22 }); tone(3136, 0.07, 0.35, { vol: 0.16 }); tone(4186, 0.14, 0.4, { vol: 0.08 }); },
+
   tap: () => tone(620, 0, 0.06, { type: 'triangle', vol: 0.25 }),
   pick: () => { tone(740, 0, 0.07, { type: 'triangle', vol: 0.3 }); tone(990, 0.04, 0.08, { type: 'triangle', vol: 0.2 }); },
   right: () => { tone(880, 0, 0.14, { vol: 0.42 }); tone(1320, 0.09, 0.24, { vol: 0.38 }); },

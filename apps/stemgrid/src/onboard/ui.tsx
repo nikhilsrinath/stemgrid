@@ -110,7 +110,7 @@ export function TopBar({ progress, onBack, onClose, combo = 0 }: { progress?: nu
   );
 }
 
-export function Button({ children, kind = 'primary', primary, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'primary' | 'green' | 'wrong' | 'blue' | 'ghost' | 'outline'; primary?: boolean }) {
+export function Button({ children, kind = 'primary', primary, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'primary' | 'green' | 'wrong' | 'blue' | 'fire' | 'ghost' | 'outline'; primary?: boolean }) {
   return (
     <button type="button" {...rest} data-primary={primary ? '' : undefined} className={`${o.btn} ${o['btn_' + kind]} ${rest.className ?? ''}`}
       onClick={e => { if (kind !== 'ghost') sfx.tap(); rest.onClick?.(e); }}>
@@ -119,10 +119,11 @@ export function Button({ children, kind = 'primary', primary, ...rest }: React.B
   );
 }
 
-/** The bottom bar: something on the left (Skip, Show me), the main button on the right. */
-export function BottomBar({ left, children, tone }: { left?: ReactNode; children?: ReactNode; tone?: 'right' | 'wrong' }) {
+/** The bottom bar: something on the left (Skip, Show me), the main button on the right. glass: see-through, over a
+    coloured backdrop (light or dark). */
+export function BottomBar({ left, children, tone, glass }: { left?: ReactNode; children?: ReactNode; tone?: 'right' | 'wrong'; glass?: 'light' | 'dark' }) {
   return (
-    <footer className={`${o.bottom} ${tone ? o['bottom_' + tone] : ''}`}>
+    <footer className={`${o.bottom} ${tone ? o['bottom_' + tone] : ''} ${glass ? o['bottom_' + glass] : ''}`}>
       <div className={o.bottomIn}>
         <div className={o.bottomLeft}>{left}</div>
         <div className={o.bottomRight}>{children}</div>
@@ -131,9 +132,11 @@ export function BottomBar({ left, children, tone }: { left?: ReactNode; children
   );
 }
 
-export function Frame({ top, bottom, children, wide, center }: { top?: ReactNode; bottom?: ReactNode; children: ReactNode; wide?: boolean; center?: boolean }) {
+/** backdrop: a full-window layer behind the screen (the rewards' sky, the streak's embers) */
+export function Frame({ top, bottom, children, wide, center, backdrop }: { top?: ReactNode; bottom?: ReactNode; children: ReactNode; wide?: boolean; center?: boolean; backdrop?: ReactNode }) {
   return (
     <div className={o.frame}>
+      {backdrop}
       {top}
       <main className={`${o.main} ${wide ? o.mainWide : ''} ${center ? o.mainCenter : ''}`}>{children}</main>
       {bottom}

@@ -3,26 +3,29 @@
 /* After the build: one reward per screen, each its own little moment (the lesson's numbers, the Maker level, the
    first day of the streak, a streak goal), then "Save your progress". The guest's home is in Home.tsx. */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { STREAK_GOALS, liveStreak, week, type Learner, type StreakGoal } from '@/lib/learner';
+import { Embers, Sky } from './Backdrops';
 import { MaxSpot, Say, useMax } from './Max';
 import { sfx } from './sound';
 import { BottomBar, Button, Frame, Tile } from './ui';
 import o from './onboard.module.css';
 
-/* counts up from 0, ticking */
-function useCount(to: number, delay = 300, ms = 700) {
+/* counts up from 0, ticking, once run turns on; done fires when it gets there */
+function useCount(to: number, delay = 300, ms = 700, run = true, done?: () => void) {
   const [n, setN] = useState(0);
+  const fin = useRef(done); fin.current = done;
   useEffect(() => {
+    if (!run) return;
     let raf = 0, last = -1; const t0 = performance.now() + delay;
     const go = (now: number) => {
       const k = Math.min(1, Math.max(0, (now - t0) / ms)), v = Math.round(to * (1 - (1 - k) ** 3));
       if (v !== last) { if (v > 0) sfx.count(); last = v; setN(v); }
-      if (k < 1) raf = requestAnimationFrame(go);
+      if (k < 1) raf = requestAnimationFrame(go); else fin.current?.();
     };
     raf = requestAnimationFrame(go);
     return () => cancelAnimationFrame(raf);
-  }, [to, delay, ms]);
+  }, [to, delay, ms, run]);
   return n;
 }
 
@@ -40,23 +43,57 @@ export function Confetti({ count = 70 }: { count?: number }) {
   );
 }
 
+/* The lesson is done. Max rockets in on a rainbow and lands (useMax().show, party-stage in packages/mascot), then the
+   rewards come in. Continue sends him off into the distance before the next screen. A tap during either skips it.
+   Everything is laid out from the start (just hidden) so his spot doesn't move while he flies to it. */
+type Stage = 'fly' | 'show' | 'leave';
+
+/* Max as big as the window allows: the rewards below him need about 330px of height */
+const bigSpot = () => (typeof window === 'undefined' ? 280 : Math.round(Math.max(220, Math.min(360, window.innerHeight - 345, window.innerWidth - 30))));
+
 export function Complete({ xp, accuracy, onNext }: { xp: number; accuracy: number; onNext: () => void }) {
-  const { guide } = useMax();
-  const x = useCount(xp, 500), a = useCount(accuracy, 800);
-  useEffect(() => { sfx.fanfare(); guide?.jump('celebrating'); }, [guide]);
+  const { show, showOff } = useMax();
+  const [stage, setStage] = useState<Stage>('fly');
+  const [size] = useState(bigSpot);
+  const [hit, setHit] = useState({ xp: false, acc: false });
+  const shown = stage !== 'fly', now = useRef(stage); now.current = stage;
+  const x = useCount(xp, 1150, 800, shown, () => setHit(h => ({ ...h, xp: true })));
+  const a = useCount(accuracy, 1350, 800, shown, () => setHit(h => ({ ...h, acc: true })));
+
+  useLayoutEffect(() => {
+    if (show && now.current === 'fly') {
+      show.arrive({ land: () => { setStage(s => (s === 'fly' ? 'show' : s)); sfx.fanfare(); } });
+      return () => show.cancel('arrive');
+    }
+    // no show (reduced motion, no 3D): straight to the rewards; give the 3D a moment to load first
+    const t = setTimeout(() => { setStage(s => (s === 'fly' ? 'show' : s)); sfx.fanfare(); }, showOff ? 0 : 1600);
+    return () => clearTimeout(t);
+  }, [show, showOff]);
+
+  const next = () => {
+    if (stage === 'leave') return;
+    if (stage === 'fly') { show?.skip(); return; }      // Enter while he's still flying in: hurry him down
+    setStage('leave');
+    if (show) show.leave({ gone: onNext }); else onNext();
+  };
   const word = accuracy === 100 ? 'Amazing' : accuracy >= 80 ? 'Great' : accuracy >= 50 ? 'Good' : 'Accuracy';
   return (
-    <Frame center bottom={<BottomBar><Button primary onClick={onNext}>Continue</Button></BottomBar>}>
-      <Confetti />
-      <div className={o.reward}>
-        <MaxSpot size={230} />
-        <h1 className={o.bigTitle}>Build complete!</h1>
-        <p className={o.lead}>You learned 4 parts and lit up your first LED.</p>
+    <Frame center backdrop={<Sky stage={stage} />}
+      bottom={<BottomBar glass="light"><span className={o.partyGo} data-stage={stage}><Button primary onClick={next}>Continue</Button></span></BottomBar>}>
+      <div className={`${o.reward} ${o.party}`} data-stage={stage}>
+        {/* the square above his hat and below his feet is empty, so the words may tuck in closer */}
+        <div className={o.partySpot} style={{ margin: `${-Math.round(size * 0.1)}px 0 ${-Math.round(size * 0.06)}px` }}>
+          <div className={o.rays} aria-hidden="true" />
+          <MaxSpot size={size} />
+        </div>
+        <h1 className={`${o.bigTitle} ${o.partyTitle} ${o.partyIn}`}>Build complete!</h1>
+        <p className={`${o.lead} ${o.partyIn}`}>You learned 4 parts and lit up your first LED.</p>
         <div className={o.stats}>
-          <div className={`${o.stat} ${o.statXp}`}><span>Total XP</span><b><i aria-hidden="true">⚡</i>{x}</b></div>
-          <div className={`${o.stat} ${o.statAcc}`}><span>{word}</span><b><i aria-hidden="true">🎯</i>{a}%</b></div>
+          <div className={`${o.stat} ${o.statXp} ${o.partyCard} ${o.partyIn} ${hit.xp ? o.hit : ''}`}><span>Total XP</span><b><i aria-hidden="true">⚡</i>{x}</b></div>
+          <div className={`${o.stat} ${o.statAcc} ${o.partyCard} ${o.partyIn} ${hit.acc ? o.hit : ''}`}><span>{word}</span><b><i aria-hidden="true">🎯</i>{a}%</b></div>
         </div>
       </div>
+      {(stage === 'fly' || stage === 'leave') && show && <button type="button" className={o.skipShow} aria-label="Skip" onClick={() => show.skip()} />}
     </Frame>
   );
 }
@@ -95,9 +132,9 @@ export function Streak({ learner, onNext }: { learner: Learner; onNext: () => vo
   const count = liveStreak(learner), n = useCount(count, 600, 500), days = week(learner);
   useEffect(() => { const t = setTimeout(() => sfx.flame(), 450); return () => clearTimeout(t); }, []);
   return (
-    <Frame center bottom={<BottomBar><Button primary kind="blue" onClick={onNext}>Continue</Button></BottomBar>}>
-      <div className={o.reward}>
-        <Flame size={110} />
+    <Frame center backdrop={<Embers />} bottom={<BottomBar glass="dark"><Button primary kind="fire" onClick={onNext}>Continue</Button></BottomBar>}>
+      <div className={`${o.reward} ${o.hot}`}>
+        <div className={o.flameWrap}><Flame size={150} /></div>
         <div className={o.streakNum}>{n}</div>
         <div className={o.streakLabel}>day streak</div>
         <div className={o.weekCard}>

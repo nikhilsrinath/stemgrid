@@ -1,0 +1,111 @@
+/* The rewards' backdrops (Backdrops.tsx). Each sits fixed behind the whole screen: .page isolates, so z-index -1
+   is above its white but under everything on it. */
+
+/* ---------------------------------------------------------------- Sky (lesson complete) */
+.sky {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: linear-gradient(170deg, #fff4e4 0%, #ffe9f4 42%, #e6f3ff 100%);
+  animation: skyIn .6s ease both;
+}
+@keyframes skyIn { from { opacity: 0; } }
+
+/* soft pools of colour drifting about; they speed up while he flies */
+.aurora { position: absolute; inset: -20%; }
+.aurora i {
+  position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; opacity: .75;
+  background: radial-gradient(closest-side, var(--c), transparent 72%); animation: drift var(--t) ease-in-out infinite alternate;
+}
+.aurora i:nth-child(1) { --c: rgba(255, 170, 90, .75); --t: 7s; left: -10%; top: 30%; }
+.aurora i:nth-child(2) { --c: rgba(255, 120, 190, .55); --t: 9s; left: 45%; top: -15%; animation-delay: -3s; }
+.aurora i:nth-child(3) { --c: rgba(110, 200, 255, .6); --t: 8s; left: 50%; top: 45%; animation-delay: -5s; }
+.aurora i:nth-child(4) { --c: rgba(170, 140, 255, .5); --t: 11s; left: 5%; top: -20%; animation-delay: -2s; }
+.aurora i:nth-child(5) { --c: rgba(255, 220, 90, .55); --t: 10s; left: 25%; top: 55%; animation-delay: -7s; }
+@keyframes drift { 33% { transform: translate(12%, -8%) scale(1.15); } 66% { transform: translate(-10%, 10%) scale(.9); } to { transform: translate(6%, 6%) scale(1.08); } }
+.sky[data-stage='fly'] .aurora i { animation-duration: calc(var(--t) / 3); }
+
+/* speed streaks rushing past on a slant */
+.field { position: absolute; left: 50%; top: 50%; width: 190vmax; height: 190vmax; margin: -95vmax 0 0 -95vmax; transform: rotate(-38deg); transition: opacity .8s, transform .6s; }
+.field b {
+  position: absolute; bottom: -20%; border-radius: 4px; opacity: .9;
+  background: linear-gradient(to top, transparent, var(--tint) 45%, transparent);
+  box-shadow: 0 0 8px rgba(255, 255, 255, .8); animation: rush linear infinite;
+}
+@keyframes rush { to { transform: translateY(-160vmax); } }
+.sky[data-stage='show'] .field { opacity: 0; }
+/* take-off: the streaks come back straight down, faster, as he rockets up */
+.sky[data-stage='leave'] .field { opacity: 0; transform: rotate(0deg); animation: warpOn .01s linear 1.05s forwards; }
+.sky[data-stage='leave'] .field b { animation-duration: .45s !important; }
+@keyframes warpOn { to { opacity: 1; } }
+
+/* once he lands: a warm party glow rises behind him, and things twinkle */
+.party {
+  position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease;
+  background:
+    radial-gradient(60% 45% at 50% 30%, rgba(255, 255, 255, .95), transparent 70%),
+    radial-gradient(90% 70% at 50% 28%, rgba(255, 196, 120, .55), transparent 70%),
+    conic-gradient(from 0deg at 50% 30%, rgba(255, 42, 77, .1), rgba(255, 170, 0, .12), rgba(34, 197, 94, .1), rgba(14, 165, 255, .12), rgba(164, 60, 245, .1), rgba(255, 42, 77, .1));
+}
+.sky[data-stage='show'] .party, .sky[data-stage='leave'] .party { opacity: 1; }
+
+.twinkles i {
+  position: absolute; opacity: 0; background: var(--tint);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+.sky[data-stage='show'] .twinkles i { animation: twinkle ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 50% { opacity: .85; transform: scale(1) rotate(45deg); } }
+.sky[data-stage='leave'] .twinkles { opacity: 0; transition: opacity .4s 1s; }
+
+/* ---------------------------------------------------------------- Embers (streak) */
+.embers {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: radial-gradient(130% 80% at 50% 108%, #ff7a1a 0%, #f24a10 16%, #b81d0a 36%, #5c0c06 62%, #240403 84%, #150202 100%);
+  animation: ignite 1.4s cubic-bezier(.3, .7, .2, 1) both;
+}
+/* it starts dark and catches as the flame lights */
+@keyframes ignite { from { filter: brightness(.25) saturate(.6); } 45% { filter: brightness(1.25) saturate(1.2); } }
+
+/* rays of heat fanning up from below, swaying */
+.heatRays {
+  position: absolute; left: 50%; bottom: -10%; width: 220vmax; height: 220vmax; margin-left: -110vmax; transform-origin: 50% 100%;
+  background: repeating-conic-gradient(from -90deg at 50% 100%, rgba(255, 190, 110, .11) 0 3deg, transparent 3deg 9deg);
+  -webkit-mask: radial-gradient(60% 50% at 50% 100%, #000 10%, transparent 70%); mask: radial-gradient(60% 50% at 50% 100%, #000 10%, transparent 70%);
+  animation: sway 9s ease-in-out infinite alternate;
+}
+@keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+
+/* big slow blooms of heat */
+.haze i { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; mix-blend-mode: screen; animation: drift 12s ease-in-out infinite alternate; }
+.haze i:nth-child(1) { left: -15%; bottom: -25%; background: radial-gradient(closest-side, rgba(255, 120, 30, .45), transparent 70%); }
+.haze i:nth-child(2) { right: -20%; bottom: -15%; background: radial-gradient(closest-side, rgba(255, 60, 40, .4), transparent 70%); animation-delay: -4s; }
+.haze i:nth-child(3) { left: 30%; top: -30%; background: radial-gradient(closest-side, rgba(255, 90, 40, .22), transparent 70%); animation-delay: -8s; }
+
+/* the glow behind the flame breathes */
+.breath {
+  position: absolute; left: 50%; top: 22%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 196, 80, .55), rgba(255, 110, 20, .25) 45%, transparent 75%);
+  animation: breathe 2.6s ease-in-out infinite;
+}
+@keyframes breathe { 50% { transform: scale(1.12); opacity: .8; } }
+
+/* sparks rising and swaying, flickering out near the top */
+.sparks i {
+  position: absolute; bottom: -12px; border-radius: 50%; background: #ffc46b;
+  box-shadow: 0 0 6px 2px rgba(255, 140, 40, .9), 0 0 14px 4px rgba(255, 80, 20, .45);
+  animation: rise linear infinite;
+}
+.sparks .hot { background: #fff1c4; box-shadow: 0 0 8px 3px rgba(255, 200, 90, .95), 0 0 18px 6px rgba(255, 110, 20, .5); }
+@keyframes rise {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  8% { opacity: 1; }
+  50% { transform: translate(var(--sway), -55vh) scale(.85); }
+  85% { opacity: .9; }
+  100% { transform: translate(calc(var(--sway) * -.4), -108vh) scale(.3); opacity: 0; }
+}
+
+.floorGlow { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(to top, rgba(255, 150, 40, .35), transparent); animation: glow 3.4s ease-in-out infinite; }
+@keyframes glow { 50% { opacity: .55; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sky *, .embers *, .sky, .embers { animation: none !important; transition: none !important; }
+  .field, .twinkles { display: none; }
+}

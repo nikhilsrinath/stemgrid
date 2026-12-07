@@ -5,31 +5,87 @@
    rising from the bottom edge. With no spot on the screen he fades out and his scene stops drawing.
    <Say> is his speech bubble: it types the line out while his mouth moves, with soft voice blips. */
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { loadOnboard, type Guide, type Mood, type OnboardModule } from './stage';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { loadOnboard, type Guide, type Mood, type OnboardModule, type Party, type PartyEvent } from './stage';
 import { sfx } from './sound';
 import o from './onboard.module.css';
 
 const BASE = 320;                                    // the canvas's own size in CSS pixels; spots scale it
 
-type Ctx = { guide: Guide | null; mod: OnboardModule | null; failed: boolean };
-const MaxCtx = createContext<Ctx>({ guide: null, mod: null, failed: false });
+/** Max's big moments (the rewards): he flies in and lands on this screen's spot, or takes off from it and flies away.
+    While he flies, the page's own Max is hidden; the two hand over in the same place and pose. */
+export type Show = {
+  /** land: he touched down (show the rewards) */
+  arrive(cb: { land?: () => void }): void;
+  /** gone: he's away (move on) */
+  leave(cb: { gone: () => void }): void;
+  skip(): void;
+  cancel(kind?: 'arrive' | 'leave'): void;
+};
+
+type Ctx = { guide: Guide | null; mod: OnboardModule | null; failed: boolean; show: Show | null; showOff: boolean };
+const MaxCtx = createContext<Ctx>({ guide: null, mod: null, failed: false, show: null, showOff: false });
 export const useMax = () => useContext(MaxCtx);
 
-export function MaxProvider({ children, screen }: { children: ReactNode; screen: string }) {
-  const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const [ctx, setCtx] = useState<Ctx>({ guide: null, mod: null, failed: false });
+const SOUNDS: Record<PartyEvent, () => void> = {
+  whoosh: sfx.zoom, pass: sfx.pass, spiral: sfx.spiral, land: sfx.land, ignite: sfx.ignite, launch: sfx.launch, twinkle: sfx.twinkle,
+};
+
+/** party: also set up the rewards' big show (useMax().show). */
+export function MaxProvider({ children, screen, party: withParty }: { children: ReactNode; screen: string; party?: boolean }) {
+  const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), stageCanvas = useRef<HTMLCanvasElement>(null);
+  const [base, setBase] = useState<{ guide: Guide | null; mod: OnboardModule | null; failed: boolean; party: Party | null; still: boolean }>(
+    { guide: null, mod: null, failed: false, party: null, still: false });
   const shown = useRef(false);
 
   useEffect(() => {
-    let dead = false, g: Guide | null = null;
+    let dead = false, g: Guide | null = null, p: Party | null = null;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     loadOnboard().then(mod => {
       if (dead || !canvas.current) return;
-      g = mod.guide(canvas.current, { theme: 'orange', still: matchMedia('(prefers-reduced-motion: reduce)').matches, onTap: () => sfx.tap() });
-      setCtx({ guide: g, mod, failed: false });
-    }).catch(() => { if (!dead) setCtx(c => ({ ...c, failed: true })); });
-    return () => { dead = true; g?.destroy(); };
-  }, []);
+      g = mod.guide(canvas.current, { theme: 'orange', still, onTap: () => sfx.tap() });
+      if (withParty && !still && stageCanvas.current) { try { p = mod.party(stageCanvas.current, { theme: 'orange', onEvent: e => SOUNDS[e]?.() }); } catch { p = null; } }
+      setBase({ guide: g, mod, failed: false, party: p, still });
+    }).catch(() => { if (!dead) setBase(c => ({ ...c, failed: true })); });
+    return () => { dead = true; p?.destroy(); g?.destroy(); };
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  const ctx = useMemo<Ctx>(() => {
+    const { guide, party } = base;
+    const spot = () => host.current?.parentElement?.querySelector<HTMLElement>('[data-max-spot]')?.getBoundingClientRect() ?? null;
+    // hide the page's Max, or bring him back at once (no fade: the other Max is in exactly his place)
+    const away = (on: boolean) => {
+      const el = host.current; if (!el) return;
+      if (on) { el.dataset.away = ''; return; }
+      el.style.transition = 'none'; delete el.dataset.away; void el.offsetWidth; el.style.transition = '';
+    };
+    const show: Show | null = party && guide ? {
+      arrive({ land }) {
+        if (!spot()) { land?.(); return; }
+        away(true); guide.look(0, 0);
+        party.arrive(spot, {
+          land: () => { guide.mood('celebrating'); land?.(); },
+          done: () => { away(false); guide.look(null); },
+        });
+      },
+      leave({ gone }) {
+        if (!spot()) { gone(); return; }
+        guide.mood('cool'); guide.look(0, 0);
+        party.leave(spot, {
+          swap: () => away(true),
+          gone: () => {
+            // he comes back on the next screen as if new: no gliding over from this spot
+            const el = host.current;
+            if (el) { shown.current = false; el.style.transition = 'none'; el.style.opacity = '0'; delete el.dataset.away; void el.offsetWidth; el.style.transition = ''; }
+            guide.look(null); gone();
+          },
+        });
+      },
+      skip: () => party.skip(),
+      cancel: kind => { party.cancel(kind); away(false); guide.look(null); },
+    } : null;
+    return { guide, mod: base.mod, failed: base.failed, show, showOff: base.failed || base.still || (!!base.guide && !party) };
+  }, [base]);
 
   // follow the screen's spot
   useLayoutEffect(() => {
@@ -71,6 +127,7 @@ export function MaxProvider({ children, screen }: { children: ReactNode; screen:
       <div ref={host} className={o.maxHost} style={{ width: BASE, height: BASE, opacity: 0 }} aria-hidden="true">
         <canvas ref={canvas} className={o.maxCanvas} width={BASE} height={BASE} />
       </div>
+      {withParty && <canvas ref={stageCanvas} className={o.partyCanvas} aria-hidden="true" />}
     </MaxCtx.Provider>
   );
 }

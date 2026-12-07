@@ -1,6 +1,6 @@
 /* The onboarding's 3D: public/mascot/onboard.js, built from packages/mascot (pnpm --filter @stemgrid/mascot
    build:onboard). It carries its own three.js, so it is loaded at run time. Raise v after every rebuild. */
-export const ONBOARD = '/mascot/onboard.js?v=21';
+export const ONBOARD = '/mascot/onboard.js?v=28';
 
 export type Mood =
   | 'happy' | 'excited' | 'laughing' | 'winking' | 'cool' | 'thinking' | 'curious' | 'surprised' | 'sad' | 'love'
@@ -38,12 +38,24 @@ export type Bench = {
   destroy(): void;
 };
 
+export type PartyEvent = 'whoosh' | 'pass' | 'spiral' | 'land' | 'ignite' | 'launch' | 'twinkle';
+/** The rewards' big show, on a canvas over the whole window. where: the page Max's canvas, on screen. */
+export type Party = {
+  arrive(where: () => DOMRect | null, cb: { land?: () => void; done?: () => void }): void;
+  leave(where: () => DOMRect | null, cb: { swap?: () => void; gone?: () => void }): void;
+  skip(): void;
+  cancel(kind?: 'arrive' | 'leave'): void;
+  readonly busy: boolean;
+  destroy(): void;
+};
+
 export type Pictures = Partial<Record<'battery' | 'led' | 'resistor' | 'wire' | 'button', string>>;
 
 export type OnboardModule = {
   guide(canvas: HTMLCanvasElement, o?: { theme?: string; still?: boolean; onTap?: () => void }): Guide;
   bench(canvas: HTMLCanvasElement, o?: { theme?: string; still?: boolean; onEvent?: (e: BenchEvent, detail?: string) => void }): Bench;
   portraits(size?: number, only?: string[]): Pictures;
+  party(canvas: HTMLCanvasElement, o?: { theme?: string; onEvent?: (e: PartyEvent) => void }): Party;
 };
 
 let loading: Promise<OnboardModule> | null = null;
