@@ -23,8 +23,9 @@ export type Show = {
   cancel(kind?: 'arrive' | 'leave'): void;
 };
 
-type Ctx = { guide: Guide | null; mod: OnboardModule | null; failed: boolean; show: Show | null; showOff: boolean };
-const MaxCtx = createContext<Ctx>({ guide: null, mod: null, failed: false, show: null, showOff: false });
+/** hide: hide the page's Max at once, or bring him straight back (another Max is drawn in his place, e.g. the warp). */
+type Ctx = { guide: Guide | null; mod: OnboardModule | null; failed: boolean; show: Show | null; showOff: boolean; hide: (on: boolean) => void };
+const MaxCtx = createContext<Ctx>({ guide: null, mod: null, failed: false, show: null, showOff: false, hide: () => {} });
 export const useMax = () => useContext(MaxCtx);
 
 const SOUNDS: Record<PartyEvent, () => void> = {
@@ -84,7 +85,7 @@ export function MaxProvider({ children, screen, party: withParty }: { children: 
       skip: () => party.skip(),
       cancel: kind => { party.cancel(kind); away(false); guide.look(null); },
     } : null;
-    return { guide, mod: base.mod, failed: base.failed, show, showOff: base.failed || base.still || (!!base.guide && !party) };
+    return { guide, mod: base.mod, failed: base.failed, show, showOff: base.failed || base.still || (!!base.guide && !party), hide: away };
   }, [base]);
 
   // follow the screen's spot

@@ -6,7 +6,7 @@ const INK = '#27272a', RED = '#e3121b', GOLD = '#f5a524', SUN = '#ffd166', BLUE 
 const GREEN = '#21a84a', MINT = '#9ee0b0', GREY = '#d4d4da', CLAY = '#f08a3c', W = '#fff';
 const S = { stroke: INK, strokeWidth: 2.6, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
 
-export type NavIcon = 'learn' | 'sim' | 'projects' | 'leagues' | 'quests' | 'profile' | 'more' | 'tinker';
+export type NavIcon = 'learn' | 'sim' | 'projects' | 'leagues' | 'quests' | 'profile' | 'more' | 'tinker' | 'market';
 
 export function Nav({ name, size = 34 }: { name: NavIcon; size?: number }) {
   return <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">{NAV[name]}</svg>;
@@ -52,6 +52,13 @@ const NAV: Record<NavIcon, React.ReactNode> = {
     <path d="M24 6v6M18 41l3-5h6l3 5" {...S} fill="none" />
     <circle cx="18" cy="24" r="3.4" fill={INK} /><circle cx="30" cy="24" r="3.4" fill={INK} />
     <circle cx="24" cy="5" r="2.4" fill={RED} {...S} strokeWidth={2} />
+  </>,
+  // a little shop stall with a striped awning
+  market: <>
+    <rect x="9" y="21" width="30" height="20" rx="2" fill={SKY} {...S} />
+    <path d="M6 13 10 6h28l4 7v4a4.5 4.5 0 0 1-9 0 4.5 4.5 0 0 1-9 0 4.5 4.5 0 0 1-9 0 4.5 4.5 0 0 1-9 0z" fill={RED} {...S} />
+    <path d="M15 13V6M24 13V6M33 13V6" {...S} stroke={W} strokeWidth={2.4} />
+    <rect x="19" y="28" width="10" height="13" rx="1.5" fill={SUN} {...S} />
   </>,
   more: <>
     <circle cx="24" cy="24" r="18" fill="#c9b6ff" {...S} />
@@ -118,6 +125,11 @@ export function GlyphIcon({ glyph, size = 34 }: { glyph: Glyph; size?: number })
     code: <><path d="M14 11 5 20l9 9M26 11l9 9-9 9" {...g} /><path d="M22 7l-4 26" {...g} strokeWidth={3} /></>,
     wave: <path d="M3 20c4-10 7-10 10 0s6 10 9 0 6-10 9 0 4 6 6 2" {...g} />,
     motor: <><circle cx="20" cy="22" r="10" {...g} /><path d="M20 22 33 9" {...g} /><circle cx="20" cy="22" r="3.4" {...f} /></>,
+    battery: <><rect x="11" y="10" width="18" height="26" rx="4" {...g} /><rect x="16" y="5" width="8" height="5" rx="1.5" {...f} /><path d="M20 15v6M17 18h6M17 30h6" {...g} strokeWidth={2.8} /></>,
+    gauge: <><path d="M6 28a14 14 0 0 1 28 0" {...g} /><path d="M20 28 28 17" {...g} /><circle cx="20" cy="28" r="3.6" {...f} /><path d="M9 20l2 1M20 14v2M31 20l-2 1" {...g} strokeWidth={2.6} /></>,
+    stack: <><rect x="6" y="15" width="12" height="20" rx="3" {...f} /><rect x="22" y="15" width="12" height="20" rx="3" {...g} /><path d="M10 10h4M26 10h4M28 8v4" {...g} strokeWidth={2.6} /></>,
+    shield: <><path d="M20 4l13 5v9c0 9-6 15-13 18C13 33 7 27 7 18V9z" {...g} /><path d="M20 12v10" {...g} /><circle cx="20" cy="28" r="2.4" {...f} /></>,
+    station: <><path d="M6 34V18l8-6v8l8-6v8l8-6v18z" {...f} /><path d="M3 34h34" {...g} /><path d="M31 9V4" {...g} strokeWidth={2.6} /></>,
   };
   return <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">{art[glyph]}</svg>;
 }

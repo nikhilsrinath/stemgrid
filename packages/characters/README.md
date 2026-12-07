@@ -1,0 +1,17 @@
+# Characters
+
+StemGrid's collectible characters for the marketplace, as 3D vinyl-toy figures built in code with three.js.
+
+Open **`nikolas.html`** (double click) to see Nikolas in 3D: drag to turn, scroll to zoom, pick a pose
+(Hello, Wave, Clear lens, Cheer; keys 1–4), Turn on or off (space). **Picture** saves a transparent 1024×1024 PNG for
+the marketplace card, and **3D model** downloads a `.glb` you can use anywhere (Blender, three.js, Unity, model viewers).
+
+After editing `source/`, run `pnpm build` in this folder.
+
+- `source/kit.js` shared shapes and materials (sculpted spheres, cords, cloth shells, vinyl and cloth materials)
+- `source/nikolas.js` Nikolas: spiky blue hair, orange ski goggles, navy hoodie. `createNikolas()` returns
+  `{ object, update(dt), pose(id), rest(), poses, name, tagline }`. He stands on y = 0, faces +z and is about 3 units tall.
+- `source/viewer.html`, `source/viewer.js` the viewer page; `build.mjs` bundles it into one HTML file per character
+
+To add a character: write `source/<id>.js` with the same shape as `nikolas.js`, add it to `MAKERS` in `viewer.js`
+and to `CHARACTERS` in `build.mjs`, then build.

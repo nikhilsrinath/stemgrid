@@ -31,7 +31,7 @@ const UP = V(0, 1, 0);
 const plastic = (c, o) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.35, clearcoat: 0.4, specularIntensity: 0.5, toneMapped: false, ...o });
 
 /* a 4-pointed sparkle and a 5-pointed star, as flat shapes */
-function sparkleShape(r = 1, k = 0.28) {
+export function sparkleShape(r = 1, k = 0.28) {
   const s = new THREE.Shape();
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 2, q = i % 2 ? r * k : r; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
   return s;
@@ -56,7 +56,7 @@ class Arc extends THREE.Curve {
 /* The trail: seven glossy tubes side by side, following the path Max flew. Each point remembers which way was
    "across" when it was laid, so the ribbon doesn't twist as the camera sees it from new angles. The oldest points
    thin away, so the rainbow chases him and then whips away after he stops. */
-function rainbowTrail(N = 260, RING = 8) {
+export function rainbowTrail(N = 260, RING = 8) {
   const B = RAINBOW.length, verts = N * B * RING;
   const pos = new Float32Array(verts * 3), nor = new Float32Array(verts * 3), col = new Float32Array(verts * 3), idx = [];
   const c = new THREE.Color();
@@ -129,7 +129,7 @@ function rainbowTrail(N = 260, RING = 8) {
 }
 
 /* a pool of little things flung about: each has a position, velocity, spin, life */
-function burstPool(geo, mat, N, { colors, gravity = 0, drag = 0, face = false } = {}) {
+export function burstPool(geo, mat, N, { colors, gravity = 0, drag = 0, face = false } = {}) {
   const mesh = new THREE.InstancedMesh(geo, mat, N); mesh.frustumCulled = false; mesh.count = N;
   const c = new THREE.Color(), o = new THREE.Object3D(), q = new THREE.Quaternion(), roll = new THREE.Quaternion(), Z = V(0, 0, 1);
   const P = Array.from({ length: N }, (_, i) => { if (colors) mesh.setColorAt(i, c.set(colors[i % colors.length])); return { on: false, p: V(), v: V(), r: V(), w: V(), age: 0, life: 1, s: 1 }; });

@@ -8,9 +8,9 @@ import { isParked } from '@/lib/parked';
    - signed-out visitors to account pages go to /login?next=...
    - signed-in visitors to /login or /signup go to their home, /learn
    - signed-in users who haven't finished onboarding go to /onboarding */
-const PRIVATE = ['/learn', '/projects', '/tinkerai', '/course', '/profile', '/onboarding'];
+const PRIVATE = ['/learn', '/marketplace', '/projects', '/tinkerai', '/course', '/profile', '/onboarding'];
 const AUTH_ONLY_GUESTS = ['/login', '/signup', '/forgot-password'];
-const NEEDS_PROFILE = ['/learn', '/projects', '/tinkerai', '/course', '/profile', '/simulator/'];
+const NEEDS_PROFILE = ['/learn', '/marketplace', '/projects', '/tinkerai', '/course', '/profile', '/simulator/'];
 
 const ONBOARDED = 'sg_onboarded';
 

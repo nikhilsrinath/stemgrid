@@ -1,6 +1,6 @@
 /* The onboarding's 3D: public/mascot/onboard.js, built from packages/mascot (pnpm --filter @stemgrid/mascot
    build:onboard). It carries its own three.js, so it is loaded at run time. Raise v after every rebuild. */
-export const ONBOARD = '/mascot/onboard.js?v=28';
+export const ONBOARD = '/mascot/onboard.js?v=33';
 
 export type Mood =
   | 'happy' | 'excited' | 'laughing' | 'winking' | 'cool' | 'thinking' | 'curious' | 'surprised' | 'sad' | 'love'
@@ -49,6 +49,17 @@ export type Party = {
   destroy(): void;
 };
 
+export type WarpEvent = 'ignite' | 'launch' | 'whoosh' | 'pass' | 'twinkle';
+/** Max flies into a universe when a lesson starts, on a canvas over the whole window (about 4 s).
+    where: the page Max's spot, on screen. colours: the universe's planet; end: the colour the window ends on.
+    swap: hide the page's Max now; done: the window is all `end`, open the lesson. */
+export type Warp = {
+  play(where: () => DOMRect | null | undefined, o: { color?: string; color2?: string; dark?: string; end?: string }, cb: { swap?: () => void; done?: () => void }): void;
+  skip(): void;
+  readonly busy: boolean;
+  destroy(): void;
+};
+
 export type Pictures = Partial<Record<'battery' | 'led' | 'resistor' | 'wire' | 'button', string>>;
 
 export type OnboardModule = {
@@ -56,6 +67,7 @@ export type OnboardModule = {
   bench(canvas: HTMLCanvasElement, o?: { theme?: string; still?: boolean; onEvent?: (e: BenchEvent, detail?: string) => void }): Bench;
   portraits(size?: number, only?: string[]): Pictures;
   party(canvas: HTMLCanvasElement, o?: { theme?: string; onEvent?: (e: PartyEvent) => void }): Party;
+  warp(canvas: HTMLCanvasElement, o?: { onEvent?: (e: WarpEvent) => void }): Warp;
 };
 
 let loading: Promise<OnboardModule> | null = null;

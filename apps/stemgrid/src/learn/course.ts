@@ -1,55 +1,85 @@
-/* The course map on /learn: units of lessons, with a parts crate and a unit badge along the way. Only lessons with
-   `live: true` can be played (they have a route under /learn/<id> and XP in guest_lesson_xp() on the server);
-   everything else shows as locked and "coming soon" until it is built. */
+/* The course map on /learn: a Prologue (the onboarding's first circuit), then Universes. Each universe is one part of
+   electronics (Battery, Wire, LED…) with four lessons and an ending project, its own world and colours. The full plan
+   of 30 is docs/universe-plan.html; only Universe 1 (Battery Planet) is on the map so far; ATLAS lists all 30 for the star map.
+   Only lessons with `live: true` can be played (they have a lesson under src/learn/lessons and XP in guest_lesson_xp()
+   on the server); everything else shows as locked and "coming soon" until it is built. */
 import { FIRST_LESSON } from '@/lib/learner';
+import type { IconName } from '@/onboard/icons';
 
-export type Glyph = 'led' | 'button' | 'knob' | 'loop' | 'wrench' | 'sun' | 'buzzer' | 'tilt' | 'chip' | 'code' | 'wave' | 'motor';
+export type Glyph =
+  | 'led' | 'button' | 'knob' | 'loop' | 'wrench' | 'sun' | 'buzzer' | 'tilt' | 'chip' | 'code' | 'wave' | 'motor'
+  | 'battery' | 'gauge' | 'stack' | 'shield' | 'station';
 export type Stop =
   | { kind: 'lesson'; id: string; title: string; note: string; glyph: Glyph; live?: boolean }
-  | { kind: 'chest'; id: string; title: string }
-  | { kind: 'trophy'; id: string; title: string };
+  | { kind: 'project'; id: string; title: string; note: string; glyph: Glyph; live?: boolean };
 
-export type Unit = { n: number; title: string; blurb: string; tone: 'red' | 'blue' | 'green'; stops: Stop[] };
+/** A universe's look: its main colour, a darker edge, a second colour for gradients, and the colour text sits in on it. */
+export type Theme = { c: string; dk: string; c2: string; ink: string };
 
-export const COURSE: Unit[] = [
+export type Universe = {
+  n: number;
+  /** the part it is about */
+  part: string;
+  /** the world's name */
+  world: string;
+  hook: string;
+  theme: Theme;
+  stops: Stop[];
+  /** the field guide: the four big ideas, and the wrong idea it fixes */
+  guide: { icon: IconName; title: string; note: string }[];
+  myth: { wrong: string; right: string };
+};
+
+export const PROLOGUE = { id: FIRST_LESSON, title: 'First Spark', note: 'Your very first circuit: battery, resistor, LED and wire' };
+
+export const UNIVERSES: Universe[] = [
   {
-    n: 1, title: 'Your first circuits', blurb: 'Light up an LED and take control of it', tone: 'red',
+    n: 1, part: 'Battery', world: 'Battery Planet', hook: 'Where the push comes from',
+    theme: { c: '#f7c948', dk: '#c9921a', c2: '#ff9f1c', ink: '#2b1d00' },
     stops: [
-      { kind: 'lesson', id: FIRST_LESSON, title: 'Your first circuit', note: 'Battery, resistor, LED and wire', glyph: 'led', live: true },
-      { kind: 'lesson', id: 'push-button', title: 'Push the button', note: 'Make your LED light only when you press', glyph: 'button' },
-      { kind: 'chest', id: 'u1-crate', title: 'Parts crate' },
-      { kind: 'lesson', id: 'brighter-dimmer', title: 'Brighter and dimmer', note: 'What different resistors do', glyph: 'knob' },
-      { kind: 'lesson', id: 'two-leds', title: 'Two LEDs at once', note: 'Series and parallel, side by side', glyph: 'loop' },
-      { kind: 'lesson', id: 'fix-it', title: 'Fix the broken circuit', note: 'Find what stops the current', glyph: 'wrench' },
-      { kind: 'trophy', id: 'u1-badge', title: 'Unit 1 badge' },
+      { kind: 'lesson', id: 'battery-inside', title: 'What’s inside a battery', note: 'Two chemicals, two ends, and a pump for charge', glyph: 'battery', live: true },
+      { kind: 'lesson', id: 'volts-push', title: 'Volts are the push', note: '1.5 V, 3 V, 9 V: a bigger number is a stronger push', glyph: 'gauge' },
+      { kind: 'lesson', id: 'stacking-cells', title: 'Stacking batteries', note: 'Two cells make 3 V, three make 4.5 V', glyph: 'stack' },
+      { kind: 'lesson', id: 'battery-safety', title: 'Flat, dead and dangerous', note: 'Why batteries run down, and how to stay safe', glyph: 'shield' },
+      { kind: 'project', id: 'power-station', title: 'Power the Station', note: 'Build the right battery for each of Max’s three machines and bring every gauge into the green', glyph: 'station' },
     ],
-  },
-  {
-    n: 2, title: 'Switches and sensors', blurb: 'Circuits that notice the world around them', tone: 'blue',
-    stops: [
-      { kind: 'lesson', id: 'night-light', title: 'A night light', note: 'An LED that turns on in the dark', glyph: 'sun' },
-      { kind: 'lesson', id: 'doorbell', title: 'Ding dong!', note: 'Wire up a buzzer doorbell', glyph: 'buzzer' },
-      { kind: 'chest', id: 'u2-crate', title: 'Parts crate' },
-      { kind: 'lesson', id: 'tilt-alarm', title: 'Tilt alarm', note: 'Catch anyone moving your things', glyph: 'tilt' },
-      { kind: 'trophy', id: 'u2-badge', title: 'Unit 2 badge' },
+    guide: [
+      { icon: 'battery', title: 'A battery is a pump', note: 'Two chemicals inside push charge out of one end and round the loop to the other.' },
+      { icon: 'compass', title: 'Every battery has + and −', note: 'On an AA, + is the end with the bump. On a 9 V, + is the small round snap.' },
+      { icon: 'rocket', title: 'Volts are the push', note: 'A bigger number means a stronger push: 1.5 V, 3 V, 9 V.' },
+      { icon: 'tools', title: 'Cells stack up', note: 'Put cells end to end, + to −, and their volts add up.' },
     ],
-  },
-  {
-    n: 3, title: 'Meet the microcontroller', blurb: 'Give your circuits a brain with an Arduino', tone: 'green',
-    stops: [
-      { kind: 'lesson', id: 'hello-arduino', title: 'Hello, Arduino', note: 'What a microcontroller does', glyph: 'chip' },
-      { kind: 'lesson', id: 'blink', title: 'Blink by code', note: 'Your first program turns an LED on and off', glyph: 'code' },
-      { kind: 'chest', id: 'u3-crate', title: 'Parts crate' },
-      { kind: 'lesson', id: 'read-knob', title: 'Read a knob', note: 'Turn a dial, watch the number change', glyph: 'wave' },
-      { kind: 'lesson', id: 'servo', title: 'Make it move', note: 'Point a servo wherever you like', glyph: 'motor' },
-      { kind: 'trophy', id: 'u3-badge', title: 'Unit 3 badge' },
-    ],
+    myth: {
+      wrong: 'A battery is full of electricity that pours out into the wires.',
+      right: 'The wires are already full of charges. The battery pushes them round, like a pump.',
+    },
   },
 ];
 
-/** Lessons that can be played today. */
-export const LIVE = new Set(COURSE.flatMap(u => u.stops).filter(s => s.kind === 'lesson' && s.live).map(s => s.id));
+/** The six galaxies the 30 universes fall into, five universes each (docs/universe-plan.html). */
+export const GALAXIES = ['Power & Light', 'Build & Measure', 'Control & Motion', 'Energy & Switching', 'Senses', 'Time, Logic & the Brain'];
 
-/** How far each stop sits from the centre line: the path snakes left and right. */
-const SWAY = [0, 46, 72, 46, 0, -46, -72, -46];
-export const sway = (i: number) => SWAY[i % SWAY.length];
+/** All 30 universes in order, as the star map shows them: the part, the world's name and its colour. Only the ones in
+    UNIVERSES above can be entered; the rest are shown locked. */
+export const ATLAS: { n: number; part: string; world: string; c: string }[] = ([
+  ['Battery', 'Battery Planet', '#f7c948'], ['Wire', 'Wire World', '#e8833a'], ['LED', 'LED Land', '#ff4f8b'], ['Resistor', 'Resistor Rock', '#a77bf3'],
+  ['Switch', 'Switch Station', '#2ec4b6'], ['Button', 'Button Bay', '#5ab8f0'], ['Breadboard', 'Breadboard City', '#cfd8e3'], ['Series', 'Series Street', '#ff7a59'],
+  ['Parallel', 'Parallel Park', '#4cc38a'], ['Meter', 'Meter Lab', '#b4bccb'], ['Ohm’s law', 'Ohm’s Law Island', '#d9a441'], ['Knob', 'Knob Hill', '#f29e6d'],
+  ['RGB', 'RGB Rainbow', '#7ae0ff'], ['Buzzer', 'Buzzer Beach', '#3f8cff'], ['Motor', 'Motor Moon', '#8fa3bf'], ['Solar', 'Solar City', '#ffb627'],
+  ['Capacitor', 'Capacitor Cave', '#33a1fd'], ['Diode', 'Diode Desert', '#c4f05a'], ['Relay', 'Relay Ridge', '#b26bff'], ['Transistor', 'Transistor Tower', '#ff6b6b'],
+  ['Light', 'Light Sensor Lake', '#8f7dff'], ['Heat', 'Heat Valley', '#ff8a5b'], ['Tilt', 'Tilt Town', '#5fd3a8'], ['Water', 'Water World', '#2bc0e4'],
+  ['Digits', 'Digit Dome', '#ff4040'], ['555', 'Timer Town', '#d2a96d'], ['Logic', 'Logic Maze', '#7bd389'], ['Binary', 'Binary Base', '#4dd0e1'],
+  ['Code', 'Code Academy', '#ffcf5c'], ['Arduino', 'Arduino HQ', '#00a8a8'],
+] as const).map(([part, world, c], i) => ({ n: i + 1, part, world, c }));
+
+/** The galaxy (0 to 5) a universe sits in. */
+export const galaxyOf = (n: number) => Math.floor((n - 1) / 5);
+
+/** Every stop in order, the Prologue first: the first playable one not done is "current". */
+export const ORDER: string[] = [PROLOGUE.id, ...UNIVERSES.flatMap(u => u.stops.map(s => s.id))];
+
+/** Lessons that can be played today. */
+export const LIVE = new Set([PROLOGUE.id, ...UNIVERSES.flatMap(u => u.stops).filter(s => s.live).map(s => s.id)]);
+
+/** The universe a lesson belongs to. */
+export const universeOf = (id: string) => UNIVERSES.find(u => u.stops.some(s => s.id === id)) ?? null;
