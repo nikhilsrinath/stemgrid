@@ -1,6 +1,7 @@
 // The parts the Course page shows, in the order its 3D explorer steps through them (ids as in the parts library).
 export const PARTS = [
   { id: 'quark', name: 'Quark C3', cat: 'Board', learn: 'The ESP32-C3 brain: pins, power, Wi-Fi, and how your code runs on it.' },
+  { id: 'uno', name: 'Arduino Uno R3', cat: 'Board', learn: 'The classic maker board: digital, PWM, analog and power pins, at real size.' },
   { id: 'ultrasonic', name: 'Ultrasonic', cat: 'Sensor', learn: 'Measure distance with sound echoes, then build a parking sensor.' },
   { id: 'dht11', name: 'Temp & humidity', cat: 'Sensor', learn: 'Read the climate around you and turn it into a mini weather station.' },
   { id: 'light', name: 'Light sensor', cat: 'Sensor', learn: 'Sense brightness and build a night light that switches itself on.' },

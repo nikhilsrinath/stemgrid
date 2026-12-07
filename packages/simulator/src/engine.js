@@ -29,12 +29,15 @@ export function startSimulator(opts = {}) {
 const IMG = '/assets/';
 // The RGB LED is not one of the 13 kit modules: a simulator-only part (no product photo), so it gets a drawn icon.
 const RGB_ICON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="10" y="22" width="44" height="34" rx="6" fill="#FF8044"/><rect x="15" y="27" width="34" height="24" rx="3" fill="#1F7A55"/><circle cx="32" cy="30" r="13" fill="#E4121B" opacity=".25"/><path d="M24 40v-9a8 8 0 0 1 16 0v9z" fill="#ff5a5a"/><rect x="22" y="40" width="20" height="4" rx="1" fill="#eee"/></svg>');
+// The Uno has no product photo in the kit's assets, so it gets a drawn icon (plain, no logo).
+const UNO_ICON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M6 12h49l4 4v26l-4 4v6H6z" fill="#00878F"/><rect x="2" y="16" width="12" height="11" rx="1.5" fill="#D5D8DC"/><rect x="3" y="37" width="11" height="8" rx="1.5" fill="#161616"/><rect x="19" y="13" width="17" height="3.5" fill="#161616"/><rect x="38" y="13" width="15" height="3.5" fill="#161616"/><rect x="24" y="47" width="13" height="3.5" fill="#161616"/><rect x="39" y="47" width="12" height="3.5" fill="#161616"/><rect x="25" y="36" width="27" height="6" rx="1" fill="#1B1B1B"/><text x="27" y="31" font-family="Arial Black,Arial" font-style="italic" font-weight="900" font-size="10" fill="#F4F4F0">UNO</text></svg>');
 const imgSrc = it => it.img.startsWith('data:') ? it.img : IMG + it.img;
 const LIBRARY = [
   { cat: 'Base plates', items: [
     { id: 'plate', name: 'Base plate', desc: 'Snap-fit grid for every module', img: 'modules/module-12_base-plate.png', live: true } ] },
   { cat: 'Development boards', items: [
     { id: 'quark', name: 'Quark C3 controller', desc: 'The ESP32-C3 brain of every build', img: 'modules/module-01_quark-c3-controller.png', live: true },
+    { id: 'uno', name: 'Arduino Uno R3', desc: 'Display model · no Zap ports, so it can\'t be wired yet', img: UNO_ICON, live: true },
     { id: 'x1', name: 'X1 console', desc: 'Electronics learning console by Qbitio', img: 'products/x1/x1-console_illustration-cover.png' } ] },
   { cat: 'Sensors', items: [
     { id: 'ultrasonic', name: 'Ultrasonic sensor', desc: 'Measures distance using sound', img: 'modules/module-02_ultrasonic-sensor.png', live: true },
@@ -739,6 +742,97 @@ function buildRfid(parts) {
 }
 function tapTag(m, i) { if (!m.state.tap) { m.state.tap = { i, t: 0, fired: false }; kick(); } }
 
+// ---- Arduino Uno R3: a development board shown at real size (68.6 × 53.3 mm), built from the R3
+// reference layout. It has no Zap ports, so it is a display model for now: it sits on a plate but nothing
+// can be cabled to it. Modelled in 2.54 mm units inside a group scaled to the kit (1 unit = 10 mm).
+// Plain silkscreen only: no Arduino logo.
+const UNO_PINS = (() => {
+  const row = (labels, x0, z) => labels.map((l, i) => ({ l, x: x0 + i, z }));
+  return [
+    ...row(['SCL', 'SDA', 'AREF', 'GND', '13', '12', '~11', '~10', '~9', '8'], -6.1, -9.5),
+    ...row(['7', '~6', '~5', '4', '~3', '2', 'TX▸1', 'RX◂0'], 4.5, -9.5),
+    ...row(['', 'IOREF', 'RESET', '3V3', '5V', 'GND', 'GND', 'VIN'], -2.5, 9.5),
+    ...row(['A0', 'A1', 'A2', 'A3', 'A4', 'A5'], 6.5, 9.5),
+  ];
+})();
+let unoTex = null;
+const unoSilk = () => unoTex ??= canvasTex(1080, 840, (c, w, h) => {
+  const W = 27, D = 21, px = w / W, X = x => (x + W / 2) * px, Z = z => (z + D / 2) * px;
+  c.clearRect(0, 0, w, h);
+  c.strokeStyle = 'rgba(0,70,78,.55)'; c.lineWidth = 0.09 * px; c.lineCap = 'round';
+  const tr = pts => { c.beginPath(); pts.forEach(([x, z], k) => k ? c.lineTo(X(x), Z(z)) : c.moveTo(X(x), Z(z))); c.stroke(); };
+  for (let k = 0; k < 8; k++) { tr([[4.5 + k, -8.6], [4.5 + k, -6.5 + k * 0.15], [1 + k, -2.5 + k * 0.4], [1 + k, 2.8]]); tr([[-6.1 + k, -8.6], [-6.1 + k, -5.5], [-3 + k * 0.5, -3.5]]); }
+  for (let k = 0; k < 6; k++) tr([[6.5 + k, 8.6], [6.5 + k, 7.6], [3 + k * 0.9, 6.6]]);
+  c.fillStyle = '#f4f4f0'; c.strokeStyle = '#f4f4f0'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const p of UNO_PINS) { if (!p.l) continue; c.save(); c.translate(X(p.x), Z(p.z) + (p.z < 0 ? 1.45 : -1.45) * px); c.rotate(-Math.PI / 2); c.font = `bold ${0.46 * px}px Arial`; c.fillText(p.l, 0, 0); c.restore(); }
+  c.font = `bold ${0.5 * px}px Arial`;
+  c.fillText('DIGITAL (PWM~)', X(5.3), Z(-6.6)); c.fillText('POWER', X(1.5), Z(6.75)); c.fillText('ANALOG IN', X(9), Z(6.75));
+  c.font = `italic 900 ${2.2 * px}px "Arial Black", Arial`; c.fillText('UNO', X(1.8), Z(-0.4));
+  c.font = `bold ${0.45 * px}px Arial`;
+  c.fillText('ICSP', X(13.3), Z(-1.8)); c.fillText('ICSP', X(-8.4), Z(-7.3)); c.fillText('RESET', X(-10.9), Z(-6.9));
+  c.fillText('L', X(-3.6), Z(-6.4)); c.fillText('TX', X(-3.7), Z(-5.4)); c.fillText('RX', X(-3.7), Z(-4.5)); c.fillText('ON', X(9.2), Z(-4.4));
+  c.lineWidth = 0.06 * px; c.strokeRect(X(-2.6), Z(3.4), 15.2 * px, 3.6 * px); c.strokeRect(X(-9.9), Z(-6.9), 3 * px, 2 * px); c.strokeRect(X(11), Z(-1.3), 2.2 * px, 3.2 * px);
+});
+const unoChipTex = canvasTex(480, 88, (c, w, h) => {
+  c.fillStyle = 'rgba(235,235,235,.82)'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = `bold ${h * 0.32}px Arial`; c.fillText('328P · 16 MHz', w / 2, h * 0.38); c.font = `${h * 0.24}px Arial`; c.fillText('8-bit microcontroller', w / 2, h * 0.72);
+});
+function buildUno(parts) {
+  const g = new THREE.Group(); g.scale.setScalar(0.254); parts.add(g);   // 2.54 mm units → kit units
+  const W = 27, D = 21, TOP = 0.95, PCB = 0.63, BOT = TOP - PCB;
+  const mm = (x, y) => [(x - 34.29) / 2.54, -(y - 26.67) / 2.54];         // R3 drawing (mm from lower-left) → board
+  const blue = new THREE.MeshStandardMaterial({ color: 0x00878F, roughness: 0.42, metalness: 0.05 });
+  const black = M.black, white = M.white, tin = M.silver, gold = M.gold;
+  const holes = [mm(13.97, 2.54), mm(15.24, 50.8), mm(66.04, 7.62), mm(66.04, 35.56)];
+  holes.forEach(([x, z]) => mesh(new THREE.CylinderGeometry(0.55, 0.55, BOT, 16), black, x, BOT / 2, z, g));
+  // board outline with the Uno's stepped right edge and four mounting holes
+  const sh = new THREE.Shape(), a = -W / 2, b = -D / 2, r = 0.25;
+  sh.moveTo(a + r, b); sh.lineTo(a + W - 1, b); sh.lineTo(a + W, b + 1); sh.lineTo(a + W, b + D - 2.6); sh.lineTo(a + W - 1, b + D - 1.6); sh.lineTo(a + W - 1, b + D);
+  sh.lineTo(a + r, b + D); sh.quadraticCurveTo(a, b + D, a, b + D - r); sh.lineTo(a, b + r); sh.quadraticCurveTo(a, b, a + r, b);
+  holes.forEach(([x, z]) => { const hp = new THREE.Path(); hp.absarc(x, -z, 0.62, 0, Math.PI * 2, true); sh.holes.push(hp); });
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: PCB, bevelEnabled: false, curveSegments: 16 });
+  geo.rotateX(-Math.PI / 2); geo.translate(0, BOT, 0);
+  mesh(geo, blue, 0, 0, 0, g);
+  holes.forEach(([x, z]) => { const ring = mesh(new THREE.RingGeometry(0.62, 0.95, 24), tin, x, TOP + 0.004, z, g); ring.rotation.x = -Math.PI / 2; });
+  const silk = mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: unoSilk(), transparent: true, roughness: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 0, TOP + 0.006, 0, g);
+  silk.rotation.x = -Math.PI / 2; silk.castShadow = false;
+  // USB-B socket overhanging the left edge, DC barrel jack
+  const [ux, uz] = mm(1.65, 38.1);
+  mesh(rbox(6.3, 4.3, 4.7, 0.12), tin, ux, TOP + 2.15, uz, g);
+  mesh(rbox(0.2, 3.1, 3.3, 0.05), M.hole, ux - 3.16, TOP + 2.2, uz, g);
+  mesh(rbox(0.25, 1.6, 2.0, 0.05), white, ux - 3.0, TOP + 2.2, uz, g);
+  const [jx, jz] = mm(5.2, 7.62);
+  mesh(rbox(5.6, 4.3, 3.6, 0.25), black, jx, TOP + 2.15, jz, g);
+  mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.3, 24), M.hole, jx - 2.82, TOP + 2.4, jz, g).rotation.z = Math.PI / 2;
+  // socketed DIP-28 microcontroller
+  const [cx, cz] = mm(47, 13.4);
+  mesh(rbox(14.4, 0.45, 3.4, 0.06), black, cx, TOP + 0.22, cz, g);
+  mesh(rbox(14, 1.0, 2.6, 0.08), black, cx, TOP + 0.95, cz, g);
+  for (let k = 0; k < 14; k++) for (const sz of [-1, 1]) mesh(rbox(0.22, 0.75, 0.32, 0.04), tin, cx - 6.5 + k, TOP + 0.62, cz + sz * 1.42, g);
+  const label = mesh(new THREE.PlaneGeometry(12, 2.2), new THREE.MeshStandardMaterial({ map: unoChipTex, transparent: true, depthWrite: false }), cx + 0.5, TOP + 1.46, cz, g);
+  label.rotation.x = -Math.PI / 2; label.castShadow = false;
+  // USB bridge chip, crystal, regulator, capacitors, reset button
+  const [qx, qz] = mm(21.6, 36.5); mesh(rbox(2, 0.35, 2, 0.05), black, qx, TOP + 0.17, qz, g);
+  const [kx, kz] = mm(30, 35); mesh(rbox(2.2, 0.75, 0.9, 0.4), tin, kx, TOP + 0.37, kz, g);
+  const [vx, vz] = mm(15.2, 16.5); mesh(rbox(2.6, 0.6, 2.4, 0.05), black, vx, TOP + 0.3, vz, g); mesh(rbox(2.6, 0.12, 1.0, 0.03), tin, vx, TOP + 0.06, vz - 1.5, g);
+  [mm(19.5, 9), mm(24.5, 9)].forEach(([x, z]) => { mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.9, 24), black, x, TOP + 0.95, z, g); mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.04, 24), tin, x, TOP + 1.91, z, g); });
+  const [rx, rz] = mm(6.4, 49); mesh(rbox(2.4, 0.6, 2.4, 0.1), tin, rx, TOP + 0.3, rz, g);
+  mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.5, 20), mat(0xD52B1E, { roughness: 0.4 }), rx, TOP + 0.85, rz, g);
+  // the two 2×3 ICSP headers
+  const icsp = (x0, z0, vertical) => { for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const x = x0 + (vertical ? j : i), z = z0 + (vertical ? i : j); mesh(rbox(0.9, 0.25, 0.9, 0.05), black, x, TOP + 0.12, z, g); mesh(rbox(0.22, 2.4, 0.22, 0.04), gold, x, TOP + 1.2, z, g); } };
+  const [ix, iz] = mm(64.9, 27.9); icsp(ix - 0.5, iz - 1, true); icsp(-9.4, -6.4, false);
+  // 8.5 mm black female headers
+  const HT = 3.35, runs = [[-6.1, 10, -9.5], [4.5, 8, -9.5], [-2.5, 8, 9.5], [6.5, 6, 9.5]];
+  for (const [x0, n, z] of runs) {
+    mesh(rbox(n, HT, 1, 0.04), black, x0 + (n - 1) / 2, TOP + HT / 2, z, g);
+    for (let i = 0; i < n; i++) mesh(box(0.4, 0.04, 0.4), M.hole, x0 + i, TOP + HT + 0.005, z, g);
+  }
+  // SMD status LEDs (L, TX, RX, ON): unlit, since nothing powers the board yet
+  [[-2.6, -6.4, 0xFFA21A], [-2.6, -5.4, 0xFFD21A], [-2.6, -4.5, 0xFFD21A], [10.4, -4.4, 0x35E07A]].forEach(([x, z, col]) =>
+    mesh(rbox(0.48, 0.26, 0.34, 0.08), mat(0xE9E4DC, { emissive: col, emissiveIntensity: 0, roughness: 0.3 }), x, TOP + 0.13, z, g));
+  return {};
+}
+
 // ---- RGB LED: simulator-only output (not one of the 13 kit modules), driven by code ----
 const LED_W = 2.3, LED_D = 2.6;
 const haloTex = canvasTex(128, 128, (g, w, h) => {
@@ -1274,6 +1368,13 @@ const MODULES = {
     ports: [{ x: 0, y: 1.81, mouthZ: -2.79, rot: Math.PI, label: 'Zap 4-pin', pins: ['Vcc', 'Gnd', 'SCL', 'SDA'] }],
     build: buildOled,
     sim: { role: 'output', init: () => ({ mode: 'off', sel: 0, items: [], hist: [] }), tick: oledTick, input: oledInput },
+  },
+  uno: {
+    // Real size: 68.6 × 53.3 mm, plus the USB socket's 6 mm overhang on the left. No Zap ports.
+    name: 'Arduino Uno R3', short: 'Uno', sub: 'Development board · 5 V',
+    foot: { x0: -3.6, x1: 3.43, z0: -2.67, z1: 2.67 },
+    ports: [],
+    build: buildUno,
   },
   quark: {
     name: 'Quark C3 controller', short: 'Quark C3', sub: 'Quark module 01 · ESP32-C3', board: true,
@@ -1935,6 +2036,14 @@ function renderInspector() {
     const btnRow = outputsOn(o).length ? `<div class="row"><span>Buttons</span><span>✚ next · ● select</span></div>` : '';
     const ledRow = `<div class="row"><span>RGB LED</span><span>${o.state.rgb?.some(v => v > 0) ? `<span class="ok">● ${colourName(o.state.rgb)}</span>` : 'Off · set it with code'}</span></div>`;
     html = `<div class="k">${o.def.sub}</div><h3>${o.name}</h3>${rows}${btnRow}${ledRow}
+      <div class="row"><span>Sits on</span><span>${o.plate ? o.plate.name : '—'}</span></div>
+      <div class="btns"><button data-a="rot">Rotate <kbd>E</kbd></button><button data-a="del" class="danger">Remove</button></div>`;
+  } else if (o.type === 'module' && !o.ports.length) {
+    html = `<div class="k">${o.def.sub}</div><h3>${o.name}</h3>
+      <div class="row"><span>Digital pins</span><span>D0–D13 (6 PWM)</span></div>
+      <div class="row"><span>Analog inputs</span><span>A0–A5</span></div>
+      <div class="row"><span>Power pins</span><span>5V · 3V3 · VIN · GND</span></div>
+      <div class="row"><span>Wiring</span><span>Display model · no Zap ports yet</span></div>
       <div class="row"><span>Sits on</span><span>${o.plate ? o.plate.name : '—'}</span></div>
       <div class="btns"><button data-a="rot">Rotate <kbd>E</kbd></button><button data-a="del" class="danger">Remove</button></div>`;
   } else if (o.type === 'module') {
