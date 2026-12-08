@@ -2,7 +2,7 @@
 .dim { filter: grayscale(.85) brightness(.55); }
 .halo { animation: breathe 4s ease-in-out infinite; transform-origin: center; }
 @keyframes breathe { 50% { opacity: .6; } }
-.ring { stroke: rgba(255, 255, 255, .16); stroke-width: 2; }
+.ring { stroke: rgba(var(--w, 255, 255, 255), .18); stroke-width: 2; }
 .on { stroke: var(--c); stroke-width: 3; filter: drop-shadow(0 0 3px var(--c)); }
 /* a ring lighting up as one loop: the back half draws (speeding up), then the front (slowing down); see DRAW, HALF */
 .fresh { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .6s cubic-bezier(.5, 0, 1, 1) .5s forwards; }

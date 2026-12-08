@@ -13,5 +13,9 @@ After editing `source/`, run `pnpm build` in this folder.
   `{ object, update(dt), pose(id), rest(), poses, name, tagline }`. He stands on y = 0, faces +z and is about 3 units tall.
 - `source/viewer.html`, `source/viewer.js` the viewer page; `build.mjs` bundles it into one HTML file per character
 
+The app uses a character two ways (`apps/stemgrid/src/market/`): as pictures for the marketplace (square, transparent
+.webp, 720px, cropped from the viewer's Picture camera, in `apps/stemgrid/public/market/characters/`) and live in its
+showroom, which imports `@stemgrid/characters/<id>` (add the id to `exports` in package.json and to `models.ts`).
+
 To add a character: write `source/<id>.js` with the same shape as `nikolas.js`, add it to `MAKERS` in `viewer.js`
 and to `CHARACTERS` in `build.mjs`, then build.

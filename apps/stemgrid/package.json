@@ -16,7 +16,8 @@
     "react-dom": "19.3.1",
     "@stemgrid/parts": "workspace:*",
     "@stemgrid/circuit": "workspace:*",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "@stemgrid/characters": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22",

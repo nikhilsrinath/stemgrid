@@ -1,6 +1,6 @@
 /* The onboarding's 3D: public/mascot/onboard.js, built from packages/mascot (pnpm --filter @stemgrid/mascot
    build:onboard). It carries its own three.js, so it is loaded at run time. Raise v after every rebuild. */
-export const ONBOARD = '/mascot/onboard.js?v=33';
+export const ONBOARD = '/mascot/onboard.js?v=39';
 
 export type Mood =
   | 'happy' | 'excited' | 'laughing' | 'winking' | 'cool' | 'thinking' | 'curious' | 'surprised' | 'sad' | 'love'
@@ -54,7 +54,18 @@ export type WarpEvent = 'ignite' | 'launch' | 'whoosh' | 'pass' | 'twinkle';
     where: the page Max's spot, on screen. colours: the universe's planet; end: the colour the window ends on.
     swap: hide the page's Max now; done: the window is all `end`, open the lesson. */
 export type Warp = {
-  play(where: () => DOMRect | null | undefined, o: { color?: string; color2?: string; dark?: string; end?: string }, cb: { swap?: () => void; done?: () => void }): void;
+  play(where: () => DOMRect | null | undefined, o: { color?: string; color2?: string; dark?: string; end?: string; day?: boolean }, cb: { swap?: () => void; done?: () => void }): void;
+  skip(): void;
+  readonly busy: boolean;
+  destroy(): void;
+};
+
+export type DepartEvent = 'ring' | 'hop' | 'charge' | 'launch' | 'slow' | 'ignite' | 'whoosh' | 'wave' | 'warp' | 'flash';
+/** Max leaves a finished universe (about 9 s), on a canvas over the whole window: the planet's rings light, he jumps
+    off it in bullet time, blasts away on his rainbow, waves goodbye and warps towards the next universe (`next`, its
+    colour). done: the window is all light. */
+export type Depart = {
+  play(o: { color?: string; color2?: string; dark?: string; next?: string; day?: boolean }, cb: { done?: () => void }): void;
   skip(): void;
   readonly busy: boolean;
   destroy(): void;
@@ -68,6 +79,7 @@ export type OnboardModule = {
   portraits(size?: number, only?: string[]): Pictures;
   party(canvas: HTMLCanvasElement, o?: { theme?: string; onEvent?: (e: PartyEvent) => void }): Party;
   warp(canvas: HTMLCanvasElement, o?: { onEvent?: (e: WarpEvent) => void }): Warp;
+  depart(canvas: HTMLCanvasElement, o?: { onEvent?: (e: DepartEvent) => void }): Depart;
 };
 
 let loading: Promise<OnboardModule> | null = null;

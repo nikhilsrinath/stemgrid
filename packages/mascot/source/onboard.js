@@ -5,3 +5,4 @@ export { bench } from './bench-stage.js';
 export { portraits } from './portraits.js';
 export { party } from './party-stage.js';
 export { warp } from './warp-stage.js';
+export { depart } from './depart-stage.js';

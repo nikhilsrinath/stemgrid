@@ -12,13 +12,15 @@
    - current is drawn the usual way, out of + and back into −
    With reduced motion the charges stand still, in the same colours, and tasks that need watching finish by themselves. */
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { sfx } from '@/onboard/sound';
 import type { PicId, SceneId, SceneProps } from '../lessons/types';
+import { AA, MiniLoop, NineArt, Shades, press, reduced, type Task } from './kit';
+import { Machines, PushLab, VOLT_PICS, VoltsBench } from './volts';
+import { NineInside, STACK_PICS, StackBench } from './stack';
+import { Drain, SAFETY_PICS, Short, ShortFind } from './safety';
+import { Station, type GadgetId } from './station';
 import p from './play.module.css';
-
-type Task = (clean: boolean) => void;
-const reduced = () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** A question answered in the scene itself: what's picked, whether it's been checked, and how to pick. */
 export type Answer = { choice: number | null; status: 'answering' | 'right' | 'wrong'; right: number; onChoose: (i: number) => void };
@@ -26,72 +28,20 @@ export type Answer = { choice: number | null; status: 'answering' | 'right' | 'w
 export function Scene({ id, props, onTask, answer }: { id: SceneId; props?: SceneProps; onTask?: Task; answer?: Answer }) {
   if (id === 'cutaway') return <Cutaway still={!!props?.still} onTask={onTask} answer={answer} ends={{ plus: Number(props?.plus ?? 0), minus: Number(props?.minus ?? 1) }} />;
   if (id === 'loop') return <ChargeLoop startClosed={!!props?.closed} interactive={!!props?.interactive} tracer={!!props?.tracer} onTask={onTask} />;
+  if (id === 'volts') return <VoltsBench set={String(props?.set ?? 'trio')} onTask={onTask} />;
+  if (id === 'pushLab') return <PushLab nine={!!props?.nine} onTask={onTask} />;
+  if (id === 'machines') return <Machines onTask={onTask} />;
+  if (id === 'stack') return (
+    <StackBench mode={String(props?.mode ?? 'add') as 'add' | 'flip' | 'build' | 'quiz'} start={String(props?.start ?? '')}
+      slots={props?.slots != null ? Number(props.slots) : undefined} target={String(props?.target ?? 'robot') as GadgetId}
+      nine={!!props?.nine} live={!!props?.live} onTask={onTask} answer={answer} />
+  );
+  if (id === 'nineInside') return <NineInside onTask={onTask} />;
+  if (id === 'drain') return <Drain onTask={onTask} />;
+  if (id === 'short') return <Short onTask={onTask} />;
+  if (id === 'shortFind') return <ShortFind onTask={onTask} />;
+  if (id === 'station') return <Station finale={!!props?.finale} onTask={onTask} />;
   return <Terminals onTask={onTask} />;
-}
-
-/** SVG shapes that act as buttons: Enter or Space presses them too. */
-const press = (fn: () => void) => ({
-  role: 'button', tabIndex: 0, onClick: fn,
-  onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } },
-});
-
-/* ---------------------------------------------------------------- shared 3D shading */
-/** Gradients that make flat shapes read as round metal and plastic: a sheen over a lying-down cylinder (light along
-    the top, shadow underneath), the same turned for a standing one, brushed steel, brass, and the two chemicals. */
-function Shades({ id }: { id: string }) {
-  return (
-    <defs>
-      <linearGradient id={`${id}sv`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#fff" stopOpacity=".05" />
-        <stop offset=".18" stopColor="#fff" stopOpacity=".42" />
-        <stop offset=".34" stopColor="#fff" stopOpacity=".06" />
-        <stop offset=".7" stopColor="#000" stopOpacity=".12" />
-        <stop offset="1" stopColor="#000" stopOpacity=".5" />
-      </linearGradient>
-      <linearGradient id={`${id}sh`} x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stopColor="#000" stopOpacity=".3" />
-        <stop offset=".22" stopColor="#fff" stopOpacity=".38" />
-        <stop offset=".4" stopColor="#fff" stopOpacity=".05" />
-        <stop offset="1" stopColor="#000" stopOpacity=".5" />
-      </linearGradient>
-      <linearGradient id={`${id}st`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#8b91a3" /><stop offset=".25" stopColor="#eef1f7" /><stop offset=".55" stopColor="#b3b9c8" /><stop offset="1" stopColor="#5d6375" />
-      </linearGradient>
-      <radialGradient id={`${id}face`} cx=".35" cy=".3" r=".9">
-        <stop offset="0" stopColor="#f4f6fb" /><stop offset=".6" stopColor="#aeb4c4" /><stop offset="1" stopColor="#6b7184" />
-      </radialGradient>
-      <linearGradient id={`${id}br`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#8a6418" /><stop offset=".35" stopColor="#ffe08a" /><stop offset="1" stopColor="#a7781c" />
-      </linearGradient>
-      <linearGradient id={`${id}c1`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#5a4fa0" /><stop offset=".5" stopColor="#3a3170" /><stop offset="1" stopColor="#241d4d" />
-      </linearGradient>
-      <linearGradient id={`${id}c2`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#8ff0dc" /><stop offset=".45" stopColor="#3cc3b0" /><stop offset="1" stopColor="#1f8a86" />
-      </linearGradient>
-      <radialGradient id={`${id}glow`}>
-        <stop offset="0" stopColor="var(--tone)" stopOpacity=".55" /><stop offset="1" stopColor="var(--tone)" stopOpacity="0" />
-      </radialGradient>
-    </defs>
-  );
-}
-
-/** A small AA lying along x from x0, centred on y = 0, + end on the right: the − disc, the wrapper with its band, the
-    sheen, the + face and the bump. Turn it with a transform to stand it up. */
-function AA({ id, x0, len, r }: { id: string; x0: number; len: number; r: number }) {
-  const e = x0 + len, rx = r * .3, body = `M${x0} ${-r}H${e}V${r}H${x0}A${rx} ${r} 0 0 1 ${x0} ${-r}Z`;
-  return (
-    <g>
-      <ellipse cx={x0 - 2} cy="0" rx={rx} ry={r * .82} fill={`url(#${id}st)`} />
-      <path d={body} fill="#26357d" />
-      <path d={`M${e - len * .24} ${-r}H${e}V${r}H${e - len * .24}Z`} fill="var(--tone)" />
-      <path d={body} fill={`url(#${id}sv)`} />
-      <rect x={x0 + 4} y={-r * .64} width={len - 10} height={r * .16} rx={r * .08} fill="#fff" opacity=".45" />
-      <ellipse cx={e} cy="0" rx={rx} ry={r} fill={`url(#${id}face)`} />
-      <rect x={e} y={-r * .4} width={r * .42} height={r * .8} fill={`url(#${id}st)`} />
-      <ellipse cx={e + r * .42} cy="0" rx={rx * .4} ry={r * .4} fill={`url(#${id}face)`} />
-    </g>
-  );
 }
 
 /** Tilts a picture a few degrees towards the pointer, so it feels like a thing you could pick up. */
@@ -438,20 +388,7 @@ function Terminals({ onTask }: { onTask?: Task }) {
           <svg viewBox="0 0 170 130" className={p.svg}>
             <Shades id={`${id}c`} />
             <ellipse cx="90" cy="124" rx="58" ry="5" className={p.groundStill} />
-            {/* a box seen a little from above and the right: front, top, side */}
-            <path d="M35 46L45 38H145L135 46Z" fill="#4a4662" />
-            <path d="M135 46L145 38V112L135 120Z" fill="#1d1a2b" />
-            <rect x="35" y="46" width="100" height="74" fill="#2f2c40" />
-            <rect x="35" y="78" width="100" height="22" fill="var(--tone)" />
-            <path d="M135 78L145 70V92L135 100Z" fill="var(--tone-dk)" />
-            <rect x="35" y="46" width="100" height="74" fill={`url(#${id}csh)`} />
-            <text x="85" y="94" textAnchor="middle" className={p.nineText}>9 V</text>
-            <rect x="52" y="36" width="20" height="8" rx="2" fill={`url(#${id}cst)`} />
-            <rect x="94" y="36" width="26" height="8" rx="2" fill={`url(#${id}cst)`} />
-            <circle cx="62" cy="29" r="9" fill={`url(#${id}cface)`} />
-            <circle cx="62" cy="29" r="4" fill="#6b7184" />
-            <path d="M107 14l12 7v14l-12 7-12-7V21z" fill={`url(#${id}cface)`} />
-            <circle cx="107" cy="28" r="5" fill="#6b7184" />
+            <NineArt id={`${id}c`} />
             <g {...end('nine', 'plus', 'the small round snap')}><circle cx="62" cy="31" r="19" /></g>
             <g {...end('nine', 'minus', 'the big six-sided snap')}><circle cx="107" cy="30" r="21" /></g>
             {badge('nine', 40, 14, '+')}{badge('nine', 136, 12, '−')}
@@ -465,34 +402,12 @@ function Terminals({ onTask }: { onTask?: Task }) {
 }
 
 /* ---------------------------------------------------------------- little pictures for check options */
-/* A tiny loop: battery on the left (+ at the top), bulb on the right, charges round the wire. Charges that move are
-   gold and flow; still ones are grey. */
-const DOTS: [number, number][] = [[24, 31], [40, 20], [58, 20], [76, 20], [94, 20], [116, 31], [116, 65], [94, 76], [76, 76], [58, 76], [40, 76], [24, 65]];
 const NEAR = new Set([0, 1, 10, 11]), AT_BULB = new Set([4, 5, 6, 7]);
 
-function MiniLoop({ lit, gold, after, wire = true, children }: { lit?: boolean; gold?: (i: number) => boolean; after?: 'gone' | 'dim'; wire?: boolean; children?: React.ReactNode }) {
-  return (
-    <>
-      {wire && <rect x="24" y="20" width="92" height="56" rx="12" className={p.miniWire} />}
-      {wire && DOTS.map(([x, y], i) => {
-        const past = i >= 6;                                    // after the bulb, on the way back
-        if (after === 'gone' && past) return null;
-        const g = gold?.(i);
-        return <circle key={i} cx={x} cy={y} r="3.6" className={`${p.miniDot} ${g ? p.miniGold : ''} ${after === 'dim' && past ? p.miniDim : ''}`}
-          style={{ ['--i' as string]: i }} />;
-      })}
-      <rect x="15" y="36" width="18" height="26" rx="4" fill="#26357d" />
-      <rect x="15" y="36" width="18" height="8" rx="3" fill="var(--tone)" />
-      <rect x="20" y="32" width="8" height="5" rx="1.5" fill="#c5cad6" />
-      <rect x="15" y="36" width="18" height="26" rx="4" fill="url(#miniSheen)" />
-      {lit && <circle cx="116" cy="48" r="17" fill="url(#miniGlow)" />}
-      <circle cx="116" cy="48" r="9" className={lit ? p.miniBulbOn : p.miniBulb} />
-      {children}
-    </>
-  );
-}
-
 const PICS: Record<PicId, () => React.ReactNode> = {
+  ...VOLT_PICS,
+  ...STACK_PICS,
+  ...SAFETY_PICS,
   pump: () => (
     <MiniLoop lit gold={() => true}>
       <path d="M50 12l8 8-8 8M80 84l-8-8 8-8" className={p.miniArrow} />

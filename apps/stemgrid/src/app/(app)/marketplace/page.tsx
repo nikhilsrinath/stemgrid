@@ -6,7 +6,7 @@ import Market from '@/market/Market';
 
 export const metadata: Metadata = { title: 'Marketplace · StemGrid' };
 
-/* The marketplace, in the learner app's frame. Its shelves (characters first, more kinds later) are in src/market/catalog.ts. */
+/* The marketplace, in the learner app's frame under the day sky. What it sells is in src/market/catalog.ts. */
 export default async function MarketplacePage() {
   const { user, profile } = await getSession();
   if (!user) redirect('/login?next=/marketplace');
@@ -14,8 +14,8 @@ export default async function MarketplacePage() {
   const name = profile.display_name || profile.username || user.email?.split('@')[0] || '';
 
   return (
-    <Shell name={name} avatarUrl={profile.avatar_url} active="/marketplace" space>
-      <Market />
+    <Shell name={name} avatarUrl={profile.avatar_url} active="/marketplace" space day>
+      <Market owner={user.id} />
     </Shell>
   );
 }

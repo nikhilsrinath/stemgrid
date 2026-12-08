@@ -13,8 +13,10 @@ export type Stop =
   | { kind: 'lesson'; id: string; title: string; note: string; glyph: Glyph; live?: boolean }
   | { kind: 'project'; id: string; title: string; note: string; glyph: Glyph; live?: boolean };
 
-/** A universe's look: its main colour, a darker edge, a second colour for gradients, and the colour text sits in on it. */
-export type Theme = { c: string; dk: string; c2: string; ink: string };
+/** A universe's look: its main colour, a darker edge, a second colour for gradients, and the colour text sits in on it.
+    `day` puts the universe under a bright daytime sky (white-blue, clouds) instead of night space: /learn, its lessons
+    and the end-of-lesson screens all follow it. */
+export type Theme = { c: string; dk: string; c2: string; ink: string; day?: boolean };
 
 export type Universe = {
   n: number;
@@ -35,13 +37,13 @@ export const PROLOGUE = { id: FIRST_LESSON, title: 'First Spark', note: 'Your ve
 export const UNIVERSES: Universe[] = [
   {
     n: 1, part: 'Battery', world: 'Battery Planet', hook: 'Where the push comes from',
-    theme: { c: '#f7c948', dk: '#c9921a', c2: '#ff9f1c', ink: '#2b1d00' },
+    theme: { c: '#f7c948', dk: '#c9921a', c2: '#ff9f1c', ink: '#2b1d00', day: true },
     stops: [
       { kind: 'lesson', id: 'battery-inside', title: 'What’s inside a battery', note: 'Two chemicals, two ends, and a pump for charge', glyph: 'battery', live: true },
-      { kind: 'lesson', id: 'volts-push', title: 'Volts are the push', note: '1.5 V, 3 V, 9 V: a bigger number is a stronger push', glyph: 'gauge' },
-      { kind: 'lesson', id: 'stacking-cells', title: 'Stacking batteries', note: 'Two cells make 3 V, three make 4.5 V', glyph: 'stack' },
-      { kind: 'lesson', id: 'battery-safety', title: 'Flat, dead and dangerous', note: 'Why batteries run down, and how to stay safe', glyph: 'shield' },
-      { kind: 'project', id: 'power-station', title: 'Power the Station', note: 'Build the right battery for each of Max’s three machines and bring every gauge into the green', glyph: 'station' },
+      { kind: 'lesson', id: 'volts-push', title: 'Volts are the push', note: '1.5 V, 3 V, 9 V: a bigger number is a stronger push', glyph: 'gauge', live: true },
+      { kind: 'lesson', id: 'stacking-cells', title: 'Stacking batteries', note: 'Two cells make 3 V, three make 4.5 V', glyph: 'stack', live: true },
+      { kind: 'lesson', id: 'battery-safety', title: 'Flat, dead and dangerous', note: 'Why batteries run down, and how to stay safe', glyph: 'shield', live: true },
+      { kind: 'project', id: 'power-station', title: 'Power the Station', note: 'Build the right battery for each of Max’s three machines and bring every gauge into the green', glyph: 'station', live: true },
     ],
     guide: [
       { icon: 'battery', title: 'A battery is a pump', note: 'Two chemicals inside push charge out of one end and round the loop to the other.' },

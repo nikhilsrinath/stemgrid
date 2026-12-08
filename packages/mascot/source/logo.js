@@ -3,51 +3,50 @@
 //   logo.html?bg=sun    warm orange sunburst (default)
 //   logo.html?bg=space  deep space with an orange glow
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createMascot } from './mascot.js';
 import { EMOTIONS, rest } from './emotions.js';
-import { THEMES } from './themes.js';
+import { studio, silhouette, bolt as boltAt, sparkle as sparkleAt, sticker as stickerAt, TAU } from './art.js';
 
 const q = new URLSearchParams(location.search);
-const S = +(q.get('size') ?? 1024), BG = q.get('bg') ?? 'sun', T = THEMES.orange;
-const TAU = Math.PI * 2;
+const S = +(q.get('size') ?? 1024), BG = q.get('bg') ?? 'sun';
 
 /* ---------------------------------------------------------------- Max, on a transparent canvas */
 EMOTIONS.push({ id: 'logo', name: 'Logo', face: { eyes: 'big', mouth: 'open' }, fx: [],
   pose: () => ({ ...rest(), h: [-0.04, 0, 0], t: [0, 0, 0] }) });
 
-const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-gl.setPixelRatio(1); gl.setSize(S, S, false); gl.toneMapping = THREE.NeutralToneMapping;
-gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; gl.setClearColor(0, 0);
-const pmrem = new THREE.PMREMGenerator(gl), room = new RoomEnvironment();
-
-const scene = new THREE.Scene();
-scene.environment = pmrem.fromScene(room, 0.04).texture; scene.environmentIntensity = 0.55;
-const key = new THREE.DirectionalLight('#ffffff', 2.2), rim = new THREE.DirectionalLight(T.rim, 1.6), rim2 = new THREE.DirectionalLight('#ffe6b0', 1.0);
-key.position.set(-1.8, 4.6, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 4; key.shadow.normalBias = 0.03; key.shadow.bias = -0.0004;
-Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 14 });
-rim.position.set(3.5, 2.5, -4); rim2.position.set(-3.5, 1, -3);
-scene.add(new THREE.HemisphereLight('#ffffff', T.bounce, 0.85), key, rim, rim2);
-
-const mascot = createMascot(); mascot.theme('orange', true); mascot.set('logo', true);
-mascot.object.position.y = -1.15; scene.add(mascot.object);
-
-const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 60);
+const { gl, scene, camera, mascot } = studio(S, S, 'logo');
 for (let i = 0; i < 90; i++) mascot.update(1 / 60, camera);   // antennae settle, eyes open (he first blinks at 2 s)
 mascot.object.updateMatrixWorld(true);
 
-// frame the head: its box sets the zoom, so the antennae just clear the top and the shoulders run off the bottom
-const box = new THREE.Box3().setFromObject(mascot.head), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
-const look = new THREE.Vector3(c.x, c.y - size.y * 0.065, c.z);
-const span = size.x * 0.98, dist = span / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-camera.position.set(look.x, look.y + 0.12, look.z + dist); camera.lookAt(look);
+// Frame the head by its real silhouette on screen (every vertex of the head, ears and antennae, projected),
+// so the whole head sits in the middle of the square and nothing is cut. The shoulders run off the bottom.
+//   default   the head's widest side spans FILL of the icon (favicon, apple-touch, PWA "any")
+//   mask=1    the head fits inside the maskable safe zone, a circle of 0.4 × the icon (PWA "maskable")
+const MASK = q.get('mask') === '1';
+const FILL = MASK ? 0.74 : 0.84;             // mask: the silhouette's farthest point from the centre, as a diameter
+const pts = silhouette(mascot.head);
+const box = new THREE.Box3().setFromPoints(pts), look = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+let dist = Math.max(size.x, size.y) / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / FILL;
+const tilt = 0.12 / 3.6;                     // look down on him a little, as before
+for (let k = 0; k < 6; k++) {                // project, then re-aim and re-zoom; settles in a few rounds
+  camera.position.set(look.x, look.y + dist * tilt, look.z + dist); camera.lookAt(look); camera.updateMatrixWorld(true);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const ndc = pts.map(p => { const n = p.clone().project(camera); x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x); y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y); return n; });
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  const reach = MASK ? Math.max(...ndc.map(n => Math.hypot(n.x - mx, n.y - my))) : Math.max(x1 - x0, y1 - y0) / 2;
+  // move the target so the silhouette's centre lands mid-frame, and the camera so it spans FILL
+  const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist;
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+  look.addScaledVector(right, mx * half).addScaledVector(up, my * half);
+  dist *= reach / FILL;
+}
+camera.position.set(look.x, look.y + dist * tilt, look.z + dist); camera.lookAt(look);
 mascot.update(1 / 60, camera);
 gl.compile(scene, camera); gl.render(scene, camera);
 
 /* ---------------------------------------------------------------- the icon */
 const out = document.createElement('canvas'); out.width = out.height = S;
 const ctx = out.getContext('2d');
-const cx = S / 2, cy = S * 0.44;
+const cx = S / 2, cy = S / 2;     // the head sits dead centre, so the glow does too
 
 if (BG === 'space') space(); else sun();
 sticker(gl.domElement);
@@ -104,37 +103,7 @@ function space() {
   sparkle(S * 0.3, S * 0.09, S * 0.03); sparkle(S * 0.78, S * 0.08, S * 0.022); sparkle(S * 0.07, S * 0.5, S * 0.024); sparkle(S * 0.94, S * 0.46, S * 0.026);
 }
 
-// a lightning bolt: yellow, a thick dark-orange outline, a highlight down one side, a glow
-function bolt(x, y, h, rot) {
-  const P = [[0.12, -0.5], [-0.2, 0.06], [0.02, 0.06], [-0.12, 0.5], [0.24, -0.1], [0.02, -0.1], [0.16, -0.5]];
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(h, h);
-  const path = () => { ctx.beginPath(); P.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.closePath(); };
-  ctx.lineJoin = 'round';
-  ctx.shadowColor = 'rgba(255,245,170,0.95)'; ctx.shadowBlur = h * 0.5;
-  path(); ctx.fillStyle = '#ffe34d'; ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.lineWidth = 0.06; ctx.strokeStyle = '#b8400a'; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(0.1, -0.44); ctx.lineTo(-0.11, 0.01); ctx.lineWidth = 0.045; ctx.strokeStyle = 'rgba(255,255,240,0.95)'; ctx.lineCap = 'round'; ctx.stroke();
-  ctx.restore();
-}
-function sparkle(x, y, r) {
-  ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#fffbe6'; ctx.shadowColor = 'rgba(255,240,180,0.9)'; ctx.shadowBlur = r;
-  ctx.beginPath();
-  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU - Math.PI / 2, d = i % 2 ? r * 0.28 : r; ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d); }
-  ctx.closePath(); ctx.fill(); ctx.restore();
-}
-
-// Max with a thick white outline (the alpha spread in a ring of copies) and a soft shadow behind it
-function sticker(src) {
-  const W = S, line = S * 0.022;
-  const sil = document.createElement('canvas'); sil.width = sil.height = W;
-  const s = sil.getContext('2d');
-  for (let i = 0; i < 48; i++) { const a = i / 48 * TAU; s.drawImage(src, Math.cos(a) * line, Math.sin(a) * line); }
-  for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; s.drawImage(src, Math.cos(a) * line * 0.5, Math.sin(a) * line * 0.5); }
-  s.globalCompositeOperation = 'source-in'; s.fillStyle = '#ffffff'; s.fillRect(0, 0, W, W);
-
-  ctx.save(); ctx.shadowColor = 'rgba(110,25,0,0.45)'; ctx.shadowBlur = S * 0.035; ctx.shadowOffsetY = S * 0.014;
-  ctx.drawImage(sil, 0, 0); ctx.restore();
-  ctx.drawImage(sil, 0, 0);
-  ctx.drawImage(src, 0, 0);
-}
+function bolt(x, y, h, rot) { boltAt(ctx, x, y, h, rot); }
+function sparkle(x, y, r) { sparkleAt(ctx, x, y, r); }
+// Max with a thick white outline and a soft shadow behind it
+function sticker(src) { stickerAt(ctx, src, S * 0.022, S * 0.035); }

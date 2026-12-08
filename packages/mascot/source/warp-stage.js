@@ -6,8 +6,9 @@
 //   arrive (3 to 3.9 s):  he dives into the planet in a burst of sparks, its rings flare, the camera plunges after
 //                         him, and the window floods with the planet's light and settles into the lesson's colour.
 //   const w = warp(canvas, { onEvent });
-//   w.play(where, { color, color2, dark, end }, { swap, done });
-//     where: () => DOMRect of the page Max's spot; colours: the planet's; end: the colour the window ends on
+//   w.play(where, { color, color2, dark, end, day }, { swap, done });
+//     where: () => DOMRect of the page Max's spot; colours: the planet's; end: the colour the window ends on;
+//     day: a day universe, so the flight is through a bright blue sky and its clouds (sky-day.js), not night space
 //     swap: hide the page's Max now (this one is drawn in his place); done: the window is all `end`: open the lesson
 //   w.skip(); w.destroy();
 // onEvent(name) is for sounds: ignite, launch, whoosh, pass, twinkle.
@@ -18,6 +19,7 @@ import { sharedRenderer } from './shared.js';
 import { flameGeometry, burn } from './streak-stage.js';
 import { frameGuide } from './guide-stage.js';
 import { rainbowTrail, burstPool, sparkleShape } from './party-stage.js';
+import { daySky, clouds } from './sky-day.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
 const span = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
@@ -108,6 +110,13 @@ export function warp(canvas, { onEvent } = {}) {
   const starGeo = new THREE.BufferGeometry(); starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
   const starMat = new THREE.PointsMaterial({ color: '#ffffff', size: 2, sizeAttenuation: false, transparent: true, opacity: 0, toneMapped: false, depthWrite: false });
   const starField = new THREE.Points(starGeo, starMat); starField.frustumCulled = false; scene.add(starField);
+  /* in a day universe, clouds instead: a tunnel of them round the way to the planet, rushing past like the streaks */
+  const sky2 = clouds(64, i => {
+    const a = rnd(i * 5.3) * Math.PI * 2, r = 7 + rnd(i * 6.1) ** 0.8 * 30;
+    return { x: Math.cos(a) * r * 1.25, y: PY + Math.sin(a) * r * 0.7 - 2, z0: lerp(-280, -24, rnd(i * 7.7)), size: 9 + rnd(i * 8.9) * 16,
+      pos: V(0, 0, -400) };
+  });
+  scene.add(sky2.group);
 
   /* the flash: a sheet in front of the camera that fills the window */
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 2600), D = VIEW / 2 / Math.tan(15 * Math.PI / 180);
@@ -144,6 +153,7 @@ export function warp(canvas, { onEvent } = {}) {
   const GATE = V(0, PY + PR * 0.1, PZ + PR * 0.96);   // where he goes into the planet
 
   function sky(a) {
+    if (run.day) { canvas.style.background = daySky(a, run.tone); return; }
     const [r, g, b] = run.tone;
     // a soft glow in the universe's colour over solid deep space: once it's in, the page underneath is gone
     canvas.style.background = `radial-gradient(90% 70% at 50% 42%, rgba(${r},${g},${b},${(0.2 * a).toFixed(3)}), rgba(${r},${g},${b},0) 72%), rgba(${SPACE},${a.toFixed(3)})`;
@@ -156,7 +166,7 @@ export function warp(canvas, { onEvent } = {}) {
 
     /* the planet waits ahead, out of the dark; its rings flare as he dives in */
     ball.rotation.y += dt * 0.18;
-    ballMat.opacity = a; glowMat.opacity = a * 0.75;
+    ballMat.opacity = a; glowMat.opacity = a * (r.day ? 0.28 : 0.75);   // a strong glow muddies a day sky
     const flare = smooth(span(t, WARP - 0.05, WARP + 0.2));
     ringMats.forEach(m => { m.opacity = a * lerp(0.45, 1, flare); });
     rings.scale.setScalar(1 + 0.14 * flare);
@@ -227,8 +237,10 @@ export function warp(canvas, { onEvent } = {}) {
     const sp = t >= LIFT ? lastCam.distanceTo(camera.position) / Math.max(dt, 1e-3) : 0; lastCam.copy(camera.position);
     const len = 0.3 + Math.min(sp, 260) * 0.05, drift = t >= LIFT * 0.6 ? 30 : 0;
     streakMat.opacity = a * Math.min(1, (sp + drift) / 60) * (1 - f);
-    starMat.opacity = a * 0.8 * (1 - f);
+    starMat.opacity = r.day ? 0 : a * 0.8 * (1 - f);
+    sky2.mat.opacity = r.day ? a * (1 - f) : 0;
     const cz = camera.position.z;
+    if (r.day) for (const c of sky2.puffs) { c.z += drift * dt; if (c.z > cz + 6) c.z -= 340; c.s.position.set(c.x, c.y, c.z); }
     for (let i = 0; i < NS; i++) {
       const rd = rods[i]; rd.z += drift * dt;
       if (rd.z > cz + 2) rd.z -= 340;
@@ -257,22 +269,24 @@ export function warp(canvas, { onEvent } = {}) {
   const ro = new ResizeObserver(() => { resize(); if (!active) renderer.render(scene, camera); });
   resize(); mascot.set('happy', true); mascot.still();
   // build every program now, long before the show; until it starts the canvas draws nothing (it lies over the page)
-  const cast = [craft, planet, streaks, starField];
+  const cast = [craft, planet, streaks, starField, sky2.group];
   cast.forEach(m => { m.visible = false; });
   renderer.softStart(scene, camera);
   ro.observe(canvas);
 
   const api = {
-    play(where, { color = '#f7c948', color2 = '#ff9f1c', dark = '#c9921a', end = '#0f0d1c' } = {}, cb = {}) {
+    play(where, { color = '#f7c948', color2 = '#ff9f1c', dark = '#c9921a', end = '#0f0d1c', day = false } = {}, cb = {}) {
       const rect = where?.();
       if (!rect) { cb.swap?.(); cb.done?.(); return; }
       cancelAnimationFrame(raf);
-      run = { t: 0, cb, fired: new Set(), over: false, tone: rgb(color), end, L: null, spot: null };
+      run = { t: 0, cb, fired: new Set(), over: false, tone: rgb(color), end, day, L: null, spot: null };
       resize(); run.spot = spotOf(rect);
       paintPlanet(skin, color, color2, dark); skinTex.needsUpdate = true;
       ballMat.emissive.set(color); glowMat.color.set(color); ringMats.forEach(m => m.color.set(color));
       flareC.set(color).lerp(new THREE.Color('#ffffff'), 0.55); endC.set(end);
-      rods.forEach((rd, i) => { rodColor.set(i % 4 ? '#ffffff' : color); streaks.setColorAt(i, rodColor); });
+      // by day the streaks are white wind and sky blue (white alone vanishes on the pale sky low down)
+      rods.forEach((rd, i) => { rodColor.set(i % 4 ? (day && i % 3 === 0 ? '#4aa3e3' : '#ffffff') : color); streaks.setColorAt(i, rodColor); });
+      sky2.puffs.forEach(c => { c.z = c.z0; c.s.position.set(c.x, c.y, c.z); });
       streaks.instanceColor.needsUpdate = true;
       trail.clear(); sparks.clear(); thrust = 0; sq = 0; sqV = 0; spin.rotation.set(0, 0, 0); lastCam.set(0, 0, D);
       rods.forEach((rd, i) => { rd.z = lerp(-330, 18, rnd(i * 4.1)); });

@@ -9,7 +9,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { PartName } from '@/lib/learner';
 import { LESSON, PARTS, PRAISE, type Exercise } from './content';
 import { MaxSpot, Say, useMax } from './Max';
-import { sfx, speak } from './sound';
+import { sfx } from './sound';
 import type { Pictures } from './stage';
 import { BottomBar, Button, Frame, TopBar } from './ui';
 import o from './onboard.module.css';

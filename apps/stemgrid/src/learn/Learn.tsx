@@ -21,6 +21,7 @@ import { MaxProvider, MaxSpot, useMax } from '@/onboard/Max';
 import { sfx } from '@/onboard/sound';
 import { loadOnboard, type Mood, type Warp, type WarpEvent } from '@/onboard/stage';
 import { Icon } from '@/onboard/icons';
+import BrandLogo from '@/ui/BrandLogo';
 import o from '@/onboard/onboard.module.css';
 import { ATLAS, LIVE, ORDER, PROLOGUE, UNIVERSES, type Glyph, type Universe } from './course';
 import { Bolt, Check, Course, Flame, GlyphIcon, Lock, Medal, Nav } from './art';
@@ -87,7 +88,13 @@ export default function Learn({ learner, name, avatarUrl }: { learner: Learner; 
       where={{ n: u.n, world: u.world, part: u.part, theme: u.theme, lit, total }}>
       <MaxProvider screen="learn">
         <MaxMood mood={mood} />
-        <div className={s.mtop}>{stats}</div>
+        {/* narrower screens: a top bar with the stats (and, on a phone, the logo, as the side nav is a bottom bar there) */}
+        <div className={s.mtop}>
+          <div className={s.mtopIn}>
+            <Link href="/learn" className={s.mlogo} aria-label="StemGrid home"><BrandLogo height={26} chip /></Link>
+            {stats}
+          </div>
+        </div>
 
         <div className={s.body}>
           <main className={s.center} style={themeVars(u)}>
@@ -97,6 +104,8 @@ export default function Learn({ learner, name, avatarUrl }: { learner: Learner; 
             </header>
 
             <section className={s.focus} aria-label="Your next step">
+              {/* on a phone the universe's name heads the card (the page's own heading above is hidden there, but read out) */}
+              <p className={s.focusHead} aria-hidden="true"><small>Universe {u.n} of {ATLAS.length}</small><b>{u.world}</b></p>
               <button type="button" className={s.guideBtn} aria-label={`${u.world} field guide`} title="Field guide" onClick={() => { sfx.tap(); setGuide(u); }}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M9 8h7M9 12h7M9 16h4M3 7h3M3 12h3M3 17h3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
               </button>
@@ -150,8 +159,8 @@ function Next({ step: m, state, total, universe: u }: { step: Step; state: State
   const kicker = m.kind === 'prologue' ? 'Start here' : m.kind === 'project' ? 'Final project' : `Lesson ${m.n} of ${total}`;
   const launch = useWarpLaunch(u);
   const href = `/learn/${m.id}`;
-  // the Prologue opens the onboarding's white lesson; every other lesson happens in the universe's dark space
-  const end = m.kind === 'prologue' ? '#ffffff' : '#0f0d1c';
+  // the Prologue opens the onboarding's white lesson; every other lesson happens in the universe's sky (day or night)
+  const end = m.kind === 'prologue' ? '#ffffff' : u.theme.day ? '#d8efff' : '#0f0d1c';
   return (
     <>
       <div key={m.id} className={s.next}>
@@ -204,7 +213,7 @@ function useWarpLaunch(u: Universe) {
     router.prefetch(href);
     setOn(true);
     w.play(() => document.querySelector('[data-max-spot]')?.getBoundingClientRect(),
-      { color: u.theme.c, color2: u.theme.c2, dark: u.theme.dk, end },
+      { color: u.theme.c, color2: u.theme.c2, dark: u.theme.dk, end, day: u.theme.day },
       { swap: () => hide(true), done: () => router.push(href) });
   };
 

@@ -2,8 +2,9 @@
 
 /* The frame every page of the learner app shares: the side nav, a dark "command deck" in deep space (icons only on
    laptops, a bottom tab bar on phones). Under the nav a beacon says which universe you're in and how many of its rings
-   are lit (`where`, given by /learn). `space` puts the page itself in deep space too (/learn, /marketplace); without it the content
-   stays on the onboarding's white page (/profile). Pages parked in src/lib/parked.ts are left out of the nav. */
+   are lit (`where`, given by /learn). `space` puts the page itself in deep space too (/learn); with `day` as well (or
+   a day universe in `where`) it is the bright day sky instead (/marketplace). Without `space` the content stays on the
+   onboarding's white page (/profile). Pages parked in src/lib/parked.ts are left out of the nav. */
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -20,11 +21,11 @@ import s from './learn.module.css';
 
 export type Where = { n: number; world: string; part: string; theme: Theme; lit: number; total: number };
 
-export default function Shell({ name, avatarUrl, active, where, space, children }: {
-  name: string; avatarUrl: string | null; active: string; where?: Where; space?: boolean; children: ReactNode;
+export default function Shell({ name, avatarUrl, active, where, space, day, children }: {
+  name: string; avatarUrl: string | null; active: string; where?: Where; space?: boolean; day?: boolean; children: ReactNode;
 }) {
   return (
-    <div className={`${o.page} ${s.shell} ${space ? s.space : ''}`}>
+    <div className={`${o.page} ${s.shell} ${space ? s.space : ''} ${space && (day || where?.theme.day) ? s.day : ''}`}>
       {space && <div className={s.sky} aria-hidden="true" />}
       <SideNav name={name} avatarUrl={avatarUrl} active={active} where={where} />
       {children}
@@ -83,7 +84,7 @@ function SideNav({ name, avatarUrl, active, where }: { name: string; avatarUrl: 
 
       {where && (
         <Link href="/learn#universe" className={s.beacon} title={`You’re in Universe ${where.n}, ${where.world}`}
-          style={{ '--tone': where.theme.c, '--tone-2': where.theme.c2 } as CSSProperties}>
+          style={{ '--tone': where.theme.c, '--tone-dk': where.theme.dk, '--tone-2': where.theme.c2 } as CSSProperties}>
           <span className={s.beaconPlanet}><Planet theme={where.theme} size={72} lit={where.lit} /></span>
           <span className={s.beaconText}>
             <small><i aria-hidden="true" />You’re in</small>

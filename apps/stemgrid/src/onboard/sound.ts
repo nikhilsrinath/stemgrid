@@ -3,12 +3,16 @@
 let ctx: AudioContext | null = null, master: GainNode | null = null;
 let muted = typeof localStorage !== 'undefined' && localStorage.getItem('sg:sound') === 'off';
 
+const muteHooks = new Set<() => void>();
+
 export const isMuted = () => muted;
 export function setMuted(on: boolean) {
   muted = on;
   try { localStorage.setItem('sg:sound', on ? 'off' : 'on'); } catch { /* fine */ }
-  if (on) speechSynthesis?.cancel();
+  if (on) muteHooks.forEach(f => f());
 }
+/** Runs when the learner mutes (Max's voice stops mid-line). */
+export function onMute(f: () => void) { muteHooks.add(f); return () => { muteHooks.delete(f); }; }
 
 function audio() {
   if (muted || typeof window === 'undefined') return null;
@@ -79,12 +83,3 @@ export const sfx = {
   zap: () => tone(260, 0.02, 0.22, { type: 'sawtooth', vol: 0.06, to: 1200 }),
   tick: () => tone(2200, 0, 0.018, { type: 'square', vol: 0.04 }),
 };
-
-/** Reads a part's name aloud, if the device has a voice. */
-export function speak(text: string) {
-  if (muted || typeof speechSynthesis === 'undefined') return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text), voices = speechSynthesis.getVoices();
-  u.voice = voices.find(v => v.lang === 'en-IN') ?? voices.find(v => v.lang.startsWith('en')) ?? null;
-  u.rate = 0.95; u.pitch = 1.1; speechSynthesis.speak(u);
-}

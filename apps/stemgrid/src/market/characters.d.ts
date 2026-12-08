@@ -1,0 +1,4 @@
+// packages/characters ships plain JavaScript; models.ts gives its figures their type.
+declare module '@stemgrid/characters/nikolas' {
+  export function createNikolas(): unknown;
+}

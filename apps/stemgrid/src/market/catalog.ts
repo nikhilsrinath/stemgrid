@@ -1,45 +1,66 @@
-/* The marketplace's catalog: what's on its shelves. Each shelf is one kind of thing to buy (characters first; more
-   kinds come later). A shelf with `soon` shows as coming soon, with mystery pods instead of items, until it opens.
+/* The marketplace's catalog: everything the store sells, as data. The page lays itself out from this file, so
+   organising the store is editing this file, never the page.
 
-   To add an item: put its picture in public/market/<shelf>/<id>.webp (square, transparent background) and add it to
-   its shelf's `items`. To open a shelf: give it items and drop `soon`.
-   To add a new kind of thing: add a shelf here. The page lays out every shelf the same way. */
+   SECTIONS are the store's aisles (its tabs), in order: Characters, Max's suits, and later more kinds. A section with
+   `soon` (or with no items yet) shows as a locked tab with mystery boxes until it opens.
+   ITEMS are what's on sale. Each one names its `section`. Within a section they show in the order written here.
+   The item with `featured` is the big one at the top of the store (the first featured item wins).
+
+   To add an item: render its picture (square, transparent, ~720px, .webp) into public/market/<section>/<id>.webp and
+   add it to ITEMS. A character built in packages/characters can also give `model` (its id in models.ts) so it can be
+   turned around in 3D in the showroom; without one the picture is shown.
+   To open a section: add items to it and drop `soon`. To add a new kind of thing: add a section. */
 
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 
+export type SectionId = 'characters' | 'suits';
+
+export type Section = {
+  id: SectionId;
+  name: string;          // the tab's name
+  icon: 'character' | 'suit';
+  color: string;         // the section's colour (tab, glow behind its items)
+  soon?: boolean;        // locked tab with mystery boxes
+  wear?: boolean;        // owned items can be worn by Max (one at a time); otherwise owning is enough
+};
+
 export type Item = {
-  id: string;            // unique across the market, used in URLs and purchases
+  id: string;            // unique across the store, used in purchases (never change it once sold)
+  section: SectionId;
   name: string;
   line: string;          // one short line about it
-  art: string;           // picture under /public
-  price: number;         // in the market's currency (to be decided); 0 = free
+  art: string;           // picture under /public: square, transparent background
+  hero?: string;         // a livelier picture for the featured slot and the unlock moment (falls back to art)
+  model?: string;        // a 3D model in models.ts, for the showroom
+  price: number;         // in coins; 0 = free
   rarity: Rarity;
-  color?: string;        // glow behind the picture; the shelf's colour if left out
+  tag?: 'new' | 'limited';
+  featured?: boolean;
 };
 
-export type Shelf = {
-  id: string;
-  name: string;
-  line: string;          // one line under the shelf's name
-  color: string;         // the shelf's glow
-  soon?: boolean;
-  items: Item[];
-};
+export const SECTIONS: Section[] = [
+  { id: 'characters', name: 'Characters', icon: 'character', color: '#3b6df6' },
+  { id: 'suits', name: 'Max’s suits', icon: 'suit', color: '#e3121b', soon: true, wear: true },
+];
 
-export const SHELVES: Shelf[] = [
+export const ITEMS: Item[] = [
   {
-    id: 'characters',
-    name: 'Characters',
-    line: 'New friends to build with Max.',
-    color: '#8b5cf6',
-    soon: true,
-    items: [],
+    id: 'nikolas', section: 'characters', name: 'Nikolas', line: 'Builds anything with a battery.',
+    art: '/market/characters/nikolas.webp', hero: '/market/characters/nikolas-cheer.webp', model: 'nikolas',
+    price: 300, rarity: 'epic', tag: 'new', featured: true,
   },
 ];
 
-export const RARITY: Record<Rarity, { label: string; color: string }> = {
-  common: { label: 'Common', color: '#9ca3af' },
-  rare: { label: 'Rare', color: '#38bdf8' },
-  epic: { label: 'Epic', color: '#a78bfa' },
-  legendary: { label: 'Legendary', color: '#fbbf24' },
+export const RARITY: Record<Rarity, { label: string; color: string; deep: string }> = {
+  common: { label: 'Common', color: '#94a3b8', deep: '#64748b' },
+  rare: { label: 'Rare', color: '#38bdf8', deep: '#0284c7' },
+  epic: { label: 'Epic', color: '#a855f7', deep: '#7e22ce' },
+  legendary: { label: 'Legendary', color: '#f59e0b', deep: '#c2410c' },
 };
+
+/* Coins a new wallet starts with, until coins are earned in lessons (see wallet.ts). */
+export const STARTER_COINS = 500;
+
+export const sectionItems = (id: SectionId) => ITEMS.filter(it => it.section === id);
+export const isOpen = (s: Section) => !s.soon && sectionItems(s.id).length > 0;
+export const featuredItem = () => ITEMS.find(it => it.featured);

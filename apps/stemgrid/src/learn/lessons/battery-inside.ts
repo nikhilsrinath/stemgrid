@@ -35,6 +35,7 @@ export const BATTERY_INSIDE: LessonDef = {
     {
       kind: 'do', phase: 'do', scene: 'terminals', mood: 'curious',
       say: 'On an AA, + is the end with the bump. On a 9 V, + is the small round snap. Tap the + end on each battery.',
+      hint: 'Find all three + ends',
       after: 'You found every + end. Now you’ll always put batteries in the right way round.',
     },
     {

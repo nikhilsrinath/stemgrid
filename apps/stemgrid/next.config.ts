@@ -8,7 +8,7 @@ copyAssets(path.join(process.cwd(), 'public'));
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // the simulator engine is a workspace package shipped as source (packages/simulator)
-  transpilePackages: ['@stemgrid/simulator', '@stemgrid/circuit', '@stemgrid/parts'],
+  transpilePackages: ['@stemgrid/simulator', '@stemgrid/circuit', '@stemgrid/parts', '@stemgrid/characters'],
 };
 
 export default nextConfig;

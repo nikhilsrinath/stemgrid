@@ -4,10 +4,12 @@
    order, in the universe's world (dark space, its colours): Max explains over a live scene, the learner plays with it,
    does a small task, and only then answers questions on what was shown. The top shows the four phases (Meet, Play, Do,
    Check). At the end, the lesson's ring lights up on the universe's planet, then the onboarding's rewards (Max flies in
-   on the rainbow, the Maker level, the streak) and back to /learn. Saved through record_lesson(). */
+   on the rainbow, the Maker level, the streak) and back to /learn. After the universe's ending project there's no ring:
+   the universe is complete, and Max leaves it in a 3D show (Finale) before the rewards. Saved through record_lesson(). */
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { recordLesson, setStreakGoal } from '@/app/(app)/learn/actions';
 import { finishLesson, fromRow, today, type Learner, type StreakGoal } from '@/lib/learner';
 import { PRAISE } from '@/onboard/content';
@@ -15,25 +17,28 @@ import { MaxProvider, MaxSpot, Say, useMax } from '@/onboard/Max';
 import { Complete, GoalPick, LevelUp, Streak } from '@/onboard/Rewards';
 import { sfx } from '@/onboard/sound';
 import { Button, SoundToggle, useKeys } from '@/onboard/ui';
+import { loadOnboard, type Depart, type DepartEvent } from '@/onboard/stage';
 import o from '@/onboard/onboard.module.css';
-import { UNIVERSES, type Universe } from '../course';
+import { ATLAS, UNIVERSES, type Universe } from '../course';
 import Planet, { DRAW, IGNITE } from '../Planet';
 import { exercises, type LessonDef, type Phase, type Step } from '../lessons/types';
+import { Blank, Order, Sort } from './answers';
 import { Pic, Scene } from './scenes';
 import p from './play.module.css';
 
-type Screen = 'steps' | 'ring' | 'complete' | 'levelup' | 'streak' | 'streakgoal';
+type Screen = 'steps' | 'ring' | 'universe' | 'complete' | 'levelup' | 'streak' | 'streakgoal';
 const PHASES: { id: Phase; label: string }[] = [
   { id: 'meet', label: 'Meet' }, { id: 'play', label: 'Play' }, { id: 'do', label: 'Do' }, { id: 'check', label: 'Check' },
 ];
 
-export default function Player({ lesson, member }: { lesson: LessonDef; member: Learner }) {
+/** `start` opens the lesson at that step (the dev preview's ?at=). */
+export default function Player({ lesson, member, start = 0 }: { lesson: LessonDef; member: Learner; start?: number }) {
   const universe = UNIVERSES.find(u => u.n === lesson.universe)!;
   const [screen, setScreen] = useState<Screen>('steps');
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(Math.min(Math.max(0, start), lesson.steps.length - 1));
   const vars = { '--tone': universe.theme.c, '--tone-dk': universe.theme.dk, '--tone-2': universe.theme.c2, '--tone-ink': universe.theme.ink } as CSSProperties;
   return (
-    <div className={o.page} style={vars}>
+    <div className={`${o.page} ${universe.theme.day ? p.day : ''}`} style={vars}>
       <MaxProvider party screen={`${screen}:${at}`}>
         <Run lesson={lesson} universe={universe} member={member} screen={screen} setScreen={setScreen} at={at} setAt={setAt} />
       </MaxProvider>
@@ -57,7 +62,7 @@ function Run({ lesson, universe, member, screen, setScreen, at, setAt }: {
     const r = finishLesson(learner, lesson.id, ft, total, lesson.parts);
     setLearner(r.learner); setResult({ gained: r.gained, accuracy: r.accuracy, levelUp: r.levelUp });
     recordLesson(lesson.id, ft, total, today()).then(res => { if (res.ok) setLearner(fromRow(res.row)); }).catch(() => {});
-    go('ring');
+    go(lesson.project ? 'universe' : 'ring');
   };
 
   let view: React.ReactNode = null;
@@ -76,6 +81,9 @@ function Run({ lesson, universe, member, screen, setScreen, at, setAt }: {
       view = <Ring universe={universe} lit={lit} fresh={fresh} text={lesson.ring} onNext={() => go('complete')} />;
       break;
     }
+    case 'universe':
+      view = <Finale universe={universe} text={lesson.ring} onNext={() => go('complete')} />;
+      break;
     case 'complete':
       view = <Complete xp={result.gained} accuracy={result.accuracy} onNext={() => go(result.levelUp ? 'levelup' : 'streak')} />;
       break;
@@ -110,6 +118,9 @@ function Run({ lesson, universe, member, screen, setScreen, at, setAt }: {
   );
 }
 
+/** Max's size on a wide screen, where he stands big in the left column; play.module.css shrinks him on narrower ones. */
+const MAX_SIZE = 260;
+
 /* ---------------------------------------------------------------- one step */
 type Status = 'answering' | 'right' | 'wrong';
 
@@ -120,34 +131,40 @@ function Steps({ lesson, at, onNext, onExit }: { lesson: LessonDef; at: number; 
   const [clean, setClean] = useState(true);
   const [choice, setChoice] = useState<number | null>(null);
   const [status, setStatus] = useState<Status>('answering');
+  const [seq, setSeq] = useState<number[]>([]);      // an order question's answer so far
   useKeys();
 
   const needsTask = (step.kind === 'teach' && step.task) || step.kind === 'do';
+  const asks = step.kind === 'check' || step.kind === 'order' || step.kind === 'sort';
+  const ready = step.kind === 'check' ? choice != null : step.kind === 'order' || step.kind === 'sort' ? seq.length === step.items.length : false;
   const pick = (i: number) => { sfx.pick(); setChoice(i); };
   const onTask = (c: boolean) => { setDone(true); setClean(c); if (step.kind === 'do') { sfx.right(); guide?.jump('celebrating'); } };
   const check = () => {
-    if (step.kind !== 'check' || choice == null) return;
-    const right = choice === step.answer;
+    if (!ready) return;
+    const right = step.kind === 'check' ? choice === step.answer
+      : step.kind === 'sort' ? seq.every((b, i) => b === step.items[i].bin) : seq.every((x, i) => x === i);
     setStatus(right ? 'right' : 'wrong');
     if (right) { sfx.right(); guide?.jump('celebrating'); } else { sfx.wrong(); guide?.mood('sad'); }
   };
   const progress = (at + (done || status !== 'answering' ? 1 : 0)) / lesson.steps.length;
-  const said = step.kind === 'check' ? { text: step.ask, mood: step.mood ?? 'thinking' as const }
+  const said = asks ? { text: step.ask, mood: step.mood ?? 'thinking' as const }
     : done && step.kind === 'teach' && step.after ? { text: step.after, mood: step.afterMood }
     : done && step.kind === 'do' ? { text: step.after, mood: 'excited' as const }
     : { text: step.say, mood: step.mood };
 
   // Continue (teach, do) or Check / Continue (check)
   let bottom: React.ReactNode;
-  if (step.kind === 'check') {
+  if (asks) {
     bottom = status === 'answering'
-      ? <Foot><Button primary className={p.gold} disabled={choice == null} onClick={check}>Check</Button></Foot>
+      ? <Foot><Button primary className={p.gold} disabled={!ready} onClick={check}>Check</Button></Foot>
       : (
         <Foot tone={status} left={
           <div className={p.verdict}>
             <span className={p.verdictIcon} aria-hidden="true">{status === 'right' ? '✓' : '✕'}</span>
             <div>
-              <b>{status === 'right' ? PRAISE[at % PRAISE.length] : `Correct answer: ${step.options[step.answer]}`}</b>
+              <b>{status === 'right' ? PRAISE[at % PRAISE.length]
+                : step.kind === 'order' ? `Correct order: ${step.items.map(x => x.label).join(' → ')}`
+                : step.kind === 'sort' ? `${missed(step, seq)} in the wrong bin` : `Correct answer: ${step.options[step.answer]}`}</b>
               <span>{step.why}</span>
             </div>
           </div>
@@ -157,7 +174,7 @@ function Steps({ lesson, at, onNext, onExit }: { lesson: LessonDef; at: number; 
       );
   } else {
     bottom = (
-      <Foot left={needsTask && !done ? <span className={p.waiting}>{step.kind === 'do' ? 'Find all three + ends' : 'Try it in the picture'}</span> : undefined}>
+      <Foot left={needsTask && !done ? <span className={p.waiting}>{step.hint ?? 'Try it in the picture'}</span> : undefined}>
         <Button primary className={p.gold} disabled={needsTask && !done} onClick={() => onNext(step.kind === 'do' ? clean : false)}>Continue</Button>
       </Foot>
     );
@@ -181,23 +198,35 @@ function Steps({ lesson, at, onNext, onExit }: { lesson: LessonDef; at: number; 
 
       <main className={p.main}>
         <div className={p.max}>
-          <MaxSpot size={88} className={p.maxSpot} />
           {/* a check's question is also the page's heading */}
-          {step.kind === 'check' && <h1 className={o.sr}>{step.ask}</h1>}
+          {asks && <h1 className={o.sr}>{step.ask}</h1>}
           <Say key={said.text} text={said.text} mood={status === 'answering' ? said.mood : undefined} className={p.say} />
+          <MaxSpot size={MAX_SIZE} className={p.maxSpot} />
         </div>
 
-        {'scene' in step && step.scene && (
-          <Scene key={`${at}`} id={step.scene} props={step.props} onTask={needsTask ? onTask : undefined}
-            answer={step.kind === 'check' && step.tapScene ? { choice, status, right: step.answer, onChoose: pick } : undefined} />
-        )}
+        <div className={p.work}>
+          {'scene' in step && step.scene && (
+            <Scene key={`${at}`} id={step.scene} props={step.props} onTask={needsTask ? onTask : undefined}
+              answer={step.kind === 'check' && step.tapScene ? { choice, status, right: step.answer, onChoose: pick } : undefined} />
+          )}
 
-        {step.kind === 'check' && !step.tapScene && <Options step={step} choice={choice} status={status} onPick={pick} />}
+          {step.kind === 'check' && step.blank && (
+            <Blank sentence={step.blank} art={step.art} options={step.options} choice={choice} status={status} answer={step.answer} onPick={pick} />
+          )}
+          {step.kind === 'check' && !step.tapScene && !step.blank && <Options step={step} choice={choice} status={status} onPick={pick} />}
+          {step.kind === 'order' && <Order step={step} seq={seq} status={status} onSeq={setSeq} />}
+          {step.kind === 'sort' && <Sort step={step} seq={seq} status={status} onSeq={setSeq} />}
+        </div>
       </main>
       {bottom}
     </div>
   );
 }
+
+const missed = (step: Extract<Step, { kind: 'sort' }>, seq: number[]) => {
+  const n = seq.filter((b, i) => b !== step.items[i].bin).length;
+  return n === 1 ? '1 card' : `${n} cards`;
+};
 
 /** The footer: in the page's flow (not fixed), in the same column as the step, so nothing ever sits under it. */
 function Foot({ left, children, tone }: { left?: React.ReactNode; children: React.ReactNode; tone?: 'right' | 'wrong' }) {
@@ -278,24 +307,107 @@ function Ring({ universe, lit, fresh, text, onNext }: { universe: Universe; lit:
       <div className={p.space} aria-hidden="true" />
       <div className={p.shooting} aria-hidden="true"><i /><i /><i /></div>
       <main className={`${p.main} ${p.ringMain}`} style={{ ['--ignite' as string]: `${IGNITE}s` }}>
-        <span className={p.ringKicker}>Universe {universe.n} · {universe.world}</span>
-        <div className={p.ringStage}>
-          <span className={p.rays} aria-hidden="true" />
-          <span className={p.ringBloom} aria-hidden="true" />
-          <Planet theme={universe.theme} size={size} lit={lit} fresh={fresh} alive className={p.ringPlanet} />
-        </div>
-        <div className={p.ringTally}>
-          <b className={p.ringCount}><span key={count} className={count === lit ? p.ringNum : undefined}>{count}</span> of 4 rings lit</b>
-          <span className={p.pips} aria-hidden="true">
-            {[0, 1, 2, 3].map(i => <i key={i} className={`${i < count ? p.pipOn : ''} ${i === fresh && count === lit ? p.pipNew : ''}`} />)}
-          </span>
-        </div>
-        <div className={p.ringMax}>
-          <MaxSpot size={88} className={p.maxSpot} />
+        <div className={`${p.max} ${p.ringMax}`}>
           <Say text={text} mood="celebrating" delay={reduced ? 0 : (IGNITE + .5) * 1000} className={`${p.say} ${p.ringSay}`} />
+          <MaxSpot size={MAX_SIZE} className={p.maxSpot} />
+        </div>
+        <div className={`${p.work} ${p.ringWork}`}>
+          <span className={p.ringKicker}>Universe {universe.n} · {universe.world}</span>
+          <div className={p.ringStage}>
+            <span className={p.rays} aria-hidden="true" />
+            <span className={p.ringBloom} aria-hidden="true" />
+            <Planet theme={universe.theme} size={size} lit={lit} fresh={fresh} alive className={p.ringPlanet} />
+          </div>
+          <div className={p.ringTally}>
+            <b className={p.ringCount}><span key={count} className={count === lit ? p.ringNum : undefined}>{count}</span> of 4 rings lit</b>
+            <span className={p.pips} aria-hidden="true">
+              {[0, 1, 2, 3].map(i => <i key={i} className={`${i < count ? p.pipOn : ''} ${i === fresh && count === lit ? p.pipNew : ''}`} />)}
+            </span>
+          </div>
         </div>
       </main>
       <Foot><Button primary className={p.gold} onClick={onNext}>Continue</Button></Foot>
     </div>
+  );
+}
+
+/* ---------------------------------------------------------------- the universe is complete */
+const DEPART_SOUNDS: Record<DepartEvent, () => void> = {
+  ring: sfx.blip, hop: sfx.tap, charge: sfx.hum, launch: sfx.launch, slow: sfx.whoosh, ignite: sfx.ignite,
+  whoosh: sfx.zoom, wave: sfx.twinkle, warp: sfx.pass, flash: sfx.fanfare,
+};
+
+/** After the ending project: Max leaves the finished universe in a 3D show over the whole window (packages/mascot
+    depart-stage.js, about 9 s: the rings light, he leaps off the planet in bullet time, blasts away on his rainbow,
+    waves goodbye and warps towards the next universe). A tap or any key skips to the end. Then the universe's card:
+    its planet with every ring lit, and the next universe. Without the show (reduced motion, or the 3D can't load)
+    the card comes straight away. */
+function Finale({ universe, text, onNext }: { universe: Universe; text: string; onNext: () => void }) {
+  const { hide } = useMax();
+  const ref = useRef<HTMLCanvasElement>(null), show = useRef<Depart | null>(null);
+  const [phase, setPhase] = useState<'wait' | 'show' | 'card'>('wait');
+  const [mounted, setMounted] = useState(false);
+  const next = ATLAS.find(a => a.n === universe.n + 1);
+  useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setPhase('card'); sfx.level(); return; }
+    let dead = false;
+    const card = () => { if (dead) return; hide(false); setPhase('card'); };
+    const slow = setTimeout(() => { if (!show.current) card(); }, 5000);      // the 3D is taking too long: no show
+    loadOnboard().then(mod => {
+      if (dead || !ref.current) return;
+      try { show.current = mod.depart(ref.current, { onEvent: e => DEPART_SOUNDS[e]?.() }); } catch { card(); return; }
+      clearTimeout(slow); hide(true); setPhase('show');
+      show.current.play({ color: universe.theme.c, color2: universe.theme.c2, dark: universe.theme.dk, next: next?.c, day: universe.theme.day },
+        { done: () => { card(); sfx.level(); } });
+    }).catch(card);
+    return () => { dead = true; clearTimeout(slow); show.current?.destroy(); show.current = null; hide(false); };
+  }, [mounted]);
+
+  useEffect(() => {
+    if (phase !== 'show') return;
+    const key = () => show.current?.skip();
+    addEventListener('keydown', key); return () => removeEventListener('keydown', key);
+  }, [phase]);
+
+  const size = typeof window === 'undefined' ? 300 : Math.max(180, Math.min(340, window.innerWidth - 40, window.innerHeight - 440));
+  return (
+    <>
+      {mounted && createPortal(
+        <div className={`${p.depart} ${phase === 'show' ? p.departOn : ''} ${phase === 'card' ? p.departOff : ''}`}>
+          <canvas ref={ref} aria-hidden="true" onClick={() => show.current?.skip()} />
+          {phase === 'show' && <button type="button" className={p.departSkip} onClick={() => show.current?.skip()}>Skip</button>}
+        </div>, document.body,
+      )}
+      {phase !== 'card' && <div className={p.world}><div className={p.space} aria-hidden="true" /></div>}
+      {phase === 'card' && (
+        <div className={p.world}>
+          <div className={p.space} aria-hidden="true" />
+          <div className={p.shooting} aria-hidden="true"><i /><i /><i /></div>
+          <main className={`${p.main} ${p.ringMain} ${p.doneMain}`} style={{ ['--ignite' as string]: '.3s' }}>
+            <div className={`${p.max} ${p.ringMax}`}>
+              <Say text={text} mood="celebrating" delay={700} className={`${p.say} ${p.ringSay}`} />
+              <MaxSpot size={MAX_SIZE} className={p.maxSpot} />
+            </div>
+            <div className={`${p.work} ${p.ringWork}`}>
+              <span className={p.ringKicker}>Universe {universe.n} complete</span>
+              <h1 className={p.doneTitle}>{universe.world}</h1>
+              <div className={p.ringStage}>
+                <span className={p.rays} aria-hidden="true" />
+                <span className={p.ringBloom} aria-hidden="true" />
+                <Planet theme={universe.theme} size={size} lit={4} alive className={p.ringPlanet} />
+              </div>
+              <div className={p.ringTally}>
+                <span className={p.pips} aria-hidden="true">{[0, 1, 2, 3].map(i => <i key={i} className={p.pipOn} />)}</span>
+                {next && <span className={p.nextWorld}>Next: <b style={{ color: next.c }}>{next.world}</b></span>}
+              </div>
+            </div>
+          </main>
+          <Foot><Button primary className={p.gold} onClick={onNext}>Continue</Button></Foot>
+        </div>
+      )}
+    </>
   );
 }

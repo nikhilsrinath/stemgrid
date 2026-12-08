@@ -5,6 +5,7 @@ import ViewportGuard from './ViewportGuard';
 export const metadata: Metadata = {
   title: 'StemGrid',
   description: 'Build, wire and code the StemGrid Quark kit in your browser.',
+  appleWebApp: { title: 'StemGrid', capable: true, statusBarStyle: 'default' },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
