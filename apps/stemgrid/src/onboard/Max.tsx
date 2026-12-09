@@ -3,13 +3,13 @@
 /* Max, the voice of the onboarding. One canvas stays mounted for the whole flow and glides (transform only, so it
    stays smooth) to wherever the current screen puts a <MaxSpot>: big in the middle, small beside a question, or
    rising from the bottom edge. With no spot on the screen he fades out and his scene stops drawing.
-   <Say> is his speech bubble: it types the line out while his mouth moves and he says it in his recorded voice
-   (voice.ts; the same on every device), or with soft blips when a line has no recording. */
+   <Say> is his speech bubble: it types the line out while his mouth moves and he says it aloud
+   (voice.ts: the browser's own speech for now), or with soft blips when the browser can't speak yet. */
 
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { loadOnboard, type Guide, type Mood, type OnboardModule, type Party, type PartyEvent } from './stage';
 import { sfx } from './sound';
-import { loadVoice, playVoice, stopVoice } from './voice';
+import { loadVoice, playVoice, stopVoice, type Line } from './voice';
 import o from './onboard.module.css';
 
 const BASE = 320;                                    // the canvas's own size in CSS pixels; spots scale it
@@ -155,7 +155,7 @@ export function Say({ text, mood, tail = 'left', delay = 0, onDone, className, c
 
   useEffect(() => {
     setN(reduced ? text.length : 0);
-    let i = 0, timer = 0, gone = false, audio: HTMLAudioElement | null = null;
+    let i = 0, timer = 0, gone = false, audio: Line | null = null;
     const voice = loadVoice(text);                    // starts loading now, so the delay overlaps it
     // types the line out over `ms`; with no recorded voice, soft blips stand in for it
     const type = (ms: number, blips: boolean) => {
@@ -174,7 +174,7 @@ export function Say({ text, mood, tail = 'left', delay = 0, onDone, className, c
       if (a && await playVoice(a)) {
         if (gone) { a.pause(); return; }
         audio = a;
-        type(Math.max(400, (a.duration || text.length * 0.06) * 1000 * 0.92), false);   // the words land just ahead of his voice
+        type(Math.max(400, a.duration * 1000 * 0.92), false);   // the words land just ahead of his voice
       } else type(text.length * (text.length > 90 ? 17 : 24), true);
     }, delay);
     return () => { gone = true; clearTimeout(start); clearInterval(timer); if (audio) { stopVoice(audio); audio.pause(); } guide?.hush(); };
