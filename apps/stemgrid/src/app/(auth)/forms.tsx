@@ -5,6 +5,7 @@ import { startTransition, useActionState, useEffect, useRef, useState, type Form
 import { useFormStatus } from 'react-dom';
 import { submitEnquiry, type EnquiryState } from './actions';
 import AuthSplit, { type AuthAside } from '@/ui/AuthSplit';
+import { useStepHistory } from '@/lib/step-history';
 import s from '@/ui/ui.module.css';
 import a from '@/ui/auth.module.css';
 
@@ -114,7 +115,12 @@ function InstitutionForm({ step, setStep }: { step: number; setStep: (n: number)
   const [hint, setHint] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const done = !!state?.done;
-  useEffect(() => { if (done) setStep(3); }, [done, setStep]);
+  // each step is a browser history entry; once the enquiry is sent, Back leaves the page instead of stepping through it
+  const steps = useStepHistory('sg:enquiry', step, n => {
+    if (done) { steps.exit(); return; }
+    setHint(null); setStep(n); window.scrollTo({ top: 0 });
+  }, { fresh: true });
+  useEffect(() => { if (done) { steps.replace(3); setStep(3); } }, [done, setStep]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Checks the visible step only (the form is noValidate, so hidden steps don't block). */
   const valid = (i: number) => {
@@ -140,7 +146,7 @@ function InstitutionForm({ step, setStep }: { step: number; setStep: (n: number)
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!valid(step)) return;
-    if (step < 2) { setStep(step + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (step < 2) { steps.push(step + 1); setStep(step + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     const fd = new FormData(e.currentTarget);
     startTransition(() => action(fd));
   };
@@ -229,7 +235,7 @@ function InstitutionForm({ step, setStep }: { step: number; setStep: (n: number)
         </div>
 
         <div className={a.nav}>
-          {step > 0 && <button type="button" className={`${a.btn} ${a.btnGhost}`} onClick={() => { setHint(null); setStep(step - 1); }}>Back</button>}
+          {step > 0 && <button type="button" className={`${a.btn} ${a.btnGhost}`} onClick={() => { setHint(null); if (!steps.back()) { steps.replace(step - 1); setStep(step - 1); } }}>Back</button>}
           <Go pending={pending}>{step < 2 ? 'Continue' : 'Send enquiry'}</Go>
         </div>
       </form>

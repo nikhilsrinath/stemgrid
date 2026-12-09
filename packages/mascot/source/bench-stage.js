@@ -1,20 +1,21 @@
 // The onboarding's first build: a simple circuit drawn flat on a white board (one loop of lines, like a diagram in a
-// book), with real 3D parts. Three dashed spots on the loop wait for the battery, the resistor and the LED, which sit
-// in a tray below. The learner drags each part onto its spot (a wrong spot bounces it back, and Max says which part
-// goes there); then flips the knife switch, the gap in the loop closes, current runs round the lines and the LED
-// lights. The real solver (@stemgrid/circuit) runs every frame, so the light, the current and the pop are real.
-// The switch keeps working afterwards. skip() swaps the resistor for a plain wire (the LED pops, because it really
-// would) and fix() puts things right. Max isn't in this scene: the page's own Max (Max.tsx) stands beside it, facing
-// the learner, and reacts to these events (seen from above, a Max on the board would show only the top of his head).
-// Everything is in millimetres; the board's top is y = 0. Transparent canvas, made for a white page.
-//   const b = bench(canvas, { theme, still, onEvent });  b.auto();  b.skip();  b.fix();  b.destroy();
+// book), with real 3D parts. Three dashed spots on the loop wait for the battery, a wire and the LED, which sit in a
+// tray below. The learner drags each part onto its spot (a wrong spot bounces it back, and Max says which part goes
+// there); then flips the knife switch, the gap in the loop closes, current runs round the lines and the LED lights.
+// There is no resistor: the battery is a 3 V coin cell (coin-cell.js), whose own internal resistance keeps the LED's
+// current safe, as it does in real life. The real solver (@stemgrid/circuit) runs every frame, so the light and the
+// current are real. The switch keeps working afterwards. Max isn't in this scene: the page's own Max (Max.tsx) stands
+// beside it, facing the learner, and reacts to these events (seen from above, a Max on the board would show only the
+// top of his head). Everything is in millimetres; the board's top is y = 0. Transparent canvas, made for a white page.
+//   const b = bench(canvas, { theme, still, onEvent });  b.auto();  b.nudge();  b.destroy();
 //   onEvent(name, detail): 'grab' (part) | 'near' (part) | 'drop' (part: let go away from any spot)
 //     | 'wrong' (the slot's part: dropped on another part's spot) | 'placed' (part) | 'ready' (every part is in)
-//     | 'switch' ('on' | 'off') | 'lit' | 'pop' | 'fixed'
+//     | 'switch' ('on' | 'off') | 'lit'
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { buildJumper, buildLed, buildResistor, materials as PM } from '@stemgrid/parts';
+import { buildLed, materials as PM } from '@stemgrid/parts';
 import { Circuit } from '@stemgrid/circuit';
+import { buildCoinCell, COIN_CELL } from './coin-cell.js';
 import { THEMES } from './themes.js';
 import { sharedRenderer } from './shared.js';
 
@@ -25,22 +26,22 @@ const easeOut = k => 1 - (1 - k) ** 3, easeIn = k => k * k * k;
 /* ------------------------------------------------------------------ the drawing (x right, z down the screen) */
 const LOOP = { x: 62, z: 32 };                       // the loop's corners
 const LINE = 3.4;                                    // how wide the drawn lines are
-const RS = 2.6, LS = 2.6;                            // the resistor and LED are drawn bigger than life
+const LS = 2.6;                                      // the LED is drawn bigger than life
 // each part's spot on the loop: where it sits, and the two ends of its gap in the line
 const SLOTS = {
-  battery: { at: V(-LOOP.x, 0, 0), gap: [V(-LOOP.x, 0, -25), V(-LOOP.x, 0, 25)], box: [24, 62] },
-  resistor: { at: V(0, 0, -LOOP.z), gap: [V(-17, 0, -LOOP.z), V(17, 0, -LOOP.z)], box: [46, 18] },
+  battery: { at: V(-LOOP.x, 0, 0), gap: [V(-LOOP.x, 0, -25), V(-LOOP.x, 0, 25)], box: [30, 62] },
+  wire: { at: V(0, 0, -LOOP.z), gap: [V(-17, 0, -LOOP.z), V(17, 0, -LOOP.z)], box: [46, 18] },
   led: { at: V(LOOP.x, 0, 0), gap: [V(LOOP.x, 0, -3.3), V(LOOP.x, 0, 3.3)], box: [22, 28] },
 };
 const SWITCH = { at: V(0, 0, LOOP.z), half: 11 };
 // the parts tray: beside the loop on wide screens, below it on tall ones. panel: [x, z, width, depth]
 const TRAYS = {
-  wide: { battery: V(136, 0, -26), resistor: V(136, 0, 2), led: V(136, 0, 28), panel: [104, -48, 64, 96] },
-  tall: { battery: V(-46, 0, 64), resistor: V(4, 0, 64), led: V(48, 0, 64), panel: [-80, 48, 160, 32] },
+  wide: { battery: V(136, 0, -26), wire: V(136, 0, 2), led: V(136, 0, 28), panel: [104, -48, 64, 96] },
+  tall: { battery: V(-46, 0, 64), wire: V(4, 0, 64), led: V(48, 0, 64), panel: [-80, 48, 160, 32] },
 };
 // what the camera keeps in the picture: the loop with its labels
-const DRAWING = { x0: -LOOP.x - 46, x1: LOOP.x + 34, z0: -LOOP.z - 22, z1: LOOP.z + 34 };
-const PARTS = ['battery', 'resistor', 'led'];
+const DRAWING = { x0: -LOOP.x - 50, x1: LOOP.x + 34, z0: -LOOP.z - 22, z1: LOOP.z + 34 };
+const PARTS = ['battery', 'wire', 'led'];
 // the drawn lines between the gaps, in the order the current goes round
 const LINES = [
   [V(-LOOP.x, 0, -25), V(-LOOP.x, 0, -LOOP.z), V(-17, 0, -LOOP.z)],
@@ -65,7 +66,7 @@ function printTex() {
     for (const s of Object.values(SLOTS)) { const [w, d] = s.box; rr(X(s.at.x - w / 2), Z(s.at.z - d / 2), w * PX, d * PX, 4 * PX); g.stroke(); }
     g.setLineDash([]);
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#5f6878'; g.font = `800 ${6 * PX}px Poppins, Arial, sans-serif`;
-    g.fillText('BATTERY', X(-LOOP.x - 32), Z(0)); g.fillText('RESISTOR', X(0), Z(-LOOP.z - 15)); g.fillText('LED', X(LOOP.x + 22), Z(0));
+    g.fillText('BATTERY', X(-LOOP.x - 34), Z(0)); g.fillText('WIRE', X(0), Z(-LOOP.z - 15)); g.fillText('LED', X(LOOP.x + 22), Z(0));
     g.fillText('SWITCH', X(0), Z(LOOP.z + 13));
     g.font = `800 ${8 * PX}px Poppins, Arial, sans-serif`;
     g.fillStyle = '#e3262d'; g.fillText('+', X(-LOOP.x - 9), Z(-24)); g.fillText('+', X(LOOP.x + 9), Z(-6));
@@ -88,28 +89,6 @@ class Path {
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c[m] <= d) lo = m; else hi = m; }
     return out.lerpVectors(this.pts[lo], this.pts[hi], (d - c[lo]) / (c[hi] - c[lo] || 1));
   }
-}
-
-/* ------------------------------------------------------------------ a battery that reads like the drawing: + at one end, − at the other */
-function buildCell(keep) {
-  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const R = 8.2, L = 46;
-  // the label wraps round the can: a yellow band at the + end, and "9V" four times so it shows from any side
-  const label = keep(canvasTex(1024, 256, (x, w, h) => {
-    x.fillStyle = '#1d1e23'; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#ffc21a'; x.fillRect(0, 0, w, h * 0.3);
-    x.fillStyle = '#ff8303'; x.fillRect(0, h * 0.3, w, h * 0.025);
-    x.fillStyle = '#ffffff'; x.font = '800 96px Poppins, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    for (let i = 0; i < 4; i++) { x.save(); x.translate(w * (i + 0.5) / 4, h * 0.66); x.rotate(Math.PI / 2); x.fillText('9V', 0, 0); x.restore(); }
-  }));
-  label.wrapS = THREE.RepeatWrapping;
-  const mat = keep(new THREE.MeshPhysicalMaterial({ map: label, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.3 }));
-  const can = new THREE.Mesh(keep(new THREE.CylinderGeometry(R, R, L, 48, 1, true)), mat); body.add(can);
-  const capT = new THREE.Mesh(keep(new THREE.CylinderGeometry(R, R, 0.8, 48)), PM.metalSteel); capT.position.y = L / 2 + 0.4; body.add(capT);
-  const nub = new THREE.Mesh(keep(new THREE.CylinderGeometry(3.4, 3.6, 3.2, 32)), PM.metalSteel); nub.position.y = L / 2 + 2.4; body.add(nub);
-  const capB = new THREE.Mesh(keep(new THREE.CylinderGeometry(R - 0.4, R - 0.4, 0.8, 48)), PM.metalSteel); capB.position.y = -L / 2 - 0.4; body.add(capB);
-  body.rotation.x = -Math.PI / 2;                    // lying down, + toward −z
-  return { group: g, radius: R };
 }
 
 export function bench(canvas, { theme = 'orange', still = false, onEvent = () => {} } = {}) {
@@ -189,19 +168,24 @@ export function bench(canvas, { theme = 'orange', still = false, onEvent = () =>
     const p = { id, g, obj, grab, placedTurn, trayTurn, state: 'tray', pos: tray[id].clone(), turn: trayTurn, hover: 0, pop: 0, bob: Math.random() * 6 };
     parts[id] = p; return p;
   }
-  const cell = buildCell(keep); cell.group.position.y = cell.radius; shade(cell.group);
+  const cell = buildCoinCell(); shade(cell.group);
   holder('battery', cell.group, 26, 0, Math.PI / 2);
-  const newResistor = () => {
-    const r = buildResistor(470, 34 / (2.54 * RS)); r.group.scale.setScalar(RS); r.group.position.y = 1.25 * RS; shade(r.group); return r;
-  };
-  let resistor = newResistor();
-  holder('resistor', resistor.group, 22, 0, 0);
-  const newLed = () => {
-    const l = buildLed('red'); l.group.scale.setScalar(LS); l.group.position.y = 1.2; shade(l.group);
-    l.group.traverse(o => { if (o.isMesh && o.geometry?.parameters?.height >= 20) o.scale.y = 0.06; });   // legs: just a stub onto the pads
-    return l;
-  };
-  let led = newLed();
+  // the wire: a short length of yellow hook-up wire lying on the board, bigger than life, its bare ends on the pads
+  const wire = new THREE.Group();
+  {
+    const r = 1.7, end = 17, bare = 4.5, ins = PM.insulation('yellow');
+    const path = new THREE.CatmullRomCurve3([V(-end + bare, r, 0), V(-7, r + 2.2, -3.5), V(0, r + 3, -4.5), V(7, r + 2.2, -3.5), V(end - bare, r, 0)], false, 'centripetal');
+    wire.add(new THREE.Mesh(keep(new THREE.TubeGeometry(path, 48, r, 14, false)), ins));
+    const capGeo = keep(new THREE.SphereGeometry(r, 14, 10)), tipGeo = keep(new THREE.CylinderGeometry(0.75, 0.75, bare + 0.6, 12));
+    for (const sd of [-1, 1]) {
+      const cap = new THREE.Mesh(capGeo, ins); cap.position.set(sd * (end - bare), r, 0); wire.add(cap);
+      const tip = new THREE.Mesh(tipGeo, PM.metalTin); tip.rotation.z = Math.PI / 2; tip.position.set(sd * (end - bare / 2), 0.9, 0); wire.add(tip);
+    }
+    shade(wire);
+  }
+  holder('wire', wire, 22, 0, 0);
+  const led = buildLed('red'); led.group.scale.setScalar(LS); led.group.position.y = 1.2; shade(led.group);
+  led.group.traverse(o => { if (o.isMesh && o.geometry?.parameters?.height >= 20) o.scale.y = 0.06; });   // legs: just a stub onto the pads
   holder('led', led.group, 20, -Math.PI / 2, -Math.PI / 2);
   const ledLight = new THREE.PointLight('#ff3b2e', 0, 110, 1.6); ledLight.position.set(LOOP.x, 26, 0); scene.add(ledLight);
   // a pulsing ring under the part to pick up next
@@ -218,15 +202,14 @@ export function bench(canvas, { theme = 'orange', still = false, onEvent = () =>
   const bead = new THREE.Object3D(), at = V();
 
   /* ------------------------------------------------------------------ the circuit */
-  let skipped = false, circuit = null, snap = null, glow = 0, litSaid = false, popped = false, readySaid = false;
+  let circuit = null, snap = null, glow = 0, litSaid = false, readySaid = false;
   const placed = id => parts[id].state === 'in';
   const allIn = () => PARTS.every(placed);
   function specs() {
     const s = [{ kind: 'switch', id: 'sw', a: 'S1', b: 'S2', closed: sw.closed },
-      { kind: 'wire', id: 'l1', a: 'P', b: 'RA' }, { kind: 'wire', id: 'l2', a: 'RB', b: 'LA' }, { kind: 'wire', id: 'l3', a: 'LK', b: 'S1' }, { kind: 'wire', id: 'l4', a: 'S2', b: 'N' }];
-    if (placed('battery')) s.push({ kind: 'battery', id: 'bat', pos: 'P', neg: 'N', volts: 9, internalOhms: 1.8 });
-    if (skipped) s.push({ kind: 'wire', id: 'skip', a: 'RA', b: 'RB' });
-    else if (placed('resistor')) s.push({ kind: 'resistor', id: 'r', a: 'RA', b: 'RB', ohms: 470, ratingW: 0.25 });
+      { kind: 'wire', id: 'l1', a: 'P', b: 'WA' }, { kind: 'wire', id: 'l2', a: 'WB', b: 'LA' }, { kind: 'wire', id: 'l3', a: 'LK', b: 'S1' }, { kind: 'wire', id: 'l4', a: 'S2', b: 'N' }];
+    if (placed('battery')) s.push({ kind: 'battery', id: 'bat', pos: 'P', neg: 'N', ...COIN_CELL });
+    if (placed('wire')) s.push({ kind: 'wire', id: 'w', a: 'WA', b: 'WB' });
     if (placed('led')) s.push({ kind: 'led', id: 'led', anode: 'LA', cathode: 'LK', color: 'red' });
     return s;
   }
@@ -261,7 +244,7 @@ export function bench(canvas, { theme = 'orange', still = false, onEvent = () =>
     tween(0.45, k => { const e = easeOut(k); p.pos.lerpVectors(from, to, e); p.pos.y += 12 * Math.sin(Math.PI * k); p.turn = turn0 + (p.trayTurn - turn0) * e; }, () => { p.state = 'tray'; });
   }
   function flip(to = !sw.closed) {
-    if (!allIn() || sw.busy || popped) return;
+    if (!allIn() || sw.busy) return;
     sw.busy = true; const a0 = sw.angle, a1 = to ? 0 : 0.95;
     tween(0.24, k => { sw.angle = a0 + (a1 - a0) * (to ? easeIn(k) : easeOut(k)); }, () => {
       sw.angle = a1; sw.closed = to; sw.busy = false; kick(to ? 0.9 : 0.4);
@@ -277,7 +260,7 @@ export function bench(canvas, { theme = 'orange', still = false, onEvent = () =>
   let hover = null, drag = null, downAt = null, downOn = null;
   function pick() {
     for (const p of Object.values(parts)) if (p.state === 'tray' && ray.intersectObject(p.grab).length) return { kind: 'part', p };
-    if (allIn() && !popped && ray.intersectObject(swHit).length) return { kind: 'switch' };
+    if (allIn() && ray.intersectObject(swHit).length) return { kind: 'switch' };
     return null;
   }
   const nearest = (x, z) => {                          // the empty spot nearest the pointer, if it's close
@@ -422,7 +405,7 @@ export function bench(canvas, { theme = 'orange', still = false, onEvent = () =>
 
     // the switch: its blade, and a pulse on the handle while it waits to be flipped
     blade.rotation.z = sw.angle;
-    const waiting = readySaid && !sw.closed && !popped;
+    const waiting = readySaid && !sw.closed;
     sw.glow += ((waiting ? 1 : 0) - sw.glow) * (1 - Math.exp(-6 * dt));
     handleMat.emissiveIntensity = sw.glow * (0.3 + 0.35 * Math.sin(clock * 6));
     swGroup.scale.setScalar(1 + 0.05 * (hover?.kind === 'switch' ? 1 : 0) + 0.03 * sw.glow * Math.max(0, Math.sin(clock * 6)));
@@ -433,8 +416,7 @@ export function bench(canvas, { theme = 'orange', still = false, onEvent = () =>
     glow += (b - glow) * (1 - Math.exp(-(b > glow ? 7 : 12) * dt));
     led.setState({ brightness: glow, damaged: !!L?.damaged }); led.update(dt);
     ledLight.intensity = glow * 3200;
-    if (snap.events.some(ev => ev.id === 'led' && ev.kind === 'pop') && !popped) { popped = true; kick(1.4); focusOn(SLOTS.led.at, 2); onEvent('pop'); }
-    if (!litSaid && b > 0.3 && !skipped) { litSaid = true; kick(0.5); focusOn(SLOTS.led.at, 1.6); onEvent('lit'); }
+    if (!litSaid && b > 0.3) { litSaid = true; kick(0.5); focusOn(SLOTS.led.at, 1.6); onEvent('lit'); }
 
     // current: the lines glow and dots run round while it flows
     const amps = L && !L.damaged ? L.current : 0;
@@ -459,11 +441,10 @@ export function bench(canvas, { theme = 'orange', still = false, onEvent = () =>
   rewire(); resize(); step(0); renderer.render(scene, camera);
   renderer.softStart(scene, camera); ro.observe(canvas); io.observe(canvas); document.addEventListener('visibilitychange', gate); gate();
 
-  let skipJumper = null;
   return {
     get stage() { return PARTS.find(id => !placed(id)) ?? (sw.closed ? 'done' : 'switch'); },
     get ready() { return renderer.ready; },
-    get reading() { const L = snap?.elements.led; return { ma: L ? L.current * 1000 : 0, lit: glow > 0.3, popped }; },
+    get reading() { const L = snap?.elements.led; return { ma: L ? L.current * 1000 : 0, lit: glow > 0.3 }; },
     /** does the next step for the learner */
     auto() {
       const next = PARTS.find(id => parts[id].state === 'tray');
@@ -474,38 +455,12 @@ export function bench(canvas, { theme = 'orange', still = false, onEvent = () =>
       const next = PARTS.find(id => parts[id].state === 'tray');
       if (next) { SLOTS[next].want = 1; parts[next].pop = 1; }
     },
-    /** take the resistor out and put a plain wire in its place */
-    skip() {
-      if (!litSaid || skipped || popped || !sw.closed) return;
-      skipped = true; const r = parts.resistor, from = r.pos.clone();
-      r.state = 'fly';
-      tween(0.6, k => { r.pos.copy(from).add(V(-26 * smooth(k), 46 * Math.sin(Math.PI * k * 0.8) + 10 * k, -18 * k)); r.turn = k * 2.4; }, () => { r.g.visible = false; });
-      const y = buildJumper('yellow', SLOTS.resistor.gap[0].clone(), SLOTS.resistor.gap[1].clone());
-      shade(y.group); scene.add(y.group); y.group.position.y = 40; skipJumper = y;
-      wait(0.45, () => tween(0.28, k => { y.group.position.y = 40 * (1 - k * k); }, () => { y.group.position.y = 0; kick(0.5); rewire(circuit.getState()); }));
-    },
-    /** a new LED, the resistor back, the yellow wire gone */
-    fix() {
-      if (!skipped) return;
-      skipped = false; popped = false; litSaid = false; glow = 0;
-      const y = skipJumper; skipJumper = null;
-      tween(0.3, k => { y.group.position.y = 40 * k * k; }, () => y.dispose());
-      const lp = parts.led, oldLed = led;
-      led = newLed(); lp.g.remove(oldLed.group); oldLed.dispose(); lp.g.add(led.group); lp.obj = led.group;
-      lp.pos.y = 60; tween(0.4, k => { lp.pos.y = 60 * (1 - k * k); }, () => { lp.pos.y = 0; lp.pop = 1; });
-      const r = parts.resistor; r.g.visible = true; r.turn = r.placedTurn; r.pos.copy(SLOTS.resistor.at).setY(60);
-      focusOn(SLOTS.resistor.at.clone().lerp(SLOTS.led.at, 0.5), 1.6);
-      wait(0.3, () => tween(0.35, k => { r.pos.y = 60 * (1 - k * k); }, () => {
-        r.pos.y = 0; r.state = 'in'; r.pop = 1; kick(0.6);
-        rewire({ ...circuit.getState(), damaged: {}, heat: {} }); litSaid = true; onEvent('fixed');
-      }));
-    },
     flow() {},
     destroy() {
       seen = false; gate(); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', gate);
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', up_); canvas.removeEventListener('pointercancel', up_); canvas.removeEventListener('pointerleave', leave);
-      resistor.dispose(); led.dispose(); skipJumper?.dispose();
+      cell.dispose(); led.dispose();
       own.forEach(x => x.dispose?.()); renderer.dispose();
     },
   };

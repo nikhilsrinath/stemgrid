@@ -12,15 +12,18 @@ import o from './onboard.module.css';
 
 const BASE = 320;                                    // the canvas's own size in CSS pixels; spots scale it
 
-/** Max's big moments (the rewards): he flies in and lands on this screen's spot, or takes off from it and flies away.
-    While he flies, the page's own Max is hidden; the two hand over in the same place and pose. */
+/** Max's big moments: on the first screen he rides in on his board and hops onto this screen's spot; on the rewards he
+    flies in and lands on it, or takes off from it and flies away. While he moves, the page's own Max is hidden; the two
+    hand over in the same place and pose. */
 export type Show = {
+  /** land: he touched down on the spot; done: the page's Max is back (he can talk now) */
+  hello(cb: { land?: () => void; done?: () => void }): void;
   /** land: he touched down (show the rewards) */
   arrive(cb: { land?: () => void }): void;
   /** gone: he's away (move on) */
   leave(cb: { gone: () => void }): void;
   skip(): void;
-  cancel(kind?: 'arrive' | 'leave'): void;
+  cancel(kind?: 'arrive' | 'leave' | 'hello'): void;
 };
 
 type Ctx = { guide: Guide | null; mod: OnboardModule | null; failed: boolean; show: Show | null; showOff: boolean };
@@ -60,6 +63,15 @@ export function MaxProvider({ children, screen, party: withParty }: { children: 
       el.style.transition = 'none'; delete el.dataset.away; void el.offsetWidth; el.style.transition = '';
     };
     const show: Show | null = party && guide ? {
+      hello({ land, done }) {
+        if (!spot()) { land?.(); done?.(); return; }
+        away(true); guide.look(0, 0);
+        party.hello(spot, {
+          // both Maxes start waving at the same moment, so they are in step by the hand-over
+          land: () => { guide.mood('wave'); land?.(); },
+          done: () => { away(false); guide.look(null); done?.(); },
+        });
+      },
       arrive({ land }) {
         if (!spot()) { land?.(); return; }
         away(true); guide.look(0, 0);
@@ -137,9 +149,10 @@ export function MaxSpot({ size, rise, className }: { size: number; rise?: boolea
   return <div data-max-spot={rise ? 'rise' : ''} className={`${o.maxSpot} ${className ?? ''}`} style={{ width: size, height: size }} />;
 }
 
-/** A line from Max: typed out, with his mouth moving. tail: which way the bubble points (at Max). */
-export function Say({ text, mood, tail = 'left', delay = 0, onDone, className, children }: {
-  text: string; mood?: Mood; tail?: 'left' | 'bottom' | 'none'; delay?: number; onDone?: () => void; className?: string; children?: ReactNode;
+/** A line from Max: typed out, with his mouth moving. tail: which way the bubble points (at Max). hold: keep its place
+    on the page but hidden, and start when it turns off. */
+export function Say({ text, mood, tail = 'left', delay = 0, hold = false, onDone, className, children }: {
+  text: string; mood?: Mood; tail?: 'left' | 'bottom' | 'none'; delay?: number; hold?: boolean; onDone?: () => void; className?: string; children?: ReactNode;
 }) {
   const { guide } = useMax();
   const [n, setN] = useState(0);
@@ -151,6 +164,7 @@ export function Say({ text, mood, tail = 'left', delay = 0, onDone, className, c
   }, [guide, mood, text]);
 
   useEffect(() => {
+    if (hold) { setN(0); return; }
     setN(reduced ? text.length : 0);
     if (reduced) { done.current?.(); return; }
     let i = 0, timer = 0;
@@ -164,10 +178,10 @@ export function Say({ text, mood, tail = 'left', delay = 0, onDone, className, c
       }, per);
     }, delay);
     return () => { clearTimeout(start); clearInterval(timer); guide?.hush(); };
-  }, [text, guide, delay, reduced]);
+  }, [text, guide, delay, reduced, hold]);
 
   return (
-    <div className={`${o.bubble} ${o['tail_' + tail]} ${className ?? ''}`} role="status" aria-live="polite">
+    <div className={`${o.bubble} ${o['tail_' + tail]} ${hold ? o.held : ''} ${className ?? ''}`} role="status" aria-live="polite">
       <span className={o.sr}>{text}</span>
       <span aria-hidden="true">
         <span>{text.slice(0, n)}</span><span className={o.ghostText}>{text.slice(n)}</span>

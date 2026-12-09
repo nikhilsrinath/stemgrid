@@ -1,39 +1,42 @@
 'use client';
 
-/* The guest onboarding at /start, in five acts: Max says hi; a few tap-only questions; the first lesson and a real
+/* The guest onboarding at /start, in five acts: Max rides in and says hi; a few tap-only questions; the first lesson and a real
    build; the rewards; and only then "Save your progress". Progress lives in src/lib/learner.ts (localStorage for
    guests). A guest who has finished sees their progress (Home) instead of the questions again.
    With `member` (a signed-in learner's progress, from /learn/<lesson>) it starts at the lesson, saves to the account
-   through record_lesson() / set_streak_goal(), and ends back on /learn. */
+   through record_lesson() / set_streak_goal(), and ends back on /learn.
+   Every screen is its own browser history entry (src/lib/step-history.ts): Back and Forward move between screens, and
+   a reload stays on the screen. */
 
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { HOME_HREF } from '@/lib/hosts';
+import { savedStep, useStepHistory } from '@/lib/step-history';
 import { recordLesson, setStreakGoal } from '@/app/(app)/learn/actions';
 import {
   FIRST_LESSON, finishLesson, fromRow, loadLearner, saveLearner, today,
   type Answers, type Learner, type StreakGoal,
 } from '@/lib/learner';
-import { AGES, AGE_ASK, CLASS, EXPERIENCE, GOALS, HEARD, LESSON, PLAN, PROMISES, WHO, type ClassChoice, type Option } from './content';
+import { AGES, AGE_ASK, CLASS, EXPERIENCE, GOALS, HEARD, LESSON, PLAN, WHO, type ClassChoice, type Option } from './content';
 import Build from './Build';
 import Lesson from './Lesson';
 import { MaxProvider, MaxSpot, Say, useMax } from './Max';
 import { Complete, GoalPick, LevelUp, Save, Streak } from './Rewards';
 import { Home } from './Home';
-import { sfx } from './sound';
 import type { Mood, Pictures } from './stage';
 import { BottomBar, Button, Frame, Tile, TopBar, useKeys } from './ui';
 import { Icon } from './icons';
-import iconStyles from './icons.module.css';
 import o from './onboard.module.css';
 
 type Screen =
-  | 'hi' | 'party' | 'goal' | 'who' | 'age' | 'class' | 'heard' | 'promise' | 'level' | 'plan'
+  | 'hi' | 'party' | 'goal' | 'who' | 'age' | 'class' | 'heard' | 'level' | 'plan'
   | 'lesson' | 'build' | 'complete' | 'levelup' | 'streak' | 'streakgoal' | 'save' | 'home';
 
-const ACT2: Screen[] = ['goal', 'who', 'age', 'class', 'heard', 'promise', 'level', 'plan'];
+const ACT2: Screen[] = ['goal', 'who', 'age', 'class', 'heard', 'level', 'plan'];
 
 const MEMBER: Screen[] = ['lesson', 'build', 'complete', 'levelup', 'streak', 'streakgoal'];
+
+const STEP_KEY = 'sg:screen';
 
 function sequence(a: Answers, member: boolean): Screen[] {
   if (member) return MEMBER;
@@ -41,7 +44,7 @@ function sequence(a: Answers, member: boolean): Screen[] {
     'hi', 'party', 'goal', 'who',
     ...(a.role === 'student' || a.role === 'parent' ? ['age' as const] : []),
     ...(a.role === 'teacher' ? ['class' as const] : []),
-    'heard', 'promise', 'level', 'plan', 'lesson', 'build', 'complete', 'levelup', 'streak', 'streakgoal', 'save', 'home',
+    'heard', 'level', 'plan', 'lesson', 'build', 'complete', 'levelup', 'streak', 'streakgoal', 'save', 'home',
   ];
 }
 
@@ -51,9 +54,12 @@ export default function Flow({ member }: { member?: Learner }) {
   const [sub, setSub] = useState(0);                 // bumps when a screen changes inside (so Max re-finds his spot)
 
   useEffect(() => {
-    if (member) return;
+    // Back/Forward into the page, or a reload: the screen this history entry was on
+    const saved = savedStep<Screen>(STEP_KEY);
+    if (member) { if (saved && MEMBER.includes(saved)) setScreen(saved); return; }
     const l = loadLearner(); setLearner(l);
-    if (l.finished) setScreen('home');
+    if (saved && sequence(l.answers, false).includes(saved)) setScreen(saved);
+    else if (l.finished) setScreen('home');
     // development only: /start?at=build jumps to a screen
     const at = process.env.NODE_ENV === 'development' ? new URLSearchParams(location.search).get('at') : null;
     if (at) setScreen(at as Screen);
@@ -75,7 +81,10 @@ function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
   const { guide, mod } = useMax();
   const [pics, setPics] = useState<Pictures>({});
   const [firstTry, setFirstTry] = useState(0);
-  const [result, setResult] = useState({ gained: 0, accuracy: 100, levelUp: false });
+  const [result, setResult] = useState(() => {
+    const done = learner.lessons[FIRST_LESSON];       // a reload on the rewards: what the lesson earned
+    return { gained: done?.xp ?? 0, accuracy: done?.accuracy ?? 100, levelUp: false };
+  });
   const [leaving, setLeaving] = useState(false);
   const [classChoice, setClassChoice] = useState<ClassChoice | null>(null);
   useKeys();
@@ -84,21 +93,30 @@ function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
   const update = useCallback((l: Learner) => { setLearner(l); if (!member) saveLearner(l); }, [setLearner, member]);
   const finish = () => router.replace('/learn');
   const answer = (patch: Answers) => update({ ...learner, answers: { ...learner.answers, ...patch } });
-  const go = (s: Screen) => { setScreen(s); window.scrollTo({ top: 0 }); };
+  const show = (s: Screen) => { setScreen(s); window.scrollTo({ top: 0 }); };
+  // the browser's Back or Forward: that entry's screen (an age or class question the new role skips: the role question)
+  const steps = useStepHistory<Screen>(STEP_KEY, screen, s => {
+    setLeaving(false);
+    const to = seq.includes(s) ? s : s === 'age' || s === 'class' ? 'who' : null;
+    if (to) show(to);
+  });
+  const go = (s: Screen) => { if (s === screen) return; steps.push(s); show(s); };
   const next = () => { const i = seq.indexOf(screen); go(seq[Math.min(seq.length - 1, i + 1)]); };
-  const back = () => { const i = seq.indexOf(screen); if (i > 0) go(seq[i - 1]); };
+  const back = () => {
+    const i = seq.indexOf(screen);
+    if (i <= 0 || steps.back()) return;
+    steps.replace(seq[i - 1]); show(seq[i - 1]);
+  };
   const create = () => router.push('/signup?next=' + encodeURIComponent('/start/saved'));
 
   // the part pictures, drawn while the learner answers the questions
   useEffect(() => {
     if (!mod || pics.battery) return;
     const idle = (window as unknown as { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
-    idle(() => { try { setPics(mod.portraits(320, ['battery', 'led', 'resistor', 'wire'])); } catch { /* the cards fall back to icons */ } });
+    idle(() => { try { setPics(mod.portraits(320, ['battery', 'led', 'wire'])); } catch { /* the cards fall back to icons */ } });
   }, [mod, pics.battery]);
 
-  // Max drops in on the very first screen
-  useEffect(() => { if (screen === 'hi') guide?.enter('wave'); }, [guide, screen]);
-  // and hops a little as each new question comes up
+  // Max hops a little as each new question comes up
   useEffect(() => { if (ACT2.includes(screen) || screen === 'streakgoal') { const t = setTimeout(() => guide?.hop(0.22), 420); return () => clearTimeout(t); } }, [guide, screen]);
 
   const act2 = ACT2.filter(s => seq.includes(s)), at2 = act2.indexOf(screen);
@@ -122,13 +140,13 @@ function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
   let view: React.ReactNode = null;
   switch (screen) {
     case 'hi':
+      view = <Hello onNext={next} />;
+      break;
     case 'party':
       view = (
         <Frame center bottom={<BottomBar><Button primary onClick={next}>Continue</Button></BottomBar>}>
           <div className={o.hello}>
-            <Say key={screen} tail="bottom" delay={screen === 'hi' ? 700 : 0}
-              text={screen === 'hi' ? 'Hi there! I’m Max.' : 'Let’s build your first circuit together! It only takes a few minutes.'}
-              mood={screen === 'hi' ? 'wave' : 'excited'} className={o.helloSay} />
+            <Say tail="bottom" text="Let’s build your first circuit together! It only takes a few minutes." mood="excited" className={o.helloSay} />
             <MaxSpot size={280} />
           </div>
         </Frame>
@@ -150,23 +168,6 @@ function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
     case 'heard':
       view = choice('How did you hear about StemGrid?', 'thinking', HEARD, a.heard, v => answer({ heard: v }));
       break;
-    case 'promise':
-      view = (
-        <Frame top={<TopBar progress={progress2} onBack={back} />} bottom={<BottomBar><Button primary onClick={next}>Continue</Button></BottomBar>}>
-          <div className={o.ask2}>
-            <MaxSpot size={120} />
-            <Say text="Here’s what you’ll be able to do!" mood="present" />
-          </div>
-          <ul className={o.promises}>
-            {PROMISES(a).map((p, i) => (
-              <li key={p.title} style={{ animationDelay: `${0.5 + i * 0.25}s` }} onAnimationStart={() => setTimeout(() => sfx.pick(), 0)}>
-                <span aria-hidden="true" className={iconStyles.once} style={{ '--d': `${0.7 + i * 0.25}s` } as React.CSSProperties}><Icon name={p.icon} size={36} /></span><div><b>{p.title}</b><small>{p.note}</small></div>
-              </li>
-            ))}
-          </ul>
-        </Frame>
-      );
-      break;
     case 'level':
       view = choice('How much do you know about electronics?', 'curious', EXPERIENCE, a.level, v => answer({ level: v }), 'row');
       break;
@@ -186,7 +187,7 @@ function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
       break;
     case 'build':
       view = <Build progress={LESSON.length / (LESSON.length + 1)} onExit={() => setLeaving(true)} onDone={() => {
-        const r = finishLesson(learner, FIRST_LESSON, firstTry, LESSON.length, ['battery', 'led', 'resistor', 'wire']);
+        const r = finishLesson(learner, FIRST_LESSON, firstTry, LESSON.length, ['battery', 'led', 'wire']);
         update(r.learner); setResult({ gained: r.gained, accuracy: r.accuracy, levelUp: r.levelUp }); next();
         if (member) recordLesson(FIRST_LESSON, firstTry, LESSON.length, today()).then(res => { if (res.ok) setLearner(fromRow(res.row)); }).catch(() => {});
       }} />;
@@ -228,5 +229,36 @@ function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
         </div>
       )}
     </>
+  );
+}
+
+/* The very first screen. Max rides in from the left on his phone board, skids to a stop, hops off onto his spot with a
+   spin and waves (useMax().show, the hello in party-stage), and only then says hi. A tap or Enter while he rides hurries
+   him down. With no show (reduced motion, no 3D, or the 3D slow to load) he says hi straight away. */
+function Hello({ onNext }: { onNext: () => void }) {
+  const { guide, show, showOff } = useMax();
+  const [stage, setStage] = useState<'wait' | 'ride' | 'here'>('wait');
+  const now = useRef(stage); now.current = stage;
+  const rode = useRef(false), live = useRef(show); live.current = show;
+
+  useLayoutEffect(() => {
+    if (now.current === 'ride') return;
+    if (now.current === 'here') { if (!rode.current) guide?.enter('wave'); return; }   // the 3D came too late for the ride
+    if (show) { rode.current = true; setStage('ride'); show.hello({ done: () => setStage('here') }); return; }
+    if (showOff) { guide?.enter('wave'); setStage('here'); return; }
+    const t = setTimeout(() => setStage(s => (s === 'wait' ? 'here' : s)), 2500);
+    return () => clearTimeout(t);
+  }, [show, showOff, guide]);
+  // leaving the screen while he rides: stop the show (the page's own Max comes back)
+  useLayoutEffect(() => () => { if (now.current === 'ride') live.current?.cancel('hello'); }, []);
+
+  return (
+    <Frame center bottom={<BottomBar><Button primary onClick={() => (stage === 'ride' ? show?.skip() : onNext())}>Continue</Button></BottomBar>}>
+      <div className={o.hello}>
+        <Say tail="bottom" hold={stage !== 'here'} delay={rode.current ? 150 : 700} text="Hi there! I’m Max." mood="wave" className={o.helloSay} />
+        <MaxSpot size={280} />
+      </div>
+      {stage === 'ride' && show && <button type="button" className={o.skipShow} aria-label="Skip" onClick={() => show.skip()} />}
+    </Frame>
   );
 }

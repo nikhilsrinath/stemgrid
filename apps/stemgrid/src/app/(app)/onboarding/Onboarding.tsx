@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 import { HOME_HREF } from '@/lib/hosts';
+import { useStepHistory } from '@/lib/step-history';
 import { initials, type Profile, type Role } from '@/lib/types';
 import BrandLogo from '@/ui/BrandLogo';
 import { uploadAvatar } from '@/ui/avatar-upload';
@@ -49,19 +50,23 @@ export default function Onboarding({ profile, next }: { profile: Profile; next: 
   const [state, action] = useActionState<ProfileState, FormData>(completeOnboarding, undefined);
   const [local, setLocal] = useState('');
   const avail = useUsernameAvail(username, profile.username);
+  // each step is a browser history entry, so Back and Forward move between steps
+  const steps = useStepHistory('sg:onboarding', step, s => { setLocal(''); setStep(s); }, { fresh: true });
 
   // a username error from the server sends you back to step 1
-  useEffect(() => { if (state?.field === 'username') setStep(0); }, [state]);
+  useEffect(() => { if (state?.field === 'username') { steps.replace(0); setStep(0); } }, [state]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const go = (n: number) => {
     setLocal('');
+    if (n < step) { if (!steps.back()) { steps.replace(n); setStep(n); } return; }
     if (n > step && step === 0) {
       if (!name.trim()) return setLocal('Tell us what to call you.');
       if (!/^[a-z0-9_]{3,20}$/.test(username)) return setLocal('Pick a username: 3 to 20 characters, lowercase letters, numbers and _.');
       if (avail === 'taken') return setLocal('Someone already has that username. Try another.');
     }
     if (n > step && step === 1 && !role) return setLocal('Pick the one that fits you best.');
-    setStep(n);
+    if (n === step) return;
+    steps.push(n); setStep(n);
   };
 
   const err = local || state?.error;

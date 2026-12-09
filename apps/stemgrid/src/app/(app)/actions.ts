@@ -1,10 +1,13 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { redirect, RedirectType } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { safeNext } from '@/lib/safe-next';
 import type { Role } from '@/lib/types';
+
+/* Redirects that end a flow replace its page in the browser history (a Server Action's redirect pushes by default),
+   so Back goes to the page before it rather than to a form that only bounces you on again. */
 
 export type ProfileState = { error?: string; field?: string; saved?: boolean } | undefined;
 
@@ -43,7 +46,7 @@ export async function completeOnboarding(_: ProfileState, form: FormData): Promi
   const res = await write({ ...r.values, onboarded: true });
   if (res?.error) return res;
   revalidatePath('/', 'layout');
-  redirect(safeNext(str(form, 'next')));
+  redirect(safeNext(str(form, 'next')), RedirectType.replace);
 }
 
 export async function updateProfile(_: ProfileState, form: FormData): Promise<ProfileState> {
@@ -85,5 +88,5 @@ export async function deleteAccount(_: ProfileState, form: FormData): Promise<Pr
   const { error } = await supabase.rpc('delete_my_account');
   if (error) return { error: "Couldn't delete your account. Try again in a moment." };
   await supabase.auth.signOut();
-  redirect('/?deleted=1');
+  redirect('/?deleted=1', RedirectType.replace);
 }

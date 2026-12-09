@@ -23,7 +23,7 @@ const AT: Record<Id, { x: number; y: number }> = {
   battery: { x: 170, y: 56 }, l1: { x: 96, y: 200 }, l2: { x: 244, y: 352 }, l3: { x: 96, y: 504 }, goal: { x: 170, y: 640 },
 };
 const LESSONS = {
-  l1: { n: 1, title: 'Your first circuit', note: 'Battery, resistor, LED and wire' },
+  l1: { n: 1, title: 'Your first circuit', note: 'Battery, LED and wire' },
   l2: { n: 2, title: 'Push the button', note: 'Make your LED light only when you press' },
   l3: { n: 3, title: 'Brighter and dimmer', note: 'What different resistors do' },
 } as const;

@@ -1,4 +1,6 @@
-// Max's big moments on the rewards screen, drawn on one transparent canvas over the whole window.
+// Max's big moments in the onboarding, drawn on one transparent canvas over the whole window.
+//   hello:  on the very first screen he rides in from the left on his phone board, skids to a stop, hops off onto his
+//           spot with a spin, lands in a puff of dust and waves; the board shoots off to the right.
 //   arrive: he rockets in from off-screen on a 3D rainbow, barrel-rolls, swoops past the camera, corkscrews down
 //           around his spot and lands in a boom of stars, confetti, a rainbow shockwave and a rainbow arch.
 //   leave:  he puts his shades on, crouches, his rocket boots light, and he blasts off in a rainbow corkscrew and
@@ -8,14 +10,17 @@
 //   const p = party(canvas, { theme, onEvent });
 //   p.arrive(where, { land, done });  // land: he touched down; done: show the page's Max again
 //   p.leave(where, { swap, gone });   // swap: hide the page's Max now; gone: he's away, move on
+//   p.hello(where, { land, done });   // land: he touched down; done: show the page's Max again
 //   p.skip(); p.cancel(kind?); p.destroy();
 // where: () => DOMRect of the page Max's canvas (asked again just before he lands, in case the page moved).
 // onEvent(name) is for sounds: whoosh, pass, spiral, land, ignite, launch, twinkle.
+// Max casts real shadows only in the hello (the key light always has its shadow on, so nothing has to be rebuilt).
 import * as THREE from 'three';
 import { createMascot } from './mascot.js';
 import { THEMES } from './themes.js';
 import { sharedRenderer } from './shared.js';
-import { flameGeometry, burn } from './streak-stage.js';
+import { flameGeometry, burn, glowMap } from './streak-stage.js';
+import { phone } from './phone.js';
 import { frameGuide } from './guide-stage.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
@@ -129,7 +134,7 @@ function rainbowTrail(N = 260, RING = 8) {
 }
 
 /* a pool of little things flung about: each has a position, velocity, spin, life */
-function burstPool(geo, mat, N, { colors, gravity = 0, drag = 0, face = false } = {}) {
+function burstPool(geo, mat, N, { colors, gravity = 0, drag = 0, face = false, swell = false } = {}) {
   const mesh = new THREE.InstancedMesh(geo, mat, N); mesh.frustumCulled = false; mesh.count = N;
   const c = new THREE.Color(), o = new THREE.Object3D(), q = new THREE.Quaternion(), roll = new THREE.Quaternion(), Z = V(0, 0, 1);
   const P = Array.from({ length: N }, (_, i) => { if (colors) mesh.setColorAt(i, c.set(colors[i % colors.length])); return { on: false, p: V(), v: V(), r: V(), w: V(), age: 0, life: 1, s: 1 }; });
@@ -151,7 +156,8 @@ function burstPool(geo, mat, N, { colors, gravity = 0, drag = 0, face = false } 
         e.age += dt; if (e.age >= e.life) { e.on = false; o.scale.setScalar(0); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); continue; }
         live++;
         e.v.y -= gravity * dt; e.v.multiplyScalar(Math.exp(-drag * dt)); e.p.addScaledVector(e.v, dt); e.r.addScaledVector(e.w, dt);
-        const k = e.age / e.life, sc = e.s * Math.min(1, e.age * 14) * (k > 0.7 ? 1 - smooth((k - 0.7) / 0.3) : 1);
+        const k = e.age / e.life, sc = swell ? e.s * 0.65 * (0.6 + k * 1.2) * (1 - smooth(span(k, 0.5, 1)))   // dust: puffs up as it thins
+          : e.s * Math.min(1, e.age * 14) * (k > 0.7 ? 1 - smooth((k - 0.7) / 0.3) : 1);
         o.position.copy(e.p); o.scale.setScalar(Math.max(1e-4, sc));
         if (face) { roll.setFromAxisAngle(Z, e.r.z); o.quaternion.copy(camera.quaternion).multiply(roll); }
         else o.rotation.set(e.r.x, e.r.y, e.r.z);
@@ -171,7 +177,9 @@ export function party(canvas, { theme = 'orange', onEvent } = {}) {
   // the same light as the guide's scene, so the two Maxes look the same at the hand-over
   scene.environment = renderer.env; scene.environmentIntensity = 0.55;
   const key = new THREE.DirectionalLight('#ffffff', 2.1), rim = new THREE.DirectionalLight(T.rim, 1.1);
-  key.position.set(-1.6, 7, 4.4); rim.position.set(3, 4, -4); scene.add(new THREE.HemisphereLight('#ffffff', '#ffd2a8', 0.85), key, rim);
+  key.position.set(-1.6, 7, 4.4); rim.position.set(3, 4, -4); scene.add(new THREE.HemisphereLight('#ffffff', '#ffd2a8', 0.85), key, rim, key.target);
+  key.castShadow = true; key.shadow.mapSize.set(2048, 1024); key.shadow.radius = 3.5; key.shadow.normalBias = 0.03; key.shadow.bias = -0.0004;
+  const KEY = V(-1.6, 7, 4.4).normalize();
 
   /* Max: craft (his middle; where he is and which way he flies) > spin (rolls about his own length) > squash (from his feet) */
   const mascot = createMascot(); mascot.theme(theme, true);
@@ -193,7 +201,8 @@ export function party(canvas, { theme = 'orange', onEvent } = {}) {
   const starGeo = new THREE.ExtrudeGeometry(starShape(1, 0.48), { depth: 0.3, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12, bevelSegments: 3 }); starGeo.center();
   const stars = burstPool(starGeo, plastic('#ffc21a', { emissive: '#ff9d00', emissiveIntensity: 0.25, metalness: 0.15 }), 40, { gravity: 9, drag: 1.2 });
   const confetti = burstPool(new THREE.BoxGeometry(1, 0.55, 0.06), new THREE.MeshStandardMaterial({ roughness: 0.45, side: THREE.DoubleSide, toneMapped: false }), 260, { colors: RAINBOW, gravity: 7, drag: 2.4 });
-  const smoke = burstPool(new THREE.IcosahedronGeometry(1, 3), new THREE.MeshStandardMaterial({ color: '#efe9e4', roughness: 1 }), 40, { drag: 3.5 });
+  const puffGeo = new THREE.IcosahedronGeometry(1, 3), puffMat = new THREE.MeshStandardMaterial({ color: '#efe9e4', roughness: 1 });
+  const smoke = burstPool(puffGeo, puffMat, 40, { drag: 3.5 });
   [sparks, stars, confetti, smoke].forEach(b => scene.add(b.mesh));
 
   const shock = new THREE.Group(); scene.add(shock); shock.visible = false;
@@ -214,6 +223,30 @@ export function party(canvas, { theme = 'orange', onEvent } = {}) {
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobMap(), transparent: true, depthWrite: false, opacity: 0 }));
   blob.renderOrder = -1; scene.add(blob);
 
+  /* the hello's things, in the spot's own frame: ride sits on Max's middle, turned the way this camera sees the page's
+     Max and scaled to his size there; ground is its floor, in his units (feet at 0, he is about 2.4 tall). rider is
+     where his feet are and which way he faces; craft copies it each frame. */
+  const ride = new THREE.Group(), ground = new THREE.Group(), rider = new THREE.Object3D();
+  ground.position.y = -MID; ride.add(ground); ground.add(rider); scene.add(ride); ride.visible = false;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 20), new THREE.ShadowMaterial({ color: '#5a3a24', opacity: 0.16 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; ground.add(floor);
+  const board = phone(0, '#2a211d'); ground.add(board);
+  const boardJets = [-0.3, 0.3].map(z => {
+    const j = new THREE.Group(); j.position.set(-1.28, 0, z); j.rotation.z = Math.PI / 2;
+    [1, 0.68, 0.4].forEach((s, i) => { const m = new THREE.Mesh(fire, fm[i]); m.scale.setScalar(s); m.position.set(0, -(1 - s) * 0.9, i * 0.2); j.add(m); });
+    board.add(j); return j;
+  });
+  [-0.3, 0.3].forEach(z => { const n = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.2, 24), plastic('#5a4a42', { metalness: 0.4 })); n.rotation.z = -Math.PI / 2; n.position.set(-1.27, 0, z); board.add(n); });
+  const exhaust = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowMap(), depthWrite: false, transparent: true, color: '#ff9a3a', toneMapped: false, opacity: 0.35 }));
+  exhaust.position.set(-1.9, 0, 0); exhaust.scale.setScalar(2.2); board.add(exhaust);
+  const STREAKS = 14, streaks = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.03, 1, 3, 8), new THREE.MeshBasicMaterial({ color: '#ffb36b', transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }), STREAKS);
+  streaks.frustumCulled = false; ground.add(streaks);
+  const dust = burstPool(puffGeo, puffMat, 40, { drag: 3.5, swell: true }); ground.add(dust.mesh);
+  // what casts a shadow in the hello (everything of Max, as on the page's own Max, and the board)
+  const casters = []; [mascot.object, board].forEach(g => g.traverse(m => { if (m.isMesh) casters.push(m); }));
+  const castShadows = on => casters.forEach(m => { m.castShadow = on; });
+  castShadows(false);
+
   /* the camera: the plane z = 0 is VIEW units tall and maps 1:1 onto the window */
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400), D = VIEW / 2 / Math.tan(15 * Math.PI / 180);
   let W = 1, H = 1, k = 0.01, halfW = 5;
@@ -233,6 +266,15 @@ export function party(canvas, { theme = 'orange', onEvent } = {}) {
     const seen = V(0, MID, 0).sub(gcam.position).normalize(), now = mid.clone().sub(camera.position).normalize();
     return { feet, mid, s, align: new THREE.Quaternion().setFromUnitVectors(seen, now) };
   }
+  /* the hello's frame on the spot; the key light keeps its direction but comes along, its shadow over the window's width */
+  function placeRide(spot) {
+    ride.position.copy(spot.mid); ride.quaternion.copy(spot.align); ride.scale.setScalar(spot.s);
+    key.target.position.copy(spot.feet); key.position.copy(spot.feet).addScaledVector(KEY, 20);
+    const c = key.shadow.camera, w = halfW + Math.abs(spot.feet.x) + 2 * spot.s, h = 5 * spot.s + 0.3 * w;
+    Object.assign(c, { left: -w, right: w, top: h, bottom: -h, near: 1, far: 45 }); c.updateProjectionMatrix();
+  }
+  /* the window's left and right edges, in the hello's units, from the spot */
+  const edges = spot => [(-halfW - spot.mid.x) / spot.s, (halfW - spot.mid.x) / spot.s];
 
   /* flying: which way he faces. Head leads along vel (lean 0..1), face turned to the camera, plus a roll */
   const qWant = new THREE.Quaternion(), mtx = new THREE.Matrix4(), bx = V(), by = V(), bz = V(), lastZ = V(0, 0, 1);
@@ -249,6 +291,7 @@ export function party(canvas, { theme = 'orange', onEvent } = {}) {
 
   /* --------------------------------------------------------------------------------- the two shows */
   let run = null, clock = 0, shake = 0, thrust = 0, sq = 0, sqV = 0, grow = 1;
+  const gaze = { x: 0, y: 0 };
   const BIG = () => (camera.aspect < 0.8 ? 1.22 : 1.5);   // how much bigger he is in flight than standing on his spot
   const fire1 = (name, f) => { if (!run.fired.has(name)) { run.fired.add(name); f?.(); } };
   const ev = name => onEvent?.(name);
@@ -296,8 +339,80 @@ export function party(canvas, { theme = 'orange', onEvent } = {}) {
 
   const vel = V(), prev = V(), emitAt = V(), tmpQ = new THREE.Quaternion();
 
+  /* hello: ride in (easing to a stop, the board turning into a skid), hop off with a spin, land, hand over */
+  const RIDE = 1.75, LEAP = 1.95, LAND = 2.6, SETTLE = 0.65, ORIGIN = V(), STILL = new THREE.Quaternion(), o3 = new THREE.Object3D();
+  function leap(r, x) {
+    r.leapt = true; r.x0 = x; r.from.copy(rider.position); r.fromQ.copy(rider.quaternion);
+    mascot.set('leap'); sqV += 7;
+  }
+  function stepHello(r) {
+    const t = r.t;
+    // the page may have moved while the scene was being built: look again as he sets off
+    fire1('whoosh', () => { const rect = r.where(); if (rect) { r.spot = spotOf(rect); placeRide(r.spot); } ev('whoosh'); });
+    const [left, right] = edges(r.spot);
+
+    // the board
+    let x, y, yaw, pitch, roll = 0.22, flame;
+    if (r.leapt) {
+      // kicked away as he jumps, then it lights up and shoots off to the right
+      const h = t - LEAP;
+      x = r.x0 + 0.9 * h + 26 * Math.max(0, h - 0.45) ** 2;
+      y = 0.42 + 2.2 * h * Math.exp(-3.2 * h) + 0.6 * Math.max(0, h - 0.45);
+      yaw = -1.03 + 0.85 * smooth(span(h, 0.25, 0.6)); pitch = 0.18 - 0.3 * smooth(span(h, 0.3, 0.7)); roll = 0.22 + Math.PI * 2 * smooth(span(h, 0, 0.5));
+      flame = h < 0.4 ? 0.1 : 1.3;
+      if (h > 0.4) fire1('pass', () => ev('pass'));
+      if (h > 0.4 && h < 0.5 && rnd(clock * 33) < 0.8) dust.emit(V(x - 1.3, y, 0), V(-2 - rnd(clock) * 2, rnd(clock * 5) * 1.2, rnd(clock * 8) - 0.5), { life: 0.5, s: 0.2, spin: 0 });
+    } else {
+      // in from beyond the left edge, bobbing, then a skid: it turns side on and sprays dust ahead
+      const k = 1 - (1 - span(t, 0, RIDE)) ** 3, brake = smooth(span(t, RIDE - 0.55, RIDE));
+      x = lerp(left - 3.5, -0.55, k);
+      y = 0.42 + (0.08 * Math.sin(clock * 9) + 0.1 * Math.sin(Math.PI * span(t, 0.2, 0.9))) * (1 - brake);
+      yaw = -0.18 + 0.12 * Math.sin(t * 5) * (1 - brake) - 0.85 * brake; pitch = 0.06 - 0.06 * brake + 0.24 * Math.sin(Math.PI * span(t, RIDE - 0.55, RIDE + 0.25));
+      flame = 1 - brake * 0.92;
+      if (brake > 0.05 && brake < 0.98 && rnd(clock * 50) < 0.55) dust.emit(V(x + 1, 0.08, 0.2 + (rnd(clock) - 0.5) * 0.6), V(1.6 + rnd(clock * 3) * 1.6, 0.6 + rnd(clock * 7) * 0.8, (rnd(clock * 9) - 0.5) * 1.2), { life: 0.55 + rnd(clock * 2) * 0.3, s: 0.22 + rnd(clock * 4) * 0.18, spin: 0 });
+      if (t >= LEAP) leap(r, x);
+    }
+    board.position.set(x, y, 0); board.rotation.set(roll, yaw, pitch, 'ZYX'); board.visible = !r.noBoard && x < right + 5;
+    boardJets.forEach((j, i) => { const f = (0.34 + 0.05 * Math.sin(clock * 31 + i)) * flame; j.visible = f > 0.02; j.scale.set(0.2 + 0.03 * Math.sin(clock * 27 + i), f, 0.2); j.position.x = -1.36 - f * 0.9; });
+    exhaust.material.opacity = 0.35 * Math.min(1, flame);
+
+    // speed lines behind it while it goes fast
+    const c = r.leapt ? (t - LEAP > 0.45 ? 1 : 0) : 1 - smooth(span(t, RIDE - 0.7, RIDE - 0.1));
+    for (let i = 0; i < STREAKS; i++) {
+      const len = 0.6 + rnd(i) * 1.4, f = (clock * 9 + rnd(i + 5) * 6) % 6;
+      o3.position.set(x - 2.2 - f * 0.9, 0.25 + rnd(i + 9) * 2.6, -0.6 + rnd(i + 2) * 1.2); o3.rotation.set(0, 0, Math.PI / 2);
+      o3.scale.set(1, Math.max(1e-3, len * c * (1 - f / 6)), 1); o3.updateMatrix(); streaks.setMatrixAt(i, o3.matrix);
+    }
+    streaks.instanceMatrix.needsUpdate = true; streaks.visible = c > 0.01 && board.visible;
+
+    // Max: standing on the board, then up and round in a full turn onto his spot
+    if (!r.leapt) {
+      board.updateMatrix(); rider.position.set(0, 0.1, 0).applyMatrix4(board.matrix); rider.quaternion.copy(board.quaternion); rider.rotateX(-0.2);
+      gaze.x = 0.5; gaze.y = 0.05;
+    } else {
+      const h = span(t, LEAP, LAND);
+      if (h < 1) {
+        rider.position.lerpVectors(r.from, ORIGIN, h); rider.position.y += 1.7 * Math.sin(Math.PI * h);
+        rider.quaternion.slerpQuaternions(r.fromQ, STILL, smooth(h)).multiply(tmpQ.setFromAxisAngle(UP, smooth(h) * Math.PI * 2));
+      } else {
+        rider.position.set(0, 0, 0); rider.quaternion.identity();
+        if (!r.landed) {
+          // look once more, so he lands exactly where the page's Max will be
+          const rect = r.where(); if (rect) { r.spot = spotOf(rect); placeRide(r.spot); }
+          r.landed = true; r.landT = t; sqV -= 12; mascot.set('wave'); mascot.poke(); ev('land'); r.cb.land?.();
+          for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; dust.emit(V(Math.cos(a) * 0.4, 0.08, Math.sin(a) * 0.3), V(Math.cos(a) * 3.2, 0.3 + rnd(i) * 0.6, Math.sin(a) * 1.6), { life: 0.6 + rnd(i) * 0.25, s: 0.2 + rnd(i * 3) * 0.12, spin: 0 }); }
+        }
+      }
+      gaze.x = r.landed ? 0 : 0.3; gaze.y = 0;
+    }
+    rider.updateWorldMatrix(true, false); rider.getWorldPosition(craft.position); rider.getWorldQuaternion(craft.quaternion);
+    craft.position.add(prev.set(0, MID * r.spot.s, 0).applyQuaternion(craft.quaternion)); spin.rotation.set(0, 0, 0);
+    if (r.landed && t - r.landT > SETTLE) fire1('done', () => { craft.visible = false; r.cb.done?.(); });
+  }
+
   function stepRun(dt) {
     const r = run; r.t += dt; const t = r.t, s = r.spot.s;
+    if (r.kind === 'hello') { stepHello(r); return; }
 
     if (r.kind === 'arrive') {
       if (t < FLY) {
@@ -370,9 +485,9 @@ export function party(canvas, { theme = 'orange', onEvent } = {}) {
     squash.scale.set(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5);
     burn(fire, clock * 1.8, 0.9);
     jets.forEach((j, i) => { const F = thrust * (0.95 + 0.12 * Math.sin(clock * 37 + i * 2) + 0.06 * Math.sin(clock * 71 + i)); j.visible = F > 0.02; j.scale.set(0.2 * Math.min(1, thrust * 2 + 0.3), 0.42 * F, 0.2 * Math.min(1, thrust * 2 + 0.3)); });
-    mascot.lookAt(0, 0); mascot.update(dt, camera);
+    mascot.lookAt(gaze.x, gaze.y); mascot.update(dt, camera);
 
-    trail.update(clock); [sparks, stars, confetti, smoke].forEach(b => b.update(dt, camera, clock));
+    trail.update(clock); [sparks, stars, confetti, smoke, dust].forEach(b => b.update(dt, camera, clock));
 
     const r = run;
     // the rainbow shockwave rolls out along the floor, leaning towards the camera so it reads as a ring
@@ -409,14 +524,17 @@ export function party(canvas, { theme = 'orange', onEvent } = {}) {
     scene.updateMatrixWorld(true);
   }
 
-  const busy = () => run && (!run.over || trail.alive || sparks.live || stars.live || confetti.live || smoke.live || shock.visible || pow.visible || arch.visible || twinkle.visible);
+  const busy = () => run && (!run.over || trail.alive || sparks.live || stars.live || confetti.live || smoke.live || dust.live || shock.visible || pow.visible || arch.visible || twinkle.visible);
+  // the show is over (only its leftovers still fly): arrive once he's handed over, leave once he's a twinkle, hello
+  // once he's handed over and the board has gone
+  const finished = r => (r.kind === 'arrive' ? r.fired.has('done') : r.kind === 'leave' ? r.fired.has('twinkle') : r.fired.has('done') && !board.visible);
   let last = 0, raf = 0, active = false;
   const frame = now => {
     const dt = clamp((now - last) / 1000, 0, 0.05); last = now;
     if (renderer.ready) { clock += dt; if (run && !run.over) stepRun(dt); stepFx(dt); }
     if (run && !run.over) {
       const t = run.t;
-      if (run.kind === 'arrive' ? run.fired.has('done') : run.fired.has('twinkle')) run.over = true;
+      if (finished(run)) run.over = true;
       if (t > 8) run.over = true;
     }
     renderer.render(scene, camera);
@@ -424,7 +542,7 @@ export function party(canvas, { theme = 'orange', onEvent } = {}) {
   };
   function go() { if (active) return; active = true; resize(); last = performance.now(); raf = requestAnimationFrame(frame); }
   function stop() {
-    active = false; cancelAnimationFrame(raf); craft.visible = false; blob.material.opacity = 0;
+    active = false; cancelAnimationFrame(raf); craft.visible = false; blob.material.opacity = 0; ride.visible = false; dust.clear(); castShadows(false);
     [shock, pow, arch, twinkle].forEach(m => { m.visible = false; }); trail.clear(); [sparks, stars, confetti, smoke].forEach(b => b.clear());
     renderer.render(scene, camera); run = null;
   }
@@ -432,15 +550,16 @@ export function party(canvas, { theme = 'orange', onEvent } = {}) {
   resize(); craft.visible = false;
   mascot.set('happy', true); mascot.still(); renderer.render(scene, camera);
   // build every program now (all the hidden parts too), long before the show
-  [craft, shock, arch, pow, twinkle].forEach(m => { m.visible = true; }); trail.mesh.visible = true;
+  [craft, shock, arch, pow, twinkle, ride].forEach(m => { m.visible = true; }); trail.mesh.visible = true;
   renderer.softStart(scene, camera);
-  [craft, shock, arch, pow, twinkle].forEach(m => { m.visible = false; });
+  [craft, shock, arch, pow, twinkle, ride].forEach(m => { m.visible = false; });
   ro.observe(canvas);
 
   function begin(kind, where, cb) {
     if (run) stop();
     resize(); const spot = spotOf(where());
     run = { kind, t: 0, spot, where, cb, fired: new Set(), over: false, landed: false };
+    gaze.x = gaze.y = 0; castShadows(kind === 'hello'); ride.visible = kind === 'hello'; blob.material.opacity = 0;
     sq = 0; sqV = 0; thrust = 0; grow = kind === 'arrive' ? BIG() : 1; trail.set(0.135 * spot.s * grow, kind === 'arrive' ? 1.0 : 0.85);
     craft.scale.setScalar(spot.s);
     return run;
@@ -456,9 +575,19 @@ export function party(canvas, { theme = 'orange', onEvent } = {}) {
       craft.position.copy(r.spot.mid); craft.quaternion.copy(r.spot.align); craft.visible = false;
       mascot.set('celebrating', true); mascot.set('cool'); go();
     },
-    /** hurry: an arrival drops straight onto the spot; a departure is over */
+    hello(where, cb = {}) {
+      const r = begin('hello', where, cb); Object.assign(r, { leapt: false, x0: 0, from: V(), fromQ: new THREE.Quaternion(), noBoard: false });
+      placeRide(r.spot); craft.visible = true; mascot.set('surf', true); mascot.still(); go();
+    },
+    /** hurry: an arrival drops straight onto the spot; a departure is over; a hello lands him at once (the board
+        vanishes if he was still riding it), and a second skip hands over */
     skip() {
       const r = run; if (!r || r.over) return;
+      if (r.kind === 'hello') {
+        if (r.landed) { r.t = Math.max(r.t, r.landT + SETTLE); return; }
+        if (!r.leapt) { leap(r, board.position.x); r.noBoard = true; }
+        r.t = Math.max(r.t, LAND); return;
+      }
       if (r.kind === 'arrive') { if (!r.landed && r.t < FLY) { r.t = FLY; trail.clear(); } else if (r.landed) { r.t = Math.max(r.t, r.landT + HANDOVER); } }
       else {
         if (!r.fired.has('swap')) { r.fired.add('swap'); r.cb.swap?.(); }

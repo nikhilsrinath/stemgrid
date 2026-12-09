@@ -70,11 +70,15 @@ export function Complete({ xp, accuracy, onNext }: { xp: number; accuracy: numbe
     return () => clearTimeout(t);
   }, [show, showOff]);
 
+  // the browser's Back while he's flying off: stop him, or he'd move the flow on from a screen that's gone
+  const gone = useRef(false), live = useRef(show); live.current = show;
+  useEffect(() => () => { if (now.current === 'leave' && !gone.current) live.current?.cancel('leave'); }, []);
+
   const next = () => {
     if (stage === 'leave') return;
     if (stage === 'fly') { show?.skip(); return; }      // Enter while he's still flying in: hurry him down
     setStage('leave');
-    if (show) show.leave({ gone: onNext }); else onNext();
+    if (show) show.leave({ gone: () => { gone.current = true; onNext(); } }); else onNext();
   };
   const word = accuracy === 100 ? 'Amazing' : accuracy >= 80 ? 'Great' : accuracy >= 50 ? 'Good' : 'Accuracy';
   return (
@@ -87,7 +91,7 @@ export function Complete({ xp, accuracy, onNext }: { xp: number; accuracy: numbe
           <MaxSpot size={size} />
         </div>
         <h1 className={`${o.bigTitle} ${o.partyTitle} ${o.partyIn}`}>Build complete!</h1>
-        <p className={`${o.lead} ${o.partyIn}`}>You learned 4 parts and lit up your first LED.</p>
+        <p className={`${o.lead} ${o.partyIn}`}>You learned 3 parts and lit up your first LED.</p>
         <div className={o.stats}>
           <div className={`${o.stat} ${o.statXp} ${o.partyCard} ${o.partyIn} ${hit.xp ? o.hit : ''}`}><span>Total XP</span><b><i aria-hidden="true">⚡</i>{x}</b></div>
           <div className={`${o.stat} ${o.statAcc} ${o.partyCard} ${o.partyIn} ${hit.acc ? o.hit : ''}`}><span>{word}</span><b><i aria-hidden="true">🎯</i>{a}%</b></div>

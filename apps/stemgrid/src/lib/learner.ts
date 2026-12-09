@@ -4,12 +4,12 @@
    merges it into the learner_progress row, and the guest copy is cleared. The rules here (XP per lesson, levels,
    streak days) must stay in step with that function. Days are the learner's own local dates, YYYY-MM-DD. */
 
-export type Goal = 'robots' | 'lights' | 'alarms' | 'games' | 'home' | 'exploring';
+export type Goal = 'robots' | 'gadgets' | 'fun' | 'games' | 'home' | 'exploring';
 export type Who = 'student' | 'teacher' | 'parent' | 'hobbyist';
 export type Age = '8-10' | '11-13' | '14-17' | '18+';
 export type Heard = 'school' | 'friends' | 'youtube' | 'instagram' | 'lab' | 'search' | 'other';
 export type Experience = 'new' | 'some' | 'built';
-export type PartName = 'battery' | 'led' | 'resistor' | 'wire';
+export type PartName = 'battery' | 'led' | 'wire';
 
 export type Answers = { goal?: Goal; role?: Who; age?: Age; heard?: Heard; level?: Experience };
 export type LessonResult = { xp: number; accuracy: number; at: string };

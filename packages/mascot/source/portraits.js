@@ -2,14 +2,15 @@
 // browser with the shared renderer, on a transparent background, lit like Max.
 //   const pics = portraits(320);  // { battery, led, resistor, wire, button }: data URLs
 import * as THREE from 'three';
-import { buildBattery9v, buildButton, buildJumper, buildLed, buildResistor } from '@stemgrid/parts';
+import { buildButton, buildJumper, buildLed, buildResistor } from '@stemgrid/parts';
+import { buildCoinCell } from './coin-cell.js';
 import { snapshot } from './shared.js';
 
 const SHOTS = {
-  battery: { make: () => buildBattery9v(), yaw: 0.5, pitch: 0.32, zoom: 1.02 },
+  battery: { make: () => buildCoinCell(), yaw: 0.45, pitch: 0.62, zoom: 1.05 },   // the onboarding's battery: the coin cell its build uses
   led: { make: () => buildLed('red'), yaw: 0.6, pitch: 0.22, zoom: 1.08 },
   resistor: { make: () => buildResistor(470, 4), yaw: 0.35, pitch: 0.5, zoom: 0.96 },
-  wire: { make: () => buildJumper('red', new THREE.Vector3(-13, 0, 0), new THREE.Vector3(13, 0, 0)), yaw: 0.3, pitch: 0.38, zoom: 1.0 },
+  wire: { make: () => buildJumper('yellow', new THREE.Vector3(-13, 0, 0), new THREE.Vector3(13, 0, 0)), yaw: 0.3, pitch: 0.38, zoom: 1.0 },
   button: { make: () => buildButton('black'), yaw: 0.5, pitch: 0.55, zoom: 1.05 },
 };
 

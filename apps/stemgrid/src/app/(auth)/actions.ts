@@ -1,10 +1,14 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect, RedirectType } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { providersOn, siteOrigin } from '@/lib/origin';
 import { safeNext } from '@/lib/safe-next';
 import { isParked } from '@/lib/parked';
+
+/* Once you're signed in (or have a new password) the form's page is replaced in the browser history: a Server
+   Action's redirect pushes by default, and Back would land on /login, which only sends a signed-in user on again. */
+const done = (to: string): never => redirect(to, RedirectType.replace);
 
 export type FormState = { error?: string; done?: boolean; email?: string } | undefined;
 
@@ -31,7 +35,7 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: friendly(error.message) };
-  redirect(safeNext(str(form, 'next')));
+  done(safeNext(str(form, 'next')));
 }
 
 export async function signUp(_: FormState, form: FormData): Promise<FormState> {
@@ -49,25 +53,23 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     },
   });
   if (error) return { error: friendly(error.message) };
-  if (data.session) redirect(next);           // email confirmation switched off: straight in
+  if (data.session) done(next);               // email confirmation switched off: straight in
   return { done: true, email };
 }
 
-/* "Continue with Google / Apple": off to the provider, back through /auth/callback. */
+/* "Continue with Google" (only on the sign-up after the onboarding): off to Google, back through /auth/callback. */
 export async function signInWithProvider(form: FormData) {
-  const provider = str(form, 'provider') === 'apple' ? 'apple' : 'google';
   const next = safeNext(str(form, 'next'));
-  const back = str(form, 'from') === 'signup' ? '/signup' : '/login';
   const fail = (msg: string): never => {
     const q = new URLSearchParams({ error: msg });
     if (next !== '/learn') q.set('next', next);
-    redirect(`${back}?${q}`);
+    redirect(`/signup?${q}`);
   };
   // Supabase answers a switched-off provider with a bare JSON error page, so ask first
-  if (!(await providersOn())[provider]) fail(friendly('provider is not enabled'));
+  if (!(await providersOn()).google) fail(friendly('provider is not enabled'));
   const supabase = await supabaseServer();
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider,
+    provider: 'google',
     options: { redirectTo: `${await siteOrigin()}/auth/callback?next=${encodeURIComponent(next)}` },
   });
   if (error || !data.url) fail(friendly(error?.message ?? ''));
@@ -92,7 +94,7 @@ export async function resetPassword(_: FormState, form: FormData): Promise<FormS
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: friendly(error.message) };
-  redirect(isParked('/projects') ? '/profile' : '/projects?msg=password');
+  done(isParked('/projects') ? '/profile' : '/projects?msg=password');
 }
 
 /* ---------------------------------------------------------------- institution enquiries */

@@ -32,11 +32,14 @@ export default function Leagues() {
         stage = league(canvas.current, { theme: 'orange', still: matchMedia('(prefers-reduced-motion: reduce)').matches, onLeague: (n: number) => { if (!dead) setAt(n); } });
       } catch { /* the words work without the scene */ }
     };
+    // Hold the elements, not the refs: React nulls the refs as soon as the page unmounts (e.g. "Get started" to /start),
+    // but the useEffect cleanup that disconnects the observers runs a little later, so one last resize can land in between.
+    const sec = section.current!, words = copy.current!;
     const io = new IntersectionObserver(es => { if (!asked && es.some(e => e.isIntersecting)) load(); }, { rootMargin: '100% 0px' });
-    io.observe(section.current!);
+    io.observe(sec);
     // where the words end, so on phones the tower can fade out underneath them (leagues.module.css)
-    const ro = new ResizeObserver(() => { const c = copy.current!; section.current!.style.setProperty('--copy', `${c.offsetTop + c.offsetHeight}px`); });
-    ro.observe(copy.current!);
+    const ro = new ResizeObserver(() => sec.style.setProperty('--copy', `${words.offsetTop + words.offsetHeight}px`));
+    ro.observe(words);
     return () => { dead = true; io.disconnect(); ro.disconnect(); stage?.destroy(); };
   }, []);
 

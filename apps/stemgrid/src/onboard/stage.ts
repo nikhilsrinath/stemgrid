@@ -1,6 +1,6 @@
 /* The onboarding's 3D: public/mascot/onboard.js, built from packages/mascot (pnpm --filter @stemgrid/mascot
    build:onboard). It carries its own three.js, so it is loaded at run time. Raise v after every rebuild. */
-export const ONBOARD = '/mascot/onboard.js?v=28';
+export const ONBOARD = '/mascot/onboard.js?v=31';
 
 export type Mood =
   | 'happy' | 'excited' | 'laughing' | 'winking' | 'cool' | 'thinking' | 'curious' | 'surprised' | 'sad' | 'love'
@@ -23,28 +23,27 @@ export type Guide = Actor & {
 };
 
 /** The parts the learner places in the first build. */
-export type BuildPart = 'battery' | 'resistor' | 'led';
-export type BenchEvent = 'grab' | 'near' | 'drop' | 'wrong' | 'placed' | 'ready' | 'switch' | 'lit' | 'pop' | 'fixed';
+export type BuildPart = 'battery' | 'wire' | 'led';
+export type BenchEvent = 'grab' | 'near' | 'drop' | 'wrong' | 'placed' | 'ready' | 'switch' | 'lit';
 export type Bench = {
   readonly stage: BuildPart | 'switch' | 'done';
   readonly ready: boolean;
-  readonly reading: { ma: number; lit: boolean; popped: boolean };
+  readonly reading: { ma: number; lit: boolean };
   auto(): void;
   /** lights up what's next and Max points at it */
   nudge(): void;
-  skip(): void;
-  fix(): void;
   flow(on: boolean): void;
   destroy(): void;
 };
 
 export type PartyEvent = 'whoosh' | 'pass' | 'spiral' | 'land' | 'ignite' | 'launch' | 'twinkle';
-/** The rewards' big show, on a canvas over the whole window. where: the page Max's canvas, on screen. */
+/** Max's big moments (the hello, the rewards), on a canvas over the whole window. where: the page Max's canvas, on screen. */
 export type Party = {
+  hello(where: () => DOMRect | null, cb: { land?: () => void; done?: () => void }): void;
   arrive(where: () => DOMRect | null, cb: { land?: () => void; done?: () => void }): void;
   leave(where: () => DOMRect | null, cb: { swap?: () => void; gone?: () => void }): void;
   skip(): void;
-  cancel(kind?: 'arrive' | 'leave'): void;
+  cancel(kind?: 'arrive' | 'leave' | 'hello'): void;
   readonly busy: boolean;
   destroy(): void;
 };

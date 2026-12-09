@@ -15,7 +15,7 @@ export const COURSE: Unit[] = [
   {
     n: 1, title: 'Your first circuits', blurb: 'Light up an LED and take control of it', tone: 'red',
     stops: [
-      { kind: 'lesson', id: FIRST_LESSON, title: 'Your first circuit', note: 'Battery, resistor, LED and wire', glyph: 'led', live: true },
+      { kind: 'lesson', id: FIRST_LESSON, title: 'Your first circuit', note: 'Battery, LED and wire', glyph: 'led', live: true },
       { kind: 'lesson', id: 'push-button', title: 'Push the button', note: 'Make your LED light only when you press', glyph: 'button' },
       { kind: 'chest', id: 'u1-crate', title: 'Parts crate' },
       { kind: 'lesson', id: 'brighter-dimmer', title: 'Brighter and dimmer', note: 'What different resistors do', glyph: 'knob' },

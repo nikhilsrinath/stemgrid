@@ -1,5 +1,5 @@
 /* Sign in, sign up and the password pages for learners: one calm column on a white page, Max greeting from above,
-   the same chunky buttons as the onboarding (src/onboard/onboard.module.css), then Google and Apple side by side.
+   the same chunky buttons as the onboarding (src/onboard/onboard.module.css), then Google (on the sign-up after the onboarding only).
    The whole page fits one screen (100dvh) on desktop and phones: every height below scales with the screen's
    height (vh), between a floor that still feels tappable and the full size on tall screens. */
 
