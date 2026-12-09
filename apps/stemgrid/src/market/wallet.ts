@@ -1,61 +1,58 @@
 'use client';
 
-/* The learner's wallet: coins, what they own and what Max is wearing.
+/* The learner's wallet: Sparks, what they own and what Max is wearing.
 
-   For now it lives in this browser (localStorage['sg:wallet:<user id>']) and starts with STARTER_COINS, so the store
-   can be tried end to end. Before coins mean anything, move it to Supabase: a wallet row per user (coins earned in
-   record_lesson()) and a buy_item(item_id) RPC that checks the price and adds the item in one transaction. Keep the
-   shape of useWallet() and the page won't need to change. */
+   It lives in Supabase: learner_progress.sparks and .wearing, and learner_items (migration
+   20261209100000_sparks_and_levels.sql). The marketplace page reads it with my_wallet() and hands it in here; buying
+   and wearing go through buy_item() / wear_item() (marketplace/actions.ts), which check the price on the server, so
+   nothing the browser says about Sparks is trusted. `live: false` (the dev preview) keeps changes in the page only. */
 
-import { useCallback, useEffect, useState } from 'react';
-import { ITEMS, SECTIONS, STARTER_COINS, type Item } from './catalog';
+import { useCallback, useState } from 'react';
+import { buyItem, wearItem } from '@/app/(app)/marketplace/actions';
+import { FREEZE_MAX } from '@/lib/learner';
+import { SECTIONS, type Item } from './catalog';
 
-export type Wallet = { coins: number; owned: string[]; wearing: Partial<Record<string, string>> };
-export type BuyResult = { ok: true } | { ok: false; reason: 'owned' | 'coins' };
+export type Wallet = { sparks: number; freezes?: number; owned: string[]; wearing: Partial<Record<string, string>> };
+export type BuyResult = { ok: true } | { ok: false; reason: 'owned' | 'sparks' | 'full' | 'error' };
 
-const fresh = (): Wallet => ({ coins: STARTER_COINS, owned: [], wearing: {} });
+export function useWallet(initial: Wallet, live = true) {
+  const [wallet, setWallet] = useState<Wallet>(initial);
 
-function load(key: string): Wallet {
-  try {
-    const w = JSON.parse(localStorage.getItem(key) ?? 'null') as Wallet | null;
-    if (!w || typeof w.coins !== 'number' || !Array.isArray(w.owned)) return fresh();
-    // forget anything that is no longer in the store
-    return { coins: Math.max(0, Math.floor(w.coins)), owned: w.owned.filter(id => ITEMS.some(it => it.id === id)), wearing: w.wearing ?? {} };
-  } catch { return fresh(); }
-}
-
-export function useWallet(owner: string) {
-  const key = `sg:wallet:${owner}`;
-  const [wallet, setWallet] = useState<Wallet | null>(null);   // null until read, so the server render matches
-
-  // localStorage can only be read after mount
-  useEffect(() => { setWallet(load(key)); }, [key]);
-
-  const save = useCallback((w: Wallet) => {
-    setWallet(w);
-    try { localStorage.setItem(key, JSON.stringify(w)); } catch { /* private mode: lasts the visit */ }
-  }, [key]);
-
-  const buy = useCallback((item: Item): BuyResult => {
-    const w = wallet ?? load(key);
-    if (w.owned.includes(item.id)) return { ok: false, reason: 'owned' };
-    if (w.coins < item.price) return { ok: false, reason: 'coins' };
-    save({ ...w, coins: w.coins - item.price, owned: [...w.owned, item.id] });
+  const buy = useCallback(async (item: Item): Promise<BuyResult> => {
+    const freeze = item.kind === 'freeze';
+    if (freeze ? (wallet.freezes ?? 0) >= FREEZE_MAX : wallet.owned.includes(item.id)) return { ok: false, reason: freeze ? 'full' : 'owned' };
+    if (wallet.sparks < item.price) return { ok: false, reason: 'sparks' };
+    if (!live) {
+      setWallet(w => freeze
+        ? { ...w, sparks: w.sparks - item.price, freezes: (w.freezes ?? 0) + 1 }
+        : { ...w, sparks: w.sparks - item.price, owned: [...w.owned, item.id] });
+      return { ok: true };
+    }
+    const res = await buyItem(item.id);
+    if (!res.ok) return res;
+    setWallet(res.wallet);
     return { ok: true };
-  }, [wallet, key, save]);
+  }, [wallet, live]);
 
-  const wear = useCallback((item: Item) => {
-    const w = wallet ?? load(key);
-    if (!w.owned.includes(item.id) || !SECTIONS.find(s => s.id === item.section)?.wear) return;
-    const on = w.wearing[item.section] === item.id;
-    save({ ...w, wearing: { ...w.wearing, [item.section]: on ? undefined : item.id } });
-  }, [wallet, key, save]);
+  const wear = useCallback(async (item: Item) => {
+    if (!wallet.owned.includes(item.id) || !SECTIONS.find(s => s.id === item.section)?.wear) return;
+    if (!live) {
+      const on = wallet.wearing[item.section] === item.id;
+      setWallet(w => ({ ...w, wearing: { ...w.wearing, [item.section]: on ? undefined : item.id } }));
+      return;
+    }
+    const res = await wearItem(item.id);
+    if (res.ok) setWallet(res.wallet);
+  }, [wallet, live]);
 
   return {
-    ready: wallet !== null,
-    coins: wallet?.coins ?? 0,
-    owns: (id: string) => !!wallet?.owned.includes(id),
-    wears: (item: Item) => wallet?.wearing[item.section] === item.id,
+    ready: true,
+    sparks: wallet.sparks,
+    freezes: wallet.freezes ?? 0,
+    /** a freeze is never owned: it can always be bought again until FREEZE_MAX are held */
+    owns: (id: string) => wallet.owned.includes(id),
+    full: (item: Item) => item.kind === 'freeze' && (wallet.freezes ?? 0) >= FREEZE_MAX,
+    wears: (item: Item) => wallet.wearing[item.section] === item.id,
     buy, wear,
   };
 }

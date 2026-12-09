@@ -4,7 +4,7 @@
    Both keep the onboarding's keyboard rules: every choice is a [data-key] button with aria-pressed. */
 
 import { sfx } from '@/onboard/sound';
-import type { PicId, Step } from '../lessons/types';
+import type { PicId, Step } from '@stemgrid/course';
 import { Pic } from './scenes';
 import p from './play.module.css';
 

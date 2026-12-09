@@ -43,6 +43,9 @@ importers:
 
   apps/portal:
     dependencies:
+      '@stemgrid/course':
+        specifier: workspace:*
+        version: link:../../packages/course
       '@stemgrid/simulator':
         specifier: workspace:*
         version: link:../../packages/simulator
@@ -117,6 +120,9 @@ importers:
       '@stemgrid/circuit':
         specifier: workspace:*
         version: link:../../packages/circuit
+      '@stemgrid/course':
+        specifier: workspace:*
+        version: link:../../packages/course
       '@stemgrid/parts':
         specifier: workspace:*
         version: link:../../packages/parts
@@ -168,6 +174,15 @@ importers:
         version: 0.187.0
 
   packages/circuit:
+    devDependencies:
+      '@types/node':
+        specifier: ^24
+        version: 24.19.4
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
+  packages/course:
     devDependencies:
       '@types/node':
         specifier: ^24

@@ -8,7 +8,7 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { FIRST_LESSON, liveStreak, week, type Learner } from '@/lib/learner';
+import { FIRST_LESSON, liveStreak, week, xpAt, xpToNext, type Learner } from '@/lib/learner';
 import type { Mood } from './stage';
 import { MaxSpot, Say } from './Max';
 import { sfx } from './sound';
@@ -16,7 +16,7 @@ import { BottomBar, Button, Frame, TopBar } from './ui';
 import o from './onboard.module.css';
 import h from './home.module.css';
 
-const W = 340, H = 720, PER_LEVEL = 120;
+const W = 340, H = 720;
 type Id = 'battery' | 'l1' | 'l2' | 'l3' | 'goal';
 const ORDER: Id[] = ['battery', 'l1', 'l2', 'l3', 'goal'];
 const AT: Record<Id, { x: number; y: number }> = {
@@ -43,8 +43,8 @@ export function Home({ learner, onCreate, onRedo }: { learner: Learner; onCreate
   const back = learner.streak.last !== null && streak === 0;
   const done1 = !!learner.lessons[FIRST_LESSON], result = learner.lessons[FIRST_LESSON];
   const reach = done1 ? 2 : 1;                                  // the node in ORDER the current reaches and waits at
-  const level = Math.max(1, learner.level), toNext = PER_LEVEL * level - learner.xp;
-  const charge = Math.min(1, Math.max(0.04, (learner.xp - PER_LEVEL * (level - 1)) / PER_LEVEL));
+  const level = Math.max(1, learner.level), toNext = Math.max(0, xpAt(level + 1) - learner.xp);
+  const charge = Math.min(1, Math.max(0.04, (learner.xp - xpAt(level)) / xpToNext(level)));
 
   const idle = back ? 'Welcome back! Your streak went out, but one lesson lights it again.'
     : done1 ? 'Look, your circuit is live! Press the next part, or save your progress to start lesson 2.' : 'Ready when you are! Tap your first lesson to start.';
@@ -260,7 +260,7 @@ export function Home({ learner, onCreate, onRedo }: { learner: Learner; onCreate
               </>}
               {open === 'goal' && <>
                 <h3>Maker level {level + 1}</h3>
-                <p>Reach {PER_LEVEL * level} XP to level up. You have {learner.xp}, so {toNext} to go.</p>
+                <p>Reach {xpAt(level + 1)} XP to level up. You have {learner.xp}, so {toNext} to go.</p>
               </>}
             </Pop>
           )}

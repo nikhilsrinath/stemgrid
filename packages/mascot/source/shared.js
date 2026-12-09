@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 let gl = null, env = null, users = 0;
+const WAIT = 700;           // ms: the longest softStart waits for programs to build before it draws anyway
 function start() {
   gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, canvas: document.createElement('canvas') });
   gl.setPixelRatio(1); gl.setSize(2, 2, false); gl.debug.checkShaderErrors = false;         // asking for errors would wait for the compiler
@@ -37,11 +38,15 @@ export function sharedRenderer(canvas) {
       gl.setViewport(0, 0, W, H); gl.setScissor(0, 0, W, H); gl.render(scene, camera);
       ctx.clearRect(0, 0, W, H); ctx.drawImage(c, 0, c.height - H, W, H, 0, 0, W, H);
     },
-    /* call once everything is in the scene: its programs are built in the background, and drawing starts when they are done */
+    /* call once everything is in the scene: its programs are built in the background, and drawing starts when they are
+       done, or after WAIT at the latest. Chrome sometimes never reports a finished program as done while nothing else is
+       drawing (the lesson's Finale hides the page's Max, and its show sat on an empty sky for 4 s to forever), so past
+       WAIT it just draws: the first frame waits for the programs to link, a brief hitch instead of a stall. */
     softStart(scene, camera) {
       const off = []; scene.traverse(o => { if (!o.visible) { off.push(o); o.visible = true; } });
       const job = gl.compileAsync(scene, camera); off.forEach(o => { o.visible = false; });
-      const go = () => { if (gone) return; ready = true; if (last) api.render(...last); }; job.then(go, go);
+      const go = () => { if (gone || ready) return; ready = true; clearTimeout(late); if (last) api.render(...last); };
+      const late = setTimeout(go, WAIT); job.then(go, go);
     },
     get ready() { return ready; },
     dispose() { if (gone) return; gone = true; if (!--users) setTimeout(() => { if (!users && gl) { env.dispose(); gl.dispose(); gl = env = null; } }, 2000); },

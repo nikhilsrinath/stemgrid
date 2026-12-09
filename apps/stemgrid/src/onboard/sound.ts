@@ -81,5 +81,7 @@ export const sfx = {
   click: () => { noise(0, 0.03, 0.5, 3400); tone(1500, 0, 0.03, { type: 'square', vol: 0.06 }); },
   unclick: () => { noise(0, 0.025, 0.3, 2600); tone(1100, 0, 0.025, { type: 'square', vol: 0.04 }); },
   zap: () => tone(260, 0.02, 0.22, { type: 'sawtooth', vol: 0.06, to: 1200 }),
+  /** a mystery-box tap: a thump and a zap that climb with each tap (n = 1, 2) */
+  charge: (n = 1) => { noise(0, 0.14, 0.6, 500 + n * 400); tone(140, 0, 0.22, { vol: 0.4, to: 60 }); tone(330 + n * 220, 0.02, 0.3, { type: 'sawtooth', vol: 0.07, to: 900 + n * 500 }); tone(1200 + n * 400, 0.08, 0.18, { type: 'triangle', vol: 0.12 }); },
   tick: () => tone(2200, 0, 0.018, { type: 'square', vol: 0.04 }),
 };

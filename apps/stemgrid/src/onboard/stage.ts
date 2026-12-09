@@ -1,6 +1,6 @@
 /* The onboarding's 3D: public/mascot/onboard.js, built from packages/mascot (pnpm --filter @stemgrid/mascot
    build:onboard). It carries its own three.js, so it is loaded at run time. Raise v after every rebuild. */
-export const ONBOARD = '/mascot/onboard.js?v=39';
+export const ONBOARD = '/mascot/onboard.js?v=40';
 
 export type Mood =
   | 'happy' | 'excited' | 'laughing' | 'winking' | 'cool' | 'thinking' | 'curious' | 'surprised' | 'sad' | 'love'

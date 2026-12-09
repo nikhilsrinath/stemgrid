@@ -17,7 +17,8 @@
     "@stemgrid/parts": "workspace:*",
     "@stemgrid/circuit": "workspace:*",
     "three": "^0.187.0",
-    "@stemgrid/characters": "workspace:*"
+    "@stemgrid/characters": "workspace:*",
+    "@stemgrid/course": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22",

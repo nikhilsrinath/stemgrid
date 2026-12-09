@@ -22,8 +22,9 @@ import { sfx } from '@/onboard/sound';
 import { loadOnboard, type Mood, type Warp, type WarpEvent } from '@/onboard/stage';
 import { Icon } from '@/onboard/icons';
 import BrandLogo from '@/ui/BrandLogo';
+import { Freeze, Spark } from '@/market/icons';
 import o from '@/onboard/onboard.module.css';
-import { ATLAS, LIVE, ORDER, PROLOGUE, UNIVERSES, type Glyph, type Universe } from './course';
+import { PROLOGUE, type Course as CourseMap, type Glyph, type Universe } from './course';
 import { Bolt, Check, Course, Flame, GlyphIcon, Lock, Medal, Nav } from './art';
 import Planet from './Planet';
 import Shell from './Shell';
@@ -37,7 +38,18 @@ type Step = { id: string; title: string; glyph: Glyph; kind: 'prologue' | 'lesso
 
 const themeVars = (u: Universe) => ({ '--tone': u.theme.c, '--tone-dk': u.theme.dk, '--tone-2': u.theme.c2, '--tone-ink': u.theme.ink }) as CSSProperties;
 
-export default function Learn({ learner, name, avatarUrl }: { learner: Learner; name: string; avatarUrl: string | null }) {
+/** Shown only if no universe is published yet: the Prologue alone, under the first planned universe's name. */
+const placeholder = (course: CourseMap): Universe => ({
+  n: course.atlas[0]?.n ?? 1, part: course.atlas[0]?.part ?? '', world: course.atlas[0]?.world ?? 'StemGrid', hook: '',
+  theme: { c: course.atlas[0]?.c ?? '#f7c948', dk: '#9a6b00', c2: '#ff9f1c', ink: '#2b1d00' },
+  guide: [], myth: { wrong: '', right: '' }, stops: [],
+});
+
+/** `course` is the map from the database (src/learn/content.ts). */
+export default function Learn({ learner, name, avatarUrl, course }: { learner: Learner; name: string; avatarUrl: string | null; course: CourseMap }) {
+  const { universes: UNIVERSES, atlas: ATLAS } = course;
+  const ORDER = course.order;
+  const LIVE = useMemo(() => new Set(course.live), [course.live]);
   const [day, setDay] = useState<string | null>(null);
   useEffect(() => setDay(today()), []);
 
@@ -55,12 +67,12 @@ export default function Learn({ learner, name, avatarUrl }: { learner: Learner; 
       else m.set(id, 'locked');
     }
     return m;
-  }, [learner.lessons]);
+  }, [learner.lessons, ORDER, LIVE]);
   const current = ORDER.find(id => states.get(id) === 'current') ?? null;
 
   // the universe you're in: the one with the current lesson, else the last one you've done anything in, else the first
   const u = useMemo(() => UNIVERSES.find(v => v.stops.some(st => st.id === current))
-    ?? [...UNIVERSES].reverse().find(v => v.stops.some(st => states.get(st.id) === 'done')) ?? UNIVERSES[0], [current, states]);
+    ?? [...UNIVERSES].reverse().find(v => v.stops.some(st => states.get(st.id) === 'done')) ?? UNIVERSES[0] ?? placeholder(course), [UNIVERSES, course, current, states]);
   const total = u.stops.filter(st => st.kind === 'lesson').length;
   const lit = u.stops.filter(st => st.kind === 'lesson' && states.get(st.id) === 'done').length;
 
@@ -73,15 +85,15 @@ export default function Learn({ learner, name, avatarUrl }: { learner: Learner; 
   const prologue: Step = { id: PROLOGUE.id, title: PROLOGUE.title, glyph: 'led', kind: 'prologue', n: 0 };
 
   // the card shows the next step: the current lesson (the Prologue first, if it's still to do), else the next one coming
-  const next = current === PROLOGUE.id ? PROLOGUE.id : current ?? steps.find(m => states.get(m.id) !== 'done')?.id ?? steps[steps.length - 1].id;
+  const next = current === PROLOGUE.id ? PROLOGUE.id : current ?? steps.find(m => states.get(m.id) !== 'done')?.id ?? steps[steps.length - 1]?.id ?? PROLOGUE.id;
   const [picked, setPicked] = useState<string | null>(null);
   const selId = picked ?? next;
-  const sel = selId === PROLOGUE.id ? prologue : steps.find(m => m.id === selId) ?? steps[0];
+  const sel = selId === PROLOGUE.id ? prologue : steps.find(m => m.id === selId) ?? steps[0] ?? prologue;
   const pick = (id: string) => { sfx.pick(); setPicked(id === next ? null : id); };
 
   const mood: Mood = practisedToday ? 'love' : current ? 'excited' : 'wave';
   const [guide, setGuide] = useState<Universe | null>(null);
-  const stats = <Stats streak={streak} on={practisedToday} xp={learner.xp} level={level} />;
+  const stats = <Stats streak={streak} on={practisedToday} sparks={learner.sparks} xp={learner.xp} level={level} />;
 
   return (
     <Shell name={name} avatarUrl={avatarUrl} active="/learn" space
@@ -223,13 +235,13 @@ function useWarpLaunch(u: Universe) {
 }
 
 /* ---------------------------------------------------------------- right column */
-function Stats({ streak, on, xp, level }: { streak: number; on: boolean; xp: number; level: number }) {
+function Stats({ streak, on, sparks, xp, level }: { streak: number; on: boolean; sparks: number; xp: number; level: number }) {
   return (
     <div className={s.stats}>
       <span className={s.stat} title="Electronics course"><Course size={24} /></span>
       <span className={`${s.stat} ${s.statStreak} ${on ? '' : s.statOff}`} title={`${streak} day streak`}><Flame on={on} /><b>{streak}</b></span>
-      <span className={`${s.stat} ${s.statXp}`} title={`${xp} XP`}><Bolt /><b>{xp}</b></span>
-      <span className={`${s.stat} ${s.statLevel}`} title={`Maker level ${level}`}><Medal level={level} /><b>Lv {level}</b></span>
+      <Link href="/marketplace" className={`${s.stat} ${s.statSparks}`} title={`${sparks} Sparks`} aria-label={`${sparks} Sparks, open the marketplace`}><Spark size={26} /><b>{sparks.toLocaleString()}</b></Link>
+      <span className={`${s.stat} ${s.statLevel}`} title={`Maker level ${level}, ${xp} XP`}><Medal level={level} /><b>Lv {level}</b></span>
     </div>
   );
 }
@@ -242,14 +254,19 @@ function StreakCard({ learner, day, streak, on }: { learner: Learner; day: strin
       <div className={s.streakTop}>
         <div>
           <h3><b>{streak}</b> day streak</h3>
+          {learner.streak.freezes > 0 && (
+            <p className={s.freezes} title="A streak freeze keeps your streak safe if you miss a day">
+              <Freeze size={20} />{learner.streak.freezes} streak freeze{learner.streak.freezes > 1 ? 's' : ''}
+            </p>
+          )}
         </div>
         <Flame on={on || streak > 0} size={54} />
       </div>
       <ol className={s.week} aria-label="This week">
         {days.map(d => (
-          <li key={d.date} className={`${d.done ? s.dayDone : ''} ${d.today ? s.dayToday : ''} ${d.future ? s.dayFuture : ''}`}>
+          <li key={d.date} className={`${d.done ? s.dayDone : ''} ${d.frozen ? s.dayFrozen : ''} ${d.today ? s.dayToday : ''} ${d.future ? s.dayFuture : ''}`}>
             <small>{d.letter}</small>
-            <span aria-label={`${d.date}${d.done ? ', practised' : ''}`}>{d.done && <Check size={16} />}</span>
+            <span aria-label={`${d.date}${d.done ? ', practised' : d.frozen ? ', frozen' : ''}`}>{d.done ? <Check size={16} /> : d.frozen ? '❄' : null}</span>
           </li>
         ))}
       </ol>

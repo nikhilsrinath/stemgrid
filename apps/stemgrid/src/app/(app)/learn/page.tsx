@@ -2,15 +2,21 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { fromRow, type ProgressRow } from '@/lib/learner';
+import { getCourse } from '@/learn/content';
 import Learn from '@/learn/Learn';
 
 export const metadata: Metadata = { title: 'Learn · StemGrid' };
 
-/* The learner's home: where sign-up, login and the onboarding all land. */
+/* The learner's home: where sign-up, login and the onboarding all land. The course map comes from the database
+   (src/learn/content.ts), fetched alongside the learner's progress. */
 export default async function LearnPage() {
+  const coursing = getCourse();
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login?next=/learn');
-  const { data } = await supabase.from('learner_progress').select('*').eq('user_id', user.id).maybeSingle<ProgressRow>();
+  const [{ data }, course] = await Promise.all([
+    supabase.from('learner_progress').select('*').eq('user_id', user.id).maybeSingle<ProgressRow>(),
+    coursing,
+  ]);
   const name = profile?.display_name || profile?.username || user.email?.split('@')[0] || '';
-  return <Learn learner={fromRow(data)} name={name} avatarUrl={profile?.avatar_url ?? null} />;
+  return <Learn learner={fromRow(data)} name={name} avatarUrl={profile?.avatar_url ?? null} course={course} />;
 }

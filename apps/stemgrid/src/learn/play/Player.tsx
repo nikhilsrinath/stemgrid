@@ -11,7 +11,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { recordLesson, setStreakGoal } from '@/app/(app)/learn/actions';
-import { finishLesson, fromRow, today, type Learner, type StreakGoal } from '@/lib/learner';
+import { chooseGoal, finishLesson, fromRow, goalChoices, timeZone, type Learner, type StreakGoal, type StreakNews } from '@/lib/learner';
 import { PRAISE } from '@/onboard/content';
 import { MaxProvider, MaxSpot, Say, useMax } from '@/onboard/Max';
 import { Complete, GoalPick, LevelUp, Streak } from '@/onboard/Rewards';
@@ -19,9 +19,9 @@ import { sfx } from '@/onboard/sound';
 import { Button, SoundToggle, useKeys } from '@/onboard/ui';
 import { loadOnboard, type Depart, type DepartEvent } from '@/onboard/stage';
 import o from '@/onboard/onboard.module.css';
-import { ATLAS, UNIVERSES, type Universe } from '../course';
+import type { AtlasEntry, Lesson, Universe } from '../course';
 import Planet, { DRAW, IGNITE } from '../Planet';
-import { exercises, type LessonDef, type Phase, type Step } from '../lessons/types';
+import { exercises, type Phase, type Step } from '@stemgrid/course';
 import { Blank, Order, Sort } from './answers';
 import { Pic, Scene } from './scenes';
 import p from './play.module.css';
@@ -31,38 +31,42 @@ const PHASES: { id: Phase; label: string }[] = [
   { id: 'meet', label: 'Meet' }, { id: 'play', label: 'Play' }, { id: 'do', label: 'Do' }, { id: 'check', label: 'Check' },
 ];
 
-/** `start` opens the lesson at that step (the dev preview's ?at=). */
-export default function Player({ lesson, member, start = 0 }: { lesson: LessonDef; member: Learner; start?: number }) {
-  const universe = UNIVERSES.find(u => u.n === lesson.universe)!;
+/** `universe` is the lesson's universe and `next` the one after it (for the project's send-off). `start` opens the
+    lesson at that step (the previews' ?at=). With `preview` (the console's preview, /preview/lesson) nothing is saved
+    and leaving calls `preview.onLeave` instead of going to /learn. */
+export default function Player({ lesson, universe, next, member, start = 0, preview }: {
+  lesson: Lesson; universe: Universe; next: AtlasEntry | null; member: Learner; start?: number; preview?: { onLeave: () => void };
+}) {
   const [screen, setScreen] = useState<Screen>('steps');
   const [at, setAt] = useState(Math.min(Math.max(0, start), lesson.steps.length - 1));
   const vars = { '--tone': universe.theme.c, '--tone-dk': universe.theme.dk, '--tone-2': universe.theme.c2, '--tone-ink': universe.theme.ink } as CSSProperties;
   return (
     <div className={`${o.page} ${universe.theme.day ? p.day : ''}`} style={vars}>
       <MaxProvider party screen={`${screen}:${at}`}>
-        <Run lesson={lesson} universe={universe} member={member} screen={screen} setScreen={setScreen} at={at} setAt={setAt} />
+        <Run lesson={lesson} universe={universe} next={next} preview={preview} member={member} screen={screen} setScreen={setScreen} at={at} setAt={setAt} />
       </MaxProvider>
     </div>
   );
 }
 
-function Run({ lesson, universe, member, screen, setScreen, at, setAt }: {
-  lesson: LessonDef; universe: Universe; member: Learner; screen: Screen; setScreen: (s: Screen) => void; at: number; setAt: (n: number) => void;
+function Run({ lesson, universe, next, preview, member, screen, setScreen, at, setAt }: {
+  lesson: Lesson; universe: Universe; next: AtlasEntry | null; preview?: { onLeave: () => void }; member: Learner; screen: Screen; setScreen: (s: Screen) => void; at: number; setAt: (n: number) => void;
 }) {
   const router = useRouter();
   const [learner, setLearner] = useState(member);
   const [firstTry, setFirstTry] = useState(0);
-  const [result, setResult] = useState({ gained: 0, accuracy: 100, levelUp: false });
+  const [result, setResult] = useState({ gained: 0, accuracy: 100, levelUp: false, sparks: 0 });
+  const [news, setNews] = useState<StreakNews | null>(null);
   const [leaving, setLeaving] = useState(false);
-  const total = exercises(lesson);
-  const home = () => router.replace('/learn');
+  const total = exercises(lesson.steps);
+  const home = () => (preview ? preview.onLeave() : router.replace('/learn'));
   const go = (s: Screen) => { setScreen(s); window.scrollTo({ top: 0 }); };
 
   const finish = (ft: number) => {
     const r = finishLesson(learner, lesson.id, ft, total, lesson.parts);
-    setLearner(r.learner); setResult({ gained: r.gained, accuracy: r.accuracy, levelUp: r.levelUp });
-    recordLesson(lesson.id, ft, total, today()).then(res => { if (res.ok) setLearner(fromRow(res.row)); }).catch(() => {});
-    go(lesson.project ? 'universe' : 'ring');
+    setLearner(r.learner); setNews(r.news); setResult({ gained: r.gained, accuracy: r.accuracy, levelUp: r.levelUp, sparks: r.sparks.total });
+    if (!preview) recordLesson(lesson.id, ft, total, timeZone()).then(res => { if (res.ok) setLearner(fromRow(res.row)); }).catch(() => {});
+    go(lesson.kind === 'project' ? 'universe' : 'ring');
   };
 
   let view: React.ReactNode = null;
@@ -82,21 +86,21 @@ function Run({ lesson, universe, member, screen, setScreen, at, setAt }: {
       break;
     }
     case 'universe':
-      view = <Finale universe={universe} text={lesson.ring} onNext={() => go('complete')} />;
+      view = <Finale universe={universe} next={next} text={lesson.ring} onNext={() => go('complete')} />;
       break;
     case 'complete':
-      view = <Complete xp={result.gained} accuracy={result.accuracy} onNext={() => go(result.levelUp ? 'levelup' : 'streak')} />;
+      view = <Complete xp={result.gained} accuracy={result.accuracy} sparks={result.sparks} onNext={() => go(result.levelUp ? 'levelup' : 'streak')} />;
       break;
     case 'levelup':
       view = <LevelUp level={learner.level} onNext={() => go('streak')} />;
       break;
     case 'streak':
-      view = <Streak learner={learner} onNext={() => (learner.streak.goal ? home() : go('streakgoal'))} />;
+      view = <Streak learner={learner} news={news} onNext={() => (learner.streak.goal ? home() : go('streakgoal'))} />;
       break;
     case 'streakgoal':
-      view = <GoalPick initial={learner.streak.goal} onPick={(g: StreakGoal) => {
-        setLearner({ ...learner, streak: { ...learner.streak, goal: g } });
-        setStreakGoal(g).catch(() => {}).finally(home);
+      view = <GoalPick initial={learner.streak.goal} choices={goalChoices(learner)} reached={news?.reached ?? null} onPick={(g: StreakGoal) => {
+        setLearner(chooseGoal(learner, g));
+        if (preview) home(); else setStreakGoal(g).catch(() => {}).finally(home);
       }} />;
       break;
   }
@@ -124,7 +128,7 @@ const MAX_SIZE = 260;
 /* ---------------------------------------------------------------- one step */
 type Status = 'answering' | 'right' | 'wrong';
 
-function Steps({ lesson, at, onNext, onExit }: { lesson: LessonDef; at: number; onNext: (clean: boolean) => void; onExit: () => void }) {
+function Steps({ lesson, at, onNext, onExit }: { lesson: Lesson; at: number; onNext: (clean: boolean) => void; onExit: () => void }) {
   const step = lesson.steps[at];
   const { guide } = useMax();
   const [done, setDone] = useState(false);          // the scene's task (teach / do)
@@ -342,12 +346,11 @@ const DEPART_SOUNDS: Record<DepartEvent, () => void> = {
     waves goodbye and warps towards the next universe). A tap or any key skips to the end. Then the universe's card:
     its planet with every ring lit, and the next universe. Without the show (reduced motion, or the 3D can't load)
     the card comes straight away. */
-function Finale({ universe, text, onNext }: { universe: Universe; text: string; onNext: () => void }) {
+function Finale({ universe, next, text, onNext }: { universe: Universe; next: AtlasEntry | null; text: string; onNext: () => void }) {
   const { hide } = useMax();
   const ref = useRef<HTMLCanvasElement>(null), show = useRef<Depart | null>(null);
   const [phase, setPhase] = useState<'wait' | 'show' | 'card'>('wait');
   const [mounted, setMounted] = useState(false);
-  const next = ATLAS.find(a => a.n === universe.n + 1);
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {

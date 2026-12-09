@@ -11,6 +11,8 @@ After editing `source/`, run `pnpm build` in this folder.
 - `source/kit.js` shared shapes and materials (sculpted spheres, cords, cloth shells, vinyl and cloth materials)
 - `source/nikolas.js` Nikolas: spiky blue hair, orange ski goggles, navy hoodie. `createNikolas()` returns
   `{ object, update(dt), pose(id), rest(), poses, name, tagline }`. He stands on y = 0, faces +z and is about 3 units tall.
+- `source/freeze.js` the streak freeze power-up: a block of ice with a flame frozen inside, a snow cap, orbiting
+  shards. Same shape as Nikolas (`createFreeze()`); poses Chill and Glow. Open `freeze.html` to see it.
 - `source/viewer.html`, `source/viewer.js` the viewer page; `build.mjs` bundles it into one HTML file per character
 
 The app uses a character two ways (`apps/stemgrid/src/market/`): as pictures for the marketplace (square, transparent

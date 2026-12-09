@@ -1,30 +1,35 @@
 'use client';
 
-/* The marketplace: a bright, game-like store where coins buy characters, suits for Max and more later. Everything on
+/* The marketplace: a bright, game-like store where Sparks buy characters, suits for Max and more later. Everything on
    it comes from catalog.ts, laid out the same way for every section:
-   - the top bar: the store's name and your coins
+   - the top bar: the store's name and your Sparks
    - the featured item, big, on its display stand (live 3D when it has a model)
    - one tab per section; an open section shows its items as cards (topped up with mystery boxes, so a short shelf
      still looks like a store), a section that's coming soon shows locked mystery boxes
    - tapping an item opens its sheet (turn it around, try its poses, buy it); buying plays the unlock moment.
-   Coins and what you own come from wallet.ts. */
+   Sparks and what you own come from wallet.ts (saved in Supabase). */
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { sfx } from '@/onboard/sound';
 import { featuredItem, isOpen, RARITY, SECTIONS, sectionItems, type Item, type Section, type SectionId } from './catalog';
-import { Coin, Lock, Mystery, SectionIcon, Tick } from './icons';
+import { Lock, Mystery, SectionIcon, Spark, Tick } from './icons';
 import { MODELS } from './models';
 import Showroom from './Showroom';
-import { useWallet } from './wallet';
+import { FREEZE_MAX } from '@/lib/learner';
+import { useWallet, type Wallet as WalletData } from './wallet';
 import m from './market.module.css';
 
 type Wallet = ReturnType<typeof useWallet>;
 
-const rarityVars = (it: Item) => ({ '--r': RARITY[it.rarity].color, '--r-dk': RARITY[it.rarity].deep }) as CSSProperties;
+const rarityVars = (it: Item) => ({
+  '--r': RARITY[it.rarity].color, '--r-dk': RARITY[it.rarity].deep,
+  ...(it.stage && { '--s': it.stage.color, '--s-dk': it.stage.deep }),
+}) as CSSProperties;
 
-export default function Market({ owner }: { owner: string }) {
-  const wallet = useWallet(owner);
+/** live: false is the dev preview, where buying only changes the page */
+export default function Market({ wallet: initial, live = true }: { wallet: WalletData; live?: boolean }) {
+  const wallet = useWallet(initial, live);
   const [tab, setTab] = useState<SectionId>(SECTIONS.find(isOpen)?.id ?? SECTIONS[0].id);
   const [open, setOpen] = useState<Item | null>(null);
   const [unlocked, setUnlocked] = useState<Item | null>(null);
@@ -39,7 +44,7 @@ export default function Market({ owner }: { owner: string }) {
       <div className={m.inner}>
         <header className={m.top}>
           <h1>Marketplace</h1>
-          <Coins n={wallet.coins} ready={wallet.ready} />
+          <Sparks n={wallet.sparks} ready={wallet.ready} />
         </header>
 
         {featured && <Featured item={featured} wallet={wallet} onOpen={() => show(featured)} />}
@@ -70,12 +75,12 @@ export default function Market({ owner }: { owner: string }) {
   );
 }
 
-/* ---------------------------------------------------------------- your coins, counting when they change */
-function Coins({ n, ready }: { n: number; ready: boolean }) {
+/* ---------------------------------------------------------------- your Sparks, counting when they change */
+function Sparks({ n, ready }: { n: number; ready: boolean }) {
   const shown = useCount(n, ready);
   return (
-    <div className={m.coins} aria-label={`${n} coins`} aria-live="polite">
-      <Coin size={34} />
+    <div className={m.coins} aria-label={`${n} Sparks`} aria-live="polite">
+      <Spark size={34} />
       <span>{ready ? shown.toLocaleString() : '–'}</span>
     </div>
   );
@@ -120,7 +125,7 @@ function Featured({ item, wallet, onOpen }: { item: Item; wallet: Wallet; onOpen
         <p>{item.line}</p>
         {own
           ? <button type="button" className={`${m.btn} ${m.btnOwned}`} onClick={onOpen}><Tick />Yours</button>
-          : <button type="button" className={m.btn} onClick={onOpen}><Coin size={26} />{price(item)}</button>}
+          : <button type="button" className={m.btn} onClick={onOpen}><Spark size={26} />{price(item)}</button>}
       </div>
     </section>
   );
@@ -157,10 +162,10 @@ function Shelf({ section, wallet, onOpen }: { section: Section; wallet: Wallet; 
 }
 
 function Card({ item, wallet, onOpen }: { item: Item; wallet: Wallet; onOpen: () => void }) {
-  const r = RARITY[item.rarity], own = wallet.owns(item.id), short = !own && wallet.ready && wallet.coins < item.price;
+  const r = RARITY[item.rarity], own = wallet.owns(item.id), short = !own && wallet.ready && wallet.sparks < item.price;
   return (
     <button type="button" className={`${m.card} ${own ? m.cardOwned : ''}`} style={rarityVars(item)} onClick={onOpen}
-      aria-label={`${item.name}, ${r.label}, ${own ? 'yours' : `${price(item)} coins`}`}>
+      aria-label={`${item.name}, ${r.label}, ${own ? 'yours' : `${price(item)} Sparks`}`}>
       {item.tag === 'new' && !own && <span className={m.newTag}>New</span>}
       <span className={m.cardArt}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -168,9 +173,10 @@ function Card({ item, wallet, onOpen }: { item: Item; wallet: Wallet; onOpen: ()
       </span>
       <span className={m.cardRarity}>{r.label}</span>
       <span className={m.cardName}>{item.name}</span>
+      {item.kind === 'freeze' && <span className={m.cardRarity}>You have {wallet.freezes}/{FREEZE_MAX}</span>}
       {own
         ? <span className={`${m.price} ${m.priceOwned}`}><Tick size={16} />Yours</span>
-        : <span className={`${m.price} ${short ? m.priceShort : ''}`}><Coin size={22} />{price(item)}</span>}
+        : <span className={`${m.price} ${short ? m.priceShort : ''}`}><Spark size={22} />{price(item)}</span>}
     </button>
   );
 }
@@ -209,7 +215,8 @@ function Sheet({ item, wallet, onClose, onBought }: { item: Item; wallet: Wallet
   const [pose, setPose] = useState(model?.art ?? 'idle');
   const [live, setLive] = useState(false);   // poses only work on the 3D model, not the picture
   const [shake, setShake] = useState(false);
-  const need = Math.max(0, item.price - wallet.coins);
+  const need = Math.max(0, item.price - wallet.sparks);
+  const [busy, setBusy] = useState(false);
   const section = SECTIONS.find(s => s.id === item.section)!;
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -221,8 +228,11 @@ function Sheet({ item, wallet, onClose, onBought }: { item: Item; wallet: Wallet
     return () => { removeEventListener('keydown', key); document.body.style.overflow = was; };
   }, [onClose]);
 
-  const buy = () => {
-    const res = wallet.buy(item);
+  const buy = async () => {
+    if (busy) return;
+    setBusy(true);
+    const res = await wallet.buy(item).catch(() => ({ ok: false as const, reason: 'error' as const }));
+    setBusy(false);
     if (res.ok) { sfx.fanfare(); onBought(item); return; }
     sfx.wrong(); setShake(true); setTimeout(() => setShake(false), 500);
   };
@@ -246,7 +256,10 @@ function Sheet({ item, wallet, onClose, onBought }: { item: Item; wallet: Wallet
           <span className={m.rarity}>{r.label} {sectionName(item.section)}</span>
           <h2 id="sheet-name">{item.name}</h2>
           <p>{item.line}</p>
-          {own ? (
+          {item.kind === 'freeze' && <p className={m.need}>You have {wallet.freezes} of {FREEZE_MAX}. One is used for each day you miss.</p>}
+          {wallet.full(item) ? (
+            <span className={`${m.btn} ${m.btnOwned} ${m.btnStatic}`}><Tick />All {FREEZE_MAX} full</span>
+          ) : own ? (
             section.wear
               ? <button type="button" className={`${m.btn} ${wallet.wears(item) ? m.btnOwned : ''}`} onClick={() => { sfx.pick(); wallet.wear(item); }}>
                   {wallet.wears(item) ? <><Tick />Wearing</> : 'Wear it'}
@@ -255,13 +268,13 @@ function Sheet({ item, wallet, onClose, onBought }: { item: Item; wallet: Wallet
           ) : need > 0 && wallet.ready ? (
             <>
               <button type="button" className={`${m.btn} ${m.btnShort} ${shake ? m.shake : ''}`} onClick={buy}>
-                <Coin size={26} />{price(item)}
+                <Spark size={26} />{price(item)}
               </button>
-              <p className={m.need}>{need.toLocaleString()} more coins to go. <Link href="/learn">Earn them in lessons</Link></p>
+              <p className={m.need}>{need.toLocaleString()} more Sparks to go. <Link href="/learn">Earn them in lessons</Link></p>
             </>
           ) : (
-            <button type="button" className={m.btn} onClick={buy} disabled={!wallet.ready}>
-              Buy for <Coin size={26} />{price(item)}
+            <button type="button" className={m.btn} onClick={buy} disabled={!wallet.ready || busy}>
+              Buy for <Spark size={26} />{price(item)}
             </button>
           )}
         </div>
@@ -296,12 +309,12 @@ function Unlock({ item, onDone }: { item: Item; onDone: () => void }) {
         ))}
       </div>
       <div className={m.unlockBody}>
-        <small className={m.unlockKicker}>Unlocked!</small>
+        <small className={m.unlockKicker}>{item.kind === 'freeze' ? 'Got it!' : 'Unlocked!'}</small>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={item.hero ?? item.art} alt="" className={m.unlockArt} draggable={false} />
         <span className={m.rarity}>{r.label}</span>
         <h2 id="unlock-title">{item.name}</h2>
-        <p>{section.wear ? 'Ready for Max to wear.' : 'Joined your crew!'}</p>
+        <p>{item.kind === 'freeze' ? 'Miss a day and your streak stays safe.' : section.wear ? 'Ready for Max to wear.' : 'Joined your crew!'}</p>
         <button ref={go} type="button" className={m.btn} onClick={() => { sfx.tap(); onDone(); }}>Awesome!</button>
       </div>
     </div>

@@ -4,9 +4,11 @@
    first day of the streak, a streak goal), then "Save your progress". The guest's home is in Home.tsx. */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { STREAK_GOALS, liveStreak, week, type Learner, type StreakGoal } from '@/lib/learner';
+import { GOAL_FREEZES, STREAK_GOALS, levelSparks, liveStreak, week, type Learner, type StreakGoal, type StreakNews } from '@/lib/learner';
+import { Freeze, Spark } from '@/market/icons';
 import { Embers, Sky } from './Backdrops';
 import { MaxSpot, Say, useMax } from './Max';
+import { BoxSky, MysteryBox, SparksPrize } from './MysteryBox';
 import { sfx } from './sound';
 import { BottomBar, Button, Frame, Tile } from './ui';
 import o from './onboard.module.css';
@@ -51,14 +53,16 @@ type Stage = 'fly' | 'show' | 'leave';
 /* Max as big as the window allows: the rewards below him need about 330px of height */
 const bigSpot = () => (typeof window === 'undefined' ? 280 : Math.round(Math.max(220, Math.min(360, window.innerHeight - 345, window.innerWidth - 30))));
 
-export function Complete({ xp, accuracy, onNext }: { xp: number; accuracy: number; onNext: () => void }) {
+/** sparks: the Sparks this lesson earned in all (lesson, perfect, level-up, streak); its card is left out when 0 (a replay) */
+export function Complete({ xp, accuracy, sparks = 0, onNext }: { xp: number; accuracy: number; sparks?: number; onNext: () => void }) {
   const { show, showOff } = useMax();
   const [stage, setStage] = useState<Stage>('fly');
   const [size] = useState(bigSpot);
-  const [hit, setHit] = useState({ xp: false, acc: false });
+  const [hit, setHit] = useState({ xp: false, acc: false, sparks: false });
   const shown = stage !== 'fly', now = useRef(stage); now.current = stage;
   const x = useCount(xp, 1150, 800, shown, () => setHit(h => ({ ...h, xp: true })));
   const a = useCount(accuracy, 1350, 800, shown, () => setHit(h => ({ ...h, acc: true })));
+  const sp = useCount(sparks, 1550, 800, shown && sparks > 0, () => setHit(h => ({ ...h, sparks: true })));
 
   useLayoutEffect(() => {
     if (show && now.current === 'fly') {
@@ -91,6 +95,7 @@ export function Complete({ xp, accuracy, onNext }: { xp: number; accuracy: numbe
         <div className={o.stats}>
           <div className={`${o.stat} ${o.statXp} ${o.partyCard} ${o.partyIn} ${hit.xp ? o.hit : ''}`}><span>Total XP</span><b><i aria-hidden="true">⚡</i>{x}</b></div>
           <div className={`${o.stat} ${o.statAcc} ${o.partyCard} ${o.partyIn} ${hit.acc ? o.hit : ''}`}><span>{word}</span><b><i aria-hidden="true">🎯</i>{a}%</b></div>
+          {sparks > 0 && <div className={`${o.stat} ${o.statSparks} ${o.partyCard} ${o.partyIn} ${hit.sparks ? o.hit : ''}`} aria-label={`${sparks} Sparks earned`}><span>Sparks</span><b><Spark size={24} />+{sp}</b></div>}
         </div>
       </div>
       {(stage === 'fly' || stage === 'leave') && show && <button type="button" className={o.skipShow} aria-label="Skip" onClick={() => show.skip()} />}
@@ -98,18 +103,25 @@ export function Complete({ xp, accuracy, onNext }: { xp: number; accuracy: numbe
   );
 }
 
+/** Level up: a mystery box drops in; three taps open it and the level's Sparks (or, at level 1, the Maker badge) rise
+    out of it. Continue shows once it's open. */
 export function LevelUp({ level, onNext }: { level: number; onNext: () => void }) {
-  const { guide } = useMax();
-  useEffect(() => { const t = setTimeout(() => { sfx.level(); guide?.jump('win'); }, 350); return () => clearTimeout(t); }, [guide]);
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
+  const [hits, setHits] = useState(0);
+  const sparks = levelSparks(level - 1, level);
   return (
-    <Frame center bottom={<BottomBar><Button primary kind="blue" onClick={onNext}>Continue</Button></BottomBar>}>
-      <div className={o.reward}>
-        <div className={o.podium}>
-          <MaxSpot size={210} />
-          <div className={o.badge} aria-hidden="true"><span>Maker</span><b>{level}</b><small>Level</small></div>
-        </div>
-        <h1 className={o.bigTitle}>You’re a Maker now!</h1>
-        <p className={o.lead}>You unlocked <b>Maker Level {level}</b>. Every lesson and build takes you higher.</p>
+    <Frame center backdrop={<BoxSky hits={hits} open={open} />}
+      bottom={<BottomBar glass="dark">{done && <span className={o.boxGo}><Button primary kind="fire" onClick={onNext}>Continue</Button></span>}</BottomBar>}>
+      <div className={`${o.reward} ${o.boxScreen}`} data-hits={hits}>
+        <div className={o.boxLevel} data-open={open ? '' : undefined}><small>Level</small><b>{level}</b></div>
+        <h1 className={o.bigTitle}>{open ? (sparks > 0 ? 'Your reward!' : 'You’re a Maker now!') : 'Level up!'}</h1>
+        <MysteryBox onHit={setHits} onOpen={() => setOpen(true)} onDone={() => setDone(true)}>
+          {sparks > 0
+            ? <SparksPrize amount={sparks} run={open} />
+            : <div className={o.badge} aria-label={`Maker level ${level}`}><span>Maker</span><b>{level}</b><small>Level</small></div>}
+        </MysteryBox>
+        {open && <Confetti count={60} />}
       </div>
     </Frame>
   );
@@ -128,24 +140,31 @@ function Flame({ size = 120 }: { size?: number }) {
   );
 }
 
-export function Streak({ learner, onNext }: { learner: Learner; onNext: () => void }) {
+export function Streak({ learner, news, onNext }: { learner: Learner; news?: StreakNews | null; onNext: () => void }) {
+  const freezes = learner.streak.freezes;
   const count = liveStreak(learner), n = useCount(count, 600, 500), days = week(learner);
   useEffect(() => { const t = setTimeout(() => sfx.flame(), 450); return () => clearTimeout(t); }, []);
   return (
-    <Frame center backdrop={<Embers />} bottom={<BottomBar glass="dark"><Button primary kind="fire" onClick={onNext}>Continue</Button></BottomBar>}>
-      <div className={`${o.reward} ${o.hot}`}>
+    <Frame center backdrop={<Embers />} bottom={<BottomBar glass="dark"><span className={o.streakGo}><Button primary kind="fire" onClick={onNext}>Continue</Button></span></BottomBar>}>
+      <div className={`${o.reward} ${o.hot} ${o.streakScreen}`}>
         <div className={o.flameWrap}><Flame size={150} /></div>
         <div className={o.streakNum}>{n}</div>
         <div className={o.streakLabel}>day streak</div>
         <div className={o.weekCard}>
           <div className={o.week}>
             {days.map(d => (
-              <div key={d.date} className={`${o.day} ${d.done ? o.dayDone : ''} ${d.today ? o.dayToday : ''}`}>
-                <span>{d.letter}</span><i aria-hidden="true">{d.done ? '✓' : ''}</i>
+              <div key={d.date} className={`${o.day} ${d.done ? o.dayDone : ''} ${d.frozen ? o.dayFrozen : ''} ${d.today ? o.dayToday : ''}`}>
+                <span>{d.letter}</span><i aria-hidden="true">{d.done ? '✓' : d.frozen ? '❄' : ''}</i>
               </div>
             ))}
           </div>
-          <p>Learn a little every day and your streak grows. Miss a day and it simply starts again, so no stress!</p>
+          {news?.used ? <p className={o.freezeNews}><Freeze size={28} />{news.used === 1 ? 'A streak freeze' : `${news.used} streak freezes`} saved your streak!</p> : null}
+          {news?.reached ? (
+            <p className={o.freezeNews}><Freeze size={28} />Goal reached: {news.reached} days!{news.won ? ` You won ${news.won} streak freeze${news.won > 1 ? 's' : ''}.` : ''}</p>
+          ) : null}
+          <p>{freezes
+            ? <>You have <b>{freezes}</b> streak freeze{freezes > 1 ? 's' : ''}. Miss a day and one keeps your streak safe.</>
+            : 'Learn a little every day and your streak grows. Reach your streak goal to win streak freezes!'}</p>
         </div>
       </div>
     </Frame>
@@ -153,17 +172,22 @@ export function Streak({ learner, onNext }: { learner: Learner; onNext: () => vo
 }
 
 const GOAL_WORDS: Record<StreakGoal, string> = { 3: 'Good start', 7: 'Great', 14: 'Incredible', 30: 'Unstoppable' };
-export function GoalPick({ initial, onPick }: { initial: StreakGoal | null; onPick: (g: StreakGoal) => void }) {
-  const [g, setG] = useState<StreakGoal | null>(initial);
+/** choices: the goals that may be picked now (bigger than the last one reached); reached: the goal just reached */
+export function GoalPick({ initial, onPick, choices = STREAK_GOALS, reached = null }: {
+  initial: StreakGoal | null; onPick: (g: StreakGoal) => void; choices?: StreakGoal[]; reached?: StreakGoal | null;
+}) {
+  const [g, setG] = useState<StreakGoal | null>(initial && choices.includes(initial) ? initial : null);
   return (
     <Frame bottom={<BottomBar><Button primary disabled={!g} onClick={() => { sfx.level(); onPick(g!); }}>I can do it!</Button></BottomBar>}>
       <div className={o.ask2}>
         <MaxSpot size={120} />
-        <Say text="Let’s set a streak goal! How many days in a row will you build with me?" mood="love" />
+        <Say text={reached ? `You did ${reached} days in a row! Ready for a bigger goal?` : 'Let’s set a streak goal! How many days in a row will you build with me?'} mood="love" />
       </div>
       <div className={o.list}>
-        {STREAK_GOALS.map((d, i) => (
-          <Tile key={d} index={i} layout="row" icon={<span className={o.goalDays}>{d}</span>} label={`${d} days in a row`} note={GOAL_WORDS[d]} selected={g === d} onClick={() => setG(d)} />
+        {choices.map((d, i) => (
+          <Tile key={d} index={i} layout="row" icon={<span className={o.goalDays}>{d}</span>} label={`${d} days in a row`}
+            note={GOAL_FREEZES[d] ? `${GOAL_WORDS[d]} · wins ${GOAL_FREEZES[d]} streak freeze${GOAL_FREEZES[d] > 1 ? 's' : ''}` : GOAL_WORDS[d]}
+            selected={g === d} onClick={() => setG(d)} />
         ))}
       </div>
     </Frame>

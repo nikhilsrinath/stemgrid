@@ -14,7 +14,7 @@
 
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { sfx } from '@/onboard/sound';
-import type { PicId, SceneId, SceneProps } from '../lessons/types';
+import type { PicId, SceneId, SceneProps } from '@stemgrid/course';
 import { AA, MiniLoop, NineArt, Shades, press, reduced, type Task } from './kit';
 import { Machines, PushLab, VOLT_PICS, VoltsBench } from './volts';
 import { NineInside, STACK_PICS, StackBench } from './stack';
@@ -41,7 +41,11 @@ export function Scene({ id, props, onTask, answer }: { id: SceneId; props?: Scen
   if (id === 'short') return <Short onTask={onTask} />;
   if (id === 'shortFind') return <ShortFind onTask={onTask} />;
   if (id === 'station') return <Station finale={!!props?.finale} onTask={onTask} />;
-  return <Terminals onTask={onTask} />;
+  if (id === 'terminals') return <Terminals onTask={onTask} />;
+  // every scene the course format lists (@stemgrid/course SCENES) must be drawn above: a new one fails the build here
+  const missing: never = id;
+  void missing;
+  return null;
 }
 
 /** Tilts a picture a few degrees towards the pointer, so it feels like a thing you could pick up. */
