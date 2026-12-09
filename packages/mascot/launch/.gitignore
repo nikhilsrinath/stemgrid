@@ -1,0 +1,5 @@
+# made by the scripts here: node launch/build.mjs, node launch/layers.mjs, python3 launch/sfx.py
+film.js
+assets/layers/
+assets/sfx.wav
+.hyperframes/
