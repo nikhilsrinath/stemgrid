@@ -6,6 +6,9 @@
 .barIn { display: flex; align-items: center; justify-content: space-between; height: 100%; max-width: 1000px; margin: 0 auto; padding: 0 20px; }
 .logo { display: inline-flex; align-items: center; gap: 8px; color: var(--brand); text-decoration: none; font-weight: 800; font-size: 26px; line-height: 1; letter-spacing: -.035em; }
 .logo svg { width: 40px; height: 35px; }
+.barGo { display: flex; align-items: center; gap: 18px; }
+.login { color: #2B1405; text-decoration: none; font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.login:hover { color: var(--brand); }
 /* a button you press into the page: its darker underside disappears as it goes down */
 .start {
   display: inline-flex; align-items: center; height: 42px; padding: 0 22px; border-radius: 12px;
@@ -42,6 +45,8 @@
 @media (max-width: 860px) {
   .logo { font-size: 23px; gap: 6px; } .logo svg { width: 36px; height: 32px; }
   .start { height: 38px; padding: 0 16px; font-size: 13px; }
+  .barGo { gap: 12px; }
+  .login { font-size: 13px; }
   .copy { padding-top: 84px; }
   .title { font-size: min(10vw, 62px); }
   .go { margin-top: 20px; }

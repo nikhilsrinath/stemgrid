@@ -7,12 +7,15 @@ import { isParked } from '@/lib/parked';
    - refreshes the Supabase session cookie (Server Components can't write cookies)
    - signed-out visitors to account pages go to /login?next=...
    - signed-in visitors to /login or /signup go to their home, /learn
-   - signed-in users who haven't finished onboarding go to /onboarding */
+   - signed-in users who haven't finished onboarding go to /onboarding
+   - a signed-out "Get started" on a device that has had an account goes to /login (sg_member) */
 const PRIVATE = ['/learn', '/marketplace', '/projects', '/tinkerai', '/course', '/profile', '/onboarding'];
 const AUTH_ONLY_GUESTS = ['/login', '/signup', '/forgot-password'];
 const NEEDS_PROFILE = ['/learn', '/marketplace', '/projects', '/tinkerai', '/course', '/profile', '/simulator/'];
 
 const ONBOARDED = 'sg_onboarded';
+// set once someone has been signed in on this device: a signed-out "Get started" there goes to /login, not the guest onboarding
+const MEMBER = 'sg_member';
 
 const under = (path: string, list: string[]) => list.some(p => p.endsWith('/') ? path.startsWith(p) : path === p || path.startsWith(p + '/'));
 
@@ -70,6 +73,12 @@ export async function proxy(request: NextRequest) {
   // parked pages (src/lib/parked.ts) are off for now: everyone goes to the learner home
   if (isParked(path) || (path === '/simulator' && request.nextUrl.searchParams.has('tutorial') && isParked('/tinkerai'))) {
     return redirect(uid ? '/learn' : '/login', uid ? undefined : { next: '/learn' });
+  }
+  if (uid && !request.cookies.has(MEMBER)) {
+    response.cookies.set(MEMBER, '1', { path: '/', httpOnly: true, sameSite: 'lax', secure: request.nextUrl.protocol === 'https:', maxAge: 60 * 60 * 24 * 365 });
+  }
+  if (!uid && path === '/start' && request.cookies.has(MEMBER)) {
+    return redirect('/login', { next: '/learn' });
   }
   if (!uid && under(path, PRIVATE)) {
     return redirect('/login', { next: path + request.nextUrl.search });

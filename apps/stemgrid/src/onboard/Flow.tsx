@@ -8,6 +8,7 @@
    Every screen is its own browser history entry (src/lib/step-history.ts): Back and Forward move between screens, and
    a reload stays on the screen. */
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { HOME_HREF } from '@/lib/hosts';
@@ -254,7 +255,7 @@ function Hello({ onNext }: { onNext: () => void }) {
   useLayoutEffect(() => () => { if (now.current === 'ride') live.current?.cancel('hello'); }, []);
 
   return (
-    <Frame center bottom={<BottomBar><Button primary onClick={() => (stage === 'ride' ? show?.skip() : onNext())}>Continue</Button></BottomBar>}>
+    <Frame center bottom={<BottomBar left={<Link href="/login?next=/learn" className={o.linkBtn}>I already have an account</Link>}><Button primary onClick={() => (stage === 'ride' ? show?.skip() : onNext())}>Continue</Button></BottomBar>}>
       <div className={o.hello}>
         <Say tail="bottom" hold={stage !== 'here'} delay={rode.current ? 150 : 700} text="Hi there! I’m Max." mood="wave" className={o.helloSay} />
         <MaxSpot size={280} />
