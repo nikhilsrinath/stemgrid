@@ -40,7 +40,7 @@ const UP = V(0, 1, 0);
 const plastic = (c, o) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.35, clearcoat: 0.4, specularIntensity: 0.5, toneMapped: false, ...o });
 
 /* a 4-pointed sparkle and a 5-pointed star, as flat shapes */
-function sparkleShape(r = 1, k = 0.28) {
+export function sparkleShape(r = 1, k = 0.28) {
   const s = new THREE.Shape();
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 2, q = i % 2 ? r * k : r; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
   return s;
@@ -56,8 +56,89 @@ function blobMap() {
   return new THREE.CanvasTexture(c);
 }
 
+/* a semicircle, for the rainbow arch */
+class Arc extends THREE.Curve {
+  constructor(r) { super(); this.r = r; }
+  getPoint(t, out = new THREE.Vector3()) { const a = Math.PI * (1 - t); return out.set(Math.cos(a) * this.r, Math.sin(a) * this.r, 0); }
+}
+
+/* The trail: seven glossy tubes side by side, following the path Max flew. Each point remembers which way was
+   "across" when it was laid, so the ribbon doesn't twist as the camera sees it from new angles. The oldest points
+   thin away, so the rainbow chases him and then whips away after he stops. */
+export function rainbowTrail(N = 260, RING = 8) {
+  const B = RAINBOW.length, verts = N * B * RING;
+  const pos = new Float32Array(verts * 3), nor = new Float32Array(verts * 3), col = new Float32Array(verts * 3), idx = [];
+  const c = new THREE.Color();
+  for (let i = 0; i < N; i++) for (let b = 0; b < B; b++) { c.set(RAINBOW[b]); for (let r = 0; r < RING; r++) { const v = (i * B + b) * RING + r; col.set([c.r, c.g, c.b], v * 3); } }
+  for (let i = 0; i < N - 1; i++) for (let b = 0; b < B; b++) for (let r = 0; r < RING; r++) {
+    const a = (i * B + b) * RING, n = ((i + 1) * B + b) * RING, r2 = (r + 1) % RING;
+    idx.push(a + r, n + r, n + r2, a + r, n + r2, a + r2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(idx); g.setDrawRange(0, 0);
+  // each band glows a little in its own colour, so the rainbow stays bright on any side of the light
+  const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.25, specularIntensity: 0.4, emissive: '#ffffff', emissiveIntensity: 0.42, toneMapped: false });
+  mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive * vColor.rgb;'); };
+  const mesh = new THREE.Mesh(g, mat);
+  mesh.frustumCulled = false;
+
+  const pts = [];                                   // newest first: { p, side, t }
+  const T = V(), S = V(), U = V(), n = V(), cpos = V(), tmp = V();
+  const COS = Array.from({ length: RING }, (_, r) => Math.cos(r / RING * Math.PI * 2)), SIN = COS.map((_, r) => Math.sin(r / RING * Math.PI * 2));
+  let width = 0.12, life = 0.9, lastSide = null;
+
+  return {
+    mesh,
+    set(w, l) { width = w; life = l; },
+    /** how thick the trail is from here on (he grows and shrinks as he flies) */
+    thick(w) { width = w; },
+    clear() { pts.length = 0; lastSide = null; g.setDrawRange(0, 0); },
+    /** lay the trail up to p (filling in at small steps); vel: which way he's going; eye: the camera */
+    lay(p, vel, eye, now, step) {
+      const head = pts[0];
+      const add = q => {
+        // across = along × towards the camera, kept pointing the same way as the last one
+        const along = tmp.copy(vel).normalize(), side = new THREE.Vector3().subVectors(eye, q).normalize().cross(along);
+        if (side.lengthSq() < 1e-4) side.copy(lastSide ?? V(1, 0, 0)); side.normalize();
+        if (lastSide ? side.dot(lastSide) < 0 : side.y < 0) side.negate();
+        lastSide = side; pts.unshift({ p: q.clone(), side, t: now, w: width }); if (pts.length > N) pts.length = N;
+      };
+      if (!head) { add(p); return; }
+      const d = head.p.distanceTo(p); if (d < step) return;
+      const k = Math.min(12, Math.floor(d / step));
+      const from = head.p.clone();
+      for (let i = 1; i <= k; i++) add(cpos.lerpVectors(from, p, i / k));
+    },
+    update(now) {
+      while (pts.length && now - pts[pts.length - 1].t > life) pts.pop();
+      const m = pts.length; if (m < 2) { g.setDrawRange(0, 0); return; }
+      for (let i = 0; i < m; i++) {
+        const a = pts[Math.max(0, i - 1)].p, b = pts[Math.min(m - 1, i + 1)].p;
+        T.subVectors(a, b); if (T.lengthSq() < 1e-8) T.copy(UP); T.normalize();
+        U.crossVectors(pts[i].side, T).normalize(); S.crossVectors(T, U).normalize();
+        const age = (now - pts[i].t) / life, w = pts[i].w * smooth(clamp(1 - age, 0, 1)) * smooth(Math.min(1, (i + 1) / 4));
+        const rad = w * 0.62;
+        for (let bnd = 0; bnd < RAINBOW.length; bnd++) {
+          cpos.copy(pts[i].p).addScaledVector(S, (3 - bnd) * w * 1.04);
+          for (let r = 0; r < RING; r++) {
+            n.copy(S).multiplyScalar(COS[r]).addScaledVector(U, SIN[r]);
+            const v = ((i * RAINBOW.length + bnd) * RING + r) * 3;
+            pos[v] = cpos.x + n.x * rad; pos[v + 1] = cpos.y + n.y * rad; pos[v + 2] = cpos.z + n.z * rad;
+            nor[v] = n.x; nor[v + 1] = n.y; nor[v + 2] = n.z;
+          }
+        }
+      }
+      g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true;
+      g.setDrawRange(0, (m - 1) * RAINBOW.length * RING * 6);
+    },
+    get alive() { return pts.length > 1; },
+  };
+}
+
 /* a pool of little things flung about: each has a position, velocity, spin, life */
-function burstPool(geo, mat, N, { colors, gravity = 0, drag = 0, face = false, swell = false } = {}) {
+export function burstPool(geo, mat, N, { colors, gravity = 0, drag = 0, face = false, swell = false } = {}) {
   const mesh = new THREE.InstancedMesh(geo, mat, N); mesh.frustumCulled = false; mesh.count = N;
   const c = new THREE.Color(), o = new THREE.Object3D(), q = new THREE.Quaternion(), roll = new THREE.Quaternion(), Z = V(0, 0, 1);
   const P = Array.from({ length: N }, (_, i) => { if (colors) mesh.setColorAt(i, c.set(colors[i % colors.length])); return { on: false, p: V(), v: V(), r: V(), w: V(), age: 0, life: 1, s: 1 }; });

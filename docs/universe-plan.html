@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StemGrid Universe Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday planning document for the founder: warm, exact, every decision visible
+   IDEA a star atlas of Max's voyage: each universe is a planet on one route, Arduino is the core at the end
+   PICTURE the route map of 30 planets in their own colours, a ship travelling it; tap a planet to open it
+   COLOUR deep space ground, starlight text, StemGrid red accent, one colour per universe
+   TYPE Plus Jakarta Sans 800 titles, 400/500 text (the app's own face)
+   LAYOUT title and figures across the top, map full width under it; phone: title, map, figures, then sections */
+:root{color-scheme:dark;--bg:#0f0d1c;--p:#17142b;--p2:#201c3a;--ln:#2e2952;--ink:#f3f0ff;--mu:#b9b2dc;--red:#ff5a5f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:#ffb3b5}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.w{max-width:1240px;margin:0 auto}
+h1,h2,h3,h4{font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px);max-width:18ch}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}
+h3{font-size:20px}
+h4{font-size:16px;letter-spacing:0;margin-bottom:6px}
+p{margin:0 0 12px}
+.lead{font-size:18px;color:var(--mu);max-width:64ch}
+.lead b,.sub b{color:var(--ink)}
+.sub{color:var(--mu);max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end;padding-bottom:20px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fg{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:12px 16px}
+.fg b{display:block;font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1.1;white-space:nowrap}
+.fg span{color:var(--mu);font-size:14px}
+.fig{position:relative;min-height:300px;border-radius:20px;overflow:hidden;background:radial-gradient(120% 90% at 80% 10%,#241d4a 0,#0f0d1c 70%)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{paint-order:stroke;stroke:#0f0d1c;stroke-width:4px}
+.planet{cursor:pointer}
+.planet:focus{outline:none}
+.planet:focus-visible circle.core,.planet:hover circle.core{stroke:#fff;stroke-width:2.5}
+.hint{color:var(--mu);font-size:14px;margin-top:8px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:rgba(15,13,28,.92);border-block:1px solid var(--ln)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;border-radius:99px;background:var(--p)}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--p2);outline:2px solid var(--red)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5;backdrop-filter:blur(8px)}}
+.pace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:32px;align-items:start}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}
+.ctl span{color:var(--mu);font-size:14px;margin-right:4px}
+.seg{display:inline-flex;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:3px}
+.seg button{font:inherit;font-weight:700;font-size:15px;color:var(--mu);background:none;border:0;border-radius:9px;min-height:40px;padding:0 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.seg button:focus-visible{outline:2px solid #fff}
+.out{font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.1;margin:10px 0 6px}
+.tl{display:flex;height:46px;border-radius:12px;overflow:hidden;margin-top:6px}
+.tl div{flex:1;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#14111f;border-right:2px solid var(--bg)}
+.tlx{display:flex;margin-top:6px}
+.tlx div{flex:1;font-size:13px;color:var(--mu);padding-right:6px}
+.tlx b{display:block;color:var(--ink);font-size:14px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 22px}
+.step{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:14px}
+.step b{display:block;font-size:17px}
+.step em{font-style:normal;color:#ffb3b5;font-size:13px;font-weight:700}
+.step p{font-size:14px;color:var(--mu);margin:6px 0 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:16px;padding:18px 20px}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.card ul{margin:0;padding-left:20px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 18px}
+.tools input{font:inherit;font-size:16px;color:var(--ink);background:var(--p);border:1px solid var(--ln);border-radius:12px;min-height:44px;padding:0 14px;width:min(320px,100%)}
+.tools input:focus-visible{outline:2px solid var(--red)}
+.chip{font:inherit;font-size:14px;font-weight:700;color:var(--mu);background:var(--p);border:1px solid var(--ln);border-radius:99px;min-height:44px;padding:0 14px;cursor:pointer}
+.chip[aria-pressed=true]{color:#fff;background:var(--p2);border-color:var(--red)}
+.chip:focus-visible{outline:2px solid #fff}
+.act{margin:26px 0 10px}
+.act h3{font-size:22px}
+.act p{color:var(--mu);margin:4px 0 0}
+.pro{border:1px dashed var(--ln);border-radius:16px;padding:14px 18px;color:var(--mu);margin-bottom:8px}
+.pro b{color:var(--ink)}
+details{background:var(--p);border:1px solid var(--ln);border-radius:16px;margin-bottom:10px}
+details[open]{background:var(--p2);border-color:color-mix(in srgb,var(--c) 55%,var(--ln))}
+summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 16px;cursor:pointer;min-height:64px}
+summary::-webkit-details-marker{display:none}
+summary:focus-visible{outline:2px solid var(--red);border-radius:16px}
+.pl{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#14111f;background:radial-gradient(circle at 32% 28%,#fff8 0,#fff0 38%),radial-gradient(circle at 50% 50%,var(--c) 55%,color-mix(in srgb,var(--c) 55%,#000) 100%)}
+.st b{font-size:18px}
+.st i{font-style:normal;color:var(--mu);font-weight:500}
+.st small{display:block;color:var(--mu);font-size:14px;line-height:1.4}
+.sm{text-align:right;font-size:14px;color:var(--mu);line-height:1.35}
+.sm b{color:var(--ink);font-weight:700}
+.chev{width:12px;height:12px;border-right:2.5px solid var(--mu);border-bottom:2.5px solid var(--mu);transform:rotate(45deg);margin:0 6px 4px}
+details[open] .chev{transform:rotate(225deg);margin-top:8px}
+.ub{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;padding:4px 16px 18px}
+.ub ol{margin:0 0 14px;padding:0;list-style:none;counter-reset:l}
+.ub li{counter-increment:l;position:relative;padding:10px 0 10px 44px;border-top:1px solid var(--ln)}
+.ub li::before{content:counter(l);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:14px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
+.ub li b{display:block}
+.ub li span{color:var(--mu);font-size:15px}
+.proj{border-radius:14px;padding:14px 16px;background:color-mix(in srgb,var(--c) 14%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.proj h4{color:var(--c);font-size:17px}
+.proj p{margin:0 0 6px;font-size:15px}
+.proj .parts{color:var(--mu);font-size:14px;margin:0}
+.side>div{padding:12px 0;border-top:1px solid var(--ln)}
+.side>div:first-child{border-top:0;padding-top:0}
+.side p{font-size:15px;margin:0 0 4px}
+.side .m{color:var(--mu)}
+.safe h4{color:#ffb3b5}
+.empty{color:var(--mu);padding:20px 0}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.grid4 .card h3{font-size:18px;margin-bottom:6px}
+.grid4 .card p{font-size:15px;color:var(--mu)}
+.road{display:grid;gap:10px}
+.road>div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:16px;background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:14px 18px}
+.road b{font-size:17px;white-space:nowrap}
+.road p{margin:0;color:var(--mu)}
+.road p strong{color:var(--ink)}
+.dec{counter-reset:d;display:grid;gap:10px;padding:0;list-style:none;margin:0}
+.dec li{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:14px 18px 14px 58px;position:relative;counter-increment:d}
+.dec li::before{content:counter(d);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.src{columns:2 320px;padding-left:20px;color:var(--mu);font-size:15px}
+.src li{margin-bottom:8px;break-inside:avoid}
+footer{color:var(--mu);font-size:14px;border-top:1px solid var(--ln)}
+@media(max-width:900px){.top,.pace{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}}
+@media(max-width:700px){.ub,.two{grid-template-columns:minmax(0,1fr)}summary{grid-template-columns:auto minmax(0,1fr) auto}.sm{display:none}.road>div{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media(prefers-reduced-motion:reduce){.ship{display:none}}
+</style></head><body>
+
+<header class="band" style="padding-bottom:16px"><div class="w">
+  <div class="top">
+    <div>
+      <h1>The StemGrid Universe plan: 30 universes to Arduino</h1>
+      <p class="lead" style="margin-top:14px">One idea per universe, <b>four lessons and an ending project</b> in each, every universe its own world. Each universe adds one new part to the ones you already know, so the projects get bigger as you go. <b>Arduino arrives at Universe 30, which is around day 145 at one session a day, not day 30.</b></p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+  <div class="fig" id="mapbox"><svg id="map" role="img" aria-label="Route map of the 30 universes, from Battery to Arduino"></svg></div>
+  <p class="hint">Tap a planet to open its universe below. The colours are each world's own.</p>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#pacing">Is 30 too fast?</a><a href="#shape">How a lesson works</a><a href="#universes">The 30 universes</a><a href="#endless">Making it endless</a><a href="#beyond">After Arduino</a><a href="#decide">Your decisions</a><a href="#sources">Research</a>
+</nav>
+
+<section class="band" id="pacing"><div class="w pace">
+  <div>
+    <h2>Arduino lands in month five, which is the right time</h2>
+    <p class="sub">Universe 30 is not day 30. Every universe is about five sessions (four lessons and a project), so Arduino starts after <b>145 sessions</b>. Every good course puts the microcontroller last: Charles Platt’s <i>Make: Electronics</i> starts by tasting a battery and treats microcontrollers as the final chapter. By then a learner knows why every pin needs a resistor, what a transistor does and how a 555 or a counter chip works, so Arduino feels like a reward instead of a wall of code.</p>
+    <p class="sub">Review sessions, mastery replays and the Workshop (see “Making it endless”) slow it down further, in a good way.</p>
+  </div>
+  <div class="card">
+    <div class="ctl"><span>Sessions a day</span><div class="seg" id="perday"><button data-v="1" aria-pressed="true">1</button><button data-v="2" aria-pressed="false">2</button><button data-v="3" aria-pressed="false">3</button></div>
+    <span style="margin-left:10px">Days a week</span><div class="seg" id="perweek"><button data-v="7" aria-pressed="true">7</button><button data-v="5" aria-pressed="false">5</button></div></div>
+    <div class="out" id="pout"></div>
+    <p class="sub" id="pnote" style="margin:0 0 10px"></p>
+    <div class="tl" id="tl"></div>
+    <div class="tlx" id="tlx"></div>
+  </div>
+</div></section>
+
+<section class="band" id="shape" style="background:#130f25"><div class="w">
+  <h2>Teach first, then ask: the same shape for every lesson</h2>
+  <p class="sub">This fixes today’s problem, where the first lesson quizzes before it teaches. Questions only ever cover what Max has just shown. A lesson is 3 to 5 minutes, so it fits a daily streak.</p>
+  <div class="steps">
+    <div class="step"><b>Meet</b><em>about 1 min</em><p>Max shows the part, its circuit symbol and one real use. No questions yet.</p></div>
+    <div class="step"><b>Play</b><em>about 1 min</em><p>Poke it in the simulator: flip it, swap it, break it. See what happens.</p></div>
+    <div class="step"><b>Do</b><em>1 to 2 min</em><p>One small task: make it light, fix Max’s mistake, pick the right value.</p></div>
+    <div class="step"><b>Check</b><em>about 1 min</em><p>Two or three questions on what was just shown, in the formats you already have (pick, match, meaning).</p></div>
+    <div class="step"><b>Reward</b><em>seconds</em><p>XP, the part’s card for your crate, and one step along the world’s path.</p></div>
+  </div>
+  <div class="two">
+    <div class="card"><h3 style="margin-bottom:8px">How a universe runs</h3>
+      <ul><li><b>Arrival:</b> a 10-second fly-in. The world’s look and sound, Max in that world’s outfit, and the problem the project will solve.</li>
+      <li><b>Four lessons</b> along the world’s path, each adding one idea.</li>
+      <li><b>The ending project</b> at the world’s landmark: a brief, choose your parts, build with no step-by-step help (hints on request), test and fix with the real circuit solver, then a share card.</li>
+      <li><b>Departure:</b> the rocket to the next universe. New parts drop into your crate.</li></ul></div>
+    <div class="card"><h3 style="margin-bottom:8px">30 looks from one engine</h3>
+      <p class="sub">Each universe is a <b>theme</b>: ground and path colours, a backdrop scene, an ambient sound, Max’s outfit and the shape of the path. All of them run on the same lesson player, with lessons stored as data (steps like <i>say, show, play, build, pick, match</i>). That’s how you get a different UI per universe without building 30 apps, and how writing 120 lessons stays practical.</p>
+      <p class="sub"><b>Story:</b> Max’s ship has lost its power. Every universe repairs one system, and Universe 30 boots the ship’s brain.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="universes"><div class="w">
+  <h2>The 30 universes</h2>
+  <p class="sub">Six acts of five. Every universe adds one new part to the ones you already know, and its ending project uses them all. Open any universe for its lessons, its world, its project and the misconception it fixes.</p>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search parts, projects, ideas" aria-label="Search universes">
+    <div id="acts" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    <button class="chip" id="openall">Open all</button><button class="chip" id="closeall">Close all</button>
+  </div>
+  <div class="pro"><b>Prologue · First Spark.</b> Keep today’s first lesson and build as the onboarding trailer: Max helps you light a real circuit in five minutes. It previews Act I, and the torch at the end of Universe 5 is the same circuit, now built by you with every part understood.</div>
+  <div id="list"></div>
+</div></section>
+
+<section class="band" id="endless" style="background:#130f25"><div class="w">
+  <h2>Making it endless: the universes are the spine, not the whole app</h2>
+  <p class="sub">A fixed course ends. These eight loops keep people coming back long after the lessons, and most of them reuse what you will already have built.</p>
+  <div class="grid4" id="loops"></div>
+</div></section>
+
+<section class="band" id="beyond"><div class="w">
+  <h2>After Universe 30: about a year more of universes</h2>
+  <p class="sub">Arduino opens a second map. A rough outline only, to show there is no ceiling. Each still has four lessons and an ending project.</p>
+  <div class="road" id="road"></div>
+</div></section>
+
+<section class="band" id="decide" style="background:#130f25"><div class="w">
+  <h2>Decisions for you before we build</h2>
+  <ol class="dec" id="dec"></ol>
+</div></section>
+
+<section class="band" id="sources"><div class="w">
+  <h2>Research behind the plan</h2>
+  <ul class="src">
+    <li><a href="https://makezine.com/article/maker-news/make-electronics-list-of-experim">Make: Electronics, list of experiments</a> (Platt): starts with the battery (“Taste the power”, “Abuse a battery”, “Your first circuit”), builds through switches, transistors, the 555 and logic chips, with the microcontroller at the end. Our order follows the same build-up.</li>
+    <li><a href="https://www.oreilly.com/library/view/make-electronics-3rd/9781680456868/xhtml/ch01.xhtml">Make: Electronics, 3rd edition, chapter 1</a>: the basics come before any chip.</li>
+    <li><a href="https://arxiv.org/pdf/physics/0304040">The DIRECT test (Engelhardt and Beichner)</a> and <a href="https://par.nsf.gov/servlets/purl/10541257">NSF-funded studies</a> on students’ circuit ideas: “current gets used up” (61% of 13 to 14 year olds in one study), sequential reasoning (“the resistor must come before the LED”), and the battery seen as a fixed current source. Each universe lists the misconception it targets.</li>
+    <li><a href="https://doaj.org/article/63cbf8777dbe4526a607730ea353009e">Urban (2017), sequential reasoning test for grade 7</a>: these ideas show up early, so they are tackled from Universe 2.</li>
+    <li><a href="https://r5.ieee.org/pikespeak/snap-circuits/">IEEE Pikes Peak, Snap Circuits pathway</a> (grades 3 to 6): basic circuit, then controlling a light, then patterns, then messages. That matches Universes 1 to 6.</li>
+    <li><a href="https://blog.duolingo.com/how-we-learn-how-you-learn">Duolingo, how we learn</a>: spaced repetition (half-life regression) raised practice retention by 9.5% in its own test. This is the idea behind “Stars that fade”.</li>
+    <li><a href="https://blog.duolingo.com/improving-the-streak">Duolingo, improving the streak</a>: separating the streak from the daily goal raised day-14 retention by 3.3%, and learners who binge quit more often than steady ones. That’s why the plan rewards pacing.</li>
+    <li>Electronics values (LED forward voltages, the resistor colour code, the 555 frequency formula, a 10 kΩ thermistor at 25 °C) are standard datasheet figures.</li>
+  </ul>
+</div></section>
+
+<footer class="band" style="padding-block:24px"><div class="w">StemGrid internal plan, December 2026. Universe names, worlds and projects are proposals to react to.</div></footer>
+
+<script>
+{
+const ACTS=[
+ ["Power & Light","Make light, understand every part of it, and finish with a torch you could build blindfolded."],
+ ["Build & Measure","Real building habits: buttons, the breadboard, series and parallel, and the multimeter."],
+ ["Control & Motion","The law behind it all, then parts that dim, mix colour, buzz and spin."],
+ ["Energy & Switching","Make, store and steer energy: solar, capacitors, diodes, relays and the transistor."],
+ ["Senses","Circuits that notice light, heat, movement and water, and show numbers."],
+ ["Time, Logic & the Brain","Chips that keep time, decide and count; thinking in steps; then Arduino."]
+];
+const U=[
+{s:"Battery",w:"Battery Planet",c:"#f7c948",h:"Where the push comes from: voltage, + and −, stacking cells",
+ look:"A glowing power-core planet. Energy rings around it light up one per lesson; a big charge gauge sits on the path.",max:"Power-plant engineer in a hard hat",
+ L:[["What’s inside a battery","Stored chemical energy and two ends, + and −. A battery pushes charge round a loop; it doesn’t hold a tank of electricity."],["Volts are the push","1.5 V AA, 3 V coin cell, 9 V block. A bigger number means a stronger push. Read the label."],["Stacking batteries","Cells in series add up: two AAs make 3 V and three make 4.5 V. Flip one round and it cancels out."],["Flat, dead and dangerous","Batteries run down. Never short one, and never put a coin cell in your mouth. Recycle them."]],
+ p:["Power the Station","Max’s station has three machines that need 1.5 V, 3 V and 4.5 V. Build the right battery stack for each and bring every gauge into the green."],parts:"AA cells, battery holders, coin cell, voltage gauge",
+ myth:"“A battery is full of electricity that pours out.” It’s a pump: it pushes charges that are already in the wires.",unlock:"AA battery, 2× and 3× holders, CR2032 coin cell",safe:"Coin cells are very dangerous if swallowed. Never join a battery’s two ends with metal."},
+{s:"Wire",w:"Wire World",c:"#e8833a",h:"Conductors, the closed loop and the short circuit",
+ look:"Copper canyons with rivers of glowing dots that only flow when a loop closes.",max:"River guide on a raft",
+ L:[["Conductors and insulators","Sort things that conduct (coins, keys, foil, pencil lead) from things that don’t (plastic, rubber, wood). Copper inside a wire, plastic outside."],["Close the loop","Electricity flows only in a complete loop from + back to −. Any gap means nothing flows."],["The short cut","A wire straight across a battery is a short circuit: a huge current, heat and a dead battery. Current takes the easiest path."],["Wires in real life","Jumper wires, crocodile clips, stripping insulation, and red for + and black for −."]],
+ p:["Bridge the Canyon","Light the beacon lamp on the far cliff by routing wires round rocks and rivers, with no gaps and no short cuts."],parts:"Battery pack, wires, crocodile clips, small lamp (no polarity yet)",
+ myth:"“One wire from the battery is enough to light a lamp.” It needs a full loop, out and back.",unlock:"Jumper wires, crocodile clips, mini lamp",safe:"Real wires across a battery get hot fast. Only in the simulator!"},
+{s:"LED",w:"LED Land",c:"#ff4f8b",h:"Light that only flows one way: polarity and colour",
+ look:"A neon city at night. Each lesson switches on another block of glowing signs.",max:"Glow goggles on",
+ L:[["Meet the LED","Light Emitting Diode: tiny, cool, lasts for years. Two legs and a symbol with an arrow."],["Long leg to plus","The anode (long leg) goes to +, the cathode (short leg, flat edge) to −. Backwards means no light, and no harm at low voltage."],["Every colour needs its own push","Red needs about 2 V; green, blue and white about 3 V. A 1.5 V cell lights none of them; a 3 V coin cell lights them all."],["Too much push: pop!","An LED straight on a 9 V battery burns out. Something has to hold the current back, which sets up the next universe."]],
+ p:["Glow Badge","Make a coin-cell LED badge in the colour you choose, the right way round. A CR2032 can drive one LED without a resistor because the cell’s own internal resistance limits the current."],parts:"Coin cell, LEDs in four colours, clip",
+ myth:"“An LED works either way round, like a bulb.” It’s a one-way part.",unlock:"Red, green, blue and white LEDs",safe:"Coin cell on an LED: fine. A bare LED on 9 V: pop."},
+{s:"Resistor",w:"Resistor Rock",c:"#a77bf3",h:"Holding current back: ohms, brightness and the colour code",
+ look:"A ringed planet whose rings are resistor colour bands. Each lesson adds a ring.",max:"Traffic warden with a stop paddle",
+ L:[["Meet the resistor","It resists current, like a narrow pipe. Measured in ohms (Ω). It has no plus or minus."],["Brighter or dimmer","Swap 220 Ω, 1 kΩ and 10 kΩ. More resistance means less current and a dimmer LED."],["Save the LED","9 V, a resistor and an LED work; take the resistor out and the LED pops. That’s its main job."],["Read the rings","Black 0, brown 1, red 2, orange 3, yellow 4, green 5, blue 6, violet 7, grey 8, white 9. Red-red-brown is 220 Ω; brown-black-red is 1 kΩ."]],
+ p:["Lighthouse","Light a 9 V lighthouse: pick the resistor that makes it bright but safe, then add a dimmer harbour light beside it."],parts:"9 V battery, resistors, LEDs",
+ myth:"“The resistor only works if it comes before the LED.” In a single loop its position doesn’t matter: the same current flows everywhere.",unlock:"Resistor pack (220 Ω, 1 kΩ, 10 kΩ), 9 V battery and snap"},
+{s:"Switch",w:"Switch Station",c:"#2ec4b6",h:"Opening and closing the loop on purpose",
+ look:"A planet of gates and drawbridges that swing open and shut as you tap.",max:"Gatekeeper with a giant key",
+ L:[["Open and closed","A switch makes or breaks the loop. Closed means on, open means off."],["Kinds of switches","Slide, toggle, rocker and knife switches all just move metal to touch metal."],["Anywhere in the loop","A switch works on the + side or the − side; the loop is either whole or broken."],["Two switches, one light","In series both must be on (like a safety lock); in parallel either one works (like stairs lights)."]],
+ p:["Build a Torch","The onboarding circuit again, built from scratch with no help: battery pack, switch, resistor and LED in a torch case. You can now explain every part."],parts:"Battery pack, slide switch, resistor, white LED",
+ myth:"“A switch adds power.” It only opens or closes the path.",unlock:"Slide switch, toggle switch, torch case"},
+{s:"Button",w:"Button Bay",c:"#5ab8f0",h:"Momentary contact: on only while you press",
+ look:"A moon of radio towers. Dots and dashes ripple across the sky as you tap.",max:"Radio operator in headphones",
+ L:[["Push to make","A momentary button is on only while you press it; a springy metal dome inside does the work."],["Normally open, normally closed","NO buttons connect when pressed; NC buttons disconnect. A fridge light uses one that is closed while the door is open."],["Four legs, two pairs","A tactile button’s four legs are two joined pairs. Wire across the pairs, not along them."],["Talk in light","Morse code: dot, dash. SOS is three dots, three dashes, three dots."]],
+ p:["Signal Lamp","A Morse signal lamp: send your name to Max and decode his reply."],parts:"Battery, button, resistor, LED, buzzer optional",
+ myth:"“A button and a switch are the same.” One stays where you put it; the other springs back.",unlock:"Tactile buttons, big arcade button"},
+{s:"Breadboard",w:"Breadboard City",c:"#cfd8e3",h:"Building without solder: strips, rails and layouts",
+ look:"A city laid out in holes. Streets are the hidden strips; the red and blue metro lines are the power rails.",max:"City planner with a hard-hat clipboard",
+ L:[["Inside the board","Each short row of five holes is joined by a hidden metal strip; the middle gap separates the two halves."],["The power rails","Long red (+) and blue (−) lines run along the edges. On some boards they’re split in the middle."],["From drawing to board","Turn a circuit drawing (the symbols you’ve learned) into a breadboard layout, with neat wire colours."],["Spot the mistake","Two legs in the same row (shorted), a missed rail, a wire one hole off."]],
+ p:["Torch 2.0 on the Grid","Rebuild your torch and signal lamp on a breadboard, then find the three mistakes hidden in Max’s board."],parts:"Breadboard, jumper kit, earlier parts",
+ myth:"“Holes next to each other are always connected.” Only along the strips.",unlock:"Half-size breadboard, jumper wire kit"},
+{s:"Series",w:"Series Street",c:"#ff7a59",h:"One path: same current, shared voltage",
+ look:"A planet circled by one single railway. Every part is a carriage on the same line.",max:"Train driver",
+ L:[["One path","Parts in a line carry the same current, every one of them."],["Sharing the push","Two LEDs in series share the voltage: on 3 V two red LEDs barely glow, so add batteries."],["One breaks, all go dark","Take one LED out and the whole chain stops, like old fairy lights."],["Count the volts","The voltages across each part add up to the battery’s voltage."]],
+ p:["Fairy Light Chain","A 9 V chain of three red LEDs and one resistor. Then find the dead LED that’s stopping it."],parts:"9 V battery, three LEDs, one resistor",
+ myth:"“The first LED gets the most current, so it’s brightest.” Current isn’t used up: the same current flows through all of them.",unlock:"LED strip of five"},
+{s:"Parallel",w:"Parallel Park",c:"#4cc38a",h:"Many paths: each branch gets the full push",
+ look:"A river delta and branching trees. Every branch glows on its own.",max:"Explorer in a canoe",
+ L:[["Many paths","Each branch connects straight across the battery and gets the full voltage."],["One out, the rest stay on","Why houses are wired in parallel: one bulb out doesn’t darken the house."],["A resistor for each LED","Sharing one resistor between parallel LEDs lets one colour hog the current. Give each its own."],["More branches, more drain","Each branch draws its own current, the total adds up, and the battery empties faster."]],
+ p:["Doll’s House Lights","Light three rooms, each with its own switch. A dead bulb in one room mustn’t touch the others."],parts:"Battery pack, three switches, three LEDs, three resistors",
+ myth:"“More LEDs in parallel make each one dimmer.” Each stays almost the same; the battery just works harder.",unlock:"Room-light kit"},
+{s:"Meter",w:"Meter Lab",c:"#b4bccb",h:"Measuring instead of guessing: the multimeter",
+ look:"A noir nebula in moonlight and fog, with case files pinned to the path.",max:"Detective in a trench coat",
+ L:[["Meet the meter","The dial, the probes, black in COM. Volts on a battery: fresh is above 1.5 V, flat is under 1.2 V."],["Beep: continuity","The beep test finds broken wires and shows which holes are joined."],["Measuring ohms","Check a resistor against its colour bands. A gold band means within 5%."],["Measuring current safely","Amps are measured in series, with the red probe moved. Never put the meter across a battery on amps."]],
+ p:["The Case of the Dead Torches","Three broken torches: a flat battery, a broken wire and an LED in backwards. Measure, name the culprit, fix it."],parts:"Multimeter, three faulty torches",
+ myth:"“If nothing lights, the battery is dead.” Measure first: most faults are bad connections.",unlock:"Digital multimeter"},
+{s:"Ohm’s law",w:"Ohm’s Law Island",c:"#d9a441",h:"V = I × R, and choosing any resistor yourself",
+ look:"An ancient golden temple. The V–I–R triangle is carved over the door and opens a stone at a time.",max:"Archaeologist with a torch",
+ L:[["Push, flow, narrowing","Voltage is the push, current is the flow, resistance is the narrowing. The water-pipe picture, and where it breaks down."],["The magic triangle","V = I × R. Cover the one you want: I = V ÷ R, R = V ÷ I."],["Pick the right resistor","An LED likes 10 to 20 mA. On 9 V a red LED needs (9 − 2) ÷ 0.015 ≈ 470 Ω, a standard value."],["Watts: when parts get hot","Power = V × I. Why small resistors are rated ¼ W, and why a too-small one burns."]],
+ p:["The Colour Lamps","Max’s ship needs red, green and blue lamps on 5 V and on 9 V. Work out every resistor, build them, then measure the current to prove it."],parts:"5 V and 9 V supplies, LEDs, resistor drawer, multimeter",
+ myth:"“Voltage and current are the same thing.” Voltage is the push; current is the flow it causes.",unlock:"Full resistor drawer (E12 values)"},
+{s:"Knob",w:"Knob Hill",c:"#f29e6d",h:"The potentiometer: a resistor you can turn",
+ look:"Sand dunes under a sun that rises and sets as you turn a giant dial.",max:"Sun hat and sunglasses",
+ L:[["A resistor with a knob","Three legs; the middle one, the wiper, slides along a track."],["Make a dimmer","Use two legs as a variable resistor, always with a fixed resistor in series so 0 Ω can’t pop the LED."],["Splitting voltage","Use all three legs: the middle gives anything from 0 V to full. This is a voltage divider; measure it."],["Knobs everywhere","Volume knobs, sliders, joysticks and trimmers are all potentiometers."]],
+ p:["Sunset Lamp","A desk lamp with a dimmer knob that fades from daylight to a night glow."],parts:"Battery, 10 kΩ pot, fixed resistor, white LED",
+ myth:"“Turning the knob to zero is always safe.” With no fixed resistor, 0 Ω burns the LED.",unlock:"Potentiometers, slide pot"},
+{s:"RGB",w:"RGB Rainbow",c:"#7ae0ff",h:"Mixing light: three LEDs in one",
+ look:"A crystal world of glass prisms that split and mix beams of colour.",max:"Painter with a light-brush",
+ L:[["Three LEDs in one","Red, green and blue inside, four legs. Common cathode and common anode types."],["Mixing light","Red and green make yellow; all three make white. Light adds, unlike paint."],["Balancing colours","Each colour needs its own resistor, and green looks brighter to our eyes."],["Any colour you like","Three knobs, one per colour, mix anything."]],
+ p:["Mood Lamp","Three knobs mix any colour. Match Max’s five target colours."],parts:"RGB LED, three pots, three resistors",
+ myth:"“Red and green make brown, like paint.” Light adds up: red and green make yellow.",unlock:"RGB LED, diffuser dome"},
+{s:"Buzzer",w:"Buzzer Beach",c:"#3f8cff",h:"Electricity into sound: vibration and pitch",
+ look:"Crystal caves where sound waves ripple across the walls as rings of light.",max:"Explorer with a megaphone",
+ L:[["What sound is","Vibration. Faster vibration means higher pitch, measured in hertz (Hz)."],["The active buzzer","It has its own beeper inside: just add power. It has a + leg."],["The passive piezo","A crystal that bends with voltage. It needs a changing signal, which the 555 and Arduino will supply later."],["Alerts","A buzzer and a button make a doorbell; add an LED so people who can’t hear it still know."]],
+ p:["Doorbell","A button doorbell that buzzes and flashes a light at the same time."],parts:"Battery, button, active buzzer, LED, resistor",
+ myth:"“Sound travels down the wire.” The wire carries electricity; the buzzer turns it into vibration.",unlock:"Active buzzer, piezo disc"},
+{s:"Motor",w:"Motor Moon",c:"#8fa3bf",h:"Electricity into motion, and back again",
+ look:"A space station of gears, turbines and fans, all spinning faster as you progress.",max:"Mechanic with a wrench",
+ L:[["Magnets make it spin","Inside: magnets and a coil. Current in the coil makes a magnetic push."],["Flip it, reverse it","Swap the wires and it spins the other way; a lamp wouldn’t care."],["Faster and slower","More voltage means faster. Motors draw a lot of current and empty batteries quickly."],["Motors make electricity","Spin one by hand and it becomes a generator. Measure it with your meter."]],
+ p:["Desk Fan","A battery fan with an on/off switch. Bonus: a switch that reverses it."],parts:"Battery pack, DC motor, propeller, switch",
+ myth:"“A motor doesn’t care which way round, like a lamp.” Polarity sets its direction.",unlock:"DC motor, propellers, wheel",safe:"Keep fingers and hair clear of spinning parts."},
+{s:"Solar",w:"Solar City",c:"#ffb627",h:"Making electricity from light",
+ look:"A golden planet of mirrors and solar fields under a huge sun.",max:"Sunglasses and a sun visor",
+ L:[["Light into electricity","A solar cell turns light straight into electricity: no fuel, no moving parts."],["Panels in series and parallel","Series for more volts, parallel for more current, just like Universes 8 and 9."],["Measuring the sun","Sun, shade and indoors compared on the meter; tilt the panel toward the sun."],["Storing sunshine","No sun at night, so solar needs storage: batteries, and the capacitors coming next."]],
+ p:["Solar Fan","Your fan from Universe 15, now run by the sun. Find the best angle."],parts:"Solar panel, motor, propeller, meter",
+ myth:"“Solar panels work just as well indoors.” Room light is hundreds of times weaker than sunlight.",unlock:"Mini solar panel"},
+{s:"Capacitor",w:"Capacitor Cave",c:"#33a1fd",h:"A tiny tank that fills and drains",
+ look:"A water world of dams and tanks that fill and drain with each charge.",max:"Raincoat and boots",
+ L:[["A tiny tank","Stores charge between two plates. Measured in farads; ours are microfarads (µF)."],["Fill and drain","Charge it through a resistor, then watch an LED fade as it empties."],["Bigger tank, longer glow","More µF or more resistance means slower: the time is set by R × C."],["Plus and minus","Electrolytic capacitors have a stripe on the − leg and a voltage limit; ceramic ones don’t."]],
+ p:["Goodnight Light","Press a button and the LED glows; let go and it fades out slowly over several seconds."],parts:"Battery, button, 1000 µF capacitor, resistors, LED",
+ myth:"“A capacitor is a small battery.” It holds far less and empties fast; that’s why it’s good at timing.",unlock:"Capacitor set",safe:"Never put an electrolytic capacitor in backwards: it can burst."},
+{s:"Diode",w:"Diode Desert",c:"#c4f05a",h:"The one-way valve, and protecting circuits",
+ look:"A valley of one-way bridges and arrow-shaped gates that only open in one direction.",max:"Traffic officer with arrows",
+ L:[["The one-way street","Current passes one way only; the stripe marks the cathode. An LED is a diode that glows."],["The 0.7-volt toll","A silicon diode takes about 0.7 V to let current through."],["Backwards-battery guard","A diode stops damage when batteries go in the wrong way."],["AC into DC","Wall power swings back and forth (AC). Diodes make it flow one way. Concept only."]],
+ p:["Backwards-Proof Torch","Add a diode so your torch survives wrong-way batteries. Prove it with two LEDs back to back that show which way current flows."],parts:"Torch, 1N4001 diode, red and green LEDs",
+ myth:"“A diode is just a resistor.” It’s a valve, not a narrowing.",unlock:"Diodes (1N4001, 1N4148)"},
+{s:"Relay",w:"Relay Ridge",c:"#b26bff",h:"Electromagnets, and a switch that electricity flips",
+ look:"A magnetic storm world under auroras. Iron filings draw the field lines across the sky.",max:"Holding a giant horseshoe magnet",
+ L:[["Make a magnet with electricity","A coil on a nail: more turns and more current make it stronger. Off, and it’s gone."],["The click switch","A relay is an electromagnet that flips a switch: one circuit controls another."],["Two separate circuits","A small coil circuit switches a big motor circuit with its own battery."],["The kickback","A coil sends a voltage spike when it switches off. A diode across it (Universe 18) tames it."]],
+ p:["Paperclip Crane","An electromagnet crane that lifts paperclips at the press of a button, plus a relay that starts a motor on a separate battery."],parts:"Coil, nail, battery, button, relay, motor, diode",
+ myth:"“A relay makes electricity stronger.” It only switches a second circuit.",unlock:"Relay, enamelled wire",safe:"Electromagnets get warm; switch on for a few seconds at a time."},
+{s:"Transistor",w:"Transistor Tower",c:"#ff6b6b",h:"A small current controls a big one",
+ look:"A mountain where a tiny lever opens a giant floodgate. Small action, huge result.",max:"At a lever twice his size",
+ L:[["The electronic switch","An NPN transistor (BC547) has three legs: base, collector, emitter. A small current into the base lets a big current flow."],["Touch to light","Your finger across two pads lets a tiny current into the base, and the LED switches on (two transistors together for more sensitivity)."],["Faster than a relay","No moving parts, silent, switching millions of times a second. Chips hold billions of them."],["Protect the base","Always a base resistor (1 to 10 kΩ). Driving a motor needs a flyback diode too."]],
+ p:["Touch Lamp","Touch two metal pads and the lamp turns on. No button anywhere."],parts:"BC547 transistors, resistors, LED, metal pads",
+ myth:"“A transistor makes extra energy.” The energy comes from the battery; the transistor just steers it.",unlock:"BC547 and 2N2222 transistors"},
+{s:"Light",w:"Light Sensor Lake",c:"#8f7dff",h:"Sensing light, and circuits that act by themselves",
+ look:"A slowly turning planet, half day and half night, with streetlights along the line between them.",max:"Carrying a lantern",
+ L:[["A resistor that sees","A light-dependent resistor (LDR) has low resistance in light and high in the dark. Measure it."],["A sensing divider","An LDR and a fixed resistor give a voltage that changes with light, like the knob in Universe 12."],["Flip it with a transistor","That voltage drives a transistor’s base, so the LED turns on when it gets dark."],["Set the threshold","Swap the fixed resistor for a knob to decide how dark counts as dark."]],
+ p:["Automatic Night Light","A light that turns itself on at dusk, with a sensitivity knob."],parts:"LDR, 10 kΩ pot, BC547, resistors, white LED",
+ myth:"“The sensor makes the light.” It only changes resistance; the circuit decides what happens.",unlock:"LDR, phototransistor"},
+{s:"Heat",w:"Heat Valley",c:"#ff8a5b",h:"Sensing temperature with a thermistor",
+ look:"A planet split down the middle: glaciers on one side, lava on the other.",max:"Scarf on one side, shorts on the other",
+ L:[["Hot and cold resistance","An NTC thermistor’s resistance falls as it gets hotter."],["Read the temperature","About 10 kΩ at 25 °C. Measure it in your hand and next to ice."],["Too-hot alarm","Thermistor divider, transistor and buzzer."],["Too-cold alarm","Swap the two divider parts round and the alarm works the other way."]],
+ p:["Fridge & Fever Alarm","A beeper for a fridge left open or a drink too hot, with a light showing hot or cold."],parts:"10 kΩ NTC thermistor, pot, BC547, buzzer, LEDs",
+ myth:"“Thermometers measure cold and heat separately.” It’s one quantity; the resistance just goes up or down.",unlock:"Thermistor"},
+{s:"Tilt",w:"Tilt Town",c:"#5fd3a8",h:"Sensing movement and magnets",
+ look:"Floating islands that tip and sway as you play; magnets hold some of them in place.",max:"On a surfboard",
+ L:[["The tilt switch","A ball rolls onto two contacts: tip it and it closes."],["The reed switch","Two thin reeds in glass close when a magnet is near, as in door and window sensors."],["Make it stay on","A relay latch (Universe 19) keeps the alarm going after the tilt stops, until you reset it."],["Sensors with no moving parts","Hall sensors notice magnets in phones and laptops. Concept only."]],
+ p:["Treasure Box Alarm","A magnet in the lid and a reed switch in the box: open it and an alarm rings until you press reset."],parts:"Reed switch, magnet, relay, buzzer, reset button",
+ myth:"“Sensors are always electronic chips.” Many are simple switches moved by gravity or magnets.",unlock:"Tilt switch, reed switch, magnets"},
+{s:"Water",w:"Water World",c:"#2bc0e4",h:"Water conducts: moisture and rain sensors",
+ look:"An ocean garden planet: coral, bubbles and thirsty plants along the path.",max:"Snorkel and flippers",
+ L:[["Water conducts, a little","Tap water conducts because of dissolved salts; pure water barely does; salt water conducts more."],["The moisture probe","Two probes in soil: wet soil means lower resistance, and a transistor turns that into a light."],["Rain and flood alarms","Probe, transistor and buzzer. The first drop sets it off."],["Never with mains","Why water and wall power are deadly, and why our 9 V circuits are safe."]],
+ p:["Plant Buddy","An LED face that lights up when your plant’s soil is dry."],parts:"Two probes, BC547, resistors, LED, buzzer optional",
+ myth:"“Water is a good conductor.” Pure water is a poor one; it’s the salts in it that conduct.",unlock:"Soil probe",safe:"Only batteries near water. Never wall power."},
+{s:"Digits",w:"Digit Dome",c:"#ff4040",h:"Seven LEDs that make numbers",
+ look:"A stadium at night under a giant seven-segment scoreboard.",max:"Referee with a whistle",
+ L:[["Seven LEDs make a digit","Segments a to g plus a dot, in common-cathode and common-anode types."],["Drawing numbers","Which segments make 0 to 9, and letters like H, E, L, P."],["One resistor per segment","Why each segment needs its own resistor, as in Universe 9."],["Switches as a decoder","Light digits by hand with switches, and see why a chip should do it (Universe 28)."]],
+ p:["Hand-Wired Scoreboard","A button per segment. Show the score in a quick game against Max."],parts:"7-segment display, seven buttons, resistors",
+ myth:"“The display holds the number.” It holds nothing; something has to switch each segment on.",unlock:"7-segment display"},
+{s:"555",w:"Timer Town",c:"#d2a96d",h:"Your first chip: making time",
+ look:"A brass clockwork world of gears, pendulums and ticking towers.",max:"With a pocket watch",
+ L:[["Meet your first chip","An integrated circuit: 8 pins, the notch and pin 1. The 555, made since 1972."],["Blink by itself","Astable mode: two resistors and a capacitor set the speed. It flashes with no hands."],["The speed knob","Swap a resistor for a knob: frequency ≈ 1.44 ÷ ((R1 + 2R2) × C)."],["From blink to beep","Blink hundreds of times a second into a speaker and you hear a tone."]],
+ p:["Emergency Beacon","Red and blue lights that flash in turn, with a siren tone and a speed knob. Bonus: a five-button mini synth."],parts:"555, resistors, pot, capacitors, LEDs, piezo",
+ myth:"“Chips are magic black boxes.” A 555 is transistors, resistors and comparators you could build yourself.",unlock:"555 timer chips, IC socket"},
+{s:"Logic",w:"Logic Maze",c:"#7bd389",h:"Yes and no: AND, OR, NOT",
+ look:"A maze whose gates open only when their rule is true.",max:"Puzzle master with a lantern",
+ L:[["True or false, 1 or 0","Digital means just two states: HIGH or LOW."],["AND, OR, NOT","With switches first (as in Universe 5), then with real gate chips (CD4081, CD4071, CD4069)."],["Truth tables","Predict every output for every input, then test it."],["NAND builds everything","Every other gate made from NAND gates alone. A puzzle level."]],
+ p:["Two-Key Vault","The vault opens (green light and motor) only when both keys are pressed and the alarm switch is off: A AND B AND NOT C."],parts:"Logic gate chips, three switches, LEDs, transistor, motor",
+ myth:"“Computers think.” They follow tiny yes/no rules, billions of times a second.",unlock:"Logic gate chips"},
+{s:"Binary",w:"Binary Base",c:"#4dd0e1",h:"Counting with pulses: binary and counter chips",
+ look:"An asteroid belt of 1s and 0s that light up as they count.",max:"With a glowing abacus",
+ L:[["Counting in binary","Four LEDs count from 0 to 15, with place values 1, 2, 4, 8."],["Pulses and clocks","Your 555 ticks; each tick is one pulse to count."],["The counting chip","The CD4017 lights ten outputs in turn, an LED chaser."],["Counter to display","The CD4026 counts and drives a seven-segment display directly (Universe 25)."]],
+ p:["Electronic Dice","Press and a 555 spins the counter fast; let go and it stops on a random 1 to 6."],parts:"555, CD4017, button, LEDs, resistors",
+ myth:"“Binary is a different kind of number.” Same numbers, written with only two digits.",unlock:"CD4017 and CD4026 counters"},
+{s:"Code",w:"Code Academy",c:"#ffcf5c",h:"Thinking in steps, before writing real code",
+ look:"A training ground of grid tiles where Max’s robot follows your command blocks.",max:"Teacher with a whistle and a tablet",
+ L:[["Step by step","A robot does exactly what you say. Write precise sequences."],["Repeat","Loops: on, wait, off, wait, repeat forever."],["If this, then that","Conditions: “if dark, light on”. You’ve already built these in hardware (21 to 24)."],["Remember and debug","Variables hold a number; find and fix the bug in Max’s program."]],
+ p:["Traffic Light Plan","Write the full traffic-light program in blocks and run it on a virtual light. It’s the exact program you’ll write for real in Universe 30."],parts:"Block editor, virtual traffic light",
+ myth:"“Coding is typing.” Coding is thinking in clear steps; typing is the last part.",unlock:"The block editor"},
+{s:"Arduino",w:"Arduino HQ",c:"#00a8a8",h:"The brain: a tiny computer that runs your code",
+ look:"The planet at the centre of the map: a circuit-board landscape where every earlier universe’s light flows in.",max:"Pilot in the ship’s captain’s seat",
+ L:[["Meet the microcontroller","A tiny computer on a chip (ATmega328P): pins, USB, 5 V and what each part of the board does."],["Blink by code","pinMode, digitalWrite and delay. Upload it, then change the speed."],["Read a button","digitalRead with if and else, and why a pull-up resistor is needed (INPUT_PULLUP)."],["Everything, in code","Replace your 555, logic gates and counter from Act VI with a few lines."]],
+ p:["Smart Traffic Light","Red, yellow and green lights with a crossing button and a beep for walking: your Universe 29 plan, running for real. Max’s ship powers up."],parts:"Arduino Uno, LEDs, resistors, button, buzzer",
+ myth:"“With Arduino you don’t need electronics.” Every pin still needs the resistors, transistors and Ohm’s law you learned.",unlock:"Arduino Uno"}
+];
+U.forEach((u,i)=>{u.n=i+1;u.a=Math.floor(i/5)});
+const esc=t=>String(t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const nLessons=U.reduce((s,u)=>s+u.L.length,0);
+const before30=U.slice(0,29).reduce((s,u)=>s+u.L.length+1,0);
+
+document.getElementById("figs").innerHTML=[[30,"universes, one idea each"],[nLessons,"lessons of 3 to 5 minutes"],[30,"ending projects"],[before30,"sessions before Arduino"]].map(([b,t])=>`<div class="fg"><b>${b}</b><span>${t}</span></div>`).join("");
+
+/* ---------- map ---------- */
+const svg=document.getElementById("map"),box=document.getElementById("mapbox");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let lastKey="";
+function draw(){
+  const W=svg.clientWidth;if(!W)return;
+  const cols=W>=900?10:W>=560?6:5,rows=Math.ceil(30/cols),gap=W/cols,labels=gap>=84;
+  const rowH=labels?104:74,padT=34,H=padT+rows*rowH+14;
+  if(Math.abs(box.clientHeight-H)>1){box.style.height=H+"px";box.style.minHeight="0"}
+  const key=W+"x"+H;if(key===lastKey)return;lastKey=key;
+  const r=Math.max(14,Math.min(23,gap*.24));
+  const pts=U.map((u,i)=>{const row=Math.floor(i/cols),k=i%cols,col=row%2?cols-1-k:k;return {x:gap*(col+.5),y:padT+row*rowH+r,u}});
+  let d=`M${pts[0].x},${pts[0].y}`;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];
+    if(Math.abs(a.y-b.y)<1)d+=` L${b.x},${b.y}`;
+    else{const s=a.x>W/2?1:-1,o=(b.y-a.y)*.55*s;d+=` C${a.x+o},${a.y} ${b.x+o},${b.y} ${b.x},${b.y}`}}
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  let stars="";for(let i=0;i<Math.round(W*H/2600);i++){stars+=`<circle cx="${(rnd()*W).toFixed(1)}" cy="${(rnd()*H).toFixed(1)}" r="${(rnd()*1.3+.3).toFixed(2)}" fill="#fff" opacity="${(rnd()*.55+.15).toFixed(2)}"/>`}
+  const planets=pts.map(({x,y,u})=>{
+    const R=u.n===30?r*1.35:r;
+    const ring=u.n===4?`<ellipse cx="${x}" cy="${y}" rx="${R*1.7}" ry="${R*.45}" fill="none" stroke="#e8d36b" stroke-width="3" opacity=".9"/><ellipse cx="${x}" cy="${y}" rx="${R*1.45}" ry="${R*.36}" fill="none" stroke="#c0392b" stroke-width="2.5"/>`:u.n===30?`<circle cx="${x}" cy="${y}" r="${R+7}" fill="none" stroke="${u.c}" stroke-width="2" stroke-dasharray="3 5" opacity=".8"/>`:"";
+    const lab=labels?`<text x="${x}" y="${y+R+20}" text-anchor="middle" font-size="13" font-weight="700" fill="#f3f0ff">${esc(u.s)}</text>`:"";
+    return `<g class="planet" tabindex="0" role="button" data-n="${u.n}" aria-label="Universe ${u.n}: ${esc(u.s)}"><ellipse cx="${x}" cy="${y+R+4}" rx="${R*.8}" ry="${R*.18}" fill="#000" opacity=".35"/>${ring}<circle class="core" cx="${x}" cy="${y}" r="${R}" fill="${u.c}"/><circle cx="${x}" cy="${y}" r="${R}" fill="url(#shade)" pointer-events="none"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#14111f" style="stroke:none" pointer-events="none">${u.n}</text>${lab}</g>`}).join("");
+  const ship=reduce?"":`<g class="ship"><circle r="5" fill="#fff"/><circle r="11" fill="#ff5a5f" opacity=".35"/><animateMotion dur="60s" repeatCount="indefinite" rotate="auto"><mpath href="#route"/></animateMotion></g>`;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.innerHTML=`<defs><radialGradient id="shade" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient></defs>${stars}<path id="route" d="${d}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>${ship}${planets}<text x="${pts[0].x-r}" y="18" font-size="13" font-weight="700" fill="#ffb3b5">Start</text>`;
+}
+const mapRO=new ResizeObserver(draw);mapRO.observe(svg);
+function go(n){const el=document.getElementById("u"+n);if(!el)return;if(el.hidden){q.value="";setAct(-1)}el.open=true;el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})}
+svg.addEventListener("click",e=>{const g=e.target.closest(".planet");if(g)go(+g.dataset.n)});
+svg.addEventListener("keydown",e=>{const g=e.target.closest(".planet");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(+g.dataset.n)}});
+
+/* ---------- pacing ---------- */
+let perDay=1,perWeek=7;
+const actSessions=ACTS.map((_,a)=>U.filter(u=>u.a===a).reduce((s,u)=>s+u.L.length+1,0));
+function pace(){
+  const days=s=>Math.ceil(s/perDay*7/perWeek);
+  const d30=days(before30),m=(d30/30.4).toFixed(1);
+  document.getElementById("pout").textContent=`Arduino on about day ${d30}`;
+  document.getElementById("pnote").textContent=`That’s about ${m} months in, after ${before30} sessions. The Universe 5 torch comes on about day ${days(U.slice(0,5).reduce((s,u)=>s+u.L.length+1,0))}.`;
+  let run=0;
+  document.getElementById("tl").innerHTML=ACTS.map((a,i)=>`<div style="background:${U[i*5].c};flex:${actSessions[i]}" title="${esc(a[0])}">${["I","II","III","IV","V","VI"][i]}</div>`).join("");
+  document.getElementById("tlx").innerHTML=ACTS.map((a,i)=>{run+=actSessions[i];return `<div style="flex:${actSessions[i]}"><b>by day ${days(run)}</b>${esc(a[0])}</div>`}).join("");
+}
+function seg(id,set){const el=document.getElementById(id);el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));set(+b.dataset.v);pace()})}
+seg("perday",v=>perDay=v);seg("perweek",v=>perWeek=v);pace();
+
+/* ---------- universes ---------- */
+const list=document.getElementById("list");
+list.innerHTML=ACTS.map((a,ai)=>`<div class="act" data-act="${ai}"><h3>Act ${["I","II","III","IV","V","VI"][ai]} · ${esc(a[0])} <span style="color:var(--mu);font-weight:500;font-size:16px">Universes ${ai*5+1} to ${ai*5+5}</span></h3><p>${esc(a[1])}</p></div>`+
+ U.filter(u=>u.a===ai).map(u=>`<details id="u${u.n}" style="--c:${u.c}" data-a="${ai}">
+  <summary><span class="pl">${u.n}</span><span class="st"><b>${esc(u.s)}</b> <i>· ${esc(u.w)}</i><small>${esc(u.h)}</small></span><span class="sm"><b>${u.L.length} lessons</b><br>${esc(u.p[0])}</span><span class="chev" aria-hidden="true"></span></summary>
+  <div class="ub"><div><ol>${u.L.map(l=>`<li><b>${esc(l[0])}</b><span>${esc(l[1])}</span></li>`).join("")}</ol>
+   <div class="proj"><h4>Ending project · ${esc(u.p[0])}</h4><p>${esc(u.p[1])}</p><p class="parts">Uses: ${esc(u.parts)}</p></div></div>
+   <div class="side"><div><h4>The world: ${esc(u.w)}</h4><p>${esc(u.look)}</p><p class="m">Max: ${esc(u.max)}</p></div>
+   <div><h4>Misconception it fixes</h4><p>${esc(u.myth)}</p></div>
+   <div><h4>Unlocks for your crate</h4><p>${esc(u.unlock)}</p></div>
+   ${u.safe?`<div class="safe"><h4>Safety</h4><p>${esc(u.safe)}</p></div>`:""}</div></div></details>`).join("")).join("")+`<p class="empty" id="none" hidden>No universe matches that search.</p>`;
+U.forEach(u=>{u.txt=[u.s,u.w,u.h,u.look,u.max,u.myth,u.unlock,u.parts,u.p.join(" "),u.L.flat().join(" ")].join(" ").toLowerCase()});
+const q=document.getElementById("q");let act=-1;
+const actsEl=document.getElementById("acts");
+actsEl.innerHTML=`<button class="chip" data-a="-1" aria-pressed="true">All</button>`+ACTS.map((a,i)=>`<button class="chip" data-a="${i}" aria-pressed="false">${["I","II","III","IV","V","VI"][i]} ${esc(a[0])}</button>`).join("");
+function setAct(a){act=a;actsEl.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",+c.dataset.a===a));filter()}
+function filter(){
+  const t=q.value.trim().toLowerCase();let shown=0;
+  U.forEach(u=>{const ok=(act<0||u.a===act)&&(!t||u.txt.includes(t));const el=document.getElementById("u"+u.n);el.hidden=!ok;if(ok)shown++;if(ok&&t.length>2)el.open=true});
+  list.querySelectorAll(".act").forEach(h=>{h.hidden=!U.some(u=>u.a===+h.dataset.act&&!document.getElementById("u"+u.n).hidden)});
+  document.getElementById("none").hidden=shown>0;
+}
+q.addEventListener("input",filter);
+actsEl.addEventListener("click",e=>{const c=e.target.closest(".chip");if(c)setAct(+c.dataset.a)});
+document.getElementById("openall").onclick=()=>list.querySelectorAll("details:not([hidden])").forEach(d=>d.open=true);
+document.getElementById("closeall").onclick=()=>list.querySelectorAll("details").forEach(d=>d.open=false);
+
+/* ---------- endless, beyond, decisions ---------- */
+const LOOPS=[
+ ["Stars that fade","Finished universes slowly dim over the days. A two-minute review lights them up again. This is spaced repetition, the idea behind Duolingo’s practice model."],
+ ["Puzzles that never run out","Your circuit solver (@stemgrid/circuit) can generate endless checked puzzles: Will it light? Find the fault. Fewest parts. Plus one Daily Puzzle that everyone shares."],
+ ["Mastery tiers","Replay any universe at Silver, Gold and Legendary: fewer hints, real values, timed fixes. The same 120 lessons become 480 sessions."],
+ ["The Workshop","A free sandbox with every part you’ve unlocked. Save, share and remix builds, with a weekly featured gallery."],
+ ["Weekly missions and seasons","One themed build a week from parts you own: Diwali diyas, Halloween eyes, a Christmas star, a desk lamp for exam week."],
+ ["The parts crate","Every universe adds real parts. Completing the crate, and earning gold parts from Legendary, is its own goal."],
+ ["Leagues and quests","Weekly leagues and daily quests (already designed). Reward steady pacing, not binges: Duolingo found bingers quit more."],
+ ["Build it for real","Every project has a real-kit version. A photo badge and the kit link tie the app to StemGrid’s hardware and Lab on Wheels."]
+];
+document.getElementById("loops").innerHTML=LOOPS.map(l=>`<div class="card"><h3>${esc(l[0])}</h3><p>${esc(l[1])}</p></div>`).join("");
+const ROAD=[
+ ["31 to 45","<strong>The Arduino Multiverse.</strong> Fading with PWM, reading knobs (analogRead), the Serial Monitor, every Act V sensor in code, servos, ultrasonic distance, tones and music, an OLED screen, IR remotes, functions and arrays."],
+ ["46 to 60","<strong>Robots.</strong> Motor drivers (H-bridge), wheels and chassis, a line follower, an obstacle avoider, Bluetooth control, a robot arm."],
+ ["61 to 75","<strong>Connected things.</strong> ESP32 and Wi-Fi, data logging, a phone dashboard, smart-home builds."],
+ ["76 to 90","<strong>Make it real.</strong> Soldering, reading datasheets, designing a PCB, enclosures, power supplies, and a capstone of your own design."]
+];
+document.getElementById("road").innerHTML=ROAD.map(r=>`<div><b>Universes ${r[0]}</b><p>${r[1]}</p></div>`).join("")+`<p class="sub" style="margin-top:6px">At about five sessions a universe that’s around 450 sessions in total, well over a year of daily learning, before the endless loops even count.</p>`;
+const DEC=[
+ "<b>Age.</b> This plan is pitched at 8 to 14. Older learners could get an optional “Go deeper” card on each lesson (formulas, datasheets) instead of separate universes.",
+ "<b>What to ship first.</b> Build Act I (Universes 1 to 5, 25 sessions) together with the theme system and the lesson-as-data format. Measure completion before writing the rest.",
+ "<b>Prologue.</b> Keep today’s first lesson as onboarding (“First Spark”) and let Universe 5’s torch pay it off. Or fold it into Universe 1.",
+ "<b>Story.</b> Max’s ship has lost its power, each universe repairs one system, and Universe 30 boots the brain. Keep it, or choose another thread.",
+ "<b>Kit parts.</b> Which universes have a matching real part in a StemGrid kit? Universes 7 and 10 assume a breadboard and a multimeter, and the lessons use plain hobby parts, not Quark modules.",
+ "<b>Acts on the map.</b> Show the six acts as constellations on the universe map, or keep a single line of 30?",
+ "<b>A part with a catch.</b> LDRs (Universe 21) contain cadmium and are restricted in the EU. A phototransistor can stand in for them in kits sold there."
+];
+document.getElementById("dec").innerHTML=DEC.map(d=>`<li>${d}</li>`).join("");
+}
+</script>
+</body></html>

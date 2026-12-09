@@ -66,6 +66,7 @@ export const AGE_ASK: Partial<Record<Who, string>> = {
 export const PARTS: Record<PartName, { name: string; job: string; icon: string }> = {
   battery: { name: 'Battery', job: 'Gives power', icon: '🔋' },
   led: { name: 'LED', job: 'Makes light', icon: '💡' },
+  resistor: { name: 'Resistor', job: 'Protects the LED', icon: '〰️' },
   wire: { name: 'Wire', job: 'Connects parts', icon: '➰' },
 };
 

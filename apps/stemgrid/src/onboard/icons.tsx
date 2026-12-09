@@ -343,6 +343,41 @@ const ICONS = {
       <path d="M29 17.5v13" stroke={GOLD} strokeWidth="2" />
     </g>
   ),
+  bulb: (
+    <>
+      <g className={s.rays} strokeWidth="3">
+        <path d="M4.5 21h4" stroke={RED} />
+        <path d="M8.5 8.5l3 3" stroke={GOLD} />
+        <path d="M39.5 8.5l-3 3" stroke={BLUE} />
+        <path d="M43.5 21h-4" stroke={GREEN} />
+      </g>
+      <g className={s.glow}>
+        <path d="M24 7a12 12 0 0 0-7 21.8c1.3 1 2 2.4 2 4V34h10v-1.2c0-1.6.7-3 2-4A12 12 0 0 0 24 7z" fill={SUN} />
+      </g>
+      <path d="M20.5 25l1.75 3 1.75-3 1.75 3 1.75-3" strokeWidth="2" />
+      <rect x="18.5" y="34" width="11" height="6" rx="2" fill={GREY} />
+      <path d="M22 43h4" strokeWidth="3" />
+    </>
+  ),
+  siren: (
+    <>
+      <g className={s.flash} strokeWidth="3" stroke={GOLD}>
+        <path d="M8.5 9.5l3.5 3.5M4.5 21h4.5M39.5 9.5L36 13M43.5 21H39" />
+      </g>
+      <g className={s.flashDome}><path d="M14 31v-9a10 10 0 0 1 20 0v9z" fill={RED} /></g>
+      <path d="M19 22a5 5 0 0 1 5-5" stroke={W} strokeWidth="2.5" />
+      <rect x="9.5" y="31" width="29" height="8" rx="3" fill={DARK} />
+    </>
+  ),
+  rocket: (
+    <g className={s.lift}>
+      <g className={s.flame}><path d="M20 33c0 4.5 1.8 7.8 4 10 2.2-2.2 4-5.5 4-10z" fill={GOLD} /></g>
+      <path d="M17 25l-5.5 6.5V37l7.5-3.5z" fill={RED} />
+      <path d="M31 25l5.5 6.5V37L29 33.5z" fill={RED} />
+      <path d="M24 4.5c6 5 8.5 12 8.5 20.5L29.5 33h-11l-3-8c0-8.5 2.5-15.5 8.5-20.5z" fill={W} />
+      <circle cx="24" cy="18" r="3.8" fill={SKY} />
+    </g>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof ICONS;

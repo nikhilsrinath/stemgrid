@@ -14,8 +14,8 @@ import { HOME_HREF } from '@/lib/hosts';
 import { savedStep, useStepHistory } from '@/lib/step-history';
 import { recordLesson, setStreakGoal } from '@/app/(app)/learn/actions';
 import {
-  FIRST_LESSON, finishLesson, fromRow, loadLearner, saveLearner, today,
-  type Answers, type Learner, type StreakGoal,
+  FIRST_LESSON, chooseGoal, finishLesson, fromRow, goalChoices, loadLearner, saveLearner, timeZone,
+  type Answers, type Learner, type StreakGoal, type StreakNews,
 } from '@/lib/learner';
 import { AGES, AGE_ASK, CLASS, EXPERIENCE, GOALS, HEARD, LESSON, PLAN, WHO, type ClassChoice, type Option } from './content';
 import Build from './Build';
@@ -83,8 +83,9 @@ function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
   const [firstTry, setFirstTry] = useState(0);
   const [result, setResult] = useState(() => {
     const done = learner.lessons[FIRST_LESSON];       // a reload on the rewards: what the lesson earned
-    return { gained: done?.xp ?? 0, accuracy: done?.accuracy ?? 100, levelUp: false };
+    return { gained: done?.xp ?? 0, accuracy: done?.accuracy ?? 100, levelUp: false, sparks: 0 };
   });
+  const [news, setNews] = useState<StreakNews | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [classChoice, setClassChoice] = useState<ClassChoice | null>(null);
   useKeys();
@@ -188,22 +189,22 @@ function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
     case 'build':
       view = <Build progress={LESSON.length / (LESSON.length + 1)} onExit={() => setLeaving(true)} onDone={() => {
         const r = finishLesson(learner, FIRST_LESSON, firstTry, LESSON.length, ['battery', 'led', 'wire']);
-        update(r.learner); setResult({ gained: r.gained, accuracy: r.accuracy, levelUp: r.levelUp }); next();
-        if (member) recordLesson(FIRST_LESSON, firstTry, LESSON.length, today()).then(res => { if (res.ok) setLearner(fromRow(res.row)); }).catch(() => {});
+        update(r.learner); setNews(r.news); setResult({ gained: r.gained, accuracy: r.accuracy, levelUp: r.levelUp, sparks: r.sparks.total }); next();
+        if (member) recordLesson(FIRST_LESSON, firstTry, LESSON.length, timeZone()).then(res => { if (res.ok) setLearner(fromRow(res.row)); }).catch(() => {});
       }} />;
       break;
     case 'complete':
-      view = <Complete xp={result.gained} accuracy={result.accuracy} onNext={() => go(result.levelUp ? 'levelup' : 'streak')} />;
+      view = <Complete xp={result.gained} accuracy={result.accuracy} sparks={result.sparks} onNext={() => go(result.levelUp ? 'levelup' : 'streak')} />;
       break;
     case 'levelup':
       view = <LevelUp level={learner.level} onNext={next} />;
       break;
     case 'streak':
-      view = <Streak learner={learner} onNext={() => (learner.streak.goal ? (member ? finish() : go('save')) : go('streakgoal'))} />;
+      view = <Streak learner={learner} news={news} onNext={() => (learner.streak.goal ? (member ? finish() : go('save')) : go('streakgoal'))} />;
       break;
     case 'streakgoal':
-      view = <GoalPick initial={learner.streak.goal} onPick={(g: StreakGoal) => {
-        update({ ...learner, streak: { ...learner.streak, goal: g } });
+      view = <GoalPick initial={learner.streak.goal} choices={goalChoices(learner)} reached={news?.reached ?? null} onPick={(g: StreakGoal) => {
+        update(chooseGoal(learner, g));
         if (member) setStreakGoal(g).catch(() => {}).finally(finish); else next();
       }} />;
       break;

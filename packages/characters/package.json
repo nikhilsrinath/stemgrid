@@ -1,0 +1,16 @@
+{
+  "name": "@stemgrid/characters",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./nikolas": "./source/nikolas.js",
+    "./freeze": "./source/freeze.js"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}

@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev --port 3001",
     "build": "next build",
-    "start": "next start --port 3001"
+    "start": "next start --port 3001",
+    "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@stemgrid/simulator": "workspace:*",
@@ -16,7 +17,9 @@
     "react-dom": "19.3.1",
     "@stemgrid/parts": "workspace:*",
     "@stemgrid/circuit": "workspace:*",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "@stemgrid/characters": "workspace:*",
+    "@stemgrid/course": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22",

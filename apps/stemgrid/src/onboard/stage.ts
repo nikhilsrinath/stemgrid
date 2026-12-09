@@ -1,6 +1,6 @@
 /* The onboarding's 3D: public/mascot/onboard.js, built from packages/mascot (pnpm --filter @stemgrid/mascot
    build:onboard). It carries its own three.js, so it is loaded at run time. Raise v after every rebuild. */
-export const ONBOARD = '/mascot/onboard.js?v=34';
+export const ONBOARD = '/mascot/onboard.js?v=44';
 
 export type Mood =
   | 'happy' | 'excited' | 'laughing' | 'winking' | 'cool' | 'thinking' | 'curious' | 'surprised' | 'sad' | 'love'
@@ -48,6 +48,42 @@ export type Party = {
   destroy(): void;
 };
 
+export type WarpEvent = 'ignite' | 'launch' | 'whoosh' | 'pass' | 'twinkle';
+/** Max flies into a universe when a lesson starts, on a canvas over the whole window (about 4 s).
+    where: the page Max's spot, on screen. colours: the universe's planet; end: the colour the window ends on.
+    swap: hide the page's Max now; done: the window is all `end`, open the lesson. */
+export type Warp = {
+  play(where: () => DOMRect | null | undefined, o: { color?: string; color2?: string; dark?: string; end?: string; day?: boolean }, cb: { swap?: () => void; done?: () => void }): void;
+  skip(): void;
+  readonly busy: boolean;
+  destroy(): void;
+};
+
+export type DepartEvent = 'ring' | 'hop' | 'charge' | 'launch' | 'slow' | 'ignite' | 'whoosh' | 'wave' | 'warp' | 'flash';
+/** Max leaves a finished universe (about 9 s), on a canvas over the whole window: the planet's rings light, he jumps
+    off it in bullet time, blasts away on his rainbow, waves goodbye and warps towards the next universe (`next`, its
+    colour). done: the window is all light. */
+export type Depart = {
+  play(o: { color?: string; color2?: string; dark?: string; next?: string; day?: boolean }, cb: { done?: () => void }): void;
+  skip(): void;
+  readonly busy: boolean;
+  destroy(): void;
+};
+
+export type SkateEvent = 'whoosh' | 'slam' | 'hop' | 'land' | 'ignite' | 'ollie' | 'launch' | 'portal' | 'grind' | 'jump' | 'slow' | 'flash';
+type SkateLook = { color?: string; color2?: string; dark?: string; day?: boolean };
+/** Max rides a board of fire from a finished universe to the next one (about 7.5 s), on a canvas over the whole
+    window: the board falls out of the sky in flames, he hops on and ollies off the planet, carves through the sky
+    and bursts through a portal where the whole world turns the next universe's colour, grinds the new planet's ring
+    and slams down on top after a bullet-time trick. where: the page Max's spot; planet: the page's planet, so the old one starts there.
+    swap: hide the page's Max now; turn: the window is all light, switch the page to the new universe; done: over. */
+export type Skate = {
+  play(where: () => DOMRect | null | undefined, o: { from: SkateLook; to: SkateLook; planet?: () => DOMRect | null }, cb: { swap?: () => void; turn?: () => void; done?: () => void }): void;
+  skip(): void;
+  readonly busy: boolean;
+  destroy(): void;
+};
+
 export type Pictures = Partial<Record<'battery' | 'led' | 'resistor' | 'wire' | 'button', string>>;
 
 export type OnboardModule = {
@@ -55,6 +91,9 @@ export type OnboardModule = {
   bench(canvas: HTMLCanvasElement, o?: { theme?: string; still?: boolean; onEvent?: (e: BenchEvent, detail?: string) => void }): Bench;
   portraits(size?: number, only?: string[]): Pictures;
   party(canvas: HTMLCanvasElement, o?: { theme?: string; onEvent?: (e: PartyEvent) => void }): Party;
+  warp(canvas: HTMLCanvasElement, o?: { onEvent?: (e: WarpEvent) => void }): Warp;
+  depart(canvas: HTMLCanvasElement, o?: { onEvent?: (e: DepartEvent) => void }): Depart;
+  skate(canvas: HTMLCanvasElement, o?: { onEvent?: (e: SkateEvent) => void }): Skate;
 };
 
 let loading: Promise<OnboardModule> | null = null;

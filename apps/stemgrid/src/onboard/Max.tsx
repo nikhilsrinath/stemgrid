@@ -3,11 +3,13 @@
 /* Max, the voice of the onboarding. One canvas stays mounted for the whole flow and glides (transform only, so it
    stays smooth) to wherever the current screen puts a <MaxSpot>: big in the middle, small beside a question, or
    rising from the bottom edge. With no spot on the screen he fades out and his scene stops drawing.
-   <Say> is his speech bubble: it types the line out while his mouth moves, with soft voice blips. */
+   <Say> is his speech bubble: it types the line out while his mouth moves and he says it aloud
+   (voice.ts: the browser's own speech for now), or with soft blips when the browser can't speak yet. */
 
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { loadOnboard, type Guide, type Mood, type OnboardModule, type Party, type PartyEvent } from './stage';
 import { sfx } from './sound';
+import { loadVoice, playVoice, stopVoice, type Line } from './voice';
 import o from './onboard.module.css';
 
 const BASE = 320;                                    // the canvas's own size in CSS pixels; spots scale it
@@ -26,8 +28,9 @@ export type Show = {
   cancel(kind?: 'arrive' | 'leave' | 'hello'): void;
 };
 
-type Ctx = { guide: Guide | null; mod: OnboardModule | null; failed: boolean; show: Show | null; showOff: boolean };
-const MaxCtx = createContext<Ctx>({ guide: null, mod: null, failed: false, show: null, showOff: false });
+/** hide: hide the page's Max at once, or bring him straight back (another Max is drawn in his place, e.g. the warp). */
+type Ctx = { guide: Guide | null; mod: OnboardModule | null; failed: boolean; show: Show | null; showOff: boolean; hide: (on: boolean) => void };
+const MaxCtx = createContext<Ctx>({ guide: null, mod: null, failed: false, show: null, showOff: false, hide: () => {} });
 export const useMax = () => useContext(MaxCtx);
 
 const SOUNDS: Record<PartyEvent, () => void> = {
@@ -96,7 +99,7 @@ export function MaxProvider({ children, screen, party: withParty }: { children: 
       skip: () => party.skip(),
       cancel: kind => { party.cancel(kind); away(false); guide.look(null); },
     } : null;
-    return { guide, mod: base.mod, failed: base.failed, show, showOff: base.failed || base.still || (!!base.guide && !party) };
+    return { guide, mod: base.mod, failed: base.failed, show, showOff: base.failed || base.still || (!!base.guide && !party), hide: away };
   }, [base]);
 
   // follow the screen's spot
@@ -166,18 +169,29 @@ export function Say({ text, mood, tail = 'left', delay = 0, hold = false, onDone
   useEffect(() => {
     if (hold) { setN(0); return; }
     setN(reduced ? text.length : 0);
-    if (reduced) { done.current?.(); return; }
-    let i = 0, timer = 0;
-    const per = text.length > 90 ? 17 : 24;
-    const start = window.setTimeout(() => {
-      guide?.say(text.length * per + 150);
+    let i = 0, timer = 0, gone = false, audio: Line | null = null;
+    const voice = loadVoice(text);                    // starts loading now, so the delay overlaps it
+    // types the line out over `ms`; with no recorded voice, soft blips stand in for it
+    const type = (ms: number, blips: boolean) => {
+      guide?.say(ms + 150);
+      if (reduced) { done.current?.(); return; }
+      const per = ms / text.length;
       timer = window.setInterval(() => {
         i += 1; setN(i);
-        if (i % 3 === 1 && /\w/.test(text[i - 1] ?? '')) sfx.blip(i);
+        if (blips && i % 3 === 1 && /\w/.test(text[i - 1] ?? '')) sfx.blip(i);
         if (i >= text.length) { clearInterval(timer); done.current?.(); }
       }, per);
+    };
+    const start = window.setTimeout(async () => {
+      const a = await voice;
+      if (gone) return;
+      if (a && await playVoice(a)) {
+        if (gone) { a.pause(); return; }
+        audio = a;
+        type(Math.max(400, a.duration * 1000 * 0.92), false);   // the words land just ahead of his voice
+      } else type(text.length * (text.length > 90 ? 17 : 24), true);
     }, delay);
-    return () => { clearTimeout(start); clearInterval(timer); guide?.hush(); };
+    return () => { gone = true; clearTimeout(start); clearInterval(timer); if (audio) { stopVoice(audio); audio.pause(); } guide?.hush(); };
   }, [text, guide, delay, reduced, hold]);
 
   return (
