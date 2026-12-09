@@ -18,7 +18,7 @@ import p from './play.module.css';
 
 /** Moves charges round a path: `speed` (px a second, may be negative) is read every frame and eased towards, and
     `paint` styles each charge for where it is (s along the path of length L). Returns a stop function. */
-function runFlow(el: SVGPathElement, dots: (SVGCircleElement | null)[], speed: () => number, paint: (c: SVGCircleElement, s: number, L: number) => void) {
+export function runFlow(el: SVGPathElement, dots: (SVGCircleElement | null)[], speed: () => number, paint: (c: SVGCircleElement, s: number, L: number) => void) {
   const L = el.getTotalLength();
   let off = 0, cur = 0, last = performance.now(), raf = 0;
   const tick = (now: number) => {

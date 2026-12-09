@@ -19,12 +19,12 @@ import { HOME_HREF } from '@/lib/hosts';
 import { LINKS } from '@/lib/links';
 import { MaxProvider, MaxSpot, useMax } from '@/onboard/Max';
 import { sfx } from '@/onboard/sound';
-import { loadOnboard, type Mood, type Warp, type WarpEvent } from '@/onboard/stage';
+import { loadOnboard, type Mood, type Skate, type SkateEvent, type Warp, type WarpEvent } from '@/onboard/stage';
 import { Icon } from '@/onboard/icons';
 import BrandLogo from '@/ui/BrandLogo';
 import { Freeze, Spark } from '@/market/icons';
 import o from '@/onboard/onboard.module.css';
-import { PROLOGUE, type Course as CourseMap, type Glyph, type Universe } from './course';
+import { PROLOGUE, type AtlasEntry, type Course as CourseMap, type Glyph, type Universe } from './course';
 import { Bolt, Check, Course, Flame, GlyphIcon, Lock, Medal, Nav } from './art';
 import Planet from './Planet';
 import Shell from './Shell';
@@ -70,9 +70,29 @@ export default function Learn({ learner, name, avatarUrl, course }: { learner: L
   }, [learner.lessons, ORDER, LIVE]);
   const current = ORDER.find(id => states.get(id) === 'current') ?? null;
 
-  // the universe you're in: the one with the current lesson, else the last one you've done anything in, else the first
-  const u = useMemo(() => UNIVERSES.find(v => v.stops.some(st => st.id === current))
+  // the universe with the current lesson, else the last one you've done anything in, else the first
+  const ahead = useMemo(() => UNIVERSES.find(v => v.stops.some(st => st.id === current))
     ?? [...UNIVERSES].reverse().find(v => v.stops.some(st => states.get(st.id) === 'done')) ?? UNIVERSES[0] ?? placeholder(course), [UNIVERSES, course, current, states]);
+  const finished = (v: Universe) => v.stops.length > 0 && v.stops.every(st => states.get(st.id) === 'done');
+  // A finished universe stays on screen, complete, until the learner presses Next universe (and Max skates there):
+  // the one before `ahead` when nothing in `ahead` is done yet and it hasn't been entered on this device, or `ahead`
+  // itself when it is finished and there's nothing playable after it.
+  const entered = useEntered();
+  const before = UNIVERSES[UNIVERSES.indexOf(ahead) - 1];
+  const fresh = !ahead.stops.some(st => states.get(st.id) === 'done');
+  const done = before && fresh && finished(before) && entered.n < ahead.n ? before : finished(ahead) && !current ? ahead : null;
+  const home = done ?? ahead;
+  // the learner can look back at any universe before it (arrows beside the planet; Max skates there and back)
+  const reached = UNIVERSES.slice(0, UNIVERSES.indexOf(home) + 1);
+  const [view, setView] = useState<number | null>(null);
+  const u = reached.find(v => v.n === view) ?? home;
+  const away = u !== home;
+  const here = away ? null : done;               // the universe complete card shows only on the learner's own universe
+  const at = reached.indexOf(u);
+  const back = at > 0 ? reached[at - 1] : null, forth = at >= 0 && at < reached.length - 1 ? reached[at + 1] : null;
+  // where Next universe goes: the next one you can play in, else the next planned one (coming soon)
+  const after = done && (done === before ? ahead : UNIVERSES.find(v => v.n > done.n && v.stops.some(st => st.live)) ?? null);
+  const coming = done && !after ? ATLAS.find(a => a.n > done.n) ?? null : null;
   const total = u.stops.filter(st => st.kind === 'lesson').length;
   const lit = u.stops.filter(st => st.kind === 'lesson' && states.get(st.id) === 'done').length;
 
@@ -84,14 +104,17 @@ export default function Learn({ learner, name, avatarUrl, course }: { learner: L
   const reach = Math.max(0, steps.reduce((r, m, i) => (states.get(m.id) !== 'locked' ? i : r), -1));
   const prologue: Step = { id: PROLOGUE.id, title: PROLOGUE.title, glyph: 'led', kind: 'prologue', n: 0 };
 
-  // the card shows the next step: the current lesson (the Prologue first, if it's still to do), else the next one coming
-  const next = current === PROLOGUE.id ? PROLOGUE.id : current ?? steps.find(m => states.get(m.id) !== 'done')?.id ?? steps[steps.length - 1]?.id ?? PROLOGUE.id;
+  // the card shows the next step: the current lesson (the Prologue first, if it's still to do), else the next one coming;
+  // in a finished universe it shows the universe complete, until a stop is tapped
+  const next = here ? null : away ? steps[0]?.id ?? PROLOGUE.id : current === PROLOGUE.id ? PROLOGUE.id : current ?? steps.find(m => states.get(m.id) !== 'done')?.id ?? steps[steps.length - 1]?.id ?? PROLOGUE.id;
   const [picked, setPicked] = useState<string | null>(null);
   const selId = picked ?? next;
   const sel = selId === PROLOGUE.id ? prologue : steps.find(m => m.id === selId) ?? steps[0] ?? prologue;
-  const pick = (id: string) => { sfx.pick(); setPicked(id === next ? null : id); };
+  const pick = (id: string) => { sfx.pick(); setPicked(id === next || id === picked ? null : id); };
 
-  const mood: Mood = practisedToday ? 'love' : current ? 'excited' : 'wave';
+  const mood: Mood = here || away ? 'win' : practisedToday ? 'love' : current ? 'excited' : 'wave';
+  const [arrived, setArrived] = useState(0);         // bumps when Max skates into a new universe: the page plays its arrival
+  const skate = useRef<SkateTo | null>(null);
   const [guide, setGuide] = useState<Universe | null>(null);
   const stats = <Stats streak={streak} on={practisedToday} sparks={learner.sparks} xp={learner.xp} level={level} />;
 
@@ -100,6 +123,11 @@ export default function Learn({ learner, name, avatarUrl, course }: { learner: L
       where={{ n: u.n, world: u.world, part: u.part, theme: u.theme, lit, total }}>
       <MaxProvider screen="learn">
         <MaxMood mood={mood} />
+        <SkateLayer bind={skate} onEnter={n => {
+          if (n > entered.n) entered.set(n);
+          setView(n !== home.n && reached.some(v => v.n === n) ? n : null);
+          setPicked(null); setArrived(a => a + 1);
+        }} />
         {/* narrower screens: a top bar with the stats (and, on a phone, the logo, as the side nav is a bottom bar there) */}
         <div className={s.mtop}>
           <div className={s.mtopIn}>
@@ -109,7 +137,7 @@ export default function Learn({ learner, name, avatarUrl, course }: { learner: L
         </div>
 
         <div className={s.body}>
-          <main className={s.center} style={themeVars(u)}>
+          <main className={`${s.center} ${arrived ? s.arrive : ''}`} style={themeVars(u)}>
             <header className={s.uHead}>
               <small>Universe {u.n} of {ATLAS.length}</small>
               <h1 id="universe">{u.world}</h1>
@@ -124,10 +152,15 @@ export default function Learn({ learner, name, avatarUrl, course }: { learner: L
 
               <div className={s.stage}>
                 <MaxSpot size={130} className={s.stageMax} />
-                <Planet theme={u.theme} size={230} lit={lit} className={s.stagePlanet} />
+                <Planet theme={u.theme} size={230} lit={lit} className={s.stagePlanet} alive={!!here} />
+                {back && <Hop to={back} side="back" onGo={() => skate.current?.(u, back)} />}
+                {forth && <Hop to={forth} side="forth" home={forth === home} onGo={() => skate.current?.(u, forth)} />}
               </div>
 
-              <Next step={sel} state={states.get(sel.id)!} total={total} universe={u} />
+              {here && !picked
+                ? <Complete universe={u} next={after} coming={coming} first={steps[0]?.id ?? PROLOGUE.id}
+                    onNext={() => after && skate.current?.(u, after)} />
+                : <Next step={sel} state={states.get(sel.id)!} total={total} universe={u} />}
 
               <ol className={s.track} aria-label={`${u.world}: ${lit} of ${total} lessons done`} style={{ '--p': reach / Math.max(1, steps.length - 1) } as CSSProperties}>
                 {steps.map(m => {
@@ -185,6 +218,115 @@ function Next({ step: m, state, total, universe: u }: { step: Step; state: State
       {launch.canvas}
     </>
   );
+}
+
+/* ---------------------------------------------------------------- moving between universes */
+/** A round arrow beside the planet, in the colours of the universe it goes to, with its name under it: back to an
+    earlier universe, or forward again (towards the learner's own universe, "Back to …"). Max skates there. */
+function Hop({ to, side, home, onGo }: { to: Universe; side: 'back' | 'forth'; home?: boolean; onGo: () => void }) {
+  const label = side === 'back' ? `Go back to ${to.world}` : home ? `Back to ${to.world}, where you are` : `Go to ${to.world}`;
+  return (
+    <button type="button" className={`${s.hop} ${side === 'back' ? s.hopBack : s.hopForth}`} style={themeVars(to)} onClick={onGo} aria-label={label} title={label}>
+      <span className={s.hopBall}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={side === 'back' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </span>
+      <small>{to.world}</small>
+    </button>
+  );
+}
+
+/* ---------------------------------------------------------------- a universe complete */
+const ENTERED = 'sg:entered';
+/** The furthest universe the learner has skated into on this device (Next universe), kept in localStorage. */
+function useEntered() {
+  const [n, setN] = useState(0);
+  useEffect(() => { setN(Number(localStorage.getItem(ENTERED)) || 0); }, []);
+  const set = (v: number) => { setN(v); try { localStorage.setItem(ENTERED, String(v)); } catch { /* private mode: this visit only */ } };
+  return { n, set };
+}
+
+/** The card once every stop in a universe is done: its planet fully lit, Practise again (from its first lesson) and
+    Next universe, in the next universe's own colours (onNext sends Max skating there, SkateLayer). When the next one
+    isn't open yet it says so. */
+function Complete({ universe: u, next, coming, first, onNext }: {
+  universe: Universe; next: Universe | null; coming: AtlasEntry | null; first: string; onNext: () => void;
+}) {
+  const launch = useWarpLaunch(u);
+  const href = `/learn/${first}`;
+  const name = next?.world ?? coming?.world;
+  return (
+    <>
+      <div className={s.next}>
+        <small>Universe complete</small>
+        <h2>All four rings lit!</h2>
+        <div className={s.pair}>
+          <Link href={href} className={`${s.go} ${s.goQuiet}`} onClick={e => launch.go(e, href, u.theme.day ? '#d8efff' : '#0f0d1c')}>Practise again</Link>
+          {next
+            ? <button type="button" className={`${s.go} ${s.goNext}`} style={themeVars(next)} onClick={onNext}>Next universe<Arrow /></button>
+            : <span className={`${s.go} ${s.goOff}`}><Lock size={16} /> Coming soon</span>}
+        </div>
+        {name && <p className={s.nextName}>Next: <b style={{ color: next?.theme.dk ?? coming?.c }}>{name}</b></p>}
+      </div>
+      {launch.canvas}
+    </>
+  );
+}
+
+const Arrow = () => <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+
+const SKATE_SOUNDS: Record<SkateEvent, () => void> = {
+  whoosh: sfx.zoom, slam: sfx.land, hop: sfx.tap, land: sfx.pop, ignite: () => { sfx.ignite(); sfx.flame(); }, ollie: sfx.launch,
+  launch: sfx.whoosh, portal: sfx.pass, grind: sfx.hum, jump: sfx.twinkle, slow: sfx.spiral, flash: sfx.fanfare,
+};
+type SkateTo = (from: Universe, to: Universe) => void;
+
+/** Next universe: a burning skateboard crashes down beside Max, he rides it off the planet on a trail of fire, bursts
+    through a portal into the next universe's colours, grinds its planet's ring and slams down on top (packages/mascot
+    skate-stage.js, about 7.5 s). At the flash the page turns into the new universe
+    (`onEnter`), and the light fades away to show it. A tap or any key skips to the landing. Without the show (reduced
+    motion, or the 3D can't load) the page just turns. It sits above the card, which is gone once the page turns;
+    `bind` gets the function that starts it. */
+function SkateLayer({ bind, onEnter }: { bind: { current: SkateTo | null }; onEnter: (n: number) => void }) {
+  const { hide, guide } = useMax();
+  const ref = useRef<HTMLCanvasElement>(null), show = useRef<Skate | null>(null);
+  const [on, setOn] = useState(false), [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    if (!mounted || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let dead = false;
+    loadOnboard().then(mod => {
+      if (dead || !ref.current) return;
+      try { show.current = mod.skate(ref.current, { onEvent: e => SKATE_SOUNDS[e]?.() }); } catch { show.current = null; }
+    }).catch(() => {});
+    return () => { dead = true; show.current?.destroy(); show.current = null; };
+  }, [mounted]);
+
+  useEffect(() => {
+    if (!on) return;
+    const key = () => show.current?.skip();
+    addEventListener('keydown', key); return () => removeEventListener('keydown', key);
+  }, [on]);
+
+  bind.current = (from, to) => {
+    sfx.tap();
+    const sk = show.current;
+    if (!sk) { onEnter(to.n); sfx.level(); return; }
+    if (sk.busy) return;
+    setOn(true);
+    const look = (t: Universe['theme']) => ({ color: t.c, color2: t.c2, dark: t.dk, day: t.day });
+    sk.play(() => document.querySelector('[data-max-spot]')?.getBoundingClientRect(), {
+      from: look(from.theme), to: look(to.theme),
+      planet: () => document.querySelector(`.${s.stagePlanet}`)?.getBoundingClientRect() ?? null,
+    }, {
+      swap: () => hide(true),
+      turn: () => onEnter(to.n),
+      done: () => { setOn(false); hide(false); guide?.jump('celebrating'); },
+    });
+  };
+
+  // on <body>, so it covers the nav and the top bar too
+  return mounted && createPortal(<canvas ref={ref} className={`${s.warp} ${on ? s.warpOn : ''}`} aria-hidden="true" onClick={() => show.current?.skip()} />, document.body);
 }
 
 /* ---------------------------------------------------------------- the flight into the universe */

@@ -36,7 +36,7 @@ const SPACE = [8, 7, 26];        // the page's deep space
 const plastic = (c, o) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.35, clearcoat: 0.4, specularIntensity: 0.5, toneMapped: false, ...o });
 
 /* the planet's skin: soft bands in its colours, like a gas giant */
-function paintPlanet(cv, c, c2, dk) {
+export function paintPlanet(cv, c, c2, dk) {
   const x = cv.getContext('2d'), W = cv.width, H = cv.height;
   const g = x.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, dk); g.addColorStop(0.22, c2); g.addColorStop(0.5, c); g.addColorStop(0.78, c2); g.addColorStop(1, dk);
@@ -50,7 +50,7 @@ function paintPlanet(cv, c, c2, dk) {
   }
   x.globalAlpha = 1;
 }
-function glowMap() {
+export function glowMap() {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
   g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);

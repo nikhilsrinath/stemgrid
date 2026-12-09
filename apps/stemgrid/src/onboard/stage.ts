@@ -1,6 +1,6 @@
 /* The onboarding's 3D: public/mascot/onboard.js, built from packages/mascot (pnpm --filter @stemgrid/mascot
    build:onboard). It carries its own three.js, so it is loaded at run time. Raise v after every rebuild. */
-export const ONBOARD = '/mascot/onboard.js?v=40';
+export const ONBOARD = '/mascot/onboard.js?v=43';
 
 export type Mood =
   | 'happy' | 'excited' | 'laughing' | 'winking' | 'cool' | 'thinking' | 'curious' | 'surprised' | 'sad' | 'love'
@@ -71,6 +71,20 @@ export type Depart = {
   destroy(): void;
 };
 
+export type SkateEvent = 'whoosh' | 'slam' | 'hop' | 'land' | 'ignite' | 'ollie' | 'launch' | 'portal' | 'grind' | 'jump' | 'slow' | 'flash';
+type SkateLook = { color?: string; color2?: string; dark?: string; day?: boolean };
+/** Max rides a board of fire from a finished universe to the next one (about 7.5 s), on a canvas over the whole
+    window: the board falls out of the sky in flames, he hops on and ollies off the planet, carves through the sky
+    and bursts through a portal where the whole world turns the next universe's colour, grinds the new planet's ring
+    and slams down on top after a bullet-time trick. where: the page Max's spot; planet: the page's planet, so the old one starts there.
+    swap: hide the page's Max now; turn: the window is all light, switch the page to the new universe; done: over. */
+export type Skate = {
+  play(where: () => DOMRect | null | undefined, o: { from: SkateLook; to: SkateLook; planet?: () => DOMRect | null }, cb: { swap?: () => void; turn?: () => void; done?: () => void }): void;
+  skip(): void;
+  readonly busy: boolean;
+  destroy(): void;
+};
+
 export type Pictures = Partial<Record<'battery' | 'led' | 'resistor' | 'wire' | 'button', string>>;
 
 export type OnboardModule = {
@@ -80,6 +94,7 @@ export type OnboardModule = {
   party(canvas: HTMLCanvasElement, o?: { theme?: string; onEvent?: (e: PartyEvent) => void }): Party;
   warp(canvas: HTMLCanvasElement, o?: { onEvent?: (e: WarpEvent) => void }): Warp;
   depart(canvas: HTMLCanvasElement, o?: { onEvent?: (e: DepartEvent) => void }): Depart;
+  skate(canvas: HTMLCanvasElement, o?: { onEvent?: (e: SkateEvent) => void }): Skate;
 };
 
 let loading: Promise<OnboardModule> | null = null;

@@ -20,6 +20,9 @@ import { Machines, PushLab, VOLT_PICS, VoltsBench } from './volts';
 import { NineInside, STACK_PICS, StackBench } from './stack';
 import { Drain, SAFETY_PICS, Short, ShortFind } from './safety';
 import { Station, type GadgetId } from './station';
+import { Gaps, OneWire, Tester, WIRE_PICS, WireCut } from './wire';
+import { Colours, Paths, WIRE2_PICS, WireKit } from './wire2';
+import { Canyon } from './canyon';
 import p from './play.module.css';
 
 /** A question answered in the scene itself: what's picked, whether it's been checked, and how to pick. */
@@ -42,6 +45,14 @@ export function Scene({ id, props, onTask, answer }: { id: SceneId; props?: Scen
   if (id === 'shortFind') return <ShortFind onTask={onTask} />;
   if (id === 'station') return <Station finale={!!props?.finale} onTask={onTask} />;
   if (id === 'terminals') return <Terminals onTask={onTask} />;
+  if (id === 'wireCut') return <WireCut onTask={onTask} />;
+  if (id === 'tester') return <Tester mode={props?.mode === 'fix' ? 'fix' : 'test'} onTask={onTask} />;
+  if (id === 'oneWire') return <OneWire onTask={onTask} />;
+  if (id === 'gaps') return <Gaps count={Number(props?.count ?? 3)} onTask={onTask} />;
+  if (id === 'paths') return <Paths onTask={onTask} />;
+  if (id === 'wireKit') return <WireKit onTask={onTask} />;
+  if (id === 'colours') return <Colours still={!!props?.still} onTask={onTask} />;
+  if (id === 'canyon') return <Canyon level={Number(props?.level ?? 1)} beacon={!!props?.beacon} onTask={onTask} />;
   // every scene the course format lists (@stemgrid/course SCENES) must be drawn above: a new one fails the build here
   const missing: never = id;
   void missing;
@@ -412,6 +423,8 @@ const PICS: Record<PicId, () => React.ReactNode> = {
   ...VOLT_PICS,
   ...STACK_PICS,
   ...SAFETY_PICS,
+  ...WIRE_PICS,
+  ...WIRE2_PICS,
   pump: () => (
     <MiniLoop lit gold={() => true}>
       <path d="M50 12l8 8-8 8M80 84l-8-8 8-8" className={p.miniArrow} />

@@ -32,7 +32,7 @@ export type PartName = (typeof PARTS)[number];
 /** The little pictures on the map's stops (apps/stemgrid/src/learn/art.tsx GlyphIcon). */
 export const GLYPHS = [
   'led', 'button', 'knob', 'loop', 'wrench', 'sun', 'buzzer', 'tilt', 'chip', 'code', 'wave', 'motor',
-  'battery', 'gauge', 'stack', 'shield', 'station',
+  'battery', 'gauge', 'stack', 'shield', 'station', 'wire', 'zap', 'clip', 'bridge',
 ] as const;
 export type Glyph = (typeof GLYPHS)[number];
 
@@ -49,6 +49,7 @@ export const PICS = [
   'pump', 'pour', 'shine', 'near', 'all', 'atBulb', 'gone', 'back',
   'bigD', 'aaCell', 'coinCell', 'nineCell', 'blown', 'dim', 'justRight',
   'stack2', 'stack3', 'stackFlip', 'shorted', 'bulbLoop', 'openLoop', 'flatMeter',
+  'coin', 'eraser', 'stick', 'wireCore', 'oneWire', 'shortBulb', 'redPlus', 'redMinus',
 ] as const;
 export type PicId = (typeof PICS)[number];
 
@@ -131,6 +132,29 @@ export const SCENES = {
   station: {
     label: 'Power station', about: 'The station panorama with its main lever.',
     props: { finale: { type: 'bool', label: 'Finale: every machine powered' } },
+  },
+  wireCut: { label: 'Wire, sliced open', about: 'A wire: slice it open to see the copper core (a conductor, full of free charges) inside the plastic coat (an insulator). Tap each part to read about it.', props: {} },
+  tester: {
+    label: 'Conductor tester', about: 'A battery, a bulb and a gap between two clips: put things in the gap; the bulb lights if charges can flow through them.',
+    props: { mode: { type: 'enum', label: 'Task', options: ['test', 'fix'], labels: ['Test all eight things', 'Bridge a snapped wire (one conductor in five)'] } },
+  },
+  oneWire: { label: 'One wire, then two', about: 'One wire from + to a bulb: nothing. Add the wire back to −: the loop is whole and it lights.', props: {} },
+  gaps: {
+    label: 'Gaps in the loop', about: 'A loop with gaps: tap each to close it. Nothing moves until the last one closes, then every charge starts at once.',
+    props: { count: { type: 'int', label: 'Gaps', min: 1, max: 3 } },
+  },
+  paths: { label: 'The short cut', about: 'A bulb in a loop and a bare wire to clip across it: the charges take the easy way, the bulb goes dark and the wire gets hot.', props: {} },
+  wireKit: { label: 'Real wires', about: 'A jumper wire, a crocodile clip and a wire stripper: tap each to see it work.', props: {} },
+  colours: {
+    label: 'Red for +, black for −', about: 'Wire a lamp to a battery box: red to +, black to −.',
+    props: { still: { type: 'bool', label: 'Already wired (a picture, no task)' } },
+  },
+  canyon: {
+    label: 'The canyon', about: 'Turn wire pieces to carry power across the canyon to the beacon, with no gaps and no short cuts. Solved as a real circuit.',
+    props: {
+      level: { type: 'int', label: 'Puzzle (1 easy, 2 starts with a short, 3 and 4 the project)', min: 1, max: 4 },
+      beacon: { type: 'bool', label: 'Finale: every wire laid, flip the switch (without a task: the canyon before any wires)' },
+    },
   },
 } as const satisfies Record<string, SceneSpec>;
 export type SceneId = keyof typeof SCENES;

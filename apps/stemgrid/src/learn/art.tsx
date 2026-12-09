@@ -130,6 +130,10 @@ export function GlyphIcon({ glyph, size = 34 }: { glyph: Glyph; size?: number })
     stack: <><rect x="6" y="15" width="12" height="20" rx="3" {...f} /><rect x="22" y="15" width="12" height="20" rx="3" {...g} /><path d="M10 10h4M26 10h4M28 8v4" {...g} strokeWidth={2.6} /></>,
     shield: <><path d="M20 4l13 5v9c0 9-6 15-13 18C13 33 7 27 7 18V9z" {...g} /><path d="M20 12v10" {...g} /><circle cx="20" cy="28" r="2.4" {...f} /></>,
     station: <><path d="M6 34V18l8-6v8l8-6v8l8-6v18z" {...f} /><path d="M3 34h34" {...g} /><path d="M31 9V4" {...g} strokeWidth={2.6} /></>,
+    wire: <><path d="M4 26c8 0 8-12 16-12s8 12 16 12" {...g} /><circle cx="4" cy="26" r="3.4" {...f} /><circle cx="36" cy="26" r="3.4" {...f} /></>,
+    zap: <path d="M23 3 9 22h9l-3 15 15-20h-9z" {...f} />,
+    clip: <><path d="M5 17h9l14-6 5 4-15 5 15 5-5 4-14-6H5z" {...f} /><path d="M18 14v3M23 13v3" {...g} strokeWidth={2} /></>,
+    bridge: <><path d="M3 28h34M8 28V18M32 28V18M3 18c8-8 26-8 34 0" {...g} /><path d="M14 28v-7M20 28v-8M26 28v-7" {...g} strokeWidth={2.4} /></>,
   };
   return <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">{art[glyph]}</svg>;
 }

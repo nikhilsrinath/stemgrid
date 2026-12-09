@@ -142,6 +142,22 @@
 .stage { display: flex; flex-direction: column; align-items: center; }
 .stageMax { position: relative; z-index: 1; }
 .stagePlanet { margin-top: -74px; }
+.stage { position: relative; align-self: stretch; width: 100%; }
+/* the arrows beside the planet to earlier universes and back */
+.hop { position: absolute; bottom: 70px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 92px; padding: 0; border: 0; background: none; color: var(--text, #fff); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hopBack { left: max(0px, calc(50% - 230px)); }
+.hopForth { right: max(0px, calc(50% - 230px)); }
+.hopBall { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: var(--tone-ink); background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--tone) 55%, #fff), var(--tone) 55%, var(--tone-dk)); box-shadow: 0 5px 0 color-mix(in srgb, var(--tone-dk) 80%, #000), 0 0 22px color-mix(in srgb, var(--tone) 45%, transparent); transition: transform .18s cubic-bezier(.3, 1.5, .5, 1), box-shadow .18s; }
+.hopBall svg { width: 24px; height: 24px; }
+.hop small { max-width: 100%; font-size: 12px; font-weight: 800; line-height: 1.15; text-align: center; opacity: .8; }
+.hop:hover .hopBall, .hop:focus-visible .hopBall { transform: translateY(-3px) scale(1.06); }
+.hop:active .hopBall { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--tone-dk) 80%, #000), 0 0 18px color-mix(in srgb, var(--tone) 45%, transparent); }
+.hop:focus-visible { outline: none; }
+.hop:focus-visible .hopBall { outline: 3px solid #9ad4ff; outline-offset: 3px; }
+.hopForth .hopBall { animation: hopNudge 2.4s ease-in-out infinite; }
+@keyframes hopNudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateX(4px); } 90% { transform: translateX(0); } }
+@media (max-width: 720px) { .hop { width: 64px; bottom: 56px; } .hopBall { width: 42px; height: 42px; } .hop small { font-size: 10.5px; } }
+@media (prefers-reduced-motion: reduce) { .hopForth .hopBall { animation: none; } }
 
 .next { display: flex; flex-direction: column; align-items: center; width: 100%; margin-top: 10px; text-align: center; animation: nextIn .25s var(--ease); }
 @keyframes nextIn { from { opacity: 0; transform: translateY(6px); } }
@@ -157,6 +173,24 @@
 .go:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 3px; }
 .goQuiet { background: rgba(var(--w), .08); color: var(--text); border: 1.5px solid var(--rim); box-shadow: 0 6px 0 rgba(0, 0, 0, .35); }
 .goOff, .goOff:hover, .goOff:active { background: #2a2552; color: #8f88bd; box-shadow: 0 6px 0 #15122a; transform: none; filter: none; cursor: default; }
+
+/* a finished universe: Practise again beside Next universe (in the next universe's colours), and its name below */
+.pair { display: flex; gap: 14px; width: min(560px, 100%); justify-content: center; }
+.pair .go { flex: 1 1 0; width: auto; min-width: 0; padding: 0 14px; font-size: 15.5px; letter-spacing: .08em; }
+.goNext { border: 0; font-family: inherit; cursor: pointer; animation: goNext 2.2s ease-in-out infinite; }
+.goNext svg { flex: none; transition: transform .2s; }
+.goNext:hover svg { transform: translateX(3px); }
+@keyframes goNext { 0%, 100% { box-shadow: 0 6px 0 var(--tone-dk), 0 0 0 0 color-mix(in srgb, var(--tone) 45%, transparent); } 50% { box-shadow: 0 6px 0 var(--tone-dk), 0 0 0 10px color-mix(in srgb, var(--tone) 0%, transparent); } }
+.goNext:active { animation: none; }
+.nextName { margin: 16px 0 0; color: var(--muted); font-size: 14px; font-weight: 700; }
+.nextName b { font-weight: 800; }
+/* arriving in a new universe: the planet and the card settle in as the skate show's light fades */
+.arrive .stagePlanet { animation: arrivePlanet .9s cubic-bezier(.2, .9, .3, 1.3) both; }
+.arrive .next, .arrive .track, .arrive .uHead { animation: arriveUp .6s .15s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes arrivePlanet { from { transform: scale(.6) rotate(-12deg); opacity: 0; } }
+@keyframes arriveUp { from { transform: translateY(14px); opacity: 0; } }
+@media (max-width: 720px) { .pair { flex-direction: column-reverse; gap: 12px; } .pair .go { flex: none; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .goNext, .arrive .stagePlanet, .arrive .next, .arrive .track, .arrive .uHead { animation: none; } }
 
 /* the flight into the universe when a lesson starts: one canvas over the whole window */
 .warp { position: fixed; inset: 0; z-index: 60; width: 100vw; height: 100dvh; pointer-events: none; }

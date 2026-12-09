@@ -16,10 +16,12 @@ export const PIC_LABELS: Record<PicId, string> = {
   blown: 'Blown bulb', dim: 'Dim bulb', justRight: 'Bulb just right',
   stack2: 'Two cells stacked', stack3: 'Three cells stacked', stackFlip: 'Stack with a backwards cell',
   shorted: 'Short circuit', bulbLoop: 'Bulb in a loop', openLoop: 'Open loop', flatMeter: 'Meter on a flat battery',
+  coin: 'Coin', eraser: 'Eraser', stick: 'Lolly stick', wireCore: 'Wire: copper inside, plastic outside', oneWire: 'One wire to a bulb',
+  shortBulb: 'Bare wire across a bulb', redPlus: 'Red on +, black on −', redMinus: 'Black on +, red on −',
 };
 
 export const GLYPH_LABELS: Record<Glyph, string> = {
   led: 'LED', button: 'Button', knob: 'Knob', loop: 'Loop', wrench: 'Wrench', sun: 'Sun', buzzer: 'Buzzer', tilt: 'Tilt',
   chip: 'Chip', code: 'Code', wave: 'Wave', motor: 'Motor', battery: 'Battery', gauge: 'Gauge', stack: 'Stack',
-  shield: 'Shield', station: 'Station',
+  shield: 'Shield', station: 'Station', wire: 'Wire', zap: 'Zap', clip: 'Clip', bridge: 'Bridge',
 };
