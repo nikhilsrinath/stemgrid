@@ -63,7 +63,7 @@ export async function signInWithProvider(form: FormData) {
   const fail = (msg: string): never => {
     const q = new URLSearchParams({ error: msg });
     if (next !== '/learn') q.set('next', next);
-    redirect(`/signup?${q}`);
+    redirect(`${str(form, 'from') === 'login' ? '/login' : '/signup'}?${q}`);
   };
   // Supabase answers a switched-off provider with a bare JSON error page, so ask first
   if (!(await providersOn()).google) fail(friendly('provider is not enabled'));

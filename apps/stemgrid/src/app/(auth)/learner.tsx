@@ -61,15 +61,16 @@ function SocialSubmit({ children }: { children: ReactNode }) {
   return <button type="submit" className={s.socialBtn} disabled={pending}>{children}</button>;
 }
 
-/* Google only: shown on the sign-up a guest reaches from the onboarding's "Save your progress", nowhere else. */
-function Social({ providers, next }: { providers: Providers; next: string }) {
-  if (!providers.google || !fromStart(next)) return null;
+/* Google, on both log in and sign up (someone who signed up with Google has no password, so log in must offer it too). */
+function Social({ providers, next, from }: { providers: Providers; next: string; from: 'login' | 'signup' }) {
+  if (!providers.google) return null;
   return (
     <>
       <div className={s.or}>OR</div>
       <div className={s.social}>
         <form action={signInWithProvider}>
           <input type="hidden" name="next" value={next} />
+          <input type="hidden" name="from" value={from} />
           <SocialSubmit><GoogleLogo />Continue with Google</SocialSubmit>
         </form>
       </div>
@@ -84,7 +85,7 @@ function Legal({ verb }: { verb: string }) {
 }
 
 /* ---------------------------------------------------------------- sign in */
-export function LoginForm({ next, error }: { next: string; error?: string }) {
+export function LoginForm({ next, error, providers }: { next: string; error?: string; providers: Providers }) {
   const [state, action] = useActionState<FormState, FormData>(signIn, undefined);
   const oops = state?.error ?? error;
   return (
@@ -98,6 +99,7 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
         <Password autoComplete="current-password" forgot />
         <Go>Log in</Go>
       </form>
+      <Social providers={providers} next={next} from="login" />
       <p className={s.foot}>New to StemGrid? <Link href={withNext('/signup', next)}>Create an account</Link></p>
       <Legal verb="logging in" />
     </AuthCard>
@@ -135,7 +137,7 @@ export function SignupForm({ next, error, providers }: { next: string; error?: s
         <Password autoComplete="new-password" placeholder="Password (8+ characters)" />
         <Go>Create account</Go>
       </form>
-      <Social providers={providers} next={next} />
+      <Social providers={providers} next={next} from="signup" />
       <p className={s.foot}>Already have an account? <Link href={withNext('/login', next)}>Log in</Link></p>
       <Legal verb="signing up" />
     </AuthCard>
