@@ -43,7 +43,7 @@ export function Confetti({ count = 70 }: { count?: number }) {
   );
 }
 
-/* The lesson is done. Max rockets in on a rainbow and lands (useMax().show, party-stage in packages/mascot), then the
+/* The lesson is done. Max rides in on his phone board and hops off onto his spot (useMax().show, party-stage in packages/mascot), then the
    rewards come in. Continue sends him off into the distance before the next screen. A tap during either skips it.
    Everything is laid out from the start (just hidden) so his spot doesn't move while he flies to it. */
 type Stage = 'fly' | 'show' | 'leave';

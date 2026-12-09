@@ -72,8 +72,7 @@ export const PARTS: Record<PartName, { name: string; job: string; icon: string }
 export type Exercise =
   /** Max gives a clue about what a part does; the names stay hidden until the learner answers. A wrong pick shows
       that part's name and why it isn't the one (wrong[part]), and the learner tries again. */
-  | { kind: 'pick'; id: string; isNew: boolean; part: PartName; ask: string; options: PartName[]; wrong: Partial<Record<PartName, string>> }
-  | { kind: 'meaning'; id: string; part: PartName; ask: string; options: string[]; answer: number };
+  | { kind: 'pick'; id: string; isNew: boolean; part: PartName; ask: string; options: PartName[]; wrong: Partial<Record<PartName, string>> };
 
 export const LESSON: Exercise[] = [
   { kind: 'pick', id: 'q-battery', isNew: true, part: 'battery', options: ['led', 'battery', 'wire'],
@@ -85,7 +84,6 @@ export const LESSON: Exercise[] = [
   { kind: 'pick', id: 'q-wire', isNew: true, part: 'wire', options: ['battery', 'led', 'wire'],
     ask: 'Electricity needs a path to travel from part to part. Which part joins them up?',
     wrong: { battery: 'That’s the battery. It pushes the electricity, but it can’t join the parts.', led: 'That’s the LED. It lights up, but it doesn’t join the parts.' } },
-  { kind: 'meaning', id: 'q-meaning', part: 'wire', ask: 'What does the wire do?', options: ['Gives power to the circuit', 'Connects the parts so electricity can flow', 'Makes light'], answer: 1 },
 ];
 
 /** Max's line after each answer: what he says when it's right, and a nudge when it isn't. */

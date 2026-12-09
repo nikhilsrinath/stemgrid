@@ -1,9 +1,8 @@
 'use client';
 
-/* The first lesson: three parts (battery, LED, wire), four exercises in two formats (pick the part, pick the meaning).
-   Pick the part: Max gives a clue about what a part does and the names stay hidden. A wrong pick shows that part's
-   name and why it isn't the one, and the learner gets one more try; a second miss shows the answer and comes back once
-   at the end. Before the last question, Max pops up to cheer. */
+/* The first lesson: three parts (battery, LED, wire), one question each. Max gives a clue about what a part does and
+   the names stay hidden. A wrong pick shows that part's name and why it isn't the one, and the learner gets one more
+   try; a second miss shows the answer and comes back once at the end. Before the last question, Max pops up to cheer. */
 
 import { useRef, useState } from 'react';
 import type { PartName } from '@/lib/learner';
@@ -14,7 +13,7 @@ import type { Pictures } from './stage';
 import { BottomBar, Button, Frame, TopBar } from './ui';
 import o from './onboard.module.css';
 
-export function PartPic({ part, pics, size = 'md' }: { part: PartName; pics: Pictures; size?: 'sm' | 'md' | 'lg' }) {
+export function PartPic({ part, pics, size = 'md' }: { part: PartName; pics: Pictures; size?: 'sm' | 'md' }) {
   const src = pics[part];
   return (
     <span className={`${o.pic} ${o['pic_' + size]}`}>
@@ -28,7 +27,7 @@ export function PartPic({ part, pics, size = 'md' }: { part: PartName; pics: Pic
 
 type Status = 'answering' | 'retry' | 'right' | 'wrong';
 const LETTERS = 'ABCDEF';
-/** Max cheers once, after the second-to-last exercise (the last new part) */
+/** Max cheers once, before the last question */
 const CHEER_AFTER = LESSON[LESSON.length - 2].id;
 const lower = (t: string) => t[0].toLowerCase() + t.slice(1);
 
@@ -65,7 +64,6 @@ export default function Lesson({ pics, total, onDone, onExit }: {
   };
   // a first wrong pick: say why, then let them try again
   const check = () => {
-    if (ex.kind === 'meaning') { answer(choice === ex.answer); return; }
     const right = ex.options[choice!] === ex.part;
     if (right) { answer(true, tried.length === 0); return; }
     if (tried.length === 0) { sfx.wrong(); setCombo(0); setTried([choice!]); setStatus('retry'); guide?.mood('thinking'); return; }
@@ -91,7 +89,7 @@ export default function Lesson({ pics, total, onDone, onExit }: {
     );
   }
 
-  const correctLabel = ex.kind === 'pick' ? PARTS[ex.part].name : ex.options[ex.answer];
+  const correctLabel = PARTS[ex.part].name;
   return (
     <Frame top={<TopBar progress={progress} onClose={onExit} combo={combo} />}
       bottom={status === 'retry' && ex.kind === 'pick' ? (
@@ -154,23 +152,6 @@ export default function Lesson({ pics, total, onDone, onExit }: {
                   </button>
                 );
               })}
-            </div>
-          </>
-        )}
-        {ex.kind === 'meaning' && (
-          <>
-            <h1 className={o.ask}>{ex.ask}</h1>
-            <div className={o.meaning}>
-              <div className={o.meaningPic}><PartPic part={ex.part} pics={pics} size="lg" /><b>{PARTS[ex.part].name}</b></div>
-              <div className={o.rows}>
-                {ex.options.map((t, i) => (
-                  <button key={t} type="button" data-key={i + 1} disabled={status !== 'answering'} aria-pressed={choice === i}
-                    className={`${o.rowOpt} ${choice === i ? o.cardOn : ''} ${status !== 'answering' && i === ex.answer ? o.cardRight : ''} ${status === 'wrong' && choice === i ? o.cardWrong : ''}`}
-                    onClick={() => { sfx.pick(); setChoice(i); }}>
-                    <kbd className={o.key}>{i + 1}</kbd><span>{t}</span>
-                  </button>
-                ))}
-              </div>
             </div>
           </>
         )}
