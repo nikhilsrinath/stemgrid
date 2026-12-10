@@ -1,0 +1,73 @@
+/* LED Land's circuit kit (ledkit.tsx): the loop's battery, resistor, LED states and the flow meter. Night colours come
+   from the lesson world's variables (play.module.css .world). */
+
+/* ---------------------------------------------------------------- the LED in its loop */
+.ledSpot { transform-box: view-box; transform-origin: 0 0; transition: transform .8s cubic-bezier(.6, -.2, .3, 1.25); }
+.surging .ledSpot { animation: jitter .09s linear infinite; }
+@keyframes jitter { 25% { translate: .8px -.6px; } 50% { translate: -.7px .5px; } 75% { translate: .5px .8px; } }
+.flare { fill: #fff6e0; opacity: .5; mix-blend-mode: screen; filter: blur(14px); pointer-events: none; transform-box: fill-box; transform-origin: center; animation: flare .35s ease-in-out infinite alternate; }
+@keyframes flare { from { opacity: .3; transform: scale(.85); } to { opacity: .75; transform: scale(1.1); } }
+.burnt path:first-child { fill: #120a10; opacity: .55; }
+.deadChip { fill: #1a1416; }
+.crack { fill: none; stroke: #fff; stroke-opacity: .65; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.smoke { fill: #8f88b8; opacity: 0; transform-box: fill-box; transform-origin: center; animation: smoke 2.6s ease-out infinite; animation-delay: calc(var(--i) * .55s); }
+@keyframes smoke { 0% { opacity: .7; transform: translateY(0) scale(.6); } 100% { opacity: 0; transform: translateY(-46px) scale(1.8); } }
+.bit { fill: #fff6c8; transform-box: fill-box; transform-origin: center; animation: bit .7s cubic-bezier(.2, .8, .2, 1) forwards; }
+@keyframes bit { from { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4); } }
+.stop { animation: stopIn .4s .5s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+.stop circle { fill: #e5484d; filter: drop-shadow(0 0 6px rgba(229, 72, 77, .6)); }
+.stop path { stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
+@keyframes stopIn { from { opacity: 0; transform: scale(.3); } }
+.stop { transform-box: fill-box; transform-origin: center; }
+
+/* ---------------------------------------------------------------- the batteries */
+.ends text { font-size: 13px; font-weight: 900; pointer-events: none; }
+.endPlus circle { fill: #ff5d6c; }
+.endMinus circle { fill: #3d7bd9; }
+.ends text { fill: #fff; }
+.ends g { transition: opacity .3s; }
+.coinV { fill: #4c5263; font-size: 13px; font-weight: 900; }
+.cellTag { fill: var(--chip); stroke: var(--chip-rim); stroke-width: 1.4; }
+.cellTagTxt { fill: var(--muted); font-size: 11px; font-weight: 800; }
+.labBox { fill: #2b2840; stroke: #4a4570; stroke-width: 1.6; }
+.labScreen { fill: #0d1a12; stroke: #24402e; stroke-width: 1.2; }
+.labNum { fill: #7dffb0; font: 800 15px/1 ui-monospace, 'SF Mono', Menlo, monospace; filter: drop-shadow(0 0 4px rgba(125, 255, 176, .6)); }
+.labKnob { fill: #e7e9f0; stroke: #8b91a3; stroke-width: 1.6; }
+.labTick { stroke: #ff5d6c; stroke-width: 3; stroke-linecap: round; transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
+.labName { fill: #9a94c4; font-size: 8.5px; font-weight: 800; letter-spacing: .14em; }
+
+/* ---------------------------------------------------------------- the resistor */
+.resLead { stroke: #c8773a; stroke-width: 6; stroke-linecap: round; }
+.resBody { fill: #e8cf9f; stroke: #b49768; stroke-width: 1; }
+.resSheen { fill: rgba(255, 255, 255, .16); pointer-events: none; }
+.resHeat { fill: none; stroke: #ff9a5c; stroke-width: 1.6; stroke-linecap: round; opacity: 0; animation: heat 1.8s ease-out infinite; animation-delay: calc(var(--i) * .5s); }
+@keyframes heat { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: .8; } 100% { opacity: 0; transform: translateY(-10px); } }
+.resGap rect { fill: rgba(var(--w), .04); stroke: var(--tone); stroke-width: 2; stroke-dasharray: 5 4; animation: gapPulse 1.6s ease-in-out infinite; }
+.resGap text { fill: var(--tone); font-size: 16px; font-weight: 900; }
+@keyframes gapPulse { 50% { stroke-opacity: .4; } }
+
+/* ---------------------------------------------------------------- the flow meter: an LED bar graph */
+.flowPanel { fill: var(--chip); stroke: var(--chip-rim); stroke-width: 1.5; }
+.flowName { fill: var(--muted); font-size: 10px; font-weight: 900; letter-spacing: .16em; }
+.flowOk, .flowWarn, .flowBad { font-size: 11px; font-weight: 900; }
+.flowOk { fill: var(--ok-txt); }
+.flowWarn { fill: #ffc933; }
+.flowBad { fill: #ff6b78; }
+.seg { fill: rgba(var(--w), .08); transition: fill .15s, filter .15s; transition-delay: calc(var(--i) * 45ms); }
+.segOn { fill: var(--c); filter: drop-shadow(0 0 3px var(--c)); }
+.flowOver .segOn { animation: blink .3s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+
+/* ---------------------------------------------------------------- the little pictures */
+.miniWire { fill: none; stroke: #c8773a; stroke-width: 3.4; }
+.miniLive { filter: drop-shadow(0 0 3px rgba(255, 213, 74, .7)); stroke: #e4a24f; }
+.miniV { fill: #4c5263; font-size: 8px; font-weight: 900; }
+.miniPlus { fill: #ff6b78; font-size: 13px; font-weight: 900; }
+.miniSmoke { fill: #8f88b8; opacity: 0; transform-box: fill-box; transform-origin: center; animation: smoke 2.4s ease-out infinite; animation-delay: calc(var(--i) * .6s); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ledSpot { transition: none; }
+  .surging .ledSpot, .flare, .smoke, .miniSmoke, .resHeat, .resGap rect, .flowOver .segOn { animation: none; }
+  .smoke, .miniSmoke { opacity: .5; }
+  .seg { transition: none; }
+}

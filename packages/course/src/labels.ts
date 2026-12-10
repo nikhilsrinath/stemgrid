@@ -18,6 +18,9 @@ export const PIC_LABELS: Record<PicId, string> = {
   shorted: 'Short circuit', bulbLoop: 'Bulb in a loop', openLoop: 'Open loop', flatMeter: 'Meter on a flat battery',
   coin: 'Coin', eraser: 'Eraser', stick: 'Lolly stick', wireCore: 'Wire: copper inside, plastic outside', oneWire: 'One wire to a bulb',
   shortBulb: 'Bare wire across a bulb', redPlus: 'Red on +, black on −', redMinus: 'Black on +, red on −',
+  ledPic: 'An LED, glowing', symLed: 'LED symbol (with light arrows)', symDiode: 'Diode symbol (no arrows)', symBulb: 'Bulb symbol (circle with a cross)',
+  ledOn: 'LED loop, long leg on + (lit)', ledBack: 'LED loop, LED backwards (dark)', mapOn: 'Circuit map: LED arrow with the flow', mapBack: 'Circuit map: LED arrow against the flow',
+  popNine: 'Bare LED on 9 V (burnt out)', safeCoin: 'LED on a coin cell (glowing)', safeRes: 'LED and resistor on 9 V (glowing)',
 };
 
 export const GLYPH_LABELS: Record<Glyph, string> = {

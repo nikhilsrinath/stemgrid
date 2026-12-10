@@ -1,0 +1,98 @@
+/* LED Land lesson 3 (led4.tsx). Colours from the lesson world's variables (play.module.css .world); a colour's own
+   light is --c. */
+
+.big.big { max-width: 680px; }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------------------------------------------------------------- every colour */
+.slot { transition: opacity .6s; }
+.dimmed { opacity: .22; }
+.name { fill: var(--c); font-size: 12px; font-weight: 900; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c) 50%, transparent)); }
+.note { fill: var(--text); font-size: 15px; font-weight: 900; animation: fadeIn .5s 2.2s backwards; }
+.tile { animation: rise .5s cubic-bezier(.2, .9, .3, 1.2) backwards; animation-delay: calc(.3s + var(--i) * .16s); }
+.tileLead { stroke: rgba(var(--w), .35); stroke-width: 1.4; stroke-dasharray: 3 3; }
+.tileBox { fill: rgba(10, 6, 24, .9); stroke: var(--c); stroke-width: 2; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--c) 55%, transparent)); }
+.atomA { fill: var(--c); }
+.atomB { fill: color-mix(in srgb, var(--c) 45%, #fff); opacity: .7; }
+.white { animation: fadeIn .5s .2s backwards; }
+.whiteBox { fill: rgba(10, 6, 24, .9); stroke: rgba(var(--w), .2); stroke-width: 1.5; }
+.coat { fill: #ffd84a; opacity: .78; filter: drop-shadow(0 0 8px rgba(255, 216, 74, .6)); }
+.blueChip { fill: #3f8cff; filter: drop-shadow(0 0 6px #3f8cff); }
+.blueRay, .whiteRay { stroke-width: 3; stroke-linecap: round; stroke-dasharray: 8 6; animation: ray 1s linear infinite; animation-delay: calc(var(--i) * -.2s); }
+.blueRay { stroke: #5da0ff; filter: drop-shadow(0 0 3px #3f8cff); }
+.whiteRay { stroke: #fff; filter: drop-shadow(0 0 4px #fff); }
+@keyframes ray { to { stroke-dashoffset: -28; } }
+.whiteTxt { fill: var(--muted); font-size: 12px; font-weight: 800; }
+.whiteBig { fill: #fff; font-size: 15px; font-weight: 900; }
+.whiteLead { stroke: rgba(var(--w), .3); stroke-width: 1.2; stroke-dasharray: 3 3; }
+
+/* ---------------------------------------------------------------- the hill */
+.fade { animation: fadeIn .5s backwards; }
+.track { fill: none; stroke: rgba(var(--w), .5); stroke-width: 3; stroke-linecap: round; }
+.hillFill { fill: color-mix(in srgb, var(--c) 18%, transparent); transition: fill .6s; }
+.pushLine { stroke: #ffd54a; stroke-width: 2; stroke-dasharray: 7 6; opacity: .75; }
+.pushOver { stroke: var(--ok-txt); }
+.pushTxt { fill: #ffd54a; font-size: 11.5px; font-weight: 900; }
+.needTxt { fill: var(--c); font-size: 13px; font-weight: 900; }
+.ball { fill: #ffd54a; filter: drop-shadow(0 0 5px #ffd54a); }
+.ballStuck { fill: #c9a648; }
+.cellIn { animation: rise .45s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.axis { fill: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.bar rect { fill: var(--c); fill-opacity: .85; transform-box: fill-box; transform-origin: bottom; animation: grow .6s cubic-bezier(.2, .9, .3, 1.1) backwards; animation-delay: calc(.2s + var(--i) * .12s); }
+@keyframes grow { from { transform: scaleY(0); } }
+.barNum { fill: var(--text); font-size: 12px; font-weight: 900; animation: fadeIn .4s backwards; animation-delay: calc(.6s + var(--i) * .12s); }
+.base { stroke: rgba(var(--w), .3); stroke-width: 2; }
+
+/* ---------------------------------------------------------------- the RGB LED */
+.wall { fill: rgba(var(--w), .04); stroke: rgba(var(--w), .1); stroke-width: 1.5; }
+.splash { filter: blur(16px); transition: fill .35s, opacity .35s; }
+.splashCore { fill: #fff; filter: blur(14px); transition: opacity .35s; mix-blend-mode: soft-light; }
+.mixName { fill: var(--muted); font-size: 18px; font-weight: 900; animation: rise .35s backwards; }
+.beam { stroke-width: 2; stroke-dasharray: 4 5; transition: opacity .35s, stroke .35s; }
+.halo { filter: blur(12px); transition: fill .35s, opacity .35s; }
+.leg { fill: none; stroke: #b9bfcc; stroke-width: 2.6; stroke-linecap: round; }
+.rgbDome { fill-opacity: .55; stroke: rgba(255, 255, 255, .35); stroke-width: .8; transition: fill .35s; }
+.rgbRim { fill: #e6ecf7; fill-opacity: .7; }
+.chipOn { filter: drop-shadow(0 0 3px var(--c)); }
+.targets { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.targets span {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px; border: 1.5px dashed rgba(var(--w), .22);
+  color: var(--muted); font-size: 13px; font-weight: 800;
+}
+.targets i { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 6px rgba(255, 255, 255, .3); }
+.targets .targetOn { border-style: solid; border-color: var(--ok-txt); color: var(--ok-txt); animation: rise .35s; }
+.chipDot { flex: none; width: 26px; height: 26px; margin: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c); transition: opacity .2s; }
+
+/* ---------------------------------------------------------------- the colour lab */
+.chartBox { fill: var(--chip); stroke: var(--chip-rim); stroke-width: 1.4; }
+.chartName { fill: var(--muted); font-size: 8.5px; font-weight: 900; letter-spacing: .14em; }
+.chartTrack { fill: rgba(var(--w), .06); }
+.chartNow .chartTrack { stroke: var(--c); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.chartBar { fill: var(--c); transform-box: fill-box; transform-origin: bottom; animation: grow .5s cubic-bezier(.2, 1.3, .4, 1); }
+.chartNum { fill: var(--text); font-size: 10px; font-weight: 900; paint-order: stroke; stroke: rgba(10, 6, 24, .7); stroke-width: 2.5px; }
+.status { margin: 0; min-height: 20px; color: var(--text); font-size: 14.5px; font-weight: 800; text-align: center; }
+.controls { display: flex; gap: 14px 22px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.picker { display: flex; gap: 10px; justify-content: center; }
+.dial { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.dialBtn {
+  width: 52px; height: 52px; border-radius: 16px; border: 2px solid var(--rim); background: var(--panel); color: var(--tone-txt, var(--tone));
+  font: 900 26px/1 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 0 var(--rim);
+}
+.dialBtn:hover { background: var(--panel2); }
+.dialBtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rim); }
+.dialBtn:disabled { opacity: .4; cursor: default; transform: none; }
+.dialBtn:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 3px; }
+.pick {
+  position: relative; width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(var(--w), .14); background: var(--panel); cursor: pointer;
+  display: grid; place-items: center; box-shadow: 0 3px 0 var(--rim); transition: border-color .2s, transform .15s;
+}
+.pick i { width: 20px; height: 20px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 60%, transparent); }
+.pick b { position: absolute; right: -4px; top: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--ok-txt); color: #0d2414; font-size: 11px; display: grid; place-items: center; }
+.pickOn { border-color: var(--c); transform: translateY(-2px); box-shadow: 0 5px 0 var(--rim), 0 0 14px color-mix(in srgb, var(--c) 40%, transparent); }
+.pick:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .note, .tile, .white, .fade, .cellIn, .bar rect, .barNum, .mixName, .targets .targetOn, .chartBar { animation: none; }
+  .blueRay, .whiteRay { animation: none; }
+}

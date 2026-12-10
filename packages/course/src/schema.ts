@@ -50,6 +50,8 @@ export const PICS = [
   'bigD', 'aaCell', 'coinCell', 'nineCell', 'blown', 'dim', 'justRight',
   'stack2', 'stack3', 'stackFlip', 'shorted', 'bulbLoop', 'openLoop', 'flatMeter',
   'coin', 'eraser', 'stick', 'wireCore', 'oneWire', 'shortBulb', 'redPlus', 'redMinus',
+  'ledPic', 'symLed', 'symDiode', 'symBulb',
+  'ledOn', 'ledBack', 'mapOn', 'mapBack', 'popNine', 'safeCoin', 'safeRes',
 ] as const;
 export type PicId = (typeof PICS)[number];
 
@@ -156,6 +158,66 @@ export const SCENES = {
       beacon: { type: 'bool', label: 'Finale: every wire laid, flip the switch (without a task: the canyon before any wires)' },
     },
   },
+  neonCity: {
+    label: 'LED Land at night', about: 'The neon city. Told in beats: 0 every sign glowing, 1 the blackout, 2 zoom into a sign: each dot is one LED, and they light one by one. Relit (the project’s finale): 0 dark but for three fixed signs, 1 everything comes back on, with fireworks.',
+    props: { relit: { type: 'bool', label: 'Finale: the city lights up again' } },
+  },
+  ledHero: {
+    label: 'Meet the LED', about: 'A big LED. Told in beats: 0 it glows, 1 L-E-D opens into Light Emitting Diode, 2 emitting: it gives out light, 3 diode: a one-way door for charges.',
+    props: {},
+  },
+  ledParts: {
+    label: 'The LED, up close', answerable: true,
+    about: 'A see-through LED: tap its dome, chip, long leg, short leg and flat edge to read about each (done when all five are found). As a tap answer, the learner taps a leg: the long leg picks option 0, the short leg option 1.',
+    props: { flip: { type: 'bool', label: 'Mirrored: the long leg on the right' } },
+  },
+  coolRace: {
+    label: 'Old bulb vs LED', about: 'An old bulb and an LED on the same power. Told in beats: 0 both shine, 1 the bulb gets hot while the LED stays cool, 2 the years fast-forward: about 25 bulbs burn out while one LED keeps going.',
+    props: {},
+  },
+  ledHunt: { label: 'LEDs everywhere', about: 'Five everyday things (traffic light, torch, fairy lights, phone, TV remote): tap each to switch it on and find its LEDs. Done when all five are on.', props: {} },
+  ledSymbol: {
+    label: 'The LED’s symbol', about: 'Told in beats: 0 a real LED, 1 it turns into its circuit symbol, 2 the triangle is an arrow: charges flow its way and the bar stops them coming back, 3 two little arrows: light shining out.',
+    props: {},
+  },
+  ledLabel: { label: 'Label the LED', about: 'Drag the tags (+ long leg, − short leg, glowing chip) onto a mirrored LED. It lights when all three are right.', props: {} },
+  ledFlip: {
+    label: 'The one-way door, in a loop', about: 'A coin cell and a red LED. Told in beats: 0 it shines, long leg on +, 1 its symbol: charges go the way the arrow points, 2 turned round: the charges stop and it goes dark, 3 turned back: it works again.',
+    props: {},
+  },
+  ledClues: {
+    label: 'Legs cut? Find +', about: 'A big LED. Told in beats: 0 long leg +, short leg −, 1 snip: the legs cut the same length, 2 clue 1: the flat edge is −, 3 clue 2: inside, the big flag is −.',
+    props: {},
+  },
+  flipLab: { label: 'Flip lab', about: 'A backwards LED on a coin cell: turn the LED or the battery round. Done when the learner finds both ways to make it light.', props: {} },
+  ledFix: {
+    label: 'Fix the lights', about: 'Four little LED loops, some LEDs in backwards: tap each dark one to turn it round. Level 2 has the legs cut the same length (a view from above shows the flat edge).',
+    props: { level: { type: 'int', label: 'Level (1 legs as made, 2 legs cut)', min: 1, max: 2 } },
+  },
+  ledRainbow: {
+    label: 'Every colour', about: 'Five LEDs. Told in beats: 0 they light in every colour, 1 clear domes: the colour is the chip, not the plastic, 2 each chip magnified: a different crystal, 3 white: a blue chip under a yellow coat.',
+    props: {},
+  },
+  colourHill: {
+    label: 'The colour hill', about: 'Charges as balls kicked over each colour’s hill. Told in beats: 0 red (2 V) on one AA: they roll back, 1 on a coin cell: over, it lights, 2 blue’s 3 V hill, 3 every colour’s hill as a chart.',
+    props: {},
+  },
+  rgbMix: { label: 'RGB LED', about: 'An RGB LED: switch its red, green and blue chips on and off. Done when the learner has made yellow, purple and white.', props: {} },
+  colourLab: { label: 'Colour lab', about: 'An LED on a push dial: for each of the five colours, turn the push up until it just lights. A chart fills in. Done when all five are found.', props: {} },
+  ledPop: {
+    label: 'Too much push: pop!', about: 'A red LED. Told in beats: 0 safe on a coin cell, 1 swapped onto 9 V: the flow floods, 2 pop: burnt out for good, 3 why: it needs 2 V, the other 7 V is too much.',
+    props: {},
+  },
+  holdBack: {
+    label: 'Hold the flow back', about: 'Told in beats: 0 a red LED and a resistor on 9 V glow safely, 1 the resistor holds the flow back, 2 the push split: 7 V resistor, 2 V LED, 3 a coin cell has a holder-back built in.',
+    props: {},
+  },
+  popLab: { label: 'Pop lab', about: 'A red LED with an AA, a coin cell and a 9 V to try, and a resistor in or out. Done when the learner has seen all four results (too little, safe, pop, safe with a resistor).', props: {} },
+  rescue: { label: 'Rescue the LEDs', about: 'Four LEDs (two on 9 V, two on coin cells) and only two resistors: put them where they’re needed, then power on. Done when all four glow.', props: {} },
+  badgeKit: { label: 'The badge kit', about: 'Told in beats: 1 to 4 the coin cell, the LED, the felt star and the tape, one each; 5 the finished glow badge.', props: {} },
+  badgeBuild: { label: 'Build the badge', about: 'Pick the LED’s colour, push it through the felt star, slide the coin cell between its legs (+ face on the long leg) and tape it. Done when it glows.', props: {} },
+  cityFix: { label: 'Fix the city’s signs', about: 'Three dark signs, each with a fault: an LED in backwards, a blue LED on one AA, an LED burnt out on 9 V. Pick the right fixes. Done when all three glow.', props: {} },
+  symbolBuild: { label: 'Build the symbol', about: 'Build the LED’s symbol from pieces (triangle, bar, light arrows), with a resistor’s zigzag and a bulb’s circle mixed in.', props: {} },
 } as const satisfies Record<string, SceneSpec>;
 export type SceneId = keyof typeof SCENES;
 export const SCENE_IDS = Object.keys(SCENES) as SceneId[];
@@ -164,9 +226,11 @@ export type SceneProps = Record<string, string | number | boolean>;
 /* ---------------------------------------------------------------- steps */
 
 export type Step =
-  /** Max explains, over a scene. With `task`, the scene has something to do first (open it, close the switch); then
-      Max says `after`. `hint` is the footer's nudge while the task waits. */
-  | { kind: 'teach'; phase: Phase; say: string; mood?: Mood; scene?: SceneId; props?: SceneProps; task?: boolean; after?: string; afterMood?: Mood; hint?: string }
+  /** Max explains, over a scene. With `beats`, he tells it slowly: `say` first, then each beat's words in turn (one
+      Continue each) while the scene plays its next part (the scene is told which beat it is on: a story scene, like the
+      LED turning into its symbol, animates one stage per beat). With `task`, the scene has something to do after the
+      last beat (open it, close the switch); then Max says `after`. `hint` is the footer's nudge while the task waits. */
+  | { kind: 'teach'; phase: Phase; say: string; mood?: Mood; scene?: SceneId; props?: SceneProps; beats?: Beat[]; task?: boolean; after?: string; afterMood?: Mood; hint?: string }
   /** a task in a scene that counts as an exercise: right first time if there was no wrong move */
   | { kind: 'do'; phase: 'do'; say: string; mood?: Mood; scene: SceneId; props?: SceneProps; after: string; hint?: string }
   /** a question, asked by Max: one right option, and why (shown either way). Answered by tapping an option, drawn as
@@ -182,6 +246,9 @@ export type Step =
   /** a question answered by sorting cards into two bins, one card at a time: `bins` are the two names, each item says
       which bin (0 or 1) it belongs in */
   | { kind: 'sort'; phase: 'check'; ask: string; bins: [string, string]; items: { label: string; bin: 0 | 1 }[]; why: string; mood?: Mood };
+
+/** One more line of a told scene (a teach step's `beats`). */
+export type Beat = { say: string; mood?: Mood };
 
 export type StepKind = Step['kind'];
 export const STEP_KINDS = ['teach', 'do', 'check', 'order', 'sort'] as const satisfies readonly StepKind[];

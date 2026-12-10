@@ -103,3 +103,15 @@ test('the course: order, live stops, empty universes left out, the project last'
   assert.deepEqual(c.atlas.map(a => a.n), [1, 2]);
   assert.deepEqual(buildCourse(null).order, ['first-circuit']);
 });
+
+test('a told scene: beats need a scene, and each beat its words', () => {
+  const l = lesson();
+  l.steps[0] = { kind: 'teach', phase: 'meet', say: 'Look.', beats: [{ say: 'One.' }, { say: 'Two.', mood: 'happy' }] } as Lesson['steps'][0];
+  assert.deepEqual(paths(l), ['steps[0].scene']);
+  l.steps[0] = { ...l.steps[0], scene: 'ledSymbol' } as Lesson['steps'][0];
+  assert.deepEqual(paths(l), []);
+  l.steps[0] = { ...l.steps[0], beats: [{ say: '' }, { say: 'x', mood: 'nope' }] } as unknown as Lesson['steps'][0];
+  assert.deepEqual(paths(l).sort(), ['steps[0].beats[0].say', 'steps[0].beats[1].mood']);
+  l.steps[0] = { ...l.steps[0], beats: [] } as unknown as Lesson['steps'][0];
+  assert.deepEqual(paths(l), ['steps[0].beats']);
+});

@@ -13,7 +13,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { sfx } from '@/onboard/sound';
-import { MiniLoop, Shades, press, reduced, type Task } from './kit';
+import { AA, DockIcon, MiniLoop, Shades, press, reduced, type Task } from './kit';
 import { runFlow } from './safety';
 import { Bulb, Cell, GlowDef, along, chargeFill } from './wire';
 import p from './play.module.css';
@@ -104,7 +104,7 @@ export function Paths({ onTask }: { onTask?: Task }) {
       </svg>
       <div className={p.dock}>
         <button type="button" className={`${p.dockBtn} ${on ? p.dangerBtn : ''}`} onClick={toggle} disabled={phase === 'done'}>
-          <span className={p.dockIcon} aria-hidden="true">{phase === 'done' ? '✓' : on ? '✋' : '⚡'}</span>
+          <DockIcon name={phase === 'done' ? 'check' : on ? 'hand' : 'bolt'} />
           <span><b>{phase === 'done' ? 'Short cut off' : on ? 'Take it off!' : 'Clip on the short cut'}</b>{phase === 'done' ? 'the bulb shines again' : on ? 'it’s getting hot' : 'across the bulb'}</span>
         </button>
       </div>
@@ -138,7 +138,7 @@ export function WireKit({ onTask }: { onTask?: Task }) {
         {KIT.map(k => {
           const on = tried.has(k.id);
           return (
-            <figure key={k.id} className={`${p.bat} ${p.kitCard} ${on ? p.batDone : ''}`} {...press(() => go(k.id))} aria-label={on ? `${k.name}: ${k.done}` : `Try the ${k.name.toLowerCase()}`}>
+            <figure key={k.id} className={`${p.bat} ${p.kitCard} ${on ? p.batDone : ''}`} {...press(() => go(k.id))} {...(KIT.find(x => !tried.has(x.id))?.id === k.id ? { 'data-hint': '' } : {})} aria-label={on ? `${k.name}: ${k.done}` : `Try the ${k.name.toLowerCase()}`}>
               <svg viewBox="0 0 140 120" className={`${p.svg} ${on ? p.kitOn : ''}`}>
                 <Shades id={`${id}${k.id}`} />
                 <GlowDef id={`${id}${k.id}`} />
@@ -209,14 +209,90 @@ function Strip({ id }: { id: string }) {
 
 /* ---------------------------------------------------------------- red for +, black for − */
 type Lead = 'red' | 'black';
-const TERM = { plus: [84, 114], minus: [140, 114] } as const;
-const LAMP = { red: [282, 150], black: [334, 150] } as const;
-const LOOSE: Record<Lead, [number, number]> = { red: [190, 214], black: [236, 226] };
+type Pt = readonly [number, number];
+const TERM: Record<'plus' | 'minus', Pt> = { plus: [214, 140], minus: [214, 176] };
+const LAMP: Record<Lead, Pt> = { red: [282, 178], black: [318, 178] };
+const LOOSE: Record<Lead, Pt> = { red: [244, 226], black: [330, 232] };
+const FIL: Pt = [300, 116];                       // the filament, where the charges give up their energy
 
-/** A lamp with a red wire and a black wire hanging from it, and a battery box with a + and a − terminal. Tap a
-    wire's end, then the terminal it goes on: red to +, black to −. A wrong one is refused with a reminder (the lamp
-    would light either way, but makers keep the colours). With both on, the charges flow and the lamp lights. `still`
-    shows it wired already. Clean if there was no wrong move. */
+/** Each lead as a curve from the lamp's screw to its end: hanging loose, or laid round to its terminal. Red goes
+    over the top to +, black dips under to −, so the two never cross. */
+function leadD(l: Lead, on: boolean) {
+  const [ax, ay] = LAMP[l];
+  if (!on) {
+    const [ex, ey] = LOOSE[l];
+    return l === 'red' ? `M${ax} ${ay}C${ax - 6} ${ay + 26} ${ex + 18} ${ey - 20} ${ex} ${ey}` : `M${ax} ${ay}C${ax + 10} ${ay + 28} ${ex + 8} ${ey - 26} ${ex} ${ey}`;
+  }
+  const [ex, ey] = TERM[l === 'red' ? 'plus' : 'minus'];
+  return l === 'red' ? `M${ax} ${ay}C${ax - 26} ${ay} ${ex + 36} ${ey} ${ex} ${ey}` : `M${ax} ${ay}C${ax + 18} ${ay + 52} ${ex + 30} ${ey + 44} ${ex} ${ey}`;
+}
+
+/** A 2 × AA battery holder: the moulded black tray, two cells lying head to tail on their springs, and a terminal
+    block on its end with a + screw (red ring) and a − screw (black ring). Drawn at x 34 to 232, y 112 to 204. */
+function Holder({ id }: { id: string }) {
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${id}tray`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3b3846" /><stop offset=".5" stopColor="#24222d" /><stop offset="1" stopColor="#141219" /></linearGradient>
+        <linearGradient id={`${id}well`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0d0c12" /><stop offset="1" stopColor="#25232e" /></linearGradient>
+      </defs>
+      <ellipse cx="134" cy="206" rx="104" ry="7" fill="#000" opacity=".12" />
+      <rect x="34" y="112" width="164" height="92" rx="12" fill={`url(#${id}tray)`} />
+      <rect x="34" y="112" width="164" height="4" rx="2" fill="#fff" opacity=".14" />
+      {/* the two wells, each with a cell: the top one + to the right, the bottom one + to the left */}
+      {[140, 176].map((y, i) => (
+        <g key={y}>
+          <rect x="44" y={y - 15} width="144" height="30" rx="8" fill={`url(#${id}well)`} />
+          <path d={`M${i ? 182 : 50} ${y - 9}l${i ? -4 : 4} 3-${i ? -4 : 4} 3 ${i ? -4 : 4} 3-${i ? -4 : 4} 3 ${i ? -4 : 4} 3`} stroke="#c9ced8" strokeWidth="1.6" fill="none" strokeLinejoin="round" />
+          <g transform={i ? `translate(232 ${y}) scale(-1 1)` : `translate(0 ${y})`}><AA id={id} x0={60} len={104} r={12} /></g>
+        </g>
+      ))}
+      {/* the terminal block on the end */}
+      <rect x="196" y="120" width="36" height="76" rx="8" fill="#ece6d8" stroke="#bfb6a2" strokeWidth="1.5" />
+      <rect x="198" y="122" width="32" height="5" rx="2.5" fill="#fff" opacity=".7" />
+      <rect x="196" y="156" width="36" height="4" fill="#bfb6a2" opacity=".6" />
+    </g>
+  );
+}
+
+/** A small lamp on a ceramic holder with a screw terminal each side: the leads start from those. */
+function LampHolder({ id, lit }: { id: string; lit: boolean }) {
+  return (
+    <g>
+      <ellipse cx="300" cy="198" rx="48" ry="7" fill="#000" opacity=".12" />
+      <path d="M262 196V176a10 10 0 0 1 10-10h56a10 10 0 0 1 10 10v20z" fill="#f4f1ea" stroke="#cfc7b6" strokeWidth="1.6" />
+      <rect x="264" y="168" width="72" height="4" rx="2" fill="#fff" opacity=".8" />
+      {/* the brass screw base the bulb sits in */}
+      <rect x="288" y="138" width="24" height="30" rx="3" fill={`url(#${id}br)`} />
+      <path d="M288 145h24M288 152h24M288 159h24" stroke="#8a6418" strokeWidth="1.3" opacity=".7" />
+      <Bulb id={id} x={300} y={114} glow={lit ? 1 : 0} r={24} />
+      {(['red', 'black'] as const).map(l => (
+        <g key={l}>
+          <circle cx={LAMP[l][0]} cy={LAMP[l][1]} r="6.5" fill={`url(#${id}face)`} stroke="#8b91a3" strokeWidth="1" />
+          <path d={`M${LAMP[l][0] - 3.5} ${LAMP[l][1] - 3.5}l7 7`} stroke="#6b7184" strokeWidth="1.6" strokeLinecap="round" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** A lead's end: a ring terminal crimped on, the colour of the wire, tilted the way the lead hangs. */
+function LeadEnd({ x, y, l, angle }: { x: number; y: number; l: Lead; angle: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+      <rect x="-5" y="2" width="10" height="16" rx="3" fill={l === 'red' ? '#d23a3f' : '#24212b'} />
+      <rect x="-5" y="2" width="3" height="16" rx="1.5" fill="#fff" opacity=".22" />
+      <rect x="-3" y="-4" width="6" height="7" fill="#c9ced8" />
+      <circle cx="0" cy="-8" r="6" fill="none" stroke="#c9ced8" strokeWidth="3.4" />
+    </g>
+  );
+}
+
+/** A lamp with a red lead and a black lead hanging from it, and a 2 × AA battery holder with a + and a − terminal.
+    Tap a lead's end, then the terminal it goes on (or drag it there): red to +, black to −. A wrong one is refused
+    with a reminder (the lamp would light either way, but makers keep the colours). With both on, the charges flow
+    out of +, through the lamp and back into −, and it lights. `still` shows it wired already. Clean if there was no
+    wrong move. The tap hint points at the next lead and its terminal. */
 export function Colours({ still, onTask }: { still: boolean; onTask?: Task }) {
   const id = useId().replace(/:/g, '');
   const [held, setHeld] = useState<Lead | null>(null);
@@ -226,76 +302,79 @@ export function Colours({ still, onTask }: { still: boolean; onTask?: Task }) {
   const wrongs = useRef(0);
   const lit = on.red && on.black;
   const path = useRef<SVGPathElement>(null), dots = useRef<(SVGCircleElement | null)[]>([]);
-  const live = useRef(lit); live.current = lit;
   useEffect(() => {
     const el = path.current; if (!el || !lit) return;
-    const sB = along(el, 308, 104), L = el.getTotalLength();
-    return runFlow(el, dots.current, () => 80, (c, s) => { c.style.opacity = s < 4 || s > L - 4 ? '0' : '1'; c.style.fill = chargeFill(true, s < sB); });
+    const sB = along(el, FIL[0], FIL[1]), L = el.getTotalLength();
+    return runFlow(el, dots.current, () => 70, (c, s) => {
+      const inLamp = s > along(el, LAMP.red[0], LAMP.red[1]) + 3 && s < along(el, LAMP.black[0], LAMP.black[1]) - 3;
+      c.style.opacity = s < 6 || s > L - 6 || inLamp ? '0' : '1';
+      c.style.fill = chargeFill(true, s < sB);
+    });
   }, [lit]);
 
-  const wire = (l: Lead) => {
-    const [ax, ay] = LAMP[l], [ex, ey] = on[l] ? TERM[l === 'red' ? 'plus' : 'minus'] : LOOSE[l];
-    return `M${ax} ${ay}C${ax} ${ay + 70} ${ex + (on[l] ? 0 : 30)} ${ey + (on[l] ? -60 : 30)} ${ex} ${ey}`;
-  };
   const grab = (l: Lead) => { if (on[l] || still) return; sfx.pick(); setHeld(held === l ? null : l); setHint(''); };
   const drop = (t: 'plus' | 'minus') => {
-    if (!held || still) { if (!held && !still) setHint('Tap a wire’s loose end first'); return; }
+    if (!held || still) { if (!held && !still) { sfx.tap(); setHint('Tap a wire’s loose end first'); } return; }
     const right = (held === 'red') === (t === 'plus');
     if (!right) {
       wrongs.current += 1; sfx.wrong(); setBad(b => ({ t, n: (b?.n ?? 0) + 1 }));
       setHint(held === 'red' ? 'Red is for +. Black goes on −.' : 'Black is for −. Red goes on +.');
       return;
     }
-    const next = { ...on, [held]: true }; setOn(next); setHeld(null); setHint(''); sfx.snap();
-    if (next.red && next.black) { setTimeout(() => { sfx.click(); sfx.hum(); }, 200); setTimeout(() => onTask?.(wrongs.current === 0), reduced() ? 300 : 1400); }
+    const next = { ...on, [held]: true }; setOn(next); setHeld(null); setHint(''); sfx.snap(); setTimeout(() => sfx.match(), 90);
+    if (next.red && next.black) { setTimeout(() => { sfx.click(); sfx.hum(); }, 250); setTimeout(() => onTask?.(wrongs.current === 0), reduced() ? 300 : 1400); }
   };
-  // the charges' way round: out of +, along red, through the lamp, back along black into −
-  const loop = `${wire('red').replace(/^M(\S+) (\S+)C(\S+) (\S+) (\S+) (\S+) (\S+) (\S+)$/, 'M$7 $8C$5 $6 $3 $4 $1 $2')}L300 104H316L${LAMP.black[0]} ${LAMP.black[1]}${wire('black').replace(/^M\S+ \S+/, '')}`;
+  // the charges' way round: out of +, back along red to the lamp, up through the filament, down, along black into −
+  const loop = `M${TERM.plus[0]} ${TERM.plus[1]}C${TERM.plus[0] + 36} ${TERM.plus[1]} ${LAMP.red[0] - 26} ${LAMP.red[1]} ${LAMP.red[0]} ${LAMP.red[1]}`
+    + `L${FIL[0] - 8} ${FIL[1] + 18}L${FIL[0]} ${FIL[1]}L${FIL[0] + 8} ${FIL[1] + 18}L${LAMP.black[0]} ${LAMP.black[1]}${leadD('black', true).slice(leadD('black', true).indexOf('C'))}`;
+  // the next move, for the tap hint: the lead to pick up and where it goes, or where the held one goes
+  const next: Lead | null = still || lit ? null : held ?? (on.red ? 'black' : 'red');
+  const goes = (l: Lead) => (l === 'red' ? 'plus' : 'minus');
 
   return (
     <div className={p.scene}>
-      <svg viewBox="0 0 400 250" className={p.svg} role="img"
-        aria-label={lit ? 'Red wire on +, black wire on −: the lamp is lit' : 'A lamp with a red and a black wire, and a battery box with + and − terminals'}>
+      <svg viewBox="16 84 360 160" className={p.svg} role="img"
+        aria-label={lit ? 'Red lead on +, black lead on −: the lamp is lit' : 'A lamp with a red and a black lead, and a battery holder with + and − terminals'}>
         <Shades id={id} />
         <GlowDef id={id} />
-        {lit && <path ref={path} d={loop} fill="none" stroke="none" />}
-        {/* the battery box: two AAs side by side under a lid, and its terminals */}
-        <rect x="56" y="120" width="112" height="70" rx="10" fill="#2f2c40" />
-        <rect x="56" y="120" width="112" height="18" rx="8" fill="var(--tone)" />
-        <text x="112" y="172" textAnchor="middle" className={p.boxText}>3 V</text>
+        <Holder id={id} />
         {(['plus', 'minus'] as const).map(t => {
           const [x, y] = TERM[t];
           return (
-            <g key={`${t}${bad?.t === t ? bad.n : ''}`} className={`${p.term} ${held && !still ? p.termReady : ''} ${bad?.t === t ? p.termBad : ''}`} {...press(() => drop(t))} aria-label={t === 'plus' ? 'The + terminal' : 'The − terminal'}>
-              <circle cx={x} cy={y} r="18" fill="transparent" />
-              <rect x={x - 7} y={y - 2} width="14" height="10" rx="2" fill={`url(#${id}st)`} />
-              <circle cx={x} cy={y - 2} r="7" fill={`url(#${id}face)`} />
-              <circle cx={x} cy={y - 2} r="7" fill="none" stroke={t === 'plus' ? '#e5484d' : '#26212e'} strokeWidth="2.6" />
-              <text x={x} y={y - 18} textAnchor="middle" className={p.endSign}>{t === 'plus' ? '+' : '−'}</text>
+            <g key={`${t}${bad?.t === t ? bad.n : ''}`} className={`${p.term} ${held && !still ? p.termReady : ''} ${bad?.t === t ? p.termBad : ''}`} {...press(() => drop(t))}
+              aria-label={t === 'plus' ? 'The + terminal' : 'The − terminal'}
+              {...(next && held && goes(held) === t ? { 'data-hint': '' } : {})} {...(next && !held && goes(next) === t ? { 'data-hint-to': '' } : {})}>
+              <circle cx={x} cy={y} r="17" fill="transparent" />
+              <circle cx={x} cy={y} r="9" fill={t === 'plus' ? '#e5484d' : '#26212e'} />
+              <circle cx={x} cy={y} r="6.5" fill={`url(#${id}face)`} />
+              <path d={`M${x - 3.5} ${y}h7${t === 'plus' ? `M${x} ${y - 3.5}v7` : ''}`} stroke="#5d6375" strokeWidth="1.8" strokeLinecap="round" />
             </g>
           );
         })}
-        {/* the lamp on its holder */}
-        <rect x="268" y="142" width="80" height="20" rx="6" fill="var(--chip)" stroke="var(--chip-rim)" strokeWidth="2" />
-        <rect x="298" y="122" width="20" height="20" rx="3" fill="#b3b9c8" />
-        <Bulb id={id} x={308} y={102} glow={lit ? 1 : 0} r={22} />
-        {/* the two wires, hanging loose or on their terminals */}
+        <text x="116" y="222" textAnchor="middle" className={p.tag}>2 × AA = 3 V</text>
+        <LampHolder id={id} lit={lit} />
+        {lit && <path ref={path} d={loop} fill="none" stroke="none" />}
+        {/* the two leads, hanging loose or laid round to their terminals */}
         {(['red', 'black'] as const).map(l => {
-          const [ex, ey] = on[l] ? TERM[l === 'red' ? 'plus' : 'minus'] : LOOSE[l];
+          const [ex, ey] = on[l] ? TERM[goes(l)] : LOOSE[l];
           return (
             <g key={l}>
-              <path d={wire(l)} className={l === 'red' ? p.leadRed : p.leadBlack} />
-              {!on[l] && (
-                <g className={`${p.tappable} ${held === l ? p.leadHeld : ''}`} {...press(() => grab(l))} aria-label={`The ${l} wire’s loose end`} aria-pressed={held === l}>
-                  <circle cx={ex} cy={ey} r="20" fill="transparent" />
-                  {held === l && <circle cx={ex} cy={ey} r="14" className={p.pulse} />}
-                  <g transform={`translate(${ex} ${ey}) rotate(-70)`}><rect x="-6" y="-14" width="12" height="16" rx="3" fill={l === 'red' ? '#e5484d' : '#26212e'} /><path d="M-4 -14L-8 -24M4 -14L8 -24" stroke="#c9ced8" strokeWidth="3" strokeLinecap="round" /></g>
+              <path d={leadD(l, on[l])} className={l === 'red' ? p.leadRed : p.leadBlack} />
+              <path d={leadD(l, on[l])} className={p.leadShine} />
+              {on[l] ? (
+                <circle cx={ex} cy={ey} r="6.5" fill="none" stroke="#c9ced8" strokeWidth="3.4" />
+              ) : (
+                <g className={`${p.tappable} ${held === l ? p.leadHeld : ''}`} {...press(() => grab(l))} aria-label={`The ${l} lead’s loose end`} aria-pressed={held === l}
+                  {...(next === l && !held ? { 'data-hint': '' } : {})}>
+                  <circle cx={ex} cy={ey} r="22" fill="transparent" />
+                  {held === l && <circle cx={ex} cy={ey - 4} r="16" className={p.pulse} />}
+                  <LeadEnd x={ex} y={ey - 2} l={l} angle={l === 'red' ? 210 : 160} />
                 </g>
               )}
             </g>
           );
         })}
-        {lit && Array.from({ length: 20 }, (_, i) => <circle key={i} ref={c => { dots.current[i] = c; }} r="3.8" className={p.dot} cx="84" cy="114" />)}
+        {lit && Array.from({ length: 22 }, (_, i) => <circle key={i} ref={c => { dots.current[i] = c; }} r="3.6" className={p.dot} cx={TERM.plus[0]} cy={TERM.plus[1]} />)}
       </svg>
       {!still && <p className={p.hintText} role="status" aria-live="polite">{hint}</p>}
     </div>
@@ -303,16 +382,29 @@ export function Colours({ still, onTask }: { still: boolean; onTask?: Task }) {
 }
 
 /* ---------------------------------------------------------------- little pictures for check options */
+/** The check pictures: a small 2 × AA holder with its + and − screws, a lamp, and its two leads, red on + or on −. */
 const redBlack = (redOnPlus: boolean) => (
   <>
-    <rect x="18" y="44" width="48" height="34" rx="6" fill="#2f2c40" />
-    <rect x="18" y="44" width="48" height="9" rx="4" fill="var(--tone)" />
-    <text x="30" y="38" textAnchor="middle" fill="var(--text)" fontSize="13" fontWeight="800">+</text>
-    <text x="54" y="38" textAnchor="middle" fill="var(--text)" fontSize="13" fontWeight="800">−</text>
-    <path d={`M30 44C30 14 106 14 106 40`} fill="none" stroke={redOnPlus ? '#e5484d' : '#26212e'} strokeWidth="4" strokeLinecap="round" />
-    <path d={`M54 44C54 76 126 80 120 52`} fill="none" stroke={redOnPlus ? '#26212e' : '#e5484d'} strokeWidth="4" strokeLinecap="round" />
-    <circle cx="113" cy="42" r="12" fill="url(#miniGlow)" />
-    <circle cx="113" cy="42" r="8" className={p.miniBulbOn} />
+    <rect x="10" y="38" width="62" height="40" rx="7" fill="#24222d" />
+    {[48, 66].map((y, i) => (
+      <g key={y}>
+        <rect x="14" y={y - 6} width="44" height="12" rx="4" fill="#0f0e14" />
+        <rect x={i ? 20 : 16} y={y - 4.5} width="34" height="9" rx="3" fill="#26357d" />
+        <rect x={i ? 20 : 44} y={y - 4.5} width="10" height="9" rx={i ? 3 : 0} fill="var(--tone)" />
+        <rect x={i ? 20 : 16} y={y - 4.5} width="34" height="9" rx="3" fill="url(#miniSheen)" opacity=".6" />
+      </g>
+    ))}
+    <rect x="58" y="40" width="16" height="36" rx="4" fill="#ece6d8" stroke="#bfb6a2" />
+    <circle cx="66" cy="48" r="4.5" fill="#e5484d" /><circle cx="66" cy="48" r="2.6" fill="#d6dbe5" />
+    <circle cx="66" cy="68" r="4.5" fill="#26212e" /><circle cx="66" cy="68" r="2.6" fill="#d6dbe5" />
+    <text x="66" y="35" textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="800">+</text>
+    <text x="66" y="89" textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="800">−</text>
+    <path d="M66 48C84 48 96 62 106 62" fill="none" stroke={redOnPlus ? '#e5484d' : '#26212e'} strokeWidth="3.6" strokeLinecap="round" />
+    <path d="M66 68C80 84 112 86 122 62" fill="none" stroke={redOnPlus ? '#26212e' : '#e5484d'} strokeWidth="3.6" strokeLinecap="round" />
+    <rect x="100" y="56" width="28" height="12" rx="4" fill="#f4f1ea" stroke="#cfc7b6" />
+    <rect x="109" y="44" width="10" height="12" rx="1.5" fill="#d9b04a" />
+    <circle cx="114" cy="34" r="17" fill="url(#miniGlow)" />
+    <circle cx="114" cy="34" r="10" className={p.miniBulbOn} />
   </>
 );
 export const WIRE2_PICS = {
