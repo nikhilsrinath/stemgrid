@@ -4,18 +4,20 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { appHref, APP_URL } from '@/lib/hosts';
+import { appHref, APP_URL, HOME_URL } from '@/lib/hosts';
 import { LINKS } from '@/lib/links';
 import { isParked } from '@/lib/parked';
 import f from './footer.module.css';
 
-type Item = { label: ReactNode; href?: string; soon?: boolean };
+// `page`: a plain page of this site that isn't a Next.js route (the guides are static HTML), so a normal link
+type Item = { label: ReactNode; href?: string; soon?: boolean; page?: boolean };
 type Group = { title: string; items: Item[] };
 
 const tel = (p: string) => `tel:${p.replace(/[^\d+]/g, '')}`;
 
-function Entry({ label, href, soon }: Item) {
+function Entry({ label, href, soon, page }: Item) {
   if (soon) return <li><span className={f.soon}>{label}<small>Soon</small></span></li>;
+  if (page) return <li><a href={href}>{label}</a></li>;
   const inApp = href!.startsWith('/') || (!!APP_URL && href!.startsWith(APP_URL));
   if (inApp) return <li><Link href={href!}>{label}</Link></li>;
   const away = /^https?:/.test(href!);
@@ -37,6 +39,7 @@ function Column({ title, items }: Group) {
 export default function Footer() {
   const L = LINKS;
   const about: Group = { title: 'About us', items: [
+    { label: 'Guides', href: `${HOME_URL}/guides`, page: true },
     ...(isParked('/course') ? [] : [{ label: 'Courses', href: appHref('/course') }]),
     { label: 'Lab on Wheels', href: L.site },
     { label: 'Careers', href: L.careers },

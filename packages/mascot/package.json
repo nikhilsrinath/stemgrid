@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node build.mjs",
     "build:stage": "node build-stage.mjs ../../apps/stemgrid/public/mascot/stage.js",
+    "build:blog": "node build-stage.mjs ../../apps/stemgrid/public/guides/assets/max.js source/blog.js iife",
     "build:onboard": "node build-stage.mjs ../../apps/stemgrid/public/mascot/onboard.js source/onboard.js"
   },
   "dependencies": {
