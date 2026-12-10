@@ -328,8 +328,11 @@
 
 .day .side {
   --text: #17253f; --muted: #52637f; --rim: rgba(28, 64, 120, .1);
-  background: rgba(255, 255, 255, .82); backdrop-filter: blur(14px); box-shadow: 4px 0 30px rgba(28, 64, 120, .06);
+  background: rgba(255, 255, 255, .82); box-shadow: 4px 0 30px rgba(28, 64, 120, .06);
 }
+/* The frosted blur sits on a layer behind the nav, not on the nav itself: backdrop-filter on .side would make it the
+   containing block for the fixed More menu, which then opens inside the nav and is clipped by its overflow. */
+.day .side::before { content: ''; position: absolute; inset: 0; z-index: -1; backdrop-filter: blur(14px); pointer-events: none; }
 .day .sideStars { display: none; }
 .day .navItem:hover { color: var(--text); }
 .day .navItem > svg, .day .navAvatar { filter: drop-shadow(0 2px 0 rgba(28, 64, 120, .18)); }
@@ -383,7 +386,7 @@
   .shell { --side: 96px; }
   .side { align-items: center; padding: 20px 12px 16px; }
   .logo { align-self: center; margin: 0 0 18px; }
-  .logo img { height: 22px !important; }
+  .logo svg { height: 26px; width: auto; }
   .navList { align-items: center; }
   .navItem { justify-content: center; width: 62px; padding: 0; }
   .navItem > span:not(.navAvatar), .navSoon i { display: none; }
@@ -519,3 +522,7 @@
   .next h2 { margin-bottom: 12px; font-size: 20px; }
   .go { height: 52px; }
 }
+
+/* The logo's word (BrandLogo) is white on the dark nav and bar, and back to StemGrid orange on the day theme's white ones. */
+.side, .mtop { --logo-ink: #fff; }
+.day .side, .day .mtop { --logo-ink: #FF8303; }

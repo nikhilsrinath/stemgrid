@@ -19,7 +19,7 @@
 .panel {
   position: sticky; top: 10px; height: calc(100svh - 20px); min-height: 520px;
   display: flex; flex-direction: column; overflow: hidden; isolation: isolate;
-  padding: clamp(28px, 3vw, 44px); border-radius: 18px; color: #fff;
+  padding: clamp(28px, 3vw, 44px); border-radius: 18px; color: #fff; --logo-ink: #fff;
   background:
     radial-gradient(80% 60% at 85% 0%, rgb(255 80 70 / .45), transparent 70%),
     linear-gradient(165deg, #E4121B 0%, #C50D16 55%, #9E0710 100%);

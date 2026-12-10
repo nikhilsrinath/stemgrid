@@ -53,7 +53,7 @@ function SideNav({ name, avatarUrl, active, where }: { name: string; avatarUrl: 
   return (
     <nav className={s.side} aria-label="Main">
       <div className={s.sideStars} aria-hidden="true" />
-      <Link href="/learn" className={s.logo} aria-label="StemGrid home"><BrandLogo height={34} chip /></Link>
+      <Link href="/learn" className={s.logo} aria-label="StemGrid home"><BrandLogo height={34} /></Link>
       <div className={s.navList}>
         {items.map(it => (
           <Link key={it.href} href={it.href} className={`${s.navItem} ${it.href === active ? s.navOn : ''}`} aria-current={it.href === active ? 'page' : undefined}>

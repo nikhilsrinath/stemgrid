@@ -131,7 +131,7 @@ export default function Learn({ learner, name, avatarUrl, course }: { learner: L
         {/* narrower screens: a top bar with the stats (and, on a phone, the logo, as the side nav is a bottom bar there) */}
         <div className={s.mtop}>
           <div className={s.mtopIn}>
-            <Link href="/learn" className={s.mlogo} aria-label="StemGrid home"><BrandLogo height={26} chip /></Link>
+            <Link href="/learn" className={s.mlogo} aria-label="StemGrid home"><BrandLogo height={26} /></Link>
             {stats}
           </div>
         </div>

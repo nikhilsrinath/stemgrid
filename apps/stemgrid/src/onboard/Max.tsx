@@ -152,6 +152,9 @@ export function MaxSpot({ size, rise, className }: { size: number; rise?: boolea
   return <div data-max-spot={rise ? 'rise' : ''} className={`${o.maxSpot} ${className ?? ''}`} style={{ width: size, height: size }} />;
 }
 
+/** How long each letter takes to type, in ms. */
+const TYPE_MS = 14;
+
 /** A line from Max: typed out, with his mouth moving. tail: which way the bubble points (at Max). hold: keep its place
     on the page but hidden, and start when it turns off. */
 export function Say({ text, mood, tail = 'left', delay = 0, hold = false, onDone, className, children }: {
@@ -171,11 +174,12 @@ export function Say({ text, mood, tail = 'left', delay = 0, hold = false, onDone
     setN(reduced ? text.length : 0);
     let i = 0, timer = 0, gone = false, audio: Line | null = null;
     const voice = loadVoice(text);                    // starts loading now, so the delay overlaps it
-    // types the line out over `ms`; with no recorded voice, soft blips stand in for it
-    const type = (ms: number, blips: boolean) => {
-      guide?.say(ms + 150);
+    // Max talks for `talk` ms; the words type out faster than that (TYPE_MS a letter) so nobody waits on them.
+    // With no voice, soft blips stand in for it.
+    const type = (talk: number, blips: boolean) => {
+      guide?.say(talk + 150);
       if (reduced) { done.current?.(); return; }
-      const per = ms / text.length;
+      const per = Math.min(TYPE_MS, talk / text.length);
       timer = window.setInterval(() => {
         i += 1; setN(i);
         if (blips && i % 3 === 1 && /\w/.test(text[i - 1] ?? '')) sfx.blip(i);
@@ -189,7 +193,7 @@ export function Say({ text, mood, tail = 'left', delay = 0, hold = false, onDone
         if (gone) { a.pause(); return; }
         audio = a;
         type(Math.max(400, a.duration * 1000 * 0.92), false);   // the words land just ahead of his voice
-      } else type(text.length * (text.length > 90 ? 17 : 24), true);
+      } else type(text.length * TYPE_MS, true);
     }, delay);
     return () => { gone = true; clearTimeout(start); clearInterval(timer); if (audio) { stopVoice(audio); audio.pause(); } guide?.hush(); };
   }, [text, guide, delay, reduced, hold]);
