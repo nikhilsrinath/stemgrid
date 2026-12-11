@@ -6,12 +6,14 @@
      (cards topped up with mystery boxes; a section that's coming soon shows locked mystery boxes).
    - Characters: the character select. Every character as a tile on the left (Max first, everyone's from the start),
      the one you're looking at big and live in 3D on the right, with its poses and one button: Pick it, Buy it, or
-     Picked. A tick marks the character you picked (learner_progress.buddy; Max until you pick another).
+     Picked. A tick marks the character you picked (learner_progress.buddy; Max until you pick another). On a phone or
+     small tablet (≤ 860px) the tab shows only the roster, and tapping a character slides up a sheet from the bottom
+     with all of the right-hand side: it live in 3D, its name, poses and the button (drag it down or tap outside to close).
    - Any other section: its shelf; tapping an item opens its sheet (turn it, try its poses, buy it).
    Buying plays the unlock moment. Sparks and what you own come from wallet.ts (saved in Supabase). */
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { MaxProvider, useMax } from '@/onboard/Max';
 import type { Mood } from '@/onboard/stage';
 import { sfx } from '@/onboard/sound';
@@ -33,6 +35,11 @@ const rarityVars = (it: Item) => ({
 
 const HOME = { color: '#e3121b' };
 
+/* phones and small tablets, where the character select is the roster plus a bottom sheet */
+const PHONE = '(max-width: 860px)';
+const onMedia = (cb: () => void) => { const q = matchMedia(PHONE); q.addEventListener('change', cb); return () => q.removeEventListener('change', cb); };
+const usePhone = () => useSyncExternalStore(onMedia, () => matchMedia(PHONE).matches, () => false);
+
 /** live: false is the dev preview, where buying only changes the page */
 export default function Market({ wallet: initial, live = true }: { wallet: WalletData; live?: boolean }) {
   const wallet = useWallet(initial, live);
@@ -41,19 +48,21 @@ export default function Market({ wallet: initial, live = true }: { wallet: Walle
   const [unlocked, setUnlocked] = useState<Item | null>(null);
   // the character on show in the Characters tab: the picked one, until another is tapped
   const [look, setLook] = useState<string>(wallet.buddy);
+  const [charSheet, setCharSheet] = useState(false);   // on a phone: the character's sheet is up
+  const phone = usePhone();
   const featured = featuredItem();
   const section = SECTIONS.find(s => s.id === tab);
 
   const go = (t: Tab) => { if (t !== tab) { sfx.pick(); setTab(t); scrollTo({ top: 0, behavior: 'smooth' }); } };
   // a character opens in the Characters tab; anything else in its sheet
   const show = (it: Item) => {
-    if (it.section === 'characters') { setLook(it.id); go('characters'); return; }
+    if (it.section === 'characters') { setLook(it.id); go('characters'); if (phone) setCharSheet(true); return; }
     sfx.tap(); setOpen(it);
   };
   const bought = (it: Item) => { setOpen(null); setUnlocked(it); };
 
   return (
-    <main className={`${m.market} ${tab === 'characters' ? m.fit : ''}`}>
+    <main className={`${m.market} ${tab === 'characters' && !phone ? m.fit : ''}`}>
       <div className={m.inner}>
         <header className={m.top}>
           <h1>Marketplace</h1>
@@ -85,9 +94,9 @@ export default function Market({ wallet: initial, live = true }: { wallet: Walle
               ))}
             </>
           ) : section?.id === 'characters' ? (
-            <MaxProvider screen="market">
-              <Characters wallet={wallet} look={look} onLook={setLook} onBought={bought} />
-            </MaxProvider>
+            phone
+              ? <Characters wallet={wallet} look={look} onLook={setLook} onBought={bought} sheet={charSheet} onSheet={setCharSheet} />
+              : <MaxProvider screen="market"><Characters wallet={wallet} look={look} onLook={setLook} onBought={bought} /></MaxProvider>
           ) : section && isOpen(section) ? <Shelf section={section} wallet={wallet} onOpen={show} />
             : section && <Soon section={section} />}
         </section>
@@ -257,8 +266,10 @@ function Boxes({ section }: { section: Section }) {
    standing live on a glowing podium under its name, with its poses and one big button. */
 const ROSTER_SLOTS = 6;
 
-function Characters({ wallet, look, onLook, onBought }: {
+function Characters({ wallet, look, onLook, onBought, sheet, onSheet }: {
   wallet: Wallet; look: string; onLook: (id: string) => void; onBought: (it: Item) => void;
+  /** on a phone only: whether the character's bottom sheet is up, and how to raise or close it */
+  sheet?: boolean; onSheet?: (up: boolean) => void;
 }) {
   const items = sectionItems('characters');
   const item = items.find(it => it.id === look) ?? items[0];
@@ -280,7 +291,10 @@ function Characters({ wallet, look, onLook, onBought }: {
               <button key={it.id} type="button" role="option" aria-selected={on} style={{ ...rarityVars(it), '--i': i } as CSSProperties}
                 className={`${m.tile} ${on ? m.tileOn : ''}`}
                 aria-label={`${it.name}${picked ? ', picked' : own ? ', yours' : `, ${price(it)} Sparks`}`}
-                onClick={() => { if (!on) { sfx.tap(); onLook(it.id); } }}>
+                onClick={() => {
+                  if (onSheet) { sfx.tap(); onLook(it.id); onSheet(true); return; }
+                  if (!on) { sfx.tap(); onLook(it.id); }
+                }}>
                 <Portrait item={it} />
                 <span className={m.tileName}>{it.name}</span>
                 {picked
@@ -299,7 +313,50 @@ function Characters({ wallet, look, onLook, onBought }: {
         </div>
       </div>
 
-      <Showcase key={item.id} item={item} wallet={wallet} onBought={onBought} />
+      {onSheet
+        ? sheet && <CharSheet item={item} wallet={wallet} onClose={() => onSheet(false)} onBought={it => { onSheet(false); onBought(it); }} />
+        : <Showcase key={item.id} item={item} wallet={wallet} onBought={onBought} />}
+    </div>
+  );
+}
+
+/** On a phone: the character's sheet, sliding up from the bottom with everything the right-hand side shows on a
+    computer. It has its own Max (MaxProvider), so he stands in the sheet and moves with it. Drag the handle down, tap
+    outside, press Escape or × to close. */
+function CharSheet({ item, wallet, onClose, onBought }: { item: Item; wallet: Wallet; onClose: () => void; onBought: (it: Item) => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const drag = useRef<{ y: number; id: number } | null>(null);
+  const [dy, setDy] = useState(0);
+  const [held, setHeld] = useState(false);
+
+  useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', key);
+    const was = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { removeEventListener('keydown', key); document.body.style.overflow = was; };
+  }, [onClose]);
+
+  const down = (e: React.PointerEvent) => { drag.current = { y: e.clientY, id: e.pointerId }; e.currentTarget.setPointerCapture(e.pointerId); setHeld(true); };
+  const move = (e: React.PointerEvent) => { if (drag.current?.id === e.pointerId) setDy(Math.max(0, e.clientY - drag.current.y)); };
+  const up = (e: React.PointerEvent) => {
+    if (drag.current?.id !== e.pointerId) return;
+    drag.current = null; setHeld(false);
+    if (dy > 110) onClose(); else setDy(0);
+  };
+
+  return (
+    <div className={m.charScrim} onClick={onClose} style={{ opacity: dy ? Math.max(0.4, 1 - dy / 500) : undefined }}>
+      <div className={m.charSheet} role="dialog" aria-modal="true" aria-label={item.name} onClick={e => e.stopPropagation()}
+        style={{ ...rarityVars(item), transform: dy ? `translateY(${dy}px)` : undefined, transition: held ? 'none' : undefined }}>
+        <div className={m.grab} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-hidden="true"><span /></div>
+        <button ref={closeRef} type="button" className={`${m.close} ${m.charClose}`} onClick={onClose} aria-label="Close">×</button>
+        <div className={m.charSheetBody}>
+          <MaxProvider screen="market-sheet">
+            <Showcase key={item.id} item={item} wallet={wallet} onBought={onBought} />
+          </MaxProvider>
+        </div>
+      </div>
     </div>
   );
 }
