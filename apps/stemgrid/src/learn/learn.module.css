@@ -1,7 +1,7 @@
 /* /learn: the learner's home, in deep space. Builds on the onboarding's look (onboard.module.css .page supplies the
-   colours, Plus Jakarta Sans and the chunky buttons with a solid bottom edge); StemGrid red stays the accent of the
-   frame (the active nav item, the level), and the universe you're in brings its own colours (--tone, --tone-dk,
-   --tone-2 and --tone-ink, set from course.ts) to its hero, orbits, moons and briefing. */
+   colours, Plus Jakarta Sans and the chunky buttons with a solid bottom edge). The universe you're in brings its own
+   colours (--tone, --tone-dk, --tone-2 and --tone-ink, set from course.ts) to its hero and track, and lights the nav's
+   active item (--nav); each stat keeps its own colour (streak orange, hearts red, Sparks gold, level purple). */
 
 .shell { --side: 264px; --stick: 0px; --w: 255, 255, 255; background: #fff; }
 
@@ -33,7 +33,7 @@
 
 /* ---------------------------------------------------------------- side nav: the command deck */
 .side {
-  --text: #f3f0ff; --muted: #aaa3d2; --rim: rgba(var(--w), .1);
+  --text: #f3f0ff; --muted: #aaa3d2; --rim: rgba(var(--w), .1); --nav: #ff3b42; --nav-dk: #b20912;
   position: fixed; z-index: 20; left: 0; top: 0; bottom: 0; width: var(--side); display: flex; flex-direction: column; gap: 6px;
   padding: 24px 16px 18px; overflow: hidden auto; color: var(--text);
   background: linear-gradient(180deg, #120f29, #0b0a1c 60%, #0e0b1f); border-right: 1.5px solid var(--rim);
@@ -46,25 +46,34 @@
 .navItem {
   position: relative; display: flex; align-items: center; gap: 16px; width: 100%; height: 54px; padding: 0 14px;
   border: 1.5px solid transparent; border-radius: 16px; background: none; color: var(--muted); text-decoration: none; cursor: pointer;
-  font: 800 14.5px/1 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; transition: background .15s, color .15s;
+  font: 800 16px/1 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0; transition: background .15s, color .15s;
 }
 .navItem:hover { background: rgba(var(--w), .06); color: #fff; }
 .navItem:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
 .navItem > svg, .navAvatar { flex: none; transition: transform .25s var(--ease); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .35)); }
 .navItem:hover > svg { transform: scale(1.08) rotate(-4deg); }
-/* the page you're on: lit like a powered-up console key, with a red thruster at its edge */
+/* the page you're on: lit in the colours of the universe you're in (--nav, from Shell's `where`; red elsewhere), with
+   a thruster at its edge, so the frame and the universe read as one place */
 .navOn, .navOn:hover {
-  color: #fff; border-color: rgba(255, 90, 96, .55);
-  background: linear-gradient(100deg, rgba(227, 18, 27, .38), rgba(227, 18, 27, .1)); box-shadow: 0 0 24px rgba(227, 18, 27, .22), inset 0 1px 0 rgba(255, 255, 255, .12);
+  color: #fff; border-color: color-mix(in srgb, var(--nav) 55%, transparent);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--nav) 34%, transparent), color-mix(in srgb, var(--nav) 8%, transparent));
+  box-shadow: 0 0 24px color-mix(in srgb, var(--nav) 20%, transparent), inset 0 1px 0 rgba(255, 255, 255, .12);
 }
-.navOn::before { content: ''; position: absolute; left: -17px; top: 12px; bottom: 12px; width: 5px; border-radius: 0 5px 5px 0; background: #ff3b42; box-shadow: 0 0 12px #ff3b42; }
+.navOn::before { content: ''; position: absolute; left: -17px; top: 12px; bottom: 12px; width: 5px; border-radius: 0 5px 5px 0; background: var(--nav); box-shadow: 0 0 12px var(--nav); }
 .navSoon { cursor: default; color: #6f689a; }
 .navSoon:hover { background: none; color: #6f689a; }
 .navSoon > svg { filter: grayscale(1) brightness(.7); opacity: .6; }
 .navSoon:hover > svg { transform: none; }
-.navSoon i { margin-left: auto; padding: 4px 8px; border-radius: 8px; background: rgba(var(--w), .07); color: #8f88bd; font-style: normal; font-size: 10.5px; letter-spacing: .08em; }
+.navSoon i { margin-left: auto; padding: 4px 8px; border-radius: 8px; background: rgba(var(--w), .07); color: #8f88bd; font-style: normal; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
 .navAvatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(var(--w), .18); }
 .moreWrap { position: relative; }
+/* your own row at the bottom: picture and name (Profile), and ⋯ for More */
+.account { position: relative; display: flex; align-items: center; gap: 4px; margin-top: 12px; padding-top: 12px; border-top: 1.5px solid var(--rim); }
+.accountMe { flex: 1; min-width: 0; gap: 12px; padding: 0 10px; }
+.accountMe > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.accountMore { flex: none; justify-content: center; width: 42px; height: 42px; padding: 0; border-radius: 50%; background: rgba(var(--w), .08); color: var(--text); }
+.accountMore:hover, .accountMore[aria-expanded='true'] { background: rgba(var(--w), .16); color: var(--text); }
+.navList + .beacon { margin-top: auto; }
 .moreMenu {
   position: fixed; left: calc(var(--side) + 10px); bottom: 20px; z-index: 30; width: 250px; padding: 8px; border: 1.5px solid rgba(var(--w), .12); border-radius: 16px;
   background: #17142e; box-shadow: 0 16px 40px rgba(0, 0, 0, .5); animation: menuIn .18s var(--ease);
@@ -105,20 +114,41 @@
 .mlogo, .focusHead { display: none; }
 
 /* ---------------------------------------------------------------- stats */
-.stats { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px; border: 1.5px solid var(--rim); border-radius: 18px; background: var(--glass); }
-.stat {
-  display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 12px; font-size: 17px; font-weight: 800; white-space: nowrap;
-  font-variant-numeric: tabular-nums; cursor: default; transition: background .15s;
+/* one solid bar (no glass): four equal slots, each just its icon and number in its own colour; a soft highlight on hover */
+.stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 6px; border-radius: 20px;
+  background: #17142f; border: 1.5px solid rgba(255, 255, 255, .08); box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
 }
-.stat:hover { background: var(--glass2); }
-.statStreak { color: #ffa53a; }
-.statOff { color: var(--dim); }
-.statXp { color: #ffd166; }
-.statSparks { color: #ffb347; text-decoration: none; }
-.statLevel { color: #ff5a60; }
-.statHearts { border: 0; background: none; color: #ff5a6e; font-family: inherit; cursor: pointer; }
-.statHearts:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
+.stat {
+  --c: #ffa53a;
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; height: 48px; padding: 0 6px;
+  border: 0; border-radius: 14px; background: transparent; color: var(--c); text-decoration: none; cursor: pointer;
+  font: 800 18px/1 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap;
+  transition: background .15s, transform .15s var(--ease); -webkit-tap-highlight-color: transparent;
+}
+.stat:hover { background: color-mix(in srgb, var(--c) 14%, transparent); }
+.stat:hover svg { transform: scale(1.1); }
+.stat svg { transition: transform .2s var(--ease); }
+.stat:active { transform: scale(.96); }
+.stat:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
+.stat svg { flex: none; }
+.statStreak { --c: #ffa53a; }
+.statHearts { --c: #ff5a6e; }
+.statSparks { --c: #ffc23d; }
+.statLevel { --c: #b18cff; }
+.statOff { --c: #8f88bd; }
 .statHearts.statOff svg { opacity: .8; }
+/* a streak that is still to keep today: its pill breathes, gently (loss aversion, not alarm) */
+.statRisk { animation: risk 2.4s ease-in-out infinite; }
+@keyframes risk { 50% { background: rgba(255, 150, 0, .16); box-shadow: inset 0 0 0 1.5px rgba(255, 165, 58, .55); } }
+/* the level badge in a ring that fills with XP towards the next level */
+.ring { position: relative; display: grid; place-items: center; width: 32px; height: 32px; flex: none; }
+.ring::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(var(--c) calc(var(--p, 0) * 360deg), rgba(var(--w), .16) 0);
+  -webkit-mask: radial-gradient(circle, transparent 12.5px, #000 13px); mask: radial-gradient(circle, transparent 12.5px, #000 13px);
+}
+.ring svg { position: relative; margin-top: -2px; }
 
 /* ---------------------------------------------------------------- the universe and its next step */
 .uHead { margin: 6px 0 18px; text-align: center; }
@@ -243,24 +273,25 @@
 .dayToday small { color: #ffa53a; }
 .dayToday:not(.dayDone) span { background: transparent; box-shadow: inset 0 0 0 2.5px #ffb65c; }
 .dayFuture span { background: rgba(var(--w), .04); }
-.goal { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; margin-top: 16px; font-size: 13px; font-weight: 800; color: var(--muted); }
+.goal { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; margin-top: 16px; white-space: nowrap; font-size: 13px; font-weight: 800; color: var(--muted); }
 .goal b { color: #ffa53a; }
 
 .bar { position: relative; height: 12px; border-radius: 99px; background: rgba(var(--w), .09); overflow: hidden; }
 .bar > i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: #ff9600; transition: width .8s var(--ease); }
-.barQuest { height: 18px; }
-.barQuest > i { background: linear-gradient(90deg, #f5a524, #ffd166); box-shadow: 0 0 12px rgba(255, 209, 102, .35); }
-.barQuest > i::after { content: ''; position: absolute; left: 8px; right: 8px; top: 4px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .35); }
-.barQuest > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11.5px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
 
-.quests { display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 0; list-style: none; }
-.quests li { display: flex; align-items: center; gap: 14px; }
-.questIcon { flex: none; display: grid; place-items: center; width: 40px; }
-.questBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.questBody b { font-size: 15px; font-weight: 800; }
-.questPrize { flex: none; align-self: flex-end; filter: grayscale(1) brightness(.6); opacity: .6; transition: filter .3s, opacity .3s; }
-.questPrizeOn { filter: drop-shadow(0 0 10px rgba(255, 180, 60, .5)); opacity: 1; animation: wiggle .9s var(--ease) 1; }
-@keyframes wiggle { 30% { transform: rotate(-10deg) scale(1.1); } 60% { transform: rotate(8deg); } }
+.streakStatus { display: flex; align-items: center; gap: 6px; margin: 6px 0 0 !important; color: var(--muted); font-size: 14px !important; font-weight: 700 !important; line-height: 1.35; }
+.streakOn .streakStatus { color: #ffb65c; }
+.streakRisk { border-color: rgba(255, 165, 58, .28); }
+.streakFoot { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+.streakFoot .goal { flex: 1; margin: 0; }
+.streakFoot .freezes { flex: none; margin: 0; padding: 4px 10px 4px 6px; border-radius: 99px; background: rgba(90, 200, 255, .12); font-size: 14px; }
+
+.levelCard { display: flex; align-items: center; gap: 14px; }
+.levelBadge { flex: none; filter: drop-shadow(0 4px 10px rgba(177, 140, 255, .35)); }
+.levelBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.levelHead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.levelHead small { color: var(--muted); font-size: 13px; font-weight: 800; white-space: nowrap; }
+.barLevel > i { background: linear-gradient(90deg, #8b5cf6, #c4a3ff); box-shadow: 0 0 12px rgba(177, 140, 255, .4); }
 
 .league { display: flex; align-items: center; gap: 16px; }
 .league p { margin: 0; color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1.5; }
@@ -372,7 +403,12 @@
 .day .sideStars { display: none; }
 .day .navItem:hover { color: var(--text); }
 .day .navItem > svg, .day .navAvatar { filter: drop-shadow(0 2px 0 rgba(28, 64, 120, .18)); }
-.day .navOn, .day .navOn:hover { color: #c40e16; border-color: rgba(227, 18, 27, .3); background: linear-gradient(100deg, rgba(227, 18, 27, .14), rgba(227, 18, 27, .04)); box-shadow: none; }
+.day .navOn, .day .navOn:hover {
+  color: color-mix(in srgb, var(--nav-dk) 80%, #000); border-color: color-mix(in srgb, var(--nav) 50%, transparent);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--nav) 26%, #fff), color-mix(in srgb, var(--nav) 6%, #fff)); box-shadow: none;
+}
+.day .navOn::before { background: var(--nav-dk); box-shadow: none; }
+.day .accountMe > span:last-child { color: var(--text); }
 .day .navSoon, .day .navSoon:hover { color: #9aa8bd; }
 .day .navSoon i { color: #7d8ca5; }
 .day .moreMenu { background: #fff; box-shadow: 0 16px 40px rgba(28, 64, 120, .18); }
@@ -399,13 +435,18 @@
 .day .track::after { box-shadow: none; }
 .day .tLocked button { background: #fff; color: #9aa8bd; box-shadow: 0 3px 0 #c8d6e8, inset 0 0 0 1.5px rgba(28, 64, 120, .1); }
 .day .track .tSel { outline-color: var(--tone-dk); }
-.day .statXp { color: #d99a00; }
-.day .statSparks { color: #d9610b; }
-.day .statStreak, .day .streakTop h3 b, .day .goal b, .day .dayToday small { color: #e07800; }
+.day .statStreak { --c: #e07800; }
+.day .statHearts { --c: #d6213a; }
+.day .statSparks { --c: #d9610b; }
+.day .statLevel { --c: #7c4ddb; }
+.day .statOff { --c: #8b9ab3; }
+.day .stats { background: #fff; border-color: transparent; box-shadow: 0 10px 28px rgba(28, 64, 120, .12); }
+.day .streakTop h3 b, .day .goal b, .day .dayToday small { color: #e07800; }
+.day .streakOn .streakStatus { color: #c25e00; }
+.day .levelCard { box-shadow: 0 10px 28px rgba(28, 64, 120, .08); }
 .day .week span { color: #fff; }
 .day .freezes { color: #0b84c4 !important; }
 .day .dayFuture span, .day .dayToday:not(.dayDone) span { color: transparent; }
-.day .barQuest > span { color: #5a3a00; text-shadow: none; }
 .day .leagueLock { background: #e3eaf3; color: #7d8ca5; box-shadow: 0 0 0 2px #fff; }
 .day .streakCard { background: linear-gradient(160deg, rgba(255, 255, 255, .8) 50%, rgba(255, 170, 60, .16)); }
 .day .streakOn { border-color: rgba(255, 150, 0, .4); box-shadow: 0 10px 28px rgba(255, 138, 0, .14); }
@@ -426,6 +467,9 @@
   .navList { align-items: center; }
   .navItem { justify-content: center; width: 62px; padding: 0; }
   .navItem > span:not(.navAvatar), .navSoon i { display: none; }
+  .account { flex-direction: column; gap: 4px; }
+  .accountMe { flex: none; width: 62px; justify-content: center; padding: 0; }
+  .accountMore { width: 42px; height: 42px; }
   .navOn::before { left: -18px; }
   .beacon { flex-direction: column; padding: 8px 4px 10px; gap: 0; }
   .beaconPlanet { margin: -4px 0 -6px; }
@@ -456,6 +500,10 @@
     padding: 6px 6px env(safe-area-inset-bottom); border-right: 0; border-top: 1.5px solid rgba(var(--w), .1); overflow: visible;
   }
   .navList { flex: 1; flex-direction: row; justify-content: space-around; }
+  .account { flex: none; flex-direction: row; margin: 0; padding: 0; border: 0; gap: 0; }
+  .accountMore { width: 54px; height: 54px; }
+  .accountMe > span:last-child { display: none; }
+  .accountMe { flex: none; width: 54px; justify-content: center; padding: 0; }
   .logo, .navSoon, .beacon { display: none; }
   .navItem { width: 54px; height: 54px; }
   .navOn::before { left: 12px; right: 12px; top: auto; bottom: -7px; width: auto; height: 4px; border-radius: 4px 4px 0 0; }
@@ -470,7 +518,7 @@
   .right { padding-bottom: 100px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tNow button, .questPrizeOn, .sky::after, .beaconText small i, .next { animation: none; }
+  .tNow button, .statRisk, .sky::after, .beaconText small i, .next { animation: none; }
 }
 
 /* ---------------------------------------------------------------- plain pages in the frame (profile) */
@@ -510,19 +558,20 @@
    A sticky app bar (logo left, streak / XP / level right, no box round them). Then one card that holds everything
    about the next step, top to bottom: the universe's name (with the field guide button beside it), Max on the planet,
    the next lesson, a full-width Start, and the universe's stops. It all fits above the bottom tab bar on a small
-   phone, so Start is never below the fold. The streak and quests follow underneath, tighter. */
+   phone, so Start is never below the fold. The streak and level cards follow underneath, tighter. */
 @media (max-width: 720px) {
   .shell { --stick: 58px; }
   .mtop { height: auto; padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top)); }
   .mtopIn { gap: 8px; max-width: none; justify-content: space-between; }
   .mlogo { display: block; flex: none; line-height: 0; }
-  .mtopIn .stats { flex: none; gap: 2px; padding: 0; border: 0; background: none; }
-  .mtopIn .stat { gap: 5px; padding: 6px 7px; font-size: 15px; white-space: nowrap; }
-  .mtopIn .stat:first-child { display: none; }      /* the course icon: it says nothing a learner needs here */
-  .mtopIn .stat svg { width: 21px; height: 21px; }
-  /* four stats (streak, hearts, Sparks, level) beside the logo: tighter, so they fit a 360px phone */
-  .mtopIn .stat { gap: 3px; padding: 6px 4px; font-size: 14.5px; }
-  .mtopIn .stat svg { width: 19px; height: 19px; }
+  /* four stats (streak, hearts, Sparks, level) beside the logo, bare (no pills), so they fit a 360px phone */
+  .mtopIn .stats { display: flex; flex: none; gap: 2px; padding: 0; border: 0; background: none; box-shadow: none; }
+  .mtopIn .stat { height: 38px; gap: 3px; padding: 0 5px; border-color: transparent; background: none; font-size: 15px; }
+  .mtopIn .stat:hover { transform: none; }
+  .mtopIn .stat svg { width: 20px; height: 20px; }
+  .mtopIn .ring { width: 26px; height: 26px; }
+  .mtopIn .ring::before { -webkit-mask: radial-gradient(circle, transparent 10px, #000 10.5px); mask: radial-gradient(circle, transparent 10px, #000 10.5px); }
+  .mtopIn .ring svg { width: 19px; height: 19px; }
 
   /* the page's heading stays for screen readers; the card shows the name */
   .uHead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

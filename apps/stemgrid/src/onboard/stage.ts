@@ -1,6 +1,6 @@
 /* The onboarding's 3D: public/mascot/onboard.js, built from packages/mascot (pnpm --filter @stemgrid/mascot
    build:onboard). It carries its own three.js, so it is loaded at run time. Raise v after every rebuild. */
-export const ONBOARD = '/mascot/onboard.js?v=44';
+export const ONBOARD = '/mascot/onboard.js?v=49';
 
 export type Mood =
   | 'happy' | 'excited' | 'laughing' | 'winking' | 'cool' | 'thinking' | 'curious' | 'surprised' | 'sad' | 'love'
@@ -84,6 +84,20 @@ export type Skate = {
   destroy(): void;
 };
 
+export type RideEvent = 'whoosh' | 'hop' | 'land' | 'launch' | 'twinkle';
+/** Starting a lesson, slow and simple: Max's board glides in, he hops on, turns his back to us and rides into the
+    universe through its own world (battery towers, wire arches, a field of LEDs, a striped canyon: `world`, the
+    universe's part in lower case) and into its planet, the camera behind him (about 6 s), over the whole window. where: the page Max's spot; end: the
+    colour the window ends on. swap: hide the page's Max now; done: the window is all `end`, open the lesson.
+    clear: the lesson isn't opening after all, show the page again. */
+export type Ride = {
+  play(where: () => DOMRect | null | undefined, o: { color?: string; color2?: string; dark?: string; end?: string; day?: boolean; world?: string }, cb: { swap?: () => void; done?: () => void }): void;
+  skip(): void;
+  clear(): void;
+  readonly busy: boolean;
+  destroy(): void;
+};
+
 export type Pictures = Partial<Record<'battery' | 'led' | 'resistor' | 'wire' | 'button', string>>;
 
 export type OnboardModule = {
@@ -94,6 +108,7 @@ export type OnboardModule = {
   warp(canvas: HTMLCanvasElement, o?: { onEvent?: (e: WarpEvent) => void }): Warp;
   depart(canvas: HTMLCanvasElement, o?: { onEvent?: (e: DepartEvent) => void }): Depart;
   skate(canvas: HTMLCanvasElement, o?: { onEvent?: (e: SkateEvent) => void }): Skate;
+  ride(canvas: HTMLCanvasElement, o?: { onEvent?: (e: RideEvent) => void }): Ride;
 };
 
 let loading: Promise<OnboardModule> | null = null;

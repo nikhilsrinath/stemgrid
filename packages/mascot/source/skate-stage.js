@@ -63,7 +63,7 @@ float n3(vec3 x) {
              mix(mix(hsh(i + vec3(0, 0, 1)), hsh(i + vec3(1, 0, 1)), f.x), mix(hsh(i + vec3(0, 1, 1)), hsh(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 float fbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * n3(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }`;
-function skyDome() {
+export function skyDome() {
   const u = {
     uA: { value: 0 }, uMix: { value: 0 }, uT: { value: 0 }, uDir: { value: V(0, 0, -1) },
     aC: { value: new THREE.Color() }, aC2: { value: new THREE.Color() }, aDk: { value: new THREE.Color() }, aDay: { value: 0 },
@@ -116,7 +116,7 @@ void main() {
 /* ---------------------------------------------------------------- fire, sparks and embers: camera-facing soft
    blobs whose colour runs hot white > the universe's colour > its second colour as they age. Added light by night;
    by day, painted over the bright sky (added light would vanish into it). */
-function embers(N) {
+export function embers(N) {
   const quad = new THREE.PlaneGeometry(1, 1), geo = new THREE.InstancedBufferGeometry();
   geo.index = quad.index; geo.setAttribute('position', quad.attributes.position); geo.setAttribute('uv', quad.attributes.uv);
   const P = new Float32Array(N * 3), C = new Float32Array(N * 3), A = new Float32Array(N), S = new Float32Array(N), R = new Float32Array(N);
@@ -172,7 +172,7 @@ function embers(N) {
 }
 
 /* shockwaves: flat rings that rush outwards and fade */
-function waves(n) {
+export function waves(n) {
   const geo = new THREE.RingGeometry(0.82, 1, 96), group = new THREE.Group();
   const W = Array.from({ length: n }, () => {
     const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, blending: THREE.AdditiveBlending });
@@ -201,7 +201,7 @@ function waves(n) {
 }
 
 /* a planet: banded ball, glow and four rings in a tilted group */
-function makePlanet(r) {
+export function makePlanet(r) {
   const skin = document.createElement('canvas'); skin.width = 512; skin.height = 256;
   const tex = new THREE.CanvasTexture(skin); tex.colorSpace = THREE.SRGBColorSpace;
   const group = new THREE.Group();
@@ -230,7 +230,7 @@ function makePlanet(r) {
 
 /* the skateboard, in Max's units, its top at y = 0 and its length along x: a dark deck with kicked-up tails, a
    glowing rim in the fire's colour, two trucks and four wheels that burn */
-function makeBoard() {
+export function makeBoard() {
   const g = new THREE.Group();
   const deckMat = plastic('#2b2733'), gripMat = plastic('#17151c', { roughness: 0.9, clearcoat: 0 }), metal = plastic('#c9ced8', { metalness: 0.7, roughness: 0.3 });
   const wheelMat = plastic('#ffe9a8', { emissive: '#ffd23a', emissiveIntensity: 0 });

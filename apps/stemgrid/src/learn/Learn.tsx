@@ -5,7 +5,7 @@
    - left: the command deck (Shell): the nav, and a beacon saying which universe you're in
    - centre: the universe's name, then one card: its planet with Max beside it, the next lesson and a big Start button,
      and under it the universe's stops on one straight track (tap one to bring it into the card)
-   - right: streak, hearts, Sparks and Maker level, this week's streak and today's quests
+   - right: streak, hearts, Sparks and Maker level, then the streak card (this week, and today's one job) and the level card
    Hearts: a new lesson costs one, taken when Start is pressed (startLesson, while Max flies in). With none left, Start
    opens the hearts sheet instead (buy one for Sparks, or wait for tomorrow's 3); so does the hearts stat, and so does
    a lesson link opened with none left (the lesson page sends it back here with ?hearts=0).
@@ -17,25 +17,24 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
-import { HEART_PRICE, HEARTS_BUY_DAY, HEARTS_DAY, HEARTS_MAX, heartDue, liveHearts, liveStreak, timeZone, today, week, type Learner } from '@/lib/learner';
+import { HEART_PRICE, HEARTS_BUY_DAY, HEARTS_DAY, HEARTS_MAX, heartDue, liveHearts, liveStreak, timeZone, today, week, xpAt, xpToNext, type Learner } from '@/lib/learner';
 import { startLesson, type StartResult } from '@/app/(app)/learn/actions';
 import { buyItem } from '@/app/(app)/marketplace/actions';
 import { HOME_HREF } from '@/lib/hosts';
 import { LINKS } from '@/lib/links';
 import { MaxProvider, MaxSpot, useMax } from '@/onboard/Max';
 import { sfx } from '@/onboard/sound';
-import { loadOnboard, type Mood, type Skate, type SkateEvent, type Warp, type WarpEvent } from '@/onboard/stage';
+import { loadOnboard, type Mood, type Ride, type RideEvent, type Skate, type SkateEvent } from '@/onboard/stage';
 import { Icon } from '@/onboard/icons';
 import BrandLogo from '@/ui/BrandLogo';
 import { Freeze, Heart, Spark } from '@/market/icons';
 import o from '@/onboard/onboard.module.css';
 import { PROLOGUE, type AtlasEntry, type Course as CourseMap, type Glyph, type Universe } from './course';
-import { Bolt, Check, Course, Flame, GlyphIcon, Lock, Medal, Nav } from './art';
+import { Check, Flame, GlyphIcon, Lock, Medal } from './art';
 import Planet from './Planet';
 import Shell from './Shell';
 import s from './learn.module.css';
 
-const DAILY_XP = 10;
 
 type State = 'done' | 'current' | 'locked';
 /** A stop as the card shows it: the Prologue, a lesson or the ending project. */
@@ -196,7 +195,7 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts }:
           <aside className={s.right}>
             <div className={s.statsWide}>{stats}</div>
             <StreakCard learner={learner} day={day} streak={streak} on={practisedToday} />
-            <Quests learner={learner} day={day} on={practisedToday} />
+            <LevelCard xp={learner.xp} level={level} />
             <Footer />
           </aside>
         </div>
@@ -356,15 +355,16 @@ function SkateLayer({ bind, onEnter }: { bind: { current: SkateTo | null }; onEn
 }
 
 /* ---------------------------------------------------------------- the flight into the universe */
-const WARP_SOUNDS: Record<WarpEvent, () => void> = { ignite: sfx.ignite, launch: sfx.launch, whoosh: sfx.zoom, pass: sfx.pass, twinkle: sfx.twinkle };
+const RIDE_SOUNDS: Record<RideEvent, () => void> = { whoosh: sfx.zoom, hop: sfx.tap, land: sfx.pop, launch: sfx.whoosh, twinkle: sfx.twinkle };
 
-/** Starting a lesson: Max lifts off the planet and flies into the universe (packages/mascot warp-stage.js, about 4 s),
-    then the lesson opens. The scene is set up when the page opens, so it's ready the moment Start is pressed. A tap or
+/** Starting a lesson: slow and simple, one camera behind him. Max's board glides in, he hops on, turns his back to
+    us and rides into the universe through its own world and into its planet (packages/mascot ride-stage.js and
+    ride-scenery.js, about 6 s); then the lesson opens. The scene is set up when the page opens, so it's ready the moment Start is pressed. A tap or
     any key skips to the end. Off with reduced motion, or if the 3D can't load: the link just opens the lesson. */
 function useWarpLaunch(u: Universe) {
   const router = useRouter();
   const { hide } = useMax();
-  const ref = useRef<HTMLCanvasElement>(null), warp = useRef<Warp | null>(null);
+  const ref = useRef<HTMLCanvasElement>(null), warp = useRef<Ride | null>(null);
   const [on, setOn] = useState(false), [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -373,7 +373,7 @@ function useWarpLaunch(u: Universe) {
     let dead = false;
     loadOnboard().then(mod => {
       if (dead || !ref.current) return;
-      try { warp.current = mod.warp(ref.current, { onEvent: e => WARP_SOUNDS[e]?.() }); } catch { warp.current = null; }
+      try { warp.current = mod.ride(ref.current, { onEvent: e => RIDE_SOUNDS[e]?.() }); } catch { warp.current = null; }
     }).catch(() => {});
     return () => { dead = true; warp.current?.destroy(); warp.current = null; };
   }, [mounted]);
@@ -392,7 +392,7 @@ function useWarpLaunch(u: Universe) {
       if (!gate) return router.push(href);
       gate.pay.catch((): StartResult => ({ ok: false, reason: 'error' })).then(r => {
         if (r.ok || r.reason === 'error') router.push(href);
-        else { setOn(false); hide(false); gate.refused(); }
+        else { warp.current?.clear(); setOn(false); hide(false); gate.refused(); }
       });
     };
     const w = warp.current;
@@ -405,7 +405,7 @@ function useWarpLaunch(u: Universe) {
     router.prefetch(href);
     setOn(true);
     w.play(() => document.querySelector('[data-max-spot]')?.getBoundingClientRect(),
-      { color: u.theme.c, color2: u.theme.c2, dark: u.theme.dk, end, day: u.theme.day },
+      { color: u.theme.c, color2: u.theme.c2, dark: u.theme.dk, end, day: u.theme.day, world: u.part.toLowerCase() },
       { swap: () => hide(true), done: open });
   };
 
@@ -414,37 +414,59 @@ function useWarpLaunch(u: Universe) {
   return { go, canvas };
 }
 
-/* ---------------------------------------------------------------- right column */
+/* ---------------------------------------------------------------- right column
+   Four stats, each its own coloured pill and each something to tap: the streak (it scrolls to the streak card, and
+   pulses gently while today's lesson is still to do), hearts (the hearts sheet), Sparks (the store) and the level,
+   whose badge sits in a ring that fills with XP towards the next level, so the next one always looks close. */
 function Stats({ streak, on, hearts, sparks, xp, level, onHearts }: {
   streak: number; on: boolean; hearts: number; sparks: number; xp: number; level: number; onHearts: () => void;
 }) {
+  const p = Math.min(1, Math.max(0, (xp - xpAt(level)) / xpToNext(level)));
+  const risk = streak > 0 && !on;
+  const toStreak = () => { sfx.tap(); document.getElementById('streak')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   return (
     <div className={s.stats}>
-      <span className={s.stat} title="Electronics course"><Course size={24} /></span>
-      <span className={`${s.stat} ${s.statStreak} ${on ? '' : s.statOff}`} title={`${streak} day streak`}><Flame on={on} /><b>{streak}</b></span>
+      <button type="button" className={`${s.stat} ${s.statStreak} ${on ? '' : s.statOff} ${risk ? s.statRisk : ''}`} onClick={toStreak}
+        title={risk ? `${streak} day streak: play a lesson today to keep it` : `${streak} day streak`} aria-label={`${streak} day streak`}>
+        <Flame on={on} size={26} /><b>{streak}</b>
+      </button>
       <button type="button" className={`${s.stat} ${s.statHearts} ${hearts ? '' : s.statOff}`} onClick={onHearts}
         title={`${hearts} heart${hearts === 1 ? '' : 's'}`} aria-label={`${hearts} heart${hearts === 1 ? '' : 's'} left, more about hearts`}>
         <Heart size={25} off={!hearts} /><b>{hearts}</b>
       </button>
-      <Link href="/marketplace" className={`${s.stat} ${s.statSparks}`} title={`${sparks} Sparks`} aria-label={`${sparks} Sparks, open the marketplace`}><Spark size={26} /><b>{sparks.toLocaleString()}</b></Link>
-      <span className={`${s.stat} ${s.statLevel}`} title={`Maker level ${level}, ${xp} XP`}><Medal level={level} /><b>Lv {level}</b></span>
+      <Link href="/marketplace" className={`${s.stat} ${s.statSparks}`} title={`${sparks} Sparks`} aria-label={`${sparks} Sparks, open the marketplace`}>
+        <Spark size={25} /><b>{sparks.toLocaleString()}</b>
+      </Link>
+      <button type="button" className={`${s.stat} ${s.statLevel}`} onClick={() => { sfx.tap(); document.getElementById('level')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}
+        title={`Level ${level}: ${xpAt(level + 1) - xp} XP to level ${level + 1}`} aria-label={`Level ${level}, ${Math.round(p * 100)}% of the way to level ${level + 1}`}>
+        <span className={s.ring} style={{ '--p': p } as CSSProperties}><Medal level={level} size={24} /></span><b>{level}</b>
+      </button>
     </div>
   );
 }
 
+/** Time left in the learner's day ("11 h" or "40 min"), ticking each minute. */
+function useDayLeft() {
+  const [left, setLeft] = useState('');
+  useEffect(() => {
+    const tick = () => { const n = new Date(), end = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), ms = +end - +n, h = Math.floor(ms / 3.6e6); setLeft(h > 0 ? `${h} h` : `${Math.ceil(ms / 6e4)} min`); };
+    tick(); const t = setInterval(tick, 60_000); return () => clearInterval(t);
+  }, []);
+  return left;
+}
+
+/** The streak, and today's one job: a single line under it says whether today is done, and if not, how long is left
+    (it took over from the daily quests, which asked for the same one lesson twice). */
 function StreakCard({ learner, day, streak, on }: { learner: Learner; day: string | null; streak: number; on: boolean }) {
   const days = day ? week(learner, day) : week(learner);
-  const goal = learner.streak.goal;
+  const goal = learner.streak.goal, left = useDayLeft();
+  const status = on ? 'Done for today!' : streak > 0 ? `${left || '…'} left to keep it` : 'Play a lesson to start one';
   return (
-    <section className={`${s.card} ${s.streakCard} ${on ? s.streakOn : ''}`}>
+    <section id="streak" className={`${s.card} ${s.streakCard} ${on ? s.streakOn : streak > 0 ? s.streakRisk : ''}`}>
       <div className={s.streakTop}>
         <div>
           <h3><b>{streak}</b> day streak</h3>
-          {learner.streak.freezes > 0 && (
-            <p className={s.freezes} title="A streak freeze keeps your streak safe if you miss a day">
-              <Freeze size={20} />{learner.streak.freezes} streak freeze{learner.streak.freezes > 1 ? 's' : ''}
-            </p>
-          )}
+          <p className={s.streakStatus}>{on && <Check size={14} />}{status}</p>
         </div>
         <Flame on={on || streak > 0} size={54} />
       </div>
@@ -456,13 +478,39 @@ function StreakCard({ learner, day, streak, on }: { learner: Learner; day: strin
           </li>
         ))}
       </ol>
-      {goal && (
-        <div className={s.goal}>
-          <span>Goal: {goal} days</span>
-          <div className={s.bar}><i style={{ width: `${Math.min(100, (streak / goal) * 100)}%` }} /></div>
-          <b>{Math.min(streak, goal)}/{goal}</b>
+      {(goal || learner.streak.freezes > 0) && (
+        <div className={s.streakFoot}>
+          {goal && (
+            <div className={s.goal}>
+              <span>Goal {goal} days</span>
+              <div className={s.bar}><i style={{ width: `${Math.min(100, (streak / goal) * 100)}%` }} /></div>
+              <b>{Math.min(streak, goal)}/{goal}</b>
+            </div>
+          )}
+          {learner.streak.freezes > 0 && (
+            <p className={s.freezes} title="A streak freeze keeps your streak safe if you miss a day">
+              <Freeze size={18} />{learner.streak.freezes}
+            </p>
+          )}
         </div>
       )}
+    </section>
+  );
+}
+
+/** The Maker level: the badge, a bar of XP towards the next level and how much is left (the goal-gradient: the
+    closer the next level looks, the more it pulls). */
+function LevelCard({ xp, level }: { xp: number; level: number }) {
+  const into = Math.max(0, xp - xpAt(level)), need = xpToNext(level);
+  return (
+    <section id="level" className={`${s.card} ${s.levelCard}`}>
+      <span className={s.levelBadge}><Medal level={level} size={52} /></span>
+      <div className={s.levelBody}>
+        <div className={s.levelHead}><h3>Level {level}</h3><small>{need - into} XP to level {level + 1}</small></div>
+        <div className={`${s.bar} ${s.barLevel}`} role="progressbar" aria-valuemin={0} aria-valuemax={need} aria-valuenow={into} aria-label={`XP towards level ${level + 1}`}>
+          <i style={{ width: `${(into / need) * 100}%` }} />
+        </div>
+      </div>
     </section>
   );
 }
@@ -519,39 +567,6 @@ function HeartSheet({ hearts, bought, sparks, onBought, onClose }: {
     </div>
   );
 }
-
-function Quests({ learner, day, on }: { learner: Learner; day: string | null; on: boolean }) {
-  const [left, setLeft] = useState('');
-  useEffect(() => {
-    const tick = () => { const n = new Date(), end = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); const h = Math.floor((+end - +n) / 3.6e6); setLeft(h > 0 ? `${h} h left` : `${Math.ceil((+end - +n) / 6e4)} min left`); };
-    tick(); const t = setInterval(tick, 60_000); return () => clearInterval(t);
-  }, []);
-  // XP earned today, from lessons finished today (the learner's own date)
-  const xpToday = day ? Object.values(learner.lessons).filter(r => r.at && localDay(r.at) === day).reduce((n, r) => n + r.xp, 0) : 0;
-  const quests = [
-    { icon: <Bolt size={34} />, title: `Earn ${DAILY_XP} XP`, have: Math.min(DAILY_XP, xpToday), need: DAILY_XP },
-    { icon: <Flame on size={34} />, title: 'Practise one lesson', have: on ? 1 : 0, need: 1 },
-  ];
-  return (
-    <section className={s.card}>
-      <div className={s.cardHead}><h3>Daily quests</h3><small>{left}</small></div>
-      <ul className={s.quests}>
-        {quests.map(q => (
-          <li key={q.title}>
-            <span className={s.questIcon}>{q.icon}</span>
-            <div className={s.questBody}>
-              <b>{q.title}</b>
-              <div className={`${s.bar} ${s.barQuest}`}><i style={{ width: `${(q.have / q.need) * 100}%` }} /><span>{q.have} / {q.need}</span></div>
-            </div>
-            <span className={`${s.questPrize} ${q.have >= q.need ? s.questPrizeOn : ''}`}><Nav name="quests" size={34} /></span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 function Footer() {
   const links = [
