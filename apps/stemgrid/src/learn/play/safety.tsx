@@ -12,7 +12,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { sfx } from '@/onboard/sound';
-import { MiniLoop, Shades, press, reduced, type Task } from './kit';
+import { DockIcon, MiniLoop, Shades, press, reduced, type Task } from './kit';
 import { CellArt, Meter, volts } from './volts';
 import p from './play.module.css';
 
@@ -124,7 +124,7 @@ export function Drain({ onTask }: { onTask?: Task }) {
       </svg>
       <div className={p.dock}>
         <button type="button" className={`${p.dockBtn} ${p.ffBtn}`} onClick={go} disabled={running || k >= 1}>
-          <span className={p.dockIcon} aria-hidden="true">⏩</span><span><b>{k >= 1 ? 'Flat' : running ? 'Hours pass…' : 'Fast-forward'}</b>{k >= 1 ? '40 hours later' : 'through the hours'}</span>
+          <DockIcon name="ff" /><span><b>{k >= 1 ? 'Flat' : running ? 'Hours pass…' : 'Fast-forward'}</b>{k >= 1 ? '40 hours later' : 'through the hours'}</span>
         </button>
       </div>
     </div>
@@ -202,7 +202,7 @@ export function Short({ onTask }: { onTask?: Task }) {
       </svg>
       <div className={p.dock}>
         <button type="button" className={`${p.dockBtn} ${phase === 'hot' ? p.dangerBtn : ''}`} onClick={act} disabled={phase === 'broken'}>
-          <span className={p.dockIcon} aria-hidden="true">{phase === 'hot' ? '✋' : phase === 'broken' ? '✓' : '⚡'}</span>
+          <DockIcon name={phase === 'hot' ? 'hand' : phase === 'broken' ? 'check' : 'bolt'} />
           <span><b>{phase === 'start' ? 'Touch + to −' : phase === 'hot' ? 'Break the loop!' : 'Loop broken'}</b>{phase === 'start' ? 'with the bare wire' : phase === 'hot' ? 'quick, it’s getting hot' : 'the wire cools down'}</span>
         </button>
       </div>
@@ -295,7 +295,7 @@ export function ShortFind({ onTask }: { onTask?: Task }) {
           const hot = w.id === 'short';
           if (hot && gone) return <path key={w.id} d={w.d} className={`${p.boardWire} ${p.wireOff}`} />;
           return (
-            <g key={`${w.id}${flash?.id === w.id ? flash.n : ''}`} className={`${p.tappable} ${flash?.id === w.id ? p.wireNo : ''}`} {...press(() => tap(w.id))} aria-label={`Remove ${w.name}`}>
+            <g key={`${w.id}${flash?.id === w.id ? flash.n : ''}`} className={`${p.tappable} ${flash?.id === w.id ? p.wireNo : ''}`} {...press(() => tap(w.id))} {...(w.id === 'short' ? { 'data-hint': '', 'data-hint-late': '' } : {})} aria-label={`Remove ${w.name}`}>
               <path d={w.d} className={`${p.boardWire} ${hot ? p.sneaky : ''}`} />
               <path d={w.d} fill="none" stroke="transparent" strokeWidth="22" />
             </g>

@@ -29,6 +29,7 @@
 .canvas[data-ready] { opacity: 1; }
 .copy { position: relative; display: flex; flex-direction: column; align-items: center; padding: clamp(96px, 13.4svh, 142px) 20px 0; text-align: center; pointer-events: none; }
 .copy a { pointer-events: auto; }
+.sub { margin: clamp(10px, 1.6svh, 16px) 0 0; max-width: 30em; color: #6a5444; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.4; font-weight: 600; text-wrap: balance; }
 .title { margin: 0; max-width: 15em; font-weight: 800; font-stretch: 84%; font-size: min(5vw, 8.4svh, 74px); line-height: .96; letter-spacing: -.02em; text-wrap: balance; }
 
 /* the button is a switch: a bolt in an orange knob that slides across when you reach for it */

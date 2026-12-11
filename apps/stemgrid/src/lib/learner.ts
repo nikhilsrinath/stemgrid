@@ -3,7 +3,7 @@
    /start/saved hands it to claim_guest_progress() (supabase/migrations/20261204100000_learner_progress.sql), which
    merges it into the learner_progress row, and the guest copy is cleared. The rules here (XP per lesson, levels,
    Sparks, streak days) must stay in step with the server's (record_lesson and claim_guest_progress, migration
-   20261209100000_sparks_and_levels.sql; freezes and goals: 20261210100000_streak_freeze.sql). For a signed-in learner the server's numbers always win; a guest's Sparks are
+   20261209100000_sparks_and_levels.sql; freezes and goals: 20261210100000_streak_freeze.sql; hearts: 20261218100000_hearts.sql). For a signed-in learner the server's numbers always win; a guest's Sparks are
    only shown, and are worked out again from their lessons when claimed. Days are the learner's own local dates (the
    server works out a signed-in learner's day itself, from their time zone, timeZone()). */
 
@@ -33,10 +33,16 @@ export type Learner = {
     count: number; best: number; last: string | null; goal: StreakGoal | null; days: string[]; paid: number;
     freezes: number; frozen: string[]; target: number | null; floor: number;
   };
+  /** Hearts, the daily lesson limit (signed-in learners only; a guest plays only the Prologue, which is free).
+      count: held now; day: the learner's day they were last topped up; bought: bought on that day;
+      paid: lessons a heart was already paid for (opening them again is free). */
+  hearts: { count: number; day: string | null; bought: number; paid: string[] };
   lessons: Record<string, LessonResult>;
   parts: PartName[];
   /** the guest onboarding is finished: /start shows progress, not the questions */
   finished: boolean;
+  /** the character picked in the store (learner_progress.buddy): it guides them on /learn and in lessons. Missing: Max */
+  buddy?: string;
   updatedAt: string;
 };
 
@@ -86,6 +92,15 @@ export const goalTarget = (g: number, n: number) => g * (Math.floor(Math.max(0, 
 /** What a day's practice did to the streak: freezes used on missed days, freezes won and the goal reached. */
 export type StreakNews = { used: number; won: number; reached: StreakGoal | null };
 
+/* Hearts. 3 free a day (topped back up to 3 when the learner's day turns; bought ones on top are kept, up to
+   HEARTS_MAX). A lesson not finished before costs 1, paid once when Start is pressed; replays and the Prologue are
+   free. The store sells one for HEART_PRICE Sparks, at most HEARTS_BUY_DAY a day. The server decides (start_lesson,
+   record_lesson, buy_item); these are for showing them. */
+export const HEARTS_DAY = 3;
+export const HEARTS_MAX = 5;
+export const HEART_PRICE = 100;
+export const HEARTS_BUY_DAY = 2;
+
 const pad = (n: number) => String(n).padStart(2, '0');
 export const dayOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const today = () => dayOf(new Date());
@@ -101,6 +116,7 @@ export const timeZone = () => { try { return Intl.DateTimeFormat().resolvedOptio
 export const fresh = (): Learner => ({
   v: 1, answers: {}, xp: 0, level: 0, sparks: START_SPARKS,
   streak: { count: 0, best: 0, last: null, goal: null, days: [], paid: 0, freezes: 0, frozen: [], target: null, floor: 0 },
+  hearts: { count: HEARTS_DAY, day: null, bought: 0, paid: [] },
   lessons: {}, parts: [], finished: false, updatedAt: new Date().toISOString(),
 });
 
@@ -132,6 +148,18 @@ export function liveStreak(l: Learner, day = today()) {
   const { last, count, freezes } = l.streak;
   return last && daysBetween(last, day) - 1 <= freezes ? count : 0;
 }
+
+/** The hearts as they stand today: a new day tops them up to HEARTS_DAY and clears the day's purchases. */
+export function liveHearts(l: Learner, day = today()) {
+  const h = l.hearts ?? fresh().hearts;
+  return !h.day || day > h.day ? { ...h, count: Math.max(h.count, HEARTS_DAY), bought: 0, day } : h;
+}
+/** Today's date (YYYY-MM-DD) in a time zone, for the server, which has no local date of its own. */
+export const dayIn = (tz: string | undefined) => {
+  try { return new Intl.DateTimeFormat('en-CA', { timeZone: tz || 'Asia/Kolkata' }).format(new Date()); } catch { return today(); }
+};
+/** Does opening this lesson cost a heart? A lesson not finished before and not paid for yet (the Prologue is free). */
+export const heartDue = (l: Learner, id: string) => id !== FIRST_LESSON && !l.lessons[id] && !(l.hearts?.paid ?? []).includes(id);
 
 /** Marks today as an active day: moves the streak on, uses freezes on missed days and pays a reached goal. */
 export function advance(l: Learner, day = today()): { learner: Learner; news: StreakNews } {
@@ -206,7 +234,8 @@ export function week(l: Learner, day = today()) {
 export type ProgressRow = {
   xp: number; level: number; sparks?: number; streak_count: number; streak_best: number; streak_last: string | null;
   streak_goal: number | null; streak_paid?: number; freezes?: number; frozen_days?: string[]; goal_target?: number | null;
-  goal_floor?: number; active_days: string[]; lessons: Record<string, LessonResult>; parts: string[]; answers: Answers;
+  goal_floor?: number; hearts?: number; hearts_day?: string | null; hearts_bought?: number; hearts_paid?: string[];
+  tz?: string; buddy?: string; active_days: string[]; lessons: Record<string, LessonResult>; parts: string[]; answers: Answers;
   updated_at?: string;
 };
 
@@ -217,6 +246,8 @@ export function fromRow(r: ProgressRow | null | undefined): Learner {
     v: 1, answers: r.answers ?? {}, xp: r.xp, level: r.level, sparks: r.sparks ?? START_SPARKS,
     streak: { count: r.streak_count, best: r.streak_best, last: r.streak_last, goal: (r.streak_goal as StreakGoal | null) ?? null, days: r.active_days ?? [], paid: r.streak_paid ?? 0,
       freezes: r.freezes ?? 0, frozen: r.frozen_days ?? [], target: r.goal_target ?? null, floor: r.goal_floor ?? 0 },
+    hearts: { count: r.hearts ?? HEARTS_DAY, day: r.hearts_day ?? null, bought: r.hearts_bought ?? 0, paid: r.hearts_paid ?? [] },
     lessons: r.lessons ?? {}, parts: (r.parts ?? []) as PartName[], finished: true, updatedAt: r.updated_at ?? new Date().toISOString(),
+    buddy: r.buddy ?? undefined,
   };
 }

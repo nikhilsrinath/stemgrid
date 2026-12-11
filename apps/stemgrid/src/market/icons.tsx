@@ -31,6 +31,19 @@ export function Freeze({ size = 24 }: { size?: number }) {
   );
 }
 
+/* a heart: one lesson's worth of the day's limit; `off` greys it out (an empty slot) */
+export function Heart({ size = 24, off }: { size?: number; off?: boolean }) {
+  const body = off ? '#c9c4dd' : '#ff3b4e', deep = off ? '#9a93b8' : '#c3122a';
+  return (
+    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+      <path d="M24 44.5C14 37.4 5 30.2 5 19.6 5 13.3 9.7 8.5 15.6 8.5c3.7 0 6.6 1.9 8.4 4.8 1.8-2.9 4.7-4.8 8.4-4.8C38.3 8.5 43 13.3 43 19.6c0 10.6-9 17.8-19 24.9z" fill={deep} {...S} />
+      <path d="M24 41.5C14 34.4 5 27.2 5 16.6 5 10.3 9.7 5.5 15.6 5.5c3.7 0 6.6 1.9 8.4 4.8 1.8-2.9 4.7-4.8 8.4-4.8C38.3 5.5 43 10.3 43 16.6c0 10.6-9 17.8-19 24.9z" fill={body} {...S} />
+      <path d="M11 15.5c0-3 2-5 4.6-5" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity={off ? .5 : .85} />
+      <circle cx="11.2" cy="20.2" r="1.7" fill="#fff" opacity={off ? .4 : .75} />
+    </svg>
+  );
+}
+
 export function SectionIcon({ name, size = 30 }: { name: 'character' | 'suit' | 'power'; size?: number }) {
   if (name === 'power') return <Freeze size={size} />;
   return (
@@ -82,6 +95,20 @@ export function Mystery({ color }: { color: string }) {
       <circle cx="50" cy="66" r="11" fill="#fff" {...S} strokeWidth={3} />
       <text x="50" y="73.5" textAnchor="middle" fontSize="20" fontWeight="800" fill="#1d1a33"
         fontFamily="'Plus Jakarta Sans', system-ui, sans-serif">?</text>
+    </svg>
+  );
+}
+
+/* the store's Home tab: a little shop front with a striped awning */
+export function Shop({ size = 30 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+      <rect x="9" y="20" width="30" height="21" rx="3" fill="#fff" {...S} />
+      <rect x="20" y="28" width="9" height="13" rx="1.5" fill="#3b6df6" {...S} />
+      <path d="M7 13.5 10 7h28l3 6.5v3a4.3 4.3 0 0 1-8.5 0 4.3 4.3 0 0 1-8.5 0 4.3 4.3 0 0 1-8.5 0 4.3 4.3 0 0 1-8.5 0z" fill="#e3121b" {...S} />
+      <path d="M15.5 16.5 17 7M24 16.5V7M32.5 16.5 31 7" stroke="#fff" strokeWidth={3.2} />
+      <path d="M7 13.5 10 7h28l3 6.5v3a4.3 4.3 0 0 1-8.5 0 4.3 4.3 0 0 1-8.5 0 4.3 4.3 0 0 1-8.5 0 4.3 4.3 0 0 1-8.5 0z" fill="none" {...S} />
+      <circle cx="26.8" cy="34.5" r="1.1" fill="#ffc42e" />
     </svg>
   );
 }

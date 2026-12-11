@@ -8,17 +8,21 @@
    quarter turns (clockwise) each piece starts away from solved, row by row ('0' to '3', '.' for no piece). Rows 1 and
    3 meet the battery (+ above −) and the beacon. */
 export const COLS = 7, ROWS = 5, PLUS = 1, MINUS = 3;
-export type Level = { grid: string[]; turn: string[] };
+/** `help` (the first levels, for beginners): pieces out of place glow and the message counts them. */
+export type Level = { grid: string[]; turn: string[]; help?: boolean };
 export const LEVELS: Record<number, Level> = {
-  // Close the loop: up and over one rock, out and back
+  // Close the loop: up and over one rock, out and back. A beginner's level: only three pieces are out (one gap in
+  // each wire and one on the way over the rock), each fixed with a single tap, and they glow
   1: {
     grid: ['..b-c..', '--dRa--', '.......', '-------', '.......'],
-    turn: ['..010..', '011.200', '.......', '0010010', '.......'],
+    turn: ['..300..', '010.000', '.......', '0000100', '.......'],
+    help: true,
   },
   // The short cut: the middle link joins the two lines; turn it away
   2: {
     grid: ['.......', '---s---', '...|...', '---s---', '.......'],
     turn: ['.......', '0002000', '...0...', '0000000', '.......'],
+    help: true,
   },
   // Bridge the Canyon, part 1: up and over the rocks
   3: {
@@ -75,3 +79,11 @@ export function solve(cells: Cell[][], turns: number[][]) {
   return { state: 'open' as State, path: [] as string[] };
 }
 
+
+/** The pieces that aren't turned the way the level's answer has them (a straight turned half round still counts as
+    right), for a `help` level's glow. */
+export function outOfPlace(cells: Cell[][], turns: number[][]) {
+  const out: [number, number][] = [];
+  cells.forEach((row, y) => row.forEach((c, x) => { if (c.kind === 'wire' && rot(c.shape, turns[y][x]) !== c.shape) out.push([x, y]); }));
+  return out;
+}

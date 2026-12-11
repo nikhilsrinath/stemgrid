@@ -5,3 +5,6 @@ declare module '@stemgrid/characters/nikolas' {
 declare module '@stemgrid/characters/freeze' {
   export function createFreeze(): unknown;
 }
+declare module '@stemgrid/characters/heart' {
+  export function createHeart(): unknown;
+}

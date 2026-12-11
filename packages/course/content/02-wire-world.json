@@ -29,9 +29,14 @@
       "ring": "Wire World’s first ring is lit! You can tell a conductor from an insulator now.",
       "status": "live",
       "steps": [
-        { "kind": "teach", "phase": "meet", "scene": "wireCut", "task": true, "mood": "curious", "hint": "Slice the wire open",
-          "say": "Welcome to Wire World! Everything here is joined by wires. What’s inside one? Slice it open and see.",
-          "after": "Copper in the middle, plastic all round it. The copper is full of charges that are free to move. The plastic holds its charges tight.", "afterMood": "present" },
+        { "kind": "teach", "phase": "meet", "scene": "wireCut", "mood": "curious",
+          "say": "Welcome to Wire World! Everything here is joined by wires. What’s inside one? Let’s slice it open and see.",
+          "beats": [
+            { "say": "Snip! A wire has two parts inside. Let’s look at each one.", "mood": "surprised" },
+            { "say": "In the middle is copper. It’s full of charges that are free to move, so charges can flow along it.", "mood": "present" },
+            { "say": "All round it is a plastic coat. Plastic holds its charges tight, so it keeps the flow in, and your fingers safe.", "mood": "present" },
+            { "say": "Copper inside to carry the charges, plastic outside to keep them in. That’s every wire!", "mood": "happy" }
+          ] },
         { "kind": "teach", "phase": "play", "scene": "tester", "props": { "mode": "test" }, "task": true, "mood": "curious", "hint": "Test all eight things",
           "say": "This is a tester: a battery, a bulb, and a gap. Put each thing in the gap. If charges can flow through it, the loop is whole and the bulb lights!",
           "after": "Metals light the bulb: the coin, the key and the foil. Pencil lead glows a little. Plastic, rubber and wood don’t. Things that let charges flow are conductors. The rest are insulators.", "afterMood": "excited" },

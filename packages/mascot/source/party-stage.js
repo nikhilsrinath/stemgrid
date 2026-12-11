@@ -19,7 +19,7 @@
 // onEvent(name) is for sounds: whoosh, pass, spiral, land, ignite, launch, twinkle.
 // Max casts real shadows only in the hello (the key light always has its shadow on, so nothing has to be rebuilt).
 import * as THREE from 'three';
-import { createMascot } from './mascot.js';
+import { figure } from './buddy.js';
 import { THEMES } from './themes.js';
 import { sharedRenderer } from './shared.js';
 import { flameGeometry, burn, glowMap } from './streak-stage.js';
@@ -61,6 +61,9 @@ class Arc extends THREE.Curve {
   constructor(r) { super(); this.r = r; }
   getPoint(t, out = new THREE.Vector3()) { const a = Math.PI * (1 - t); return out.set(Math.cos(a) * this.r, Math.sin(a) * this.r, 0); }
 }
+
+// the trail's seven bands (the universe send-off, depart-stage.js, flies on it)
+const RAINBOW = ['#ff2a4d', '#ff7a00', '#ffcc00', '#22c55e', '#0ea5ff', '#4f46e5', '#a43cf5'];
 
 /* The trail: seven glossy tubes side by side, following the path Max flew. Each point remembers which way was
    "across" when it was laid, so the ribbon doesn't twist as the camera sees it from new angles. The oldest points
@@ -174,7 +177,7 @@ export function burstPool(geo, mat, N, { colors, gravity = 0, drag = 0, face = f
   };
 }
 
-export function party(canvas, { theme = 'orange', onEvent } = {}) {
+export function party(canvas, { theme = 'orange', onEvent, character } = {}) {
   const T = THEMES[theme], renderer = sharedRenderer(canvas);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const scene = new THREE.Scene();
@@ -186,7 +189,7 @@ export function party(canvas, { theme = 'orange', onEvent } = {}) {
   const KEY = V(-1.6, 7, 4.4).normalize();
 
   /* Max: craft (his middle; where he is and which way he faces) > spin > squash (from his feet) */
-  const mascot = createMascot(); mascot.theme(theme, true);
+  const mascot = figure(character); mascot.theme(theme, true);
   const craft = new THREE.Group(), spin = new THREE.Group(), squash = new THREE.Group();
   craft.add(spin); spin.add(squash); squash.position.y = -MID; squash.add(mascot.object); scene.add(craft); craft.visible = false;
 

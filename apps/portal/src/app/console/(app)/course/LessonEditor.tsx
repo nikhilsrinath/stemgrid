@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation';
 import {
   checkLesson, GAP, GLYPH_LABELS, GLYPHS, LIMITS, maxXp, exercises, MOODS, PARTS, PHASES, PIC_LABELS, PICS, SCENES, SCENE_IDS,
   STATUSES, STEP_KINDS, STEP_LABELS, type Glyph, type Lesson, type Mood, type Phase, type PicId, type PropSpec, type SceneId,
-  type SceneProps, type Status, type StepKind, type Stop,
+  type Beat, type SceneProps, type Status, type StepKind, type Stop,
 } from '@stemgrid/course';
 import { deleteLesson, saveLesson } from '../../course-actions';
 import { lessonOf, STATUS_ABOUT, STATUS_LABEL, type LessonCard, type LessonRow, type Revision, type UniverseRow } from '@/lib/course';
@@ -23,7 +23,7 @@ import c from './course.module.css';
 type Item = { label: string; pic?: PicId | ''; bin?: 0 | 1 };
 type DStep = {
   _k: string; kind: StepKind; phase?: Phase; mood?: Mood;
-  say?: string; scene?: SceneId; props?: SceneProps; task?: boolean; after?: string; afterMood?: Mood; hint?: string;
+  say?: string; scene?: SceneId; props?: SceneProps; beats?: Beat[]; task?: boolean; after?: string; afterMood?: Mood; hint?: string;
   ask?: string; options?: string[]; answer?: number; why?: string; pics?: (PicId | '')[]; tapScene?: boolean; blank?: string; art?: PicId;
   items?: Item[]; show?: number[]; low?: string; high?: string; bins?: [string, string];
 };
@@ -44,6 +44,7 @@ function clean(d: Draft): Lesson {
     for (const [k, v] of Object.entries(st)) {
       if (v === undefined || (v === '' && k !== 'blank') || (v === false && (k === 'task' || k === 'tapScene'))) continue;
       if (k === 'props' && v && typeof v === 'object' && !Object.keys(v).length) continue;
+      if (k === 'beats' && Array.isArray(v)) { if (v.length) o.beats = (v as Beat[]).map(b => (b.mood ? b : { say: b.say })); continue; }
       if (k === 'items' && Array.isArray(v)) { o.items = v.map(it => Object.fromEntries(Object.entries(it).filter(([, x]) => x !== '' && x !== undefined))); continue; }
       o[k] = v;
     }
@@ -383,6 +384,7 @@ function TeachFields({ i, st, up, bad }: FieldProps & { i: number }) {
         <textarea className={s.textarea} style={{ minHeight: 64 }} value={st.say ?? ''} onChange={e => up({ say: e.target.value })} {...bad('say')} />
       </F>
       <SceneFields i={i} st={st} up={up} bad={bad} required={isDo} />
+      {!isDo && <BeatFields st={st} up={up} bad={bad} />}
       {!isDo && (
         <label className={s.check}>
           <input type="checkbox" checked={!!st.task} onChange={e => up({ task: e.target.checked || undefined })} />
@@ -403,6 +405,32 @@ function TeachFields({ i, st, up, bad }: FieldProps & { i: number }) {
         </div>
       )}
     </>
+  );
+}
+
+/** A told scene: more lines for Max, one per Continue, while the scene plays its next part (each scene's notes say
+    what its beats show). */
+function BeatFields({ st, up, bad }: FieldProps) {
+  const beats = st.beats ?? [];
+  const set = (n: number, b: Partial<Beat>) => up({ beats: beats.map((x, j) => (j === n ? { ...x, ...b } : x)) });
+  return (
+    <div className={s.stack} style={{ gap: 8 }}>
+      {beats.map((b, n) => (
+        <div key={n} className={s.formRow}>
+          <F label={`Beat ${n + 1}: then Max says`} hint={<Count value={b.say} max={LIMITS.say} />}>
+            <textarea className={s.textarea} style={{ minHeight: 52 }} value={b.say} onChange={e => set(n, { say: e.target.value })} {...bad(`beats[${n}].say`)} />
+          </F>
+          <div className={s.stack} style={{ gap: 8 }}>
+            <MoodSelect value={b.mood} onChange={v => set(n, { mood: v })} label={`Max’s mood in beat ${n + 1}`} />
+            <button type="button" className={`${s.btnGhost} ${s.btnSmall}`} onClick={() => up({ beats: beats.filter((_, j) => j !== n) })}>Remove beat</button>
+          </div>
+        </div>
+      ))}
+      {beats.length < LIMITS.beats && (
+        <button type="button" className={`${s.btnGhost} ${s.btnSmall}`} style={{ alignSelf: 'flex-start' }} disabled={!st.scene}
+          title={st.scene ? 'Max tells this scene in one more beat' : 'Choose a scene first'} onClick={() => up({ beats: [...beats, { say: '' }] })}>+ Beat</button>
+      )}
+    </div>
   );
 }
 

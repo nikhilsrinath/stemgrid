@@ -3,9 +3,11 @@
    rolled hood, orange drawstrings, an orange chest print and a kangaroo pocket, navy shorts with orange piping and
    chunky navy high-tops with orange laces on white soles.
 
-   createNikolas() -> { object, update(dt, size), pose(name), rest(), poses, name, tagline }
+   createNikolas() -> { object, update(dt, size), pose(name), rest(), poses, name, tagline, talk(on), lookAt(x, y), poke(), moods }
    Feet stand on y = 0 and he faces +z; he is about 2.9 units tall. Poses: 'idle', 'wave', 'clear' (the lens clears
-   and he grins), 'cheer' (arms up, hopping). Everything is built from code, so nothing needs loading. */
+   and he grins), 'cheer' (arms up, hopping), and for the app's guide 'smile' and 'think'. talk, lookAt, poke and
+   moods (Max's moods -> his poses) let him stand in for Max as the learner's guide (packages/mascot buddy.js).
+   Everything is built from code, so nothing needs loading. */
 import * as THREE from 'three';
 import { V, lerp, smooth, pw, sculpt, ellipsoid, ribbon, shell, cord, lathe, mesh, vinyl, cloth } from './kit.js';
 
@@ -97,6 +99,35 @@ function gOutline(a) {                                  // the lens outline: a w
   return [u, v];
 }
 
+/* at(x, y): the point on a surface straight ahead of (x, y) looking back along -z, and its triangle's normal: the same
+   as raycasting the mesh (front faces, nearest hit), but the triangles are bucketed in a grid over x, y first, so each
+   lookup tests a few instead of all of them (raycasting the whole head took seconds, and faces are placed by hundreds). */
+function frontCaster(geo) {
+  const pos = geo.attributes.position, idx = geo.index, N = 96;
+  geo.computeBoundingBox();
+  const { min, max } = geo.boundingBox, sx = N / (max.x - min.x), sy = N / (max.y - min.y);
+  const cells = Array.from({ length: N * N }, () => []);
+  const tris = idx ? idx.count / 3 : pos.count / 3, vi = (t, k) => idx ? idx.getX(t * 3 + k) : t * 3 + k;
+  const cl = v => Math.max(0, Math.min(N - 1, v));
+  for (let t = 0; t < tris; t++) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let k = 0; k < 3; k++) { const i = vi(t, k), x = pos.getX(i), y = pos.getY(i); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    for (let cy = cl(Math.floor((y0 - min.y) * sy)); cy <= cl(Math.floor((y1 - min.y) * sy)); cy++)
+      for (let cx = cl(Math.floor((x0 - min.x) * sx)); cx <= cl(Math.floor((x1 - min.x) * sx)); cx++) cells[cy * N + cx].push(t);
+  }
+  const ray = new THREE.Ray(), a = V(), b = V(), c = V(), hit = V(), best = V(), n = V();
+  return (x, y) => {
+    ray.set(V(x, y, 3), V(0, 0, -1));
+    let near = Infinity;
+    for (const t of cells[cl(Math.floor((y - min.y) * sy)) * N + cl(Math.floor((x - min.x) * sx))]) {
+      a.fromBufferAttribute(pos, vi(t, 0)); b.fromBufferAttribute(pos, vi(t, 1)); c.fromBufferAttribute(pos, vi(t, 2));
+      if (!ray.intersectTriangle(a, b, c, true, hit)) continue;
+      const d = 3 - hit.z; if (d < near) { near = d; best.copy(hit); THREE.Triangle.getNormal(a, b, c, n); }
+    }
+    return { p: best.clone(), n: n.clone() };
+  };
+}
+
 function buildHead(mat) {
   const head = new THREE.Group(); head.name = 'head'; head.position.y = HEAD_Y; head.scale.setScalar(HEAD_S);
 
@@ -115,9 +146,7 @@ function buildHead(mat) {
   // hair: the head pushed out into a molded crown of spikes, tucked away where there is no hair
   const hair = mesh(sculpt(d => headPoint(d).addScaledVector(d, hairOffset(d)), 240), mat.hair, head); hair.name = 'hair';
 
-  face.updateMatrixWorld();
-  const ray = new THREE.Raycaster();
-  const at = (x, y) => { ray.set(V(x, y, 3), V(0, 0, -1)); const h = ray.intersectObject(face)[0]; return { p: h.point.clone(), n: h.face.normal.clone() }; };
+  const at = frontCaster(g);
   const along = (fn, n0, n1, steps = 28) => Array.from({ length: steps + 1 }, (_, i) => fn(lerp(n0, n1, i / steps), i / steps));
 
   // big round ears
@@ -188,6 +217,9 @@ function buildHead(mat) {
   const frown = mesh(ribbon(along(u => { const { p, n } = at(u * 0.052, -0.4 + 0.016 * (1 - u * u)); return { p, n, w: 0.0075, d: 0.006 }; }, -1, 1, 20)), mat.lip, head);
   const grin = decal(at, 0, -0.405, 0.15, 0.08, mouthTexture(), head);
   grin.visible = false;
+  // the grin hangs from a pivot at the mouth, so it can open and close when he talks
+  const mouth = new THREE.Group(); mouth.position.copy(at(0, -0.405).p); head.add(mouth);
+  mouth.add(grin); grin.position.copy(mouth.position).negate();
 
   // the strap round the back of the head, between the side clips (it runs under the spikes)
   {
@@ -203,7 +235,7 @@ function buildHead(mat) {
   }
 
   const goggles = buildGoggles(mat); head.add(goggles.group);
-  return { head, eyes, brows, frown, grin, goggles };
+  return { head, eyes, brows, frown, grin, mouth, goggles };
 }
 
 /* a little printed patch that follows the face (uvs over a grid of points found on the skin) */
@@ -407,12 +439,34 @@ function printTexture() {
 }
 
 /* ---------------------------------------------------------------- the character */
+/* Arms: [shoulder x (- forward), shoulder z (out: + for L, - for R), elbow x (- bends up), shoulder y (twist)]; L is his
+   left (+x). head: [x (+ down), y (+ to his left), z (tilt)]. mood: 0 stern, 1 grinning. clear: the lens clears. hop: bouncing.
+   wink: his left eye shut. sad: brows up in the middle. crouch: hunched forward. glow: the lens lights up. shake: the head
+   shakes with laughter. gasp: a small open mouth. turn: the body turned (for riding a board, side on). */
+const REST = { L: [0, 0.12, -0.1, 0], R: [0, -0.12, -0.1, 0], head: [0, 0, 0], mood: 0, clear: 0, hop: 0, wink: 0, sad: 0, crouch: 0, glow: 0, shake: 0, gasp: 0, turn: 0 };
+const SCALARS = ['mood', 'clear', 'hop', 'wink', 'sad', 'crouch', 'glow', 'shake', 'gasp', 'turn'];
+const pose = p => ({ ...REST, ...p, L: [...(p.L ?? REST.L), 0, 0, 0, 0].slice(0, 4), R: [...(p.R ?? REST.R), 0, 0, 0, 0].slice(0, 4) });
 const POSES = {
-  //            shoulder [x, z], elbow x      head [x, y, z]            smile, clear lens, hop
-  idle:  { L: [0, 0.12, -0.1],  R: [0, -0.12, -0.1],  head: [0, 0, 0],           mood: 0, clear: 0, hop: 0 },
-  wave:  { L: [0, 0.12, -0.1],  R: [0, -2.6, -0.35],  head: [0.04, -0.12, -0.06], mood: 1, clear: 0, hop: 0 },
-  clear: { L: [0, 0.16, -0.1],  R: [0, -0.16, -0.1],  head: [-0.06, 0.08, 0.07],  mood: 1, clear: 1, hop: 0 },
-  cheer: { L: [0, 2.5, -0.25],  R: [0, -2.5, -0.25],  head: [-0.14, 0, 0],        mood: 1, clear: 0, hop: 1 },
+  idle:     pose({}),
+  smile:    pose({ head: [-0.03, 0, 0.03], mood: 1 }),
+  think:    pose({ R: [-0.9, -0.3, -2.2], head: [0.02, 0.12, 0.08] }),
+  wave:     pose({ R: [0, -2.6, -0.35], head: [0.04, -0.12, -0.06], mood: 1 }),
+  clear:    pose({ L: [0, 0.16, -0.1], R: [0, -0.16, -0.1], head: [-0.06, 0.08, 0.07], mood: 1, clear: 1 }),
+  cheer:    pose({ L: [0, 2.5, -0.25], R: [0, -2.5, -0.25], head: [-0.14, 0, 0], mood: 1, hop: 1 }),
+  excited:  pose({ L: [-0.5, 0.55, -1.9], R: [-0.5, -0.55, -1.9], head: [-0.08, 0, 0], mood: 1, hop: 0.6 }),
+  laugh:    pose({ L: [-0.55, 0.3, -1.35, -0.4], R: [-0.55, -0.3, -1.35, 0.4], head: [-0.26, 0, 0.06], mood: 1, shake: 1 }),
+  wink:     pose({ R: [-0.45, -0.25, -2.0], head: [-0.04, -0.08, -0.12], mood: 1, wink: 1, clear: 0.85 }),
+  love:     pose({ L: [-0.75, 0.05, -2.05, -0.55], R: [-0.75, -0.05, -2.05, 0.55], head: [-0.05, 0, -0.16], mood: 1, clear: 0.6 }),
+  cool:     pose({ L: [-0.3, 0.1, -1.7, -1.15], R: [-0.3, -0.1, -1.7, 1.15], head: [-0.08, -0.15, 0] }),
+  curious:  pose({ R: [-0.9, -0.3, -2.2], head: [0.04, 0.18, 0.22], mood: 0.6, clear: 0.5, crouch: 0.3 }),
+  surprised: pose({ L: [-0.4, 1.5, -1.3], R: [-0.4, -1.5, -1.3], head: [-0.12, 0, 0], mood: 0.45, clear: 1, gasp: 1 }),
+  sad:      pose({ L: [-0.15, 0.05, -0.2], R: [-0.15, -0.05, -0.2], head: [0.12, 0, 0.08], mood: 0.45, sad: 1, crouch: 0.3, clear: 0.8 }),
+  win:      pose({ L: [-0.5, 0.5, -1.9], R: [0, -2.75, -0.15], head: [-0.12, 0, 0], mood: 1, hop: 0.5 }),
+  leap:     pose({ L: [0, 2.0, -0.1], R: [0, -2.0, -0.1], head: [-0.1, 0, 0], mood: 1 }),
+  charging: pose({ L: [0.55, 0.3, -0.7], R: [0.55, -0.3, -0.7], head: [0.1, 0, 0], crouch: 1, glow: 1 }),
+  present:  pose({ R: [-1.0, -0.95, -0.45], head: [0, -0.22, -0.05], mood: 1 }),
+  surf:     pose({ L: [-0.1, 1.25, -0.25], R: [-0.1, -1.25, -0.25], head: [-0.05, -0.25, 0], mood: 1, crouch: 0.45, turn: 0.35, gasp: 0.6 }),
+  surfcool: pose({ L: [-0.1, 1.15, -0.3], R: [-1.1, -0.5, -0.5], head: [-0.05, -0.25, 0], crouch: 0.4, turn: 0.35 }),
 };
 
 export function createNikolas() {
@@ -440,53 +494,86 @@ export function createNikolas() {
 
   const object = new THREE.Group(); object.name = 'Nikolas';
   const { body, torso, arms } = buildBody(mat); object.add(body);
-  const { head, eyes, brows, frown, grin, goggles } = buildHead(mat); torso.add(head);
+  const { head, eyes, brows, frown, grin, mouth, goggles } = buildHead(mat); torso.add(head);
   const lensDark = new THREE.Color('#ffffff'), lensClear = new THREE.Color('#bfe6ff');
 
-  let poseName = 'idle', blinkAt = 2, blinkT = -1, lookT = 0, time = 0;
+  let poseName = 'idle', blinkAt = 2, blinkT = -1, lookT = 0, time = 0, talking = false, jaw = 0;
+  const gaze = { x: 0, y: 0 }, gazeAt = { x: 0, y: 0 };
   const look = V(), lookTo = V(), cur = JSON.parse(JSON.stringify(POSES.idle));
 
   function update(dt) {
     time += dt;
     const P = POSES[poseName], k = 1 - Math.exp(-dt * 7);
-    for (const s of ['L', 'R']) for (let i = 0; i < 3; i++) cur[s][i] = lerp(cur[s][i], P[s][i], k);
+    for (const s of ['L', 'R']) for (let i = 0; i < 4; i++) cur[s][i] = lerp(cur[s][i], P[s][i], k);
     for (let i = 0; i < 3; i++) cur.head[i] = lerp(cur.head[i], P.head[i], k);
-    for (const key of ['mood', 'clear', 'hop']) cur[key] = lerp(cur[key], P[key], 1 - Math.exp(-dt * (key === 'clear' ? 4 : 9)));
+    for (const key of SCALARS) cur[key] = lerp(cur[key], P[key], 1 - Math.exp(-dt * (key === 'clear' ? 4 : key === 'wink' || key === 'gasp' ? 16 : 9)));
 
     // breathing, a gentle sway, and hopping when he cheers
     const br = Math.sin(time * 1.9);
     torso.position.y = br * 0.006; torso.scale.set(1 + br * 0.004, 1, 1 + br * 0.006);
     torso.rotation.z = Math.sin(time * 0.7) * 0.012;
+    torso.rotation.x = cur.crouch * 0.22 + cur.shake * Math.abs(Math.sin(time * 9)) * -0.05;
     body.position.y = cur.hop * Math.abs(Math.sin(time * 5.5)) * 0.1;
+    body.scale.y = 1 - cur.crouch * 0.05;
+    body.rotation.y = cur.turn;
 
     for (const a of arms) {
       const c = a.sx < 0 ? cur.R : cur.L, cheer = cur.hop * Math.sin(time * 11) * 0.12 * a.sx;
-      a.shoulder.rotation.set(c[0], 0, c[1] + a.sx * Math.sin(time * 1.9 + 1) * 0.012 + cheer);
+      a.shoulder.rotation.set(c[0], c[3], c[1] + a.sx * Math.sin(time * 1.9 + 1) * 0.012 + cheer);
       a.elbow.rotation.set(c[2], 0, 0); a.hand.rotation.set(0, 0, 0);
     }
     if (poseName === 'wave') { const R = arms[0]; R.elbow.rotation.z = Math.sin(time * 9) * 0.35; R.hand.rotation.y = -1.5; }
 
-    head.rotation.set(cur.head[0] + Math.sin(time * 0.9) * 0.02, cur.head[1] + Math.sin(time * 0.45) * 0.08, cur.head[2] + Math.sin(time * 0.6) * 0.03);
+    // he turns his head towards what he's looking at (lookAt), and nods along while he talks
+    const g = 1 - Math.exp(-dt * 6); gaze.x = lerp(gaze.x, gazeAt.x, g); gaze.y = lerp(gaze.y, gazeAt.y, g);
+    jaw = talking ? 0.5 + 0.5 * Math.abs(Math.sin(time * 13) * Math.sin(time * 4.7 + 1)) : lerp(jaw, 0, 1 - Math.exp(-dt * 14));
+    head.rotation.set(cur.head[0] + Math.sin(time * 0.9) * 0.02 + gaze.y * 0.08 + (talking ? Math.sin(time * 6) * 0.025 : 0) + cur.shake * Math.sin(time * 18) * 0.05,
+      cur.head[1] + Math.sin(time * 0.45) * 0.08 * (1 - Math.abs(gaze.x)) + gaze.x * 0.4, cur.head[2] + Math.sin(time * 0.6) * 0.03);
     head.position.y = HEAD_Y + br * 0.004;
 
     // the face: stern under the goggles, grinning when happy
-    frown.visible = cur.mood < 0.5; grin.visible = !frown.visible;
-    for (const b of brows) { b.grp.rotation.z = b.sx * lerp(0.36, -0.08, cur.mood); b.grp.position.y = b.y + 0.025 * cur.mood; }
+    // talking: the grin opens and closes; otherwise a full grin when happy, the frown when not
+    // gasp: a small round open mouth (the grin, narrowed); laughing: it opens wide in time with the shake
+    const open = talking || jaw > 0.05, gasp = !open && cur.gasp > 0.4;
+    frown.visible = !open && !gasp && cur.mood < 0.5; grin.visible = !frown.visible;
+    if (open) mouth.scale.set(1 - jaw * 0.12, 0.3 + jaw * 0.8, 1);
+    else if (gasp) mouth.scale.set(0.45 + 0.1 * (1 - cur.gasp), 0.75 + 0.35 * cur.gasp, 1);
+    else mouth.scale.set(1, 1 + cur.shake * 0.25 * Math.abs(Math.sin(time * 18)), 1);
+    for (const b of brows) {
+      b.grp.rotation.z = b.sx * (lerp(lerp(0.36, -0.08, cur.mood), -0.15, cur.gasp) * (1 - cur.sad) - 0.4 * cur.sad);
+      b.grp.position.y = b.y + 0.025 * cur.mood + 0.03 * cur.gasp + 0.015 * cur.sad;
+    }
     goggles.lens.material.opacity = lerp(0.93, 0.16, cur.clear);
     goggles.lens.material.color.copy(lensDark).lerp(lensClear, cur.clear);
-    goggles.lens.material.emissiveIntensity = 0.12 * cur.clear;
+    goggles.lens.material.emissiveIntensity = 0.12 * cur.clear + (0.45 + 0.2 * Math.sin(time * 14)) * cur.glow;
 
     lookT -= dt; if (lookT <= 0) { lookT = 1.2 + Math.random() * 2.4; lookTo.set((Math.random() - 0.5) * 0.02, (Math.random() - 0.5) * 0.012, 0); }
-    look.lerp(lookTo, 1 - Math.exp(-dt * 18));
+    look.lerp(V(lookTo.x + gaze.x * 0.03, lookTo.y - gaze.y * 0.02, 0), 1 - Math.exp(-dt * 18));
     blinkAt -= dt; if (blinkAt <= 0) { blinkT = 0; blinkAt = 2.5 + Math.random() * 3; }
     let lid = 1;
     if (blinkT >= 0) { blinkT += dt; const u = blinkT / 0.16; lid = u < 1 ? 1 - Math.sin(u * Math.PI) * 0.92 : 1; if (u >= 1) blinkT = -1; }
-    for (const e of eyes) { e.tex.offset.set(-look.x * 4, -look.y * 4); e.eye.scale.y = lid; for (const m of e.morphs) m.morphTargetInfluences[0] = cur.mood; }
+    eyes.forEach((e, i) => {                          // eyes[1] is his left eye, the one he winks
+      e.tex.offset.set(-look.x * 4, -look.y * 4); e.eye.scale.y = lid * (i === 1 ? 1 - cur.wink * 0.88 : 1);
+      for (const m of e.morphs) m.morphTargetInfluences[0] = cur.mood;
+    });
   }
 
   return {
     object, update,
-    pose(name) { if (POSES[name]) poseName = name; },
+    /** instant: jump straight to it, without easing (a scene starting in that pose) */
+    pose(name, instant = false) { if (!POSES[name]) return; poseName = name; if (instant) Object.assign(cur, JSON.parse(JSON.stringify(POSES[name]))); },
+    /** his mouth moves while on is true (he's saying a line) */
+    talk(on) { talking = on; },
+    /** look towards a point: x, y from -1 to 1 (0, 0 is straight ahead; y down is positive) */
+    lookAt(x, y) { gazeAt.x = Math.max(-1, Math.min(1, x)); gazeAt.y = Math.max(-1, Math.min(1, y)); },
+    /** a quick blink, when he's tapped */
+    poke() { blinkAt = 0.01; },
+    /** what each of Max's moods looks like on him, so he can stand in for Max in the app (the onboard bundle's guide) */
+    moods: {
+      happy: 'smile', excited: 'excited', laughing: 'laugh', winking: 'wink', cool: 'cool', thinking: 'think',
+      curious: 'curious', surprised: 'surprised', sad: 'sad', love: 'love', celebrating: 'cheer', charging: 'charging',
+      wave: 'wave', leap: 'leap', present: 'present', win: 'win', surf: 'surf', surfcool: 'surfcool',
+    },
     /* jump straight to the resting pose with eyes open (used before exporting the model) */
     rest() {
       poseName = 'idle'; Object.assign(cur, JSON.parse(JSON.stringify(POSES.idle)));

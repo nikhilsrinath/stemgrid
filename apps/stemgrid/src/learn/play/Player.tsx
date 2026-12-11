@@ -23,6 +23,7 @@ import type { AtlasEntry, Lesson, Universe } from '../course';
 import Planet, { DRAW, IGNITE } from '../Planet';
 import { exercises, type Phase, type Step } from '@stemgrid/course';
 import { Blank, Order, Sort } from './answers';
+import { TapHint } from './hint';
 import { Pic, Scene } from './scenes';
 import p from './play.module.css';
 
@@ -42,7 +43,7 @@ export default function Player({ lesson, universe, next, member, start = 0, prev
   const vars = { '--tone': universe.theme.c, '--tone-dk': universe.theme.dk, '--tone-2': universe.theme.c2, '--tone-ink': universe.theme.ink } as CSSProperties;
   return (
     <div className={`${o.page} ${universe.theme.day ? p.day : ''}`} style={vars}>
-      <MaxProvider party screen={`${screen}:${at}`}>
+      <MaxProvider party screen={`${screen}:${at}`} character={member.buddy}>
         <Run lesson={lesson} universe={universe} next={next} preview={preview} member={member} screen={screen} setScreen={setScreen} at={at} setAt={setAt} />
       </MaxProvider>
     </div>
@@ -136,9 +137,20 @@ function Steps({ lesson, at, onNext, onExit }: { lesson: Lesson; at: number; onN
   const [choice, setChoice] = useState<number | null>(null);
   const [status, setStatus] = useState<Status>('answering');
   const [seq, setSeq] = useState<number[]>([]);      // an order question's answer so far
+  const beats = step.kind === 'teach' ? step.beats ?? [] : [];
+  const [beat, setBeat] = useState(0);               // a told scene: how many of its beats have played
+  const [spoke, setSpoke] = useState(beats.length === 0); // a told scene's Continue waits until Max has said the line
+  const sceneBox = useRef<HTMLDivElement>(null);
   useKeys();
+  useEffect(() => {
+    if (!beats.length) return;
+    setSpoke(false);
+    const t = setTimeout(() => setSpoke(true), 6000);  // never stuck, whatever the voice does
+    return () => clearTimeout(t);
+  }, [beat, beats.length]);
 
-  const needsTask = (step.kind === 'teach' && step.task) || step.kind === 'do';
+  const telling = beat < beats.length;
+  const needsTask = ((step.kind === 'teach' && step.task) || step.kind === 'do') && !telling;
   const asks = step.kind === 'check' || step.kind === 'order' || step.kind === 'sort';
   const ready = step.kind === 'check' ? choice != null : step.kind === 'order' || step.kind === 'sort' ? seq.length === step.items.length : false;
   const pick = (i: number) => { sfx.pick(); setChoice(i); };
@@ -150,8 +162,9 @@ function Steps({ lesson, at, onNext, onExit }: { lesson: Lesson; at: number; onN
     setStatus(right ? 'right' : 'wrong');
     if (right) { sfx.right(); guide?.jump('celebrating'); } else { sfx.wrong(); guide?.mood('sad'); }
   };
-  const progress = (at + (done || status !== 'answering' ? 1 : 0)) / lesson.steps.length;
+  const progress = (at + (done || status !== 'answering' ? 1 : beats.length ? beat / (beats.length + 1) : 0)) / lesson.steps.length;
   const said = asks ? { text: step.ask, mood: step.mood ?? 'thinking' as const }
+    : beat > 0 ? { text: beats[beat - 1].say, mood: beats[beat - 1].mood }
     : done && step.kind === 'teach' && step.after ? { text: step.after, mood: step.afterMood }
     : done && step.kind === 'do' ? { text: step.after, mood: 'excited' as const }
     : { text: step.say, mood: step.mood };
@@ -179,7 +192,8 @@ function Steps({ lesson, at, onNext, onExit }: { lesson: Lesson; at: number; onN
   } else {
     bottom = (
       <Foot left={needsTask && !done ? <span className={p.waiting}>{step.hint ?? 'Try it in the picture'}</span> : undefined}>
-        <Button primary className={p.gold} disabled={needsTask && !done} onClick={() => onNext(step.kind === 'do' ? clean : false)}>Continue</Button>
+        <Button primary className={p.gold} disabled={(needsTask && !done) || !spoke}
+          onClick={() => (telling ? (sfx.tap(), setBeat(beat + 1)) : onNext(step.kind === 'do' ? clean : false))}>Continue</Button>
       </Foot>
     );
   }
@@ -204,15 +218,20 @@ function Steps({ lesson, at, onNext, onExit }: { lesson: Lesson; at: number; onN
         <div className={p.max}>
           {/* a check's question is also the page's heading */}
           {asks && <h1 className={o.sr}>{step.ask}</h1>}
-          <Say key={said.text} text={said.text} mood={status === 'answering' ? said.mood : undefined} className={p.say} />
+          <Say key={said.text} text={said.text} mood={status === 'answering' ? said.mood : undefined} className={p.say}
+            onDone={beats.length ? () => setTimeout(() => setSpoke(true), 500) : undefined} />
           <MaxSpot size={MAX_SIZE} className={p.maxSpot} />
         </div>
 
         <div className={p.work}>
           {'scene' in step && step.scene && (
-            <Scene key={`${at}`} id={step.scene} props={step.props} onTask={needsTask ? onTask : undefined}
-              answer={step.kind === 'check' && step.tapScene ? { choice, status, right: step.answer, onChoose: pick } : undefined} />
+            <div ref={sceneBox} style={{ display: 'contents' }}>
+              <Scene key={`${at}`} id={step.scene} props={step.props} told={beats.length ? beat : undefined} onTask={needsTask ? onTask : undefined}
+                answer={step.kind === 'check' && step.tapScene ? { choice, status, right: step.answer, onChoose: pick } : undefined} />
+            </div>
           )}
+          {/* a task shows a hand on what to tap next (never on a question: that would give the answer away) */}
+          <TapHint root={sceneBox} active={!!needsTask && !done} />
 
           {step.kind === 'check' && step.blank && (
             <Blank sentence={step.blank} art={step.art} options={step.options} choice={choice} status={status} answer={step.answer} onPick={pick} />
@@ -347,7 +366,7 @@ const DEPART_SOUNDS: Record<DepartEvent, () => void> = {
     its planet with every ring lit, and the next universe. Without the show (reduced motion, or the 3D can't load)
     the card comes straight away. */
 function Finale({ universe, next, text, onNext }: { universe: Universe; next: AtlasEntry | null; text: string; onNext: () => void }) {
-  const { hide } = useMax();
+  const { hide, character } = useMax();
   const ref = useRef<HTMLCanvasElement>(null), show = useRef<Depart | null>(null);
   const [phase, setPhase] = useState<'wait' | 'show' | 'card'>('wait');
   const [mounted, setMounted] = useState(false);
@@ -361,13 +380,13 @@ function Finale({ universe, next, text, onNext }: { universe: Universe; next: At
     const slow = setTimeout(() => { if (!show.current) card(); }, 5000);      // the 3D is taking too long: no show
     loadOnboard().then(mod => {
       if (dead || !ref.current) return;
-      try { show.current = mod.depart(ref.current, { onEvent: e => DEPART_SOUNDS[e]?.() }); } catch { card(); return; }
+      try { show.current = mod.depart(ref.current, { onEvent: e => DEPART_SOUNDS[e]?.(), character }); } catch { card(); return; }
       clearTimeout(slow); hide(true); setPhase('show');
       show.current.play({ color: universe.theme.c, color2: universe.theme.c2, dark: universe.theme.dk, next: next?.c, day: universe.theme.day },
         { done: () => { card(); sfx.level(); } });
     }).catch(card);
     return () => { dead = true; clearTimeout(slow); show.current?.destroy(); show.current = null; hide(false); };
-  }, [mounted]);
+  }, [mounted, character]);
 
   useEffect(() => {
     if (phase !== 'show') return;

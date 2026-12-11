@@ -1,0 +1,1067 @@
+{
+  "universe": {
+    "n": 3,
+    "part": "LED",
+    "world": "LED Land",
+    "hook": "Light that only flows one way",
+    "theme": {
+      "c": "#ff4f8b",
+      "dk": "#c2185b",
+      "c2": "#8b5cff",
+      "ink": "#2a0414"
+    },
+    "guide": [
+      {
+        "icon": "led",
+        "title": "Meet the LED",
+        "note": "A Light Emitting Diode: a tiny light that stays cool and lasts for years. Its symbol is a triangle, a bar and two arrows."
+      },
+      {
+        "icon": "battery",
+        "title": "Long leg to plus",
+        "note": "The long leg (anode) goes to +, the short leg (cathode) to −. Backwards, it just stays dark."
+      },
+      {
+        "icon": "sparkles",
+        "title": "Every colour needs its own push",
+        "note": "Red needs about 2 V; green, blue and white need about 3 V."
+      },
+      {
+        "icon": "siren",
+        "title": "Too much push: pop!",
+        "note": "A bare LED on a 9 V battery burns out. Something has to hold the current back."
+      }
+    ],
+    "myth": {
+      "wrong": "An LED works either way round, like a bulb.",
+      "right": "An LED is a one-way part: it only lights with its long leg towards +."
+    },
+    "published": true
+  },
+  "lessons": [
+    {
+      "id": "meet-the-led",
+      "universe": 3,
+      "kind": "lesson",
+      "title": "Meet the LED",
+      "note": "A Light Emitting Diode: a cool, one-way light",
+      "glyph": "led",
+      "parts": [
+        "led"
+      ],
+      "ring": "LED Land’s first ring is lit! You’ve met the LED: a Light Emitting Diode that stays cool and lasts for years.",
+      "status": "live",
+      "steps": [
+        {
+          "kind": "teach",
+          "phase": "meet",
+          "scene": "neonCity",
+          "mood": "excited",
+          "say": "Welcome to LED Land, the brightest city in the universe! Look at all those glowing signs.",
+          "beats": [
+            {
+              "say": "Uh oh… the power’s gone out! Every sign has gone dark.",
+              "mood": "surprised"
+            },
+            {
+              "say": "Let’s zoom in on one sign. See? It’s made of tiny dots, and every dot is a light called an LED.",
+              "mood": "curious"
+            }
+          ]
+        },
+        {
+          "kind": "teach",
+          "phase": "meet",
+          "scene": "ledHero",
+          "mood": "happy",
+          "say": "Meet the LED! It’s tiny, but LEDs together can light up a whole city.",
+          "beats": [
+            {
+              "say": "L, E, D is short for three words: Light Emitting Diode.",
+              "mood": "curious"
+            },
+            {
+              "say": "Emitting means giving out. So an LED is a thing that gives out light!",
+              "mood": "excited"
+            },
+            {
+              "say": "And a diode is a one-way door for charges. They can go through it one way, but never back.",
+              "mood": "thinking"
+            }
+          ]
+        },
+        {
+          "kind": "teach",
+          "phase": "meet",
+          "scene": "ledParts",
+          "mood": "curious",
+          "say": "This LED is see-through, so we can look inside. Let’s meet its five parts, one at a time.",
+          "beats": [
+            {
+              "say": "This is the dome. It’s clear plastic that keeps the chip safe and shapes its light into a beam.",
+              "mood": "present"
+            },
+            {
+              "say": "Inside is the chip, a speck of crystal smaller than a grain of sand. This is the part that glows!",
+              "mood": "excited"
+            },
+            {
+              "say": "This is the long leg. It’s the plus leg, so it goes to the + side of the battery.",
+              "mood": "present"
+            },
+            {
+              "say": "And this is the short leg, the minus leg. It goes to the − side.",
+              "mood": "present"
+            },
+            {
+              "say": "See this flat spot on the rim? It’s on the short leg’s side, so you can find minus even if the legs are cut.",
+              "mood": "thinking"
+            },
+            {
+              "say": "Dome, chip, long leg, short leg and flat edge. Now you know every part of an LED!",
+              "mood": "celebrating"
+            }
+          ]
+        },
+        {
+          "kind": "teach",
+          "phase": "meet",
+          "scene": "ledSymbol",
+          "mood": "curious",
+          "say": "On circuit maps, engineers don’t draw a whole LED. They use a quick symbol. Watch!",
+          "beats": [
+            {
+              "say": "Ta-da! A triangle against a bar, with a wire on each side. The long leg joins the triangle’s side.",
+              "mood": "excited"
+            },
+            {
+              "say": "The triangle is an arrow. Charges can flow the way it points, but the bar stops any coming back.",
+              "mood": "thinking"
+            },
+            {
+              "say": "And these two little arrows? That’s light shining out. They make it an LED, not just a plain diode.",
+              "mood": "happy"
+            }
+          ]
+        },
+        {
+          "kind": "teach",
+          "phase": "play",
+          "scene": "coolRace",
+          "mood": "curious",
+          "say": "So why are LEDs everywhere? Let’s race one against an old light bulb, on the same power.",
+          "beats": [
+            {
+              "say": "Feel the heat! The old bulb turns most of its energy into heat. The LED stays cool.",
+              "mood": "surprised"
+            },
+            {
+              "say": "Now let’s fast-forward the years. Watch how many old bulbs burn out…",
+              "mood": "excited"
+            },
+            {
+              "say": "Twenty-five bulbs gone, and the one LED is still shining! Cool, and it lasts for years.",
+              "mood": "cool"
+            }
+          ]
+        },
+        {
+          "kind": "teach",
+          "phase": "play",
+          "scene": "ledHunt",
+          "task": true,
+          "mood": "curious",
+          "hint": "Switch on all five",
+          "say": "LEDs are hiding all around you. Switch on each thing and spot its LEDs!",
+          "after": "You found them all! Even a TV remote has one, shining a light your eyes can’t see.",
+          "afterMood": "winking"
+        },
+        {
+          "kind": "do",
+          "phase": "do",
+          "scene": "ledLabel",
+          "mood": "curious",
+          "hint": "Label the LED",
+          "say": "This LED is turned round, and its legs are bent. Can you still label it? Drag each tag to its spot.",
+          "after": "Perfect labels! Long leg plus, short leg minus, and the chip lights up."
+        },
+        {
+          "kind": "do",
+          "phase": "do",
+          "scene": "symbolBuild",
+          "mood": "thinking",
+          "hint": "Build the symbol",
+          "say": "Now build the LED’s symbol. Careful: some of these pieces belong to other parts!",
+          "after": "That’s an LED symbol! A triangle, a bar and two arrows of light."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Fill the gap!",
+          "mood": "curious",
+          "art": "ledPic",
+          "blank": "LED stands for Light Emitting ___.",
+          "options": [
+            "Diode",
+            "Dynamo",
+            "Device"
+          ],
+          "answer": 0,
+          "why": "A diode is a one-way door for charges. An LED is a diode that gives out light."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "This LED is the other way round. Tap its + leg!",
+          "mood": "thinking",
+          "scene": "ledParts",
+          "props": {
+            "flip": true
+          },
+          "tapScene": true,
+          "options": [
+            "The long leg",
+            "The short leg"
+          ],
+          "answer": 0,
+          "why": "The long leg is always +, whichever way the LED is turned."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Which one is the symbol for an LED?",
+          "mood": "curious",
+          "pics": [
+            "symDiode",
+            "symLed",
+            "symBulb"
+          ],
+          "options": [
+            "Triangle and bar",
+            "Triangle, bar and two arrows",
+            "Circle with a cross"
+          ],
+          "answer": 1,
+          "why": "The two little arrows show light coming out. Without them it’s a plain diode, and the circle with a cross is a bulb."
+        },
+        {
+          "kind": "sort",
+          "phase": "check",
+          "ask": "Old bulb or LED? Sort each card.",
+          "mood": "thinking",
+          "bins": [
+            "Old bulb",
+            "LED"
+          ],
+          "items": [
+            {
+              "label": "Gets too hot to touch",
+              "bin": 0
+            },
+            {
+              "label": "Stays cool",
+              "bin": 1
+            },
+            {
+              "label": "A glowing wire inside",
+              "bin": 0
+            },
+            {
+              "label": "Lasts about 25 years",
+              "bin": 1
+            },
+            {
+              "label": "A tiny chip that glows",
+              "bin": 1
+            },
+            {
+              "label": "Burns out in about a year",
+              "bin": 0
+            }
+          ],
+          "why": "An old bulb heats a thin wire until it glows, so it gets hot and soon burns out. An LED makes light with a cool little chip and lasts for years."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Last one! Charges reach a diode from the wrong side. What happens?",
+          "mood": "excited",
+          "options": [
+            "The bar stops them",
+            "They flow through anyway",
+            "The LED glows brighter"
+          ],
+          "answer": 0,
+          "why": "A diode is a one-way door: charges only go the way its arrow points. Next lesson, you’ll see what that means for wiring an LED!"
+        }
+      ]
+    },
+    {
+      "id": "long-leg-plus",
+      "universe": 3,
+      "kind": "lesson",
+      "title": "Long leg to plus",
+      "note": "Backwards means no light",
+      "glyph": "loop",
+      "parts": [
+        "led"
+      ],
+      "ring": "Second ring lit! Long leg to +, flat edge to −. Now you can wire an LED the right way round, every time.",
+      "status": "live",
+      "steps": [
+        {
+          "kind": "teach",
+          "phase": "meet",
+          "scene": "ledFlip",
+          "mood": "happy",
+          "say": "Here’s a red LED in a loop with a coin cell. See? Its long leg is on the + side, so it shines!",
+          "beats": [
+            {
+              "say": "Look at its symbol up close. Charges can only flow the way the triangle points: in at the long leg, out at the short leg.",
+              "mood": "curious"
+            },
+            {
+              "say": "Now let’s turn the LED round… Every charge stops! They’ve hit the bar, so the whole loop goes dark.",
+              "mood": "surprised"
+            },
+            {
+              "say": "Did we break it? Nope! Turn it back and it shines again. Backwards just means no light.",
+              "mood": "happy"
+            }
+          ]
+        },
+        {
+          "kind": "teach",
+          "phase": "meet",
+          "scene": "ledClues",
+          "mood": "curious",
+          "say": "Long leg to plus. Easy! But makers often cut the legs short. Then how can we tell?",
+          "beats": [
+            {
+              "say": "Snip! Now both legs are the same length. Which one is plus?",
+              "mood": "surprised"
+            },
+            {
+              "say": "Clue one: the rim has a flat edge, and it’s on the minus side.",
+              "mood": "thinking"
+            },
+            {
+              "say": "Clue two: look inside. The big flag-shaped piece is almost always on minus. So the other leg is plus!",
+              "mood": "excited"
+            }
+          ]
+        },
+        {
+          "kind": "teach",
+          "phase": "play",
+          "scene": "flipLab",
+          "mood": "curious",
+          "say": "Your turn! This LED is in backwards. Turn things round and find two ways to make it shine.",
+          "task": true,
+          "hint": "Find two ways to light it",
+          "after": "Two ways! Whatever you turn, it shines when the long leg meets the + side.",
+          "afterMood": "cool"
+        },
+        {
+          "kind": "do",
+          "phase": "do",
+          "scene": "ledFix",
+          "mood": "curious",
+          "hint": "Light all four",
+          "say": "Uh oh, someone wired these lights in a hurry. Tap each dark LED to turn it round.",
+          "after": "All four shining! You checked each long leg against the + end.",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "kind": "do",
+          "phase": "do",
+          "scene": "ledFix",
+          "mood": "thinking",
+          "hint": "Use the flat edges",
+          "say": "Harder! These legs are cut the same length. Use the view from above: the flat edge marks minus.",
+          "after": "Brilliant detective work! The flat edge gives minus away every time.",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Fill the gap!",
+          "mood": "curious",
+          "options": [
+            "+",
+            "−"
+          ],
+          "answer": 0,
+          "why": "The long leg is the anode, the + leg. Charges flow in through it and out through the short leg.",
+          "art": "ledPic",
+          "blank": "An LED’s long leg goes to ___."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Which one will light up?",
+          "mood": "thinking",
+          "options": [
+            "Short leg on +",
+            "Long leg on +"
+          ],
+          "answer": 1,
+          "why": "Charges flow out of the battery’s + end, and they can only get into an LED through its long leg.",
+          "pics": [
+            "ledBack",
+            "ledOn"
+          ]
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "An LED is put in backwards on a coin cell. What happens?",
+          "mood": "curious",
+          "options": [
+            "It stays dark, but isn’t broken",
+            "It glows dimly",
+            "It bursts"
+          ],
+          "answer": 0,
+          "why": "Backwards, the bar stops the charges, so it stays dark. Turn it round and it works."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "On which circuit map does the LED light?",
+          "mood": "thinking",
+          "options": [
+            "Arrow pointing back at +",
+            "Arrow pointing away from +"
+          ],
+          "answer": 1,
+          "why": "The triangle must point the way the charges flow: out of the battery’s + and round the loop.",
+          "pics": [
+            "mapBack",
+            "mapOn"
+          ]
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "The legs are cut the same length. Where is minus?",
+          "mood": "curious",
+          "options": [
+            "By the flat edge",
+            "By the round side",
+            "You can’t tell"
+          ],
+          "answer": 0,
+          "why": "The flat edge on the rim is always on the minus side, whatever the legs look like."
+        },
+        {
+          "kind": "sort",
+          "phase": "check",
+          "ask": "Shine or stay dark? Sort each card.",
+          "mood": "thinking",
+          "bins": [
+            "Shines",
+            "Stays dark"
+          ],
+          "items": [
+            {
+              "label": "Long leg on +",
+              "bin": 0
+            },
+            {
+              "label": "Short leg on +",
+              "bin": 1
+            },
+            {
+              "label": "Flat edge on the − side",
+              "bin": 0
+            },
+            {
+              "label": "Flat edge on the + side",
+              "bin": 1
+            },
+            {
+              "label": "LED and battery both turned round",
+              "bin": 0
+            },
+            {
+              "label": "Only the LED turned round",
+              "bin": 1
+            }
+          ],
+          "why": "It shines only when the long leg (the side without the flat edge) meets the battery’s + side."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Last one! Why does a backwards LED stay dark?",
+          "mood": "excited",
+          "options": [
+            "Its bar stops the charges",
+            "The battery runs out",
+            "Its legs are too short"
+          ],
+          "answer": 0,
+          "why": "An LED is a diode, a one-way door. Next lesson: why every colour needs a different push!"
+        }
+      ]
+    },
+    {
+      "id": "led-colours",
+      "universe": 3,
+      "kind": "lesson",
+      "title": "Every colour needs its own push",
+      "note": "Red, green, blue and white",
+      "glyph": "sun",
+      "parts": [
+        "led"
+      ],
+      "ring": "Third ring lit! Every colour needs its own push: 2 V for red and yellow, 3 V for green, blue and white.",
+      "status": "live",
+      "steps": [
+        {
+          "kind": "teach",
+          "phase": "meet",
+          "scene": "ledRainbow",
+          "mood": "excited",
+          "say": "LEDs come in every colour. Watch them light up, one by one!",
+          "beats": [
+            {
+              "say": "Now let’s give them clear plastic domes… Still red, yellow, green, blue and white! So the colour isn’t the plastic.",
+              "mood": "surprised"
+            },
+            {
+              "say": "It’s the chip! Each colour’s chip is made from a different crystal recipe.",
+              "mood": "curious"
+            },
+            {
+              "say": "And white? There’s no white crystal. A white LED is a blue chip under a yellow coat. Blue and yellow light together look white!",
+              "mood": "excited"
+            }
+          ]
+        },
+        {
+          "kind": "teach",
+          "phase": "meet",
+          "scene": "colourHill",
+          "mood": "curious",
+          "say": "Here’s a secret: before an LED lights, its charges must get over a hill. Red’s hill is 2 volts high. Can one AA push them over?",
+          "beats": [
+            {
+              "say": "Nope, they roll back! Now a coin cell: it pushes with 3 volts. Up and over, and the LED shines!",
+              "mood": "happy"
+            },
+            {
+              "say": "Blue light carries more energy, so blue’s hill is taller: 3 volts. The coin cell only just gets them over.",
+              "mood": "thinking"
+            },
+            {
+              "say": "Here’s every colour. Red and yellow need about 2 volts; green, blue and white about 3. One AA lights none of them!",
+              "mood": "present"
+            }
+          ]
+        },
+        {
+          "kind": "teach",
+          "phase": "play",
+          "scene": "rgbMix",
+          "mood": "excited",
+          "say": "This LED has three chips inside: red, green and blue! Switch them on and off to mix new colours.",
+          "task": true,
+          "hint": "Make all three colours",
+          "after": "You mixed light! Red and green make yellow, and all three together make white.",
+          "afterMood": "happy"
+        },
+        {
+          "kind": "do",
+          "phase": "do",
+          "scene": "colourLab",
+          "mood": "thinking",
+          "hint": "Find each colour’s push",
+          "say": "Time for real science! Pick each LED and turn up the push until it just starts to glow.",
+          "after": "Your chart is done: 2 volts for red and yellow, 3 for green, blue and white!"
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Fill the gap!",
+          "mood": "curious",
+          "options": [
+            "3 V",
+            "1 V",
+            "9 V"
+          ],
+          "answer": 0,
+          "why": "Blue light carries more energy, so a blue LED needs a bigger push: about 3 volts.",
+          "art": "ledPic",
+          "blank": "A blue LED needs about ___ of push."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Which LED lights on one AA battery (1.5 V)?",
+          "mood": "thinking",
+          "options": [
+            "Red",
+            "Blue",
+            "None of them"
+          ],
+          "answer": 2,
+          "why": "Even red needs about 2 V. One AA’s 1.5 V can’t get the charges over any LED’s hill."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "What gives an LED its colour?",
+          "mood": "curious",
+          "options": [
+            "The crystal chip inside",
+            "The coloured plastic",
+            "The battery"
+          ],
+          "answer": 0,
+          "why": "The chip’s crystal decides the colour. A clear LED still glows red, green or blue."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "How does a white LED make white light?",
+          "mood": "curious",
+          "options": [
+            "A blue chip under a yellow coat",
+            "A white chip",
+            "It gets very hot"
+          ],
+          "answer": 0,
+          "why": "Some blue light gets through the yellow coat and the rest turns yellow. Blue and yellow light together look white."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "An RGB LED has its red and green chips on. What colour do you see?",
+          "mood": "thinking",
+          "options": [
+            "Yellow",
+            "Brown",
+            "Purple"
+          ],
+          "answer": 0,
+          "why": "Light adds up: red and green light together look yellow. Mixing paint works differently!"
+        },
+        {
+          "kind": "sort",
+          "phase": "check",
+          "ask": "Lights or stays dark? Sort each card.",
+          "mood": "thinking",
+          "bins": [
+            "Lights",
+            "Stays dark"
+          ],
+          "items": [
+            {
+              "label": "Red LED on a coin cell (3 V)",
+              "bin": 0
+            },
+            {
+              "label": "Red LED on one AA (1.5 V)",
+              "bin": 1
+            },
+            {
+              "label": "Blue LED on a coin cell (3 V)",
+              "bin": 0
+            },
+            {
+              "label": "Blue LED on one AA (1.5 V)",
+              "bin": 1
+            },
+            {
+              "label": "Green LED on one AA (1.5 V)",
+              "bin": 1
+            },
+            {
+              "label": "White LED on a coin cell (3 V)",
+              "bin": 0
+            }
+          ],
+          "why": "A coin cell’s 3 V gets every colour over its hill. One AA’s 1.5 V gets none of them over."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Last one! A red LED needs 2 V. What if it gets far more, like 9 V?",
+          "mood": "excited",
+          "options": [
+            "It shines safely, extra bright",
+            "Pop! It burns out",
+            "It turns blue"
+          ],
+          "answer": 1,
+          "why": "Too much push burns an LED out. Next lesson: why, and how to keep it safe!"
+        }
+      ]
+    },
+    {
+      "id": "led-pop",
+      "universe": 3,
+      "kind": "lesson",
+      "title": "Too much push: pop!",
+      "note": "Why a bare LED can’t take 9 V",
+      "glyph": "zap",
+      "parts": [
+        "led"
+      ],
+      "ring": "All four rings lit! One-way, colour by colour, and safe from pops: you know the LED inside out.",
+      "status": "live",
+      "steps": [
+        {
+          "kind": "teach",
+          "phase": "meet",
+          "scene": "ledPop",
+          "mood": "curious",
+          "say": "This red LED glows safely on a coin cell. See the flow meter? A small, safe flow. But what if we give it more push?",
+          "beats": [
+            {
+              "say": "Here’s a 9 volt battery. Whoa! The flow floods, and the LED flares way too bright!",
+              "mood": "surprised"
+            },
+            {
+              "say": "POP! It burnt out. A burnt LED is broken for good: turning it round won’t help.",
+              "mood": "sad"
+            },
+            {
+              "say": "Why? Red only needs 2 volts. An LED can’t hold the flow back, so the other 7 volts push a huge flow through it.",
+              "mood": "thinking"
+            }
+          ]
+        },
+        {
+          "kind": "teach",
+          "phase": "meet",
+          "scene": "holdBack",
+          "mood": "happy",
+          "say": "So how do we use 9 volts safely? We add one more part. Look, it glows safely now!",
+          "beats": [
+            {
+              "say": "That striped part is a resistor. It holds the flow back, and gets a little warm doing it.",
+              "mood": "present"
+            },
+            {
+              "say": "The push gets shared: the resistor takes 7 volts and the LED gets its 2. Just right!",
+              "mood": "excited"
+            },
+            {
+              "say": "And a coin cell? It has a holder-back built in! Its insides only let a small flow out, so it needs no resistor.",
+              "mood": "winking"
+            }
+          ]
+        },
+        {
+          "kind": "teach",
+          "phase": "play",
+          "scene": "popLab",
+          "mood": "curious",
+          "say": "Your lab! Try each battery, with and without the resistor. Find all four results.",
+          "task": true,
+          "hint": "Find all four results",
+          "after": "Dark, safe, pop and safe! Too little push stays dark; too much flow pops.",
+          "afterMood": "cool"
+        },
+        {
+          "kind": "do",
+          "phase": "do",
+          "scene": "rescue",
+          "mood": "thinking",
+          "hint": "Then power on",
+          "say": "Four LEDs need power, but there are only two resistors. Give them to the LEDs that need them, then switch on!",
+          "after": "All four safe and shining! 9 V needs a resistor; a coin cell doesn’t."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Which one will pop?",
+          "mood": "thinking",
+          "options": [
+            "On a coin cell",
+            "Straight on 9 V",
+            "9 V with a resistor"
+          ],
+          "answer": 1,
+          "why": "Straight on 9 V nothing holds the flow back, so the LED burns out.",
+          "pics": [
+            "safeCoin",
+            "popNine",
+            "safeRes"
+          ]
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Fill the gap!",
+          "mood": "curious",
+          "options": [
+            "resistor",
+            "longer wire",
+            "second battery"
+          ],
+          "answer": 0,
+          "why": "A resistor holds the flow back and takes the extra push, so the LED gets just what it needs.",
+          "art": "safeRes",
+          "blank": "To use an LED on 9 V, add a ___."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "A burnt-out LED is turned round. Does it light?",
+          "mood": "curious",
+          "options": [
+            "No, it’s broken for good",
+            "Yes, backwards fixes it",
+            "Only on a bigger battery"
+          ],
+          "answer": 0,
+          "why": "A pop breaks the chip inside. Backwards was harmless, but a pop is forever."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Why is an LED safe on a coin cell?",
+          "mood": "curious",
+          "options": [
+            "Its insides only let out a small flow",
+            "A coin cell has no push",
+            "The LED is too small to pop"
+          ],
+          "answer": 0,
+          "why": "A coin cell has a holder-back built in: its insides only let a small flow out, so the LED stays safe."
+        },
+        {
+          "kind": "sort",
+          "phase": "check",
+          "ask": "Safe or pop? Sort each card.",
+          "mood": "thinking",
+          "bins": [
+            "Safe",
+            "Pop!"
+          ],
+          "items": [
+            {
+              "label": "Red LED on a coin cell",
+              "bin": 0
+            },
+            {
+              "label": "Red LED straight on 9 V",
+              "bin": 1
+            },
+            {
+              "label": "Red LED and resistor on 9 V",
+              "bin": 0
+            },
+            {
+              "label": "Blue LED straight on 9 V",
+              "bin": 1
+            },
+            {
+              "label": "White LED on a coin cell",
+              "bin": 0
+            },
+            {
+              "label": "Green LED and resistor on 9 V",
+              "bin": 0
+            },
+            {
+              "label": "Red LED straight on a 12 V car battery",
+              "bin": 1
+            }
+          ],
+          "why": "Straight on a big battery nothing holds the flow back. A resistor, or a coin cell’s own insides, keep an LED safe."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Last one! On 9 V with a resistor, the red LED takes 2 V. How much does the resistor take?",
+          "mood": "excited",
+          "options": [
+            "7 V",
+            "9 V",
+            "2 V"
+          ],
+          "answer": 0,
+          "why": "The push is shared: 7 V + 2 V = 9 V. On Resistor Rock you’ll learn to pick the right resistor!"
+        }
+      ]
+    },
+    {
+      "id": "glow-badge",
+      "universe": 3,
+      "kind": "project",
+      "title": "Glow Badge",
+      "note": "Make a coin-cell LED badge",
+      "glyph": "shield",
+      "parts": [
+        "led"
+      ],
+      "ring": "LED Land is shining again, and you built a glow badge! You’ve mastered the LED, Maker.",
+      "status": "live",
+      "steps": [
+        {
+          "kind": "teach",
+          "phase": "meet",
+          "scene": "badgeKit",
+          "mood": "excited",
+          "say": "LED Land is still dark after the blackout! Let’s fix it, and make a glow badge on the way. Here’s the kit.",
+          "beats": [
+            {
+              "say": "A coin cell: 3 volts, with its own holder-back. No resistor needed!",
+              "mood": "present"
+            },
+            {
+              "say": "An LED. Any colour works: every colour’s hill is 3 volts or less.",
+              "mood": "present"
+            },
+            {
+              "say": "A felt star, for the badge.",
+              "mood": "happy"
+            },
+            {
+              "say": "And some tape to hold it all together.",
+              "mood": "present"
+            },
+            {
+              "say": "Put together, they make this: a glow badge! Let’s build yours.",
+              "mood": "excited"
+            }
+          ]
+        },
+        {
+          "kind": "do",
+          "phase": "do",
+          "scene": "badgeBuild",
+          "mood": "excited",
+          "hint": "Build your badge",
+          "say": "Pick a colour for your badge, then build it step by step.",
+          "after": "It glows! The coin cell’s + face is touching the long leg."
+        },
+        {
+          "kind": "do",
+          "phase": "do",
+          "scene": "cityFix",
+          "mood": "thinking",
+          "hint": "Fix all three signs",
+          "say": "Now the signs. Each one has a different fault. Tap a sign, look at its circuit, and pick the right fix.",
+          "after": "All three fixed! A backwards LED, too little push, and a pop. You solved them all."
+        },
+        {
+          "kind": "teach",
+          "phase": "do",
+          "scene": "neonCity",
+          "mood": "happy",
+          "say": "Look! The three signs you fixed are glowing in the dark city.",
+          "beats": [
+            {
+              "say": "And now… the power’s back! LED Land is shining again, thanks to you!",
+              "mood": "celebrating"
+            }
+          ],
+          "props": {
+            "relit": true
+          }
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Your badge stays dark. What do you try first?",
+          "mood": "curious",
+          "options": [
+            "Turn the coin cell over",
+            "Add a 9 V battery",
+            "Cut the legs"
+          ],
+          "answer": 0,
+          "why": "Dark usually means backwards. Turning the coin over puts its + face on the long leg."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Why does the glow badge need no resistor?",
+          "mood": "curious",
+          "options": [
+            "The coin cell holds the flow back itself",
+            "The felt holds the flow back",
+            "Badges are too small to pop"
+          ],
+          "answer": 0,
+          "why": "A coin cell’s insides only let a small flow out, so the LED stays safe on its own."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Fill the gap!",
+          "mood": "curious",
+          "options": [
+            "3 V",
+            "9 V",
+            "1 V"
+          ],
+          "answer": 0,
+          "why": "Red and yellow need about 2 V; green, blue and white about 3 V.",
+          "art": "ledPic",
+          "blank": "Red needs about 2 V of push, and blue about ___."
+        },
+        {
+          "kind": "sort",
+          "phase": "check",
+          "ask": "Lights safely or not? Sort each card.",
+          "mood": "thinking",
+          "bins": [
+            "Lights safely",
+            "Doesn’t"
+          ],
+          "items": [
+            {
+              "label": "Long leg on + of a coin cell",
+              "bin": 0
+            },
+            {
+              "label": "Short leg on + of a coin cell",
+              "bin": 1
+            },
+            {
+              "label": "Blue LED on one AA",
+              "bin": 1
+            },
+            {
+              "label": "Red LED straight on 9 V",
+              "bin": 1
+            },
+            {
+              "label": "Red LED and resistor on 9 V",
+              "bin": 0
+            },
+            {
+              "label": "White LED on a coin cell",
+              "bin": 0
+            }
+          ],
+          "why": "Long leg to +, enough push for its colour, and something to hold the flow back: that’s a happy LED."
+        },
+        {
+          "kind": "check",
+          "phase": "check",
+          "ask": "Last one! What does LED stand for?",
+          "mood": "excited",
+          "options": [
+            "Light Emitting Diode",
+            "Little Electric Device",
+            "Light Energy Dot"
+          ],
+          "answer": 0,
+          "why": "A diode that gives out light. You’ve mastered LED Land!"
+        }
+      ]
+    }
+  ]
+}

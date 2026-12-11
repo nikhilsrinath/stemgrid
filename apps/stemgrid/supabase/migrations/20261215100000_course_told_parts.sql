@@ -1,0 +1,12 @@
+-- The parts scenes become told scenes (owner's request, 10 Dec 2026): instead of tapping each part to explore, Max
+-- shows them one per Continue. Updates the first step of Battery Planet's lesson 1 and Wire World's lesson 1, but only
+-- while that step is still the tap-to-explore one this replaces, so an edit made on the console is never overwritten.
+-- Needs the app with beats and told parts scenes deployed first: older code can't play a step with beats.
+
+update public.course_lessons
+   set steps = jsonb_set(steps, '{0}', $j${"kind":"teach","phase":"meet","scene":"cutaway","mood":"curious","say":"Welcome to Battery Planet! Every machine here runs on batteries. Let’s open one up and see what’s inside.","beats":[{"say":"Pop! Here’s the inside of an AA battery. It has five parts. Let’s meet them one at a time.","mood":"surprised"},{"say":"Packed round the outside is chemical 1. It’s one half of the battery’s energy store.","mood":"present"},{"say":"In the middle is chemical 2, the other half of the store.","mood":"present"},{"say":"Between them is a thin wall. It keeps the two chemicals apart, so they only react when the loop is closed.","mood":"thinking"},{"say":"This end, with the little bump, is the + end.","mood":"present"},{"say":"And the flat end is the − end. A metal pin joins it to chemical 2.","mood":"present"},{"say":"Two chemicals, a wall between them, and two ends, + and −. Together they store energy. That’s a battery!","mood":"happy"}]}$j$::jsonb), updated_by = 'migration'
+ where id = 'battery-inside' and steps->0->>'scene' = 'cutaway' and steps->0->>'task' = 'true';
+
+update public.course_lessons
+   set steps = jsonb_set(steps, '{0}', $j${"kind":"teach","phase":"meet","scene":"wireCut","mood":"curious","say":"Welcome to Wire World! Everything here is joined by wires. What’s inside one? Let’s slice it open and see.","beats":[{"say":"Snip! A wire has two parts inside. Let’s look at each one.","mood":"surprised"},{"say":"In the middle is copper. It’s full of charges that are free to move, so charges can flow along it.","mood":"present"},{"say":"All round it is a plastic coat. Plastic holds its charges tight, so it keeps the flow in, and your fingers safe.","mood":"present"},{"say":"Copper inside to carry the charges, plastic outside to keep them in. That’s every wire!","mood":"happy"}]}$j$::jsonb), updated_by = 'migration'
+ where id = 'conductors' and steps->0->>'scene' = 'wireCut' and steps->0->>'task' = 'true';

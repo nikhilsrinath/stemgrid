@@ -7,3 +7,4 @@ export { party } from './party-stage.js';
 export { warp } from './warp-stage.js';
 export { depart } from './depart-stage.js';
 export { skate } from './skate-stage.js';
+export { ride } from './ride-stage.js';

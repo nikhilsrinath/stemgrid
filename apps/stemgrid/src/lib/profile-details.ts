@@ -1,6 +1,6 @@
 /* The school details /onboarding asks for (age, class, school, city): their options and limits, shared by the page
    and the server action (src/app/(app)/actions.ts). Keep them in step with the profiles table's checks in
-   supabase/migrations/20261213100000_profile_school_details.sql. */
+   supabase/migrations/20261221100000_profile_school_details.sql. */
 
 /** The age tiles. The ends stand for a range: 7 is "Under 8", 18 is "18+". */
 export const AGES: { value: number; label: string }[] = [

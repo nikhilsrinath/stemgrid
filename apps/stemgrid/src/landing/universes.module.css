@@ -1,0 +1,56 @@
+/* The Universes: deep space, one line of words, four planets floating in a row, a trail of what's next. */
+.universes {
+  --w: 255, 255, 255; --text: #f3f0ff; --muted: #b5aedb;
+  position: relative; isolation: isolate; overflow: hidden; min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(24px, 5svh, 56px);
+  padding: calc(var(--bar, 64px) + clamp(24px, 4svh, 48px)) clamp(16px, 4vw, 64px) clamp(32px, 6svh, 64px);
+  background: #08071a; color: var(--text); font-family: 'Bricolage Grotesque', system-ui, sans-serif; text-align: center;
+}
+/* stars drifting, and a glow of each live universe's colour along the row */
+.sky { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1.5px 1.5px at 30px 40px, #fff, transparent), radial-gradient(1px 1px at 120px 150px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 210px 80px, #fff, transparent), radial-gradient(1px 1px at 300px 210px, #fff, transparent),
+    radial-gradient(1px 1px at 360px 30px, #fff, transparent),
+    radial-gradient(22vw 26vh at 14% 58%, rgb(247 201 72 / .16), transparent 70%),
+    radial-gradient(22vw 26vh at 38% 62%, rgb(232 131 58 / .16), transparent 70%),
+    radial-gradient(22vw 26vh at 62% 58%, rgb(255 79 139 / .16), transparent 70%),
+    radial-gradient(22vw 26vh at 86% 62%, rgb(167 123 243 / .16), transparent 70%);
+  background-size: 400px 260px, 400px 260px, 400px 260px, 400px 260px, 400px 260px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  animation: drift 140s linear infinite;
+}
+@keyframes drift { to { background-position: 400px 260px, -400px 260px, 400px -260px, 400px 260px, -400px 260px, 0 0, 0 0, 0 0, 0 0; } }
+
+.eyebrow { margin: 0 0 12px; color: #FFB35C; font-size: 15px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.head h2 { margin: 0; font-weight: 800; font-stretch: 84%; font-size: min(7vw, 11svh, 104px); line-height: .94; letter-spacing: -.02em; }
+.lede { margin: clamp(12px, 2svh, 20px) auto 0; max-width: 26em; color: var(--muted); font-size: clamp(18px, 1.6vw, 22px); line-height: 1.45; font-weight: 600; text-wrap: balance; }
+
+/* the four planets */
+.planets { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 1240px; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(8px, 2vw, 32px); }
+.planets li { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.float { width: 100%; animation: bob 6s ease-in-out infinite; animation-delay: calc(var(--i) * -1.5s); }
+@keyframes bob { 50% { translate: 0 -12px; } }
+.planet { width: 120%; margin: -8% -10% -4%; height: auto; filter: drop-shadow(0 0 30px color-mix(in srgb, var(--c) 30%, transparent)); transition: filter .8s; }
+.planets li[data-done] .planet { filter: drop-shadow(0 0 44px color-mix(in srgb, var(--c) 55%, transparent)); }
+.part {
+  margin-top: 6px; padding: 5px 12px 6px; border-radius: 99px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+}
+.planets h3 { margin: 10px 0 0; font-weight: 800; font-stretch: 84%; font-size: clamp(24px, 2.4vw, 36px); line-height: 1; letter-spacing: -.01em; }
+
+/* what's next: a trail of coloured dots fading off, and one line */
+.trail { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.dots { display: flex; align-items: center; gap: 12px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); opacity: calc(.85 - var(--j) * .06); box-shadow: 0 0 10px var(--c); animation: twinkle 3.6s ease-in-out infinite; animation-delay: calc(var(--j) * .2s); }
+@keyframes twinkle { 50% { scale: 1.35; } }
+.trail p { margin: 0; color: var(--muted); font-size: clamp(16px, 1.4vw, 19px); font-weight: 600; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.trail b { color: #fff; font-weight: 800; }
+
+@media (max-width: 860px) {
+  .head h2 { font-size: min(13vw, 64px); }
+  .planets { grid-template-columns: repeat(2, 1fr); row-gap: 28px; max-width: 520px; }
+  .planets h3 { font-size: 22px; }
+  .dots { gap: 8px; }
+  .dots i { width: 8px; height: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .sky, .float, .dots i { animation: none; } }

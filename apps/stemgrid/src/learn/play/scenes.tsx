@@ -15,7 +15,7 @@
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { sfx } from '@/onboard/sound';
 import type { PicId, SceneId, SceneProps } from '@stemgrid/course';
-import { AA, MiniLoop, NineArt, Shades, press, reduced, type Task } from './kit';
+import { AA, MiniLoop, NineArt, PartSteps, Shades, press, reduced, type Task } from './kit';
 import { Machines, PushLab, VOLT_PICS, VoltsBench } from './volts';
 import { NineInside, STACK_PICS, StackBench } from './stack';
 import { Drain, SAFETY_PICS, Short, ShortFind } from './safety';
@@ -23,13 +23,29 @@ import { Station, type GadgetId } from './station';
 import { Gaps, OneWire, Tester, WIRE_PICS, WireCut } from './wire';
 import { Colours, Paths, WIRE2_PICS, WireKit } from './wire2';
 import { Canyon } from './canyon';
+import { LED_PICS, LedHero, LedParts, LedSymbol, NeonCity } from './led';
+import { CoolRace, LedHunt, LedLabel, SymbolBuild } from './led2';
+import { FlipLab, LED3_PICS, LedClues, LedFix, LedFlipStory } from './led3';
+import { ColourHill, ColourLab, LedRainbow, RgbMix } from './led4';
+import { HoldBack, LED5_PICS, LedPop, PopLab, Rescue } from './led5';
+import { BadgeBuild, BadgeKit, CityFix } from './led6';
+import { RES_PICS } from './reskit';
+import { FlipTest, ResistorHero, ResistorHunt, ResistorParts, ResistorSymbol, RockIntro } from './res1';
+import { DimLab, DimmerTrio, KiloOhm, MatchGlow, PipeModel } from './res2';
+import { Anywhere, Goldilocks, PopCheck, SafeLab } from './res3';
+import { ColourLadder, DrawerSort, ReadBands, RingBuilder } from './res4';
+import { Lighthouse, LighthouseBuild } from './res5';
 import p from './play.module.css';
 
 /** A question answered in the scene itself: what's picked, whether it's been checked, and how to pick. */
 export type Answer = { choice: number | null; status: 'answering' | 'right' | 'wrong'; right: number; onChoose: (i: number) => void };
 
-export function Scene({ id, props, onTask, answer }: { id: SceneId; props?: SceneProps; onTask?: Task; answer?: Answer }) {
-  if (id === 'cutaway') return <Cutaway still={!!props?.still} onTask={onTask} answer={answer} ends={{ plus: Number(props?.plus ?? 0), minus: Number(props?.minus ?? 1) }} />;
+/** `told` is how far a told scene (a teach step with beats) has got: 0 at the start, then one more per beat; it is
+    undefined when the step has no beats. The parts scenes (cutaway, wireCut, ledParts) use it to walk through their
+    parts one per Continue; without it they are tapped to explore. */
+export function Scene({ id, props, onTask, answer, told }: { id: SceneId; props?: SceneProps; onTask?: Task; answer?: Answer; told?: number }) {
+  const beat = told ?? 0;
+  if (id === 'cutaway') return <Cutaway still={!!props?.still} onTask={onTask} answer={answer} told={told} ends={{ plus: Number(props?.plus ?? 0), minus: Number(props?.minus ?? 1) }} />;
   if (id === 'loop') return <ChargeLoop startClosed={!!props?.closed} interactive={!!props?.interactive} tracer={!!props?.tracer} onTask={onTask} />;
   if (id === 'volts') return <VoltsBench set={String(props?.set ?? 'trio')} onTask={onTask} />;
   if (id === 'pushLab') return <PushLab nine={!!props?.nine} onTask={onTask} />;
@@ -45,13 +61,57 @@ export function Scene({ id, props, onTask, answer }: { id: SceneId; props?: Scen
   if (id === 'shortFind') return <ShortFind onTask={onTask} />;
   if (id === 'station') return <Station finale={!!props?.finale} onTask={onTask} />;
   if (id === 'terminals') return <Terminals onTask={onTask} />;
-  if (id === 'wireCut') return <WireCut onTask={onTask} />;
+  if (id === 'wireCut') return <WireCut onTask={onTask} told={told} />;
   if (id === 'tester') return <Tester mode={props?.mode === 'fix' ? 'fix' : 'test'} onTask={onTask} />;
   if (id === 'oneWire') return <OneWire onTask={onTask} />;
   if (id === 'gaps') return <Gaps count={Number(props?.count ?? 3)} onTask={onTask} />;
   if (id === 'paths') return <Paths onTask={onTask} />;
   if (id === 'wireKit') return <WireKit onTask={onTask} />;
   if (id === 'colours') return <Colours still={!!props?.still} onTask={onTask} />;
+  if (id === 'neonCity') return <NeonCity beat={beat} relit={!!props?.relit} />;
+  if (id === 'ledHero') return <LedHero beat={beat} />;
+  if (id === 'ledParts') return <LedParts flip={!!props?.flip} onTask={onTask} answer={answer} told={told} />;
+  if (id === 'coolRace') return <CoolRace beat={beat} />;
+  if (id === 'ledHunt') return <LedHunt onTask={onTask} />;
+  if (id === 'ledSymbol') return <LedSymbol beat={beat} />;
+  if (id === 'ledLabel') return <LedLabel onTask={onTask} />;
+  if (id === 'symbolBuild') return <SymbolBuild onTask={onTask} />;
+  if (id === 'ledFlip') return <LedFlipStory beat={beat} />;
+  if (id === 'ledClues') return <LedClues beat={beat} />;
+  if (id === 'flipLab') return <FlipLab onTask={onTask} />;
+  if (id === 'ledFix') return <LedFix level={Number(props?.level ?? 1)} onTask={onTask} />;
+  if (id === 'ledRainbow') return <LedRainbow beat={beat} />;
+  if (id === 'colourHill') return <ColourHill beat={beat} />;
+  if (id === 'rgbMix') return <RgbMix onTask={onTask} />;
+  if (id === 'colourLab') return <ColourLab onTask={onTask} />;
+  if (id === 'ledPop') return <LedPop beat={beat} />;
+  if (id === 'holdBack') return <HoldBack beat={beat} />;
+  if (id === 'popLab') return <PopLab onTask={onTask} />;
+  if (id === 'rescue') return <Rescue onTask={onTask} />;
+  if (id === 'badgeKit') return <BadgeKit beat={beat} />;
+  if (id === 'badgeBuild') return <BadgeBuild onTask={onTask} />;
+  if (id === 'cityFix') return <CityFix onTask={onTask} />;
+  if (id === 'rockIntro') return <RockIntro beat={beat} />;
+  if (id === 'resistorHero') return <ResistorHero beat={beat} />;
+  if (id === 'resistorParts') return <ResistorParts onTask={onTask} told={told} />;
+  if (id === 'resistorSymbol') return <ResistorSymbol beat={beat} />;
+  if (id === 'flipTest') return <FlipTest onTask={onTask} />;
+  if (id === 'resistorHunt') return <ResistorHunt onTask={onTask} />;
+  if (id === 'dimmerTrio') return <DimmerTrio beat={beat} />;
+  if (id === 'kiloOhm') return <KiloOhm beat={beat} />;
+  if (id === 'pipeModel') return <PipeModel beat={beat} />;
+  if (id === 'dimLab') return <DimLab onTask={onTask} />;
+  if (id === 'matchGlow') return <MatchGlow onTask={onTask} />;
+  if (id === 'goldilocks') return <Goldilocks beat={beat} />;
+  if (id === 'anywhere') return <Anywhere beat={beat} />;
+  if (id === 'safeLab') return <SafeLab onTask={onTask} />;
+  if (id === 'popCheck') return <PopCheck onTask={onTask} />;
+  if (id === 'colourLadder') return <ColourLadder beat={beat} />;
+  if (id === 'readBands') return <ReadBands beat={beat} example={props?.example === 'r1k' ? 'r1k' : 'r220'} />;
+  if (id === 'ringBuilder') return <RingBuilder onTask={onTask} />;
+  if (id === 'drawerSort') return <DrawerSort onTask={onTask} />;
+  if (id === 'lighthouse') return <Lighthouse beat={beat} relit={!!props?.relit} />;
+  if (id === 'lighthouseBuild') return <LighthouseBuild light={props?.light === 'harbour' ? 'harbour' : 'tower'} onTask={onTask} />;
   if (id === 'canyon') return <Canyon level={Number(props?.level ?? 1)} beacon={!!props?.beacon} onTask={onTask} />;
   // every scene the course format lists (@stemgrid/course SCENES) must be drawn above: a new one fails the build here
   const missing: never = id;
@@ -84,20 +144,32 @@ const PARTS: { id: PartId; name: string; fact: string; at: [number, number]; tag
 const BURST = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return [Math.cos(a) * (70 + (i % 3) * 22), Math.sin(a) * (44 + (i % 2) * 18)]; });
 const SPARKS = [[110, 94], [160, 147], [222, 92], [276, 146], [130, 120], [178, 112], [214, 126], [258, 114], [292, 98]];
 
-function Cutaway({ still, onTask, answer, ends }: { still: boolean; onTask?: Task; answer?: Answer; ends: { plus: number; minus: number } }) {
+/** The order a told cutaway shows its parts in: beat 1 opens it, then one part per beat, then all of them. */
+const TOLD_ORDER: PartId[] = ['chem1', 'chem2', 'wall', 'plus', 'minus'];
+
+function Cutaway({ still, onTask, answer, ends, told }: { still: boolean; onTask?: Task; answer?: Answer; ends: { plus: number; minus: number }; told?: number }) {
   const id = useId().replace(/:/g, '');
-  const [open, setOpen] = useState(false);
-  const [pick, setPick] = useState<PartId | null>(null);
+  const [opened, setOpen] = useState(false);
+  const [picked, setPick] = useState<PartId | null>(null);
+  const telling = told !== undefined;
+  const open = telling ? told >= 1 : opened;
+  const pick = telling ? TOLD_ORDER[told - 2] ?? null : picked;
   const tilt = useTilt();
+  useEffect(() => {
+    if (!telling) return;
+    if (told === 1) { sfx.whoosh(); const t = setTimeout(() => sfx.twinkle(), 700); return () => clearTimeout(t); }
+    if (told >= 2) sfx.pick();
+  }, [telling, told]);
   const tap = () => {
-    if (still || open) return;
+    if (still || open || telling) return;
     setOpen(true); sfx.whoosh(); setTimeout(() => sfx.twinkle(), 700);
     onTask?.(true);
   };
-  const choose = (k: PartId) => { if (!open) return; sfx.pick(); setPick(k === pick ? null : k); };
+  const choose = (k: PartId) => { if (!open || telling) return; sfx.pick(); setPick(k === pick ? null : k); };
+  const free = open && !telling;   // tapped to explore
   const part = (k: PartId) => ({
-    ...(open ? press(() => choose(k)) : {}), 'aria-label': open ? PARTS.find(x => x.id === k)!.name : undefined,
-    className: `${p.part} ${open ? p.tappable : ''} ${pick === k ? p.partOn : ''}`,
+    ...(free ? press(() => choose(k)) : {}), 'aria-label': open ? PARTS.find(x => x.id === k)!.name : undefined,
+    className: `${p.part} ${free ? p.tappable : ''} ${pick === k ? p.partOn : ''}`,
   });
   const body = 'M70 82H306V158H70A11 38 0 0 1 70 82Z';
   const now = PARTS.find(x => x.id === pick);
@@ -166,7 +238,7 @@ function Cutaway({ still, onTask, answer, ends }: { still: boolean; onTask?: Tas
           </g>
 
           {still ? <use href={`#${id}shell`} /> : (
-            <g className={`${p.shell} ${open ? p.shellOff : ''} ${open ? '' : p.tappable}`} {...(open ? {} : press(tap))} aria-label={open ? undefined : 'Open the battery'}>
+            <g className={`${p.shell} ${open ? p.shellOff : ''} ${open || telling ? '' : p.tappable}`} {...(open || telling ? {} : press(tap))} aria-label={open || telling ? undefined : 'Open the battery'}>
               <use href={`#${id}shell`} clipPath={`url(#${id}top)`} className={p.halfTop} />
               <use href={`#${id}shell`} clipPath={`url(#${id}bot)`} className={p.halfBot} />
             </g>
@@ -189,10 +261,12 @@ function Cutaway({ still, onTask, answer, ends }: { still: boolean; onTask?: Tas
 
         {open && <g className={p.burst}>{BURST.map(([dx, dy], i) => <circle key={i} cx="196" cy="120" r={i % 3 ? 2.5 : 4} style={{ ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px` }} />)}</g>}
 
-        {open && PARTS.map((l, i) => {
+        {now && telling && <circle key={now.id} cx={view(...now.at)[0]} cy={view(...now.at)[1]} r="13" className={p.spot} style={{ animationDelay: '.6s' }} />}
+        {open && (!telling || told >= 2) && PARTS.map((l, i) => {
           const w = l.name.length * 7.4 + 22, up = l.tag[1] < 120, edge = l.tag[1] + (up ? 12 : -12);
           return (
-            <g key={l.id} className={`${p.label} ${pick === l.id ? p.labelOn : ''}`} style={{ ['--d' as string]: i }} {...press(() => choose(l.id))} aria-label={`${l.name}: ${l.fact}`}>
+            <g key={l.id} className={`${p.label} ${pick === l.id ? p.labelOn : ''}`} style={{ ['--d' as string]: telling && pick ? 0 : i }}
+              {...(telling ? {} : press(() => choose(l.id)))} aria-label={`${l.name}: ${l.fact}`}>
               {/* the leader follows the part: redrawn where the zoom puts it, and faded in once the zoom has settled */}
               <g key={pick ?? '-'} className={p.lead}>
                 <path d={`M${view(...l.at).join(' ')}L${l.tag[0]} ${edge}`} />
@@ -204,7 +278,13 @@ function Cutaway({ still, onTask, answer, ends }: { still: boolean; onTask?: Tas
           );
         })}
       </svg>
-      {!still && (
+      {!still && telling && (
+        <div className={p.caption}>
+          {open ? <PartSteps names={TOLD_ORDER.map(k => PARTS.find(x => x.id === k)!.name)} at={Math.min(told - 2, TOLD_ORDER.length)} />
+            : <p className={p.factHint}>What’s inside?</p>}
+        </div>
+      )}
+      {!still && !telling && (
         <div className={p.caption} aria-live="polite">
           {!open ? <button type="button" className={p.cue} onClick={tap}>Tap to open</button>
             : now ? (
@@ -367,6 +447,8 @@ function Terminals({ onTask }: { onTask?: Task }) {
   };
   const end = (id: BatId, which: 'plus' | 'minus', label: string) => ({
     ...press(() => tap(id, which)),
+    // a "find it" task: the hand shows the next battery's + only once the learner is stuck
+    ...(which === 'plus' && BATS.find(b => !found.has(b.id))?.id === id ? { 'data-hint': '', 'data-hint-late': '' } : {}),
     'aria-label': found.has(id) ? `${label}: ${which === 'plus' ? '+' : '−'}` : `${BATS.find(b => b.id === id)!.name}: ${label}`,
     className: `${p.end} ${found.has(id) ? (which === 'plus' ? p.endPlus : p.endMinus) : ''} ${bad?.id === id && bad.end === which ? p.endBad : ''}`,
   });
@@ -425,6 +507,10 @@ const PICS: Record<PicId, () => React.ReactNode> = {
   ...SAFETY_PICS,
   ...WIRE_PICS,
   ...WIRE2_PICS,
+  ...LED_PICS,
+  ...LED3_PICS,
+  ...LED5_PICS,
+  ...RES_PICS,
   pump: () => (
     <MiniLoop lit gold={() => true}>
       <path d="M50 12l8 8-8 8M80 84l-8-8 8-8" className={p.miniArrow} />

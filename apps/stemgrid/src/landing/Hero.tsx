@@ -39,6 +39,7 @@ export default function Hero() {
     <header className={s.hero} data-snap>
       <div className={s.copy}>
         <h1 className={s.title}>Learn electronics in the most fun and easiest way</h1>
+        <p className={s.sub}>Short, animated lessons with Max. No kit and no experience needed.</p>
         <Link href={appHref('/start')} className={s.go} onMouseEnter={power(true)} onMouseLeave={power(false)} onFocus={power(true)} onBlur={power(false)}>
           <i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13.6 2 4.5 13.6h6L9.8 22l9.7-12.4h-6.3z" /></svg></i>
           Get started

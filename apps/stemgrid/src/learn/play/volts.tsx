@@ -205,7 +205,7 @@ export function VoltsBench({ set, onTask }: { set: string; onTask?: Task }) {
           const on = now === c, done = tested.includes(c), { w, h } = CELLS[c];
           return (
             <g key={c} className={`${p.cellBtn} ${p.tappable} ${on ? p.cellOn : ''}`} {...press(() => test(c))}
-              aria-label={`Test the ${CELLS[c].name} battery`}>
+              {...(cells.find(x => !tested.includes(x)) === c ? { 'data-hint': '' } : {})} aria-label={`Test the ${CELLS[c].name} battery`}>
               <ellipse cx={xs[i]} cy={BASE - 1} rx={w * .62 + 6} ry="7" className={done ? p.padDone : p.pad} />
               {!done && <ellipse cx={xs[i]} cy={BASE - 1} rx={w * .62 + 6} ry="7" className={p.padPulse} />}
               <g transform={`translate(${xs[i]} ${BASE - 2})`}>
@@ -369,6 +369,7 @@ export function PushLab({ nine, onTask }: { nine: boolean; onTask?: Task }) {
       <div className={p.dock} role="group" aria-label="Batteries">
         {dock.map(c => (
           <button key={c} type="button" className={`${p.dockBtn} ${cell === c ? p.dockOn : ''} ${cell === c && blown ? p.dockBurnt : ''}`}
+            {...((nine ? 'nine' : dock.find(x => !tried.current.has(x))) === c && cell !== c ? { 'data-hint': '' } : {})}
             aria-pressed={cell === c} onClick={() => put(c)} aria-label={`Snap in the ${CELLS[c].name} battery, ${volts(CELLS[c].v)}`}>
             <CellPic cell={c} className={p.dockPic} />
             <span><b>{volts(CELLS[c].v)}</b>{c === 'nine' ? '' : CELLS[c].name}</span>
@@ -452,6 +453,9 @@ export function Machines({ onTask }: { onTask?: Task }) {
   const [hint, setHint] = useState('');
   const wrongs = useRef(0), down = useRef<{ cell: CellId; x: number; y: number; moved: boolean } | null>(null), dragged = useRef(false);
   const used = new Set(Object.values(powered));
+  // the tap hint: the next machine still dark, and the battery that suits it
+  const nextM = MACHINES.find(m => !powered[m.id] && (!held || CELLS[held].v === m.needs)) ?? null;
+  const nextC = nextM ? (held ?? TRAY.find(c => !used.has(c) && CELLS[c].v === nextM.needs) ?? null) : null;
 
   const drop = (cell: CellId, m: MachineId) => {
     setHeld(null); setDrag(null); setOver(null);
@@ -510,6 +514,7 @@ export function Machines({ onTask }: { onTask?: Task }) {
           const on = powered[m.id], f = fault?.id === m.id ? fault : null;
           return (
             <button key={m.id} type="button" data-machine={m.id} disabled={!!on}
+              {...(nextM?.id === m.id ? (held ? { 'data-hint': '' } : { 'data-hint-to': '' }) : {})}
               className={`${p.mach} ${on ? p.machOn : p.machOff} ${(held || drag) && !on ? p.machWait : ''} ${over === m.id && !on ? p.machOver : ''}`}
               onClick={() => held && drop(held, m.id)}
               aria-label={on ? `The ${m.name} is powered` : `The ${m.name}, needs ${volts(m.needs)}${held ? `: give it the ${CELLS[held].name}` : ''}`}>
@@ -530,6 +535,7 @@ export function Machines({ onTask }: { onTask?: Task }) {
         {TRAY.map(c => (
           <button key={c} type="button" className={`${p.trayBtn} ${held === c ? p.trayHeld : ''} ${used.has(c) ? p.trayUsed : ''} ${drag?.cell === c ? p.trayLifted : ''}`}
             disabled={used.has(c)} aria-pressed={held === c} aria-label={`${CELLS[c].name} battery, ${volts(CELLS[c].v)}`}
+            {...(!held && nextC === c ? { 'data-hint': '' } : {})}
             onPointerDown={onDown(c)} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { down.current = null; setDrag(null); setOver(null); }}
             onClick={() => tapCell(c)}>
             <CellPic cell={c} className={p.trayPic} />

@@ -27,6 +27,7 @@
   align-self: flex-start; margin: 0 0 clamp(12px, 2svh, 20px); padding: 6px 13px 7px; border-radius: 99px;
   background: var(--rim); color: #fff; font-size: 14px; font-weight: 700; letter-spacing: .02em; transition: background-color .8s;
 }
+.soonTag { margin-left: 6px; padding: 2px 8px 3px; border-radius: 99px; background: rgb(255 255 255 / .9); color: var(--rim); font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; transition: color .8s; }
 .copy h2 { margin: 0; font-weight: 800; font-stretch: 84%; font-size: min(5vw, 9.4svh, 76px); line-height: .96; letter-spacing: -.02em; text-wrap: balance; }
 .text { margin: clamp(12px, 2svh, 22px) 0 0; color: var(--soft); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; font-weight: 500; text-wrap: pretty; transition: color .8s; }
 

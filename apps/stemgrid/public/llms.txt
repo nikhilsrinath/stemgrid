@@ -1,0 +1,22 @@
+# StemGrid
+
+> StemGrid is a fun, daily way to learn electronics, with Max the robot. Short animated lessons, real circuit physics and a streak, for anyone who wants to learn, from school students to complete beginners. No kit or experience needed. Lessons follow the NCERT syllabus where it covers the topic.
+
+The guides below are free, plain-language explainers. Each one answers its question in the first lines, then explains it with worked numbers, tables and a short FAQ.
+
+## Guides
+
+- [All guides](https://stemgrid.in/guides): every unit, with its guides
+- [Resistors](https://stemgrid.in/guides/resistors): the resistor unit, what each lesson covers
+- [What is a resistor?](https://stemgrid.in/guides/what-is-a-resistor): what a resistor does, why an LED needs one, Ohm's law (V = I x R), the 4-band colour code and how to choose a resistor for an LED
+
+## Facts we stand behind
+
+- A resistor limits the current in a circuit. Resistance is measured in ohms (symbol: Ω). It has no polarity.
+- A red LED drops about 2 V and a blue or white LED about 3 V. A 5 mm LED is safe at about 10 to 20 mA.
+- Resistor for an LED: R = (supply voltage minus LED voltage) / current. 9 V and a red LED: (9 - 2) / 0.015 is about 470 Ω.
+- The resistor works before or after the LED: in one loop the same current flows through every part.
+
+## About
+
+- [StemGrid](https://stemgrid.in): the app, free to start in the browser

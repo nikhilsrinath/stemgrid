@@ -1,77 +1,123 @@
 'use client';
 
 /* The marketplace: a bright, game-like store where Sparks buy characters, suits for Max and more later. Everything on
-   it comes from catalog.ts, laid out the same way for every section:
-   - the top bar: the store's name and your Sparks
-   - the featured item, big, on its display stand (live 3D when it has a model)
-   - one tab per section; an open section shows its items as cards (topped up with mystery boxes, so a short shelf
-     still looks like a store), a section that's coming soon shows locked mystery boxes
-   - tapping an item opens its sheet (turn it around, try its poses, buy it); buying plays the unlock moment.
-   Sparks and what you own come from wallet.ts (saved in Supabase). */
+   it comes from catalog.ts. On top: the store's name and your Sparks, then its tabs, Home first, then one per section.
+   - Home: the featured item big on its display stand (live 3D when it has a model), then each section's shelf
+     (cards topped up with mystery boxes; a section that's coming soon shows locked mystery boxes).
+   - Characters: the character select. Every character as a tile on the left (Max first, everyone's from the start),
+     the one you're looking at big and live in 3D on the right, with its poses and one button: Pick it, Buy it, or
+     Picked. A tick marks the character you picked (learner_progress.buddy; Max until you pick another). On a phone or
+     small tablet (≤ 860px) the tab shows only the roster, and tapping a character slides up a sheet from the bottom
+     with all of the right-hand side: it live in 3D, its name, poses and the button (drag it down or tap outside to close).
+   - Any other section: its shelf; tapping an item opens its sheet (turn it, try its poses, buy it).
+   Buying plays the unlock moment. Sparks and what you own come from wallet.ts (saved in Supabase). */
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { MaxProvider, useMax } from '@/onboard/Max';
+import type { Mood } from '@/onboard/stage';
 import { sfx } from '@/onboard/sound';
-import { featuredItem, isOpen, RARITY, SECTIONS, sectionItems, type Item, type Section, type SectionId } from './catalog';
-import { Lock, Mystery, SectionIcon, Spark, Tick } from './icons';
-import { MODELS } from './models';
+import { featuredItem, isOpen, RARITY, SECTIONS, sectionItems, shelfItems, type Item, type Section, type SectionId } from './catalog';
+import { Lock, Mystery, SectionIcon, Shop, Spark, Tick } from './icons';
+import { MAX_POSES, MODELS } from './models';
 import Showroom from './Showroom';
-import { FREEZE_MAX } from '@/lib/learner';
+import { HEARTS_BUY_DAY, HEARTS_DAY } from '@/lib/learner';
 import { useWallet, type Wallet as WalletData } from './wallet';
 import m from './market.module.css';
 
 type Wallet = ReturnType<typeof useWallet>;
+type Tab = 'home' | SectionId;
 
 const rarityVars = (it: Item) => ({
   '--r': RARITY[it.rarity].color, '--r-dk': RARITY[it.rarity].deep,
   ...(it.stage && { '--s': it.stage.color, '--s-dk': it.stage.deep }),
 }) as CSSProperties;
 
+const HOME = { color: '#e3121b' };
+
+/* phones and small tablets, where the character select is the roster plus a bottom sheet */
+const PHONE = '(max-width: 860px)';
+const onMedia = (cb: () => void) => { const q = matchMedia(PHONE); q.addEventListener('change', cb); return () => q.removeEventListener('change', cb); };
+const usePhone = () => useSyncExternalStore(onMedia, () => matchMedia(PHONE).matches, () => false);
+
 /** live: false is the dev preview, where buying only changes the page */
 export default function Market({ wallet: initial, live = true }: { wallet: WalletData; live?: boolean }) {
   const wallet = useWallet(initial, live);
-  const [tab, setTab] = useState<SectionId>(SECTIONS.find(isOpen)?.id ?? SECTIONS[0].id);
+  const [tab, setTab] = useState<Tab>('home');
   const [open, setOpen] = useState<Item | null>(null);
   const [unlocked, setUnlocked] = useState<Item | null>(null);
+  // the character on show in the Characters tab: the picked one, until another is tapped
+  const [look, setLook] = useState<string>(wallet.buddy);
+  const [charSheet, setCharSheet] = useState(false);   // on a phone: the character's sheet is up
+  const phone = usePhone();
   const featured = featuredItem();
-  const section = SECTIONS.find(s => s.id === tab)!;
+  const section = SECTIONS.find(s => s.id === tab);
 
-  const show = (it: Item) => { sfx.tap(); setOpen(it); };
+  const go = (t: Tab) => { if (t !== tab) { sfx.pick(); setTab(t); scrollTo({ top: 0, behavior: 'smooth' }); } };
+  // a character opens in the Characters tab; anything else in its sheet
+  const show = (it: Item) => {
+    if (it.section === 'characters') { setLook(it.id); go('characters'); if (phone) setCharSheet(true); return; }
+    sfx.tap(); setOpen(it);
+  };
   const bought = (it: Item) => { setOpen(null); setUnlocked(it); };
 
   return (
-    <main className={m.market}>
+    <main className={`${m.market} ${tab === 'characters' && !phone ? m.fit : ''}`}>
       <div className={m.inner}>
         <header className={m.top}>
           <h1>Marketplace</h1>
           <Sparks n={wallet.sparks} ready={wallet.ready} />
         </header>
 
-        {featured && <Featured item={featured} wallet={wallet} onOpen={() => show(featured)} />}
-
-        <div className={m.tabs} role="tablist" aria-label="Store sections">
-          {SECTIONS.map(s => {
-            const on = s.id === tab, live = isOpen(s);
-            return (
-              <button key={s.id} type="button" role="tab" id={`tab-${s.id}`} aria-selected={on} aria-controls={`panel-${s.id}`}
-                className={`${m.tab} ${on ? m.tabOn : ''}`} style={{ '--c': s.color } as CSSProperties}
-                onClick={() => { if (!on) { sfx.pick(); setTab(s.id); } }}>
-                <SectionIcon name={s.icon} />
-                <span>{s.name}</span>
-                {live ? <b>{sectionItems(s.id).length}</b> : <i><Lock size={13} />Soon</i>}
-              </button>
-            );
-          })}
+        <div className={m.tabs} role="tablist" aria-label="Store">
+          <TabButton id="home" on={tab === 'home'} color={HOME.color} onClick={() => go('home')} icon={<Shop />} name="Home" />
+          {SECTIONS.map(s => (
+            <TabButton key={s.id} id={s.id} on={s.id === tab} color={s.color} onClick={() => go(s.id)}
+              icon={<SectionIcon name={s.icon} />} name={s.name}
+              badge={isOpen(s) ? <b>{sectionItems(s.id).length}</b> : <i><Lock size={13} />Soon</i>} />
+          ))}
         </div>
 
-        <section id={`panel-${section.id}`} role="tabpanel" aria-labelledby={`tab-${section.id}`} key={section.id} className={m.panel}>
-          {isOpen(section) ? <Shelf section={section} wallet={wallet} onOpen={show} /> : <Soon section={section} />}
+        <section id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} key={tab} className={m.panel}>
+          {tab === 'home' ? (
+            <>
+              {featured && <Featured item={featured} wallet={wallet} onOpen={() => show(featured)} />}
+              {SECTIONS.map(s => (
+                <div key={s.id} className={m.row}>
+                  <div className={m.rowHead} style={{ '--c': s.color } as CSSProperties}>
+                    <SectionIcon name={s.icon} size={34} />
+                    <h2>{s.name}</h2>
+                    <button type="button" onClick={() => go(s.id)}>See all<span aria-hidden="true">›</span></button>
+                  </div>
+                  {isOpen(s) ? <Shelf section={s} wallet={wallet} onOpen={show} /> : <Boxes section={s} />}
+                </div>
+              ))}
+            </>
+          ) : section?.id === 'characters' ? (
+            phone
+              ? <Characters wallet={wallet} look={look} onLook={setLook} onBought={bought} sheet={charSheet} onSheet={setCharSheet} />
+              : <MaxProvider screen="market"><Characters wallet={wallet} look={look} onLook={setLook} onBought={bought} /></MaxProvider>
+          ) : section && isOpen(section) ? <Shelf section={section} wallet={wallet} onOpen={show} />
+            : section && <Soon section={section} />}
         </section>
       </div>
 
       {open && <Sheet item={open} wallet={wallet} onClose={() => setOpen(null)} onBought={bought} />}
       {unlocked && <Unlock item={unlocked} onDone={() => setUnlocked(null)} />}
     </main>
+  );
+}
+
+function TabButton({ id, on, color, onClick, icon, name, badge }: {
+  id: string; on: boolean; color: string; onClick: () => void; icon: ReactNode; name: string; badge?: ReactNode;
+}) {
+  return (
+    <button type="button" role="tab" id={`tab-${id}`} aria-selected={on} aria-controls={`panel-${id}`}
+      className={`${m.tab} ${on ? m.tabOn : ''}`} style={{ '--c': color } as CSSProperties} onClick={onClick}>
+      {icon}
+      <span>{name}</span>
+      {badge}
+    </button>
   );
 }
 
@@ -151,7 +197,7 @@ function Stand({ children, small }: { children: ReactNode; small?: boolean }) {
 const MIN_SLOTS = 4;
 
 function Shelf({ section, wallet, onOpen }: { section: Section; wallet: Wallet; onOpen: (it: Item) => void }) {
-  const items = sectionItems(section.id);
+  const items = shelfItems(section.id);
   const fill = Math.max(0, MIN_SLOTS - items.length);
   return (
     <div className={m.grid}>
@@ -173,7 +219,7 @@ function Card({ item, wallet, onOpen }: { item: Item; wallet: Wallet; onOpen: ()
       </span>
       <span className={m.cardRarity}>{r.label}</span>
       <span className={m.cardName}>{item.name}</span>
-      {item.kind === 'freeze' && <span className={m.cardRarity}>You have {wallet.freezes}/{FREEZE_MAX}</span>}
+      {item.kind && <span className={m.cardRarity}>You have {wallet.held(item)}/{wallet.most(item)}</span>}
       {own
         ? <span className={`${m.price} ${m.priceOwned}`}><Tick size={16} />Yours</span>
         : <span className={`${m.price} ${short ? m.priceShort : ''}`}><Spark size={22} />{price(item)}</span>}
@@ -201,9 +247,238 @@ function Soon({ section }: { section: Section }) {
           <p><Lock size={14} />Coming soon</p>
         </div>
       </div>
-      <div className={m.grid}>
-        {Array.from({ length: MIN_SLOTS }, (_, i) => <MysteryCard key={i} color={section.color} i={i} />)}
+      <Boxes section={section} />
+    </div>
+  );
+}
+
+function Boxes({ section }: { section: Section }) {
+  return (
+    <div className={`${m.grid} ${m.boxes}`}>
+      {Array.from({ length: MIN_SLOTS }, (_, i) => <MysteryCard key={i} color={section.color} i={i} />)}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- the character select
+   Modelled on a game's: the roster on the left, every character as a portrait card (its headshot on a sunburst in
+   its own colour, like StemGrid's app icon), and on the right, with no box round it, the one you're looking at,
+   standing live on a glowing podium under its name, with its poses and one big button. */
+const ROSTER_SLOTS = 6;
+
+function Characters({ wallet, look, onLook, onBought, sheet, onSheet }: {
+  wallet: Wallet; look: string; onLook: (id: string) => void; onBought: (it: Item) => void;
+  /** on a phone only: whether the character's bottom sheet is up, and how to raise or close it */
+  sheet?: boolean; onSheet?: (up: boolean) => void;
+}) {
+  const items = sectionItems('characters');
+  const item = items.find(it => it.id === look) ?? items[0];
+  const section = SECTIONS.find(s => s.id === 'characters')!;
+  const mine = items.filter(it => wallet.owns(it.id)).length;
+  const fill = Math.max(0, ROSTER_SLOTS - items.length);
+
+  return (
+    <div className={m.roster}>
+      <div className={m.rosterList}>
+        <div className={m.rosterHead}>
+          <h2>Characters</h2>
+          <span className={m.rosterCount}>Yours <b>{mine}</b>/{items.length}</span>
+        </div>
+        <div className={m.rosterGrid} role="listbox" aria-label="Characters">
+          {items.map((it, i) => {
+            const own = wallet.owns(it.id), picked = wallet.buddy === it.id, on = it.id === item.id;
+            return (
+              <button key={it.id} type="button" role="option" aria-selected={on} style={{ ...rarityVars(it), '--i': i } as CSSProperties}
+                className={`${m.tile} ${on ? m.tileOn : ''}`}
+                aria-label={`${it.name}${picked ? ', picked' : own ? ', yours' : `, ${price(it)} Sparks`}`}
+                onClick={() => {
+                  if (onSheet) { sfx.tap(); onLook(it.id); onSheet(true); return; }
+                  if (!on) { sfx.tap(); onLook(it.id); }
+                }}>
+                <Portrait item={it} />
+                <span className={m.tileName}>{it.name}</span>
+                {picked
+                  ? <span className={m.tilePicked} aria-hidden="true"><Tick size={20} /></span>
+                  : !own && <span className={m.tileLock} aria-hidden="true"><Lock size={15} /></span>}
+                {!own && <span className={m.tilePrice}><Spark size={17} />{price(it)}</span>}
+              </button>
+            );
+          })}
+          {Array.from({ length: fill }, (_, i) => (
+            <div key={i} className={m.tileSoon} style={{ '--c': section.color, '--d': `${i * -0.7}s` } as CSSProperties} aria-hidden="true">
+              <span className={m.tileSoonArt}><span className={m.mysteryBox}><Mystery color={section.color} /></span></span>
+              <span className={m.tileName}><Lock size={12} />Soon</span>
+            </div>
+          ))}
+        </div>
       </div>
+
+      {onSheet
+        ? sheet && <CharSheet item={item} wallet={wallet} onClose={() => onSheet(false)} onBought={it => { onSheet(false); onBought(it); }} />
+        : <Showcase key={item.id} item={item} wallet={wallet} onBought={onBought} />}
+    </div>
+  );
+}
+
+/** On a phone: the character's sheet, sliding up from the bottom with everything the right-hand side shows on a
+    computer. It has its own Max (MaxProvider), so he stands in the sheet and moves with it. Drag the handle down, tap
+    outside, press Escape or × to close. */
+function CharSheet({ item, wallet, onClose, onBought }: { item: Item; wallet: Wallet; onClose: () => void; onBought: (it: Item) => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const drag = useRef<{ y: number; id: number } | null>(null);
+  const [dy, setDy] = useState(0);
+  const [held, setHeld] = useState(false);
+
+  useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', key);
+    const was = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { removeEventListener('keydown', key); document.body.style.overflow = was; };
+  }, [onClose]);
+
+  const down = (e: React.PointerEvent) => { drag.current = { y: e.clientY, id: e.pointerId }; e.currentTarget.setPointerCapture(e.pointerId); setHeld(true); };
+  const move = (e: React.PointerEvent) => { if (drag.current?.id === e.pointerId) setDy(Math.max(0, e.clientY - drag.current.y)); };
+  const up = (e: React.PointerEvent) => {
+    if (drag.current?.id !== e.pointerId) return;
+    drag.current = null; setHeld(false);
+    if (dy > 110) onClose(); else setDy(0);
+  };
+
+  return (
+    <div className={m.charScrim} onClick={onClose} style={{ opacity: dy ? Math.max(0.4, 1 - dy / 500) : undefined }}>
+      <div className={m.charSheet} role="dialog" aria-modal="true" aria-label={item.name} onClick={e => e.stopPropagation()}
+        style={{ ...rarityVars(item), transform: dy ? `translateY(${dy}px)` : undefined, transition: held ? 'none' : undefined }}>
+        <div className={m.grab} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-hidden="true"><span /></div>
+        <button ref={closeRef} type="button" className={`${m.close} ${m.charClose}`} onClick={onClose} aria-label="Close">×</button>
+        <div className={m.charSheetBody}>
+          <MaxProvider screen="market-sheet">
+            <Showcase key={item.id} item={item} wallet={wallet} onBought={onBought} />
+          </MaxProvider>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A character's portrait, as in StemGrid's app icon: its headshot (a white sticker outline round it) on a sunburst
+    in the character's own colour, with a little electricity. The colour comes from the item (`stage`), so every
+    character matches without new art beyond its headshot. */
+export function Portrait({ item, className = '' }: { item: Item; className?: string }) {
+  return (
+    <span className={`${m.portrait} ${className}`} style={rarityVars(item)}>
+      <span className={m.portraitRays} aria-hidden="true" />
+      <svg className={m.portraitFx} viewBox="0 0 100 100" aria-hidden="true">
+        {[[10, 14, 15, -20], [90, 12, 13, 23], [9, 86, 12, 14], [91, 85, 13, -17]].map(([x, y, h, r], i) => (
+          <path key={i} transform={`translate(${x} ${y}) rotate(${r}) scale(${h})`} className={m.bolt}
+            d="M.12-.5-.2.06H.02L-.12.5.24-.1H.02L.16-.5Z" />
+        ))}
+        {[[30, 9, 3], [75, 7, 2.2], [6, 47, 2.4], [95, 44, 2.8]].map(([x, y, r], i) => (
+          <path key={i} className={m.sparkle}
+            d={`M${x} ${y - r * 1.6}Q${x} ${y} ${x + r * 1.6} ${y}Q${x} ${y} ${x} ${y + r * 1.6}Q${x} ${y} ${x - r * 1.6} ${y}Q${x} ${y} ${x} ${y - r * 1.6}Z`} />
+        ))}
+      </svg>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={item.face ?? item.art} alt="" draggable={false} className={m.portraitFace} />
+    </span>
+  );
+}
+
+/** The character on show: its name, then the live figure on a podium in its colour, its poses and the one button. */
+function Showcase({ item, wallet, onBought }: { item: Item; wallet: Wallet; onBought: (it: Item) => void }) {
+  const r = RARITY[item.rarity], own = wallet.owns(item.id), picked = wallet.buddy === item.id;
+  const model = item.model ? MODELS[item.model] : undefined;
+  const poses = item.mascot ? MAX_POSES : model?.poses ?? [];
+  const [pose, setPose] = useState<string>(item.mascot ? 'wave' : model?.art ?? 'idle');
+  const [live, setLive] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [shake, setShake] = useState(false);
+  const need = Math.max(0, item.price - wallet.sparks);
+
+  const nope = () => { sfx.wrong(); setShake(true); setTimeout(() => setShake(false), 500); };
+  const pick = async () => {
+    if (busy) return;
+    setBusy(true);
+    const ok = await wallet.pick(item).catch(() => false);
+    setBusy(false);
+    if (ok) sfx.twinkle(); else nope();
+  };
+  const buy = async () => {
+    if (busy) return;
+    setBusy(true);
+    const res = await wallet.buy(item).catch(() => ({ ok: false as const, reason: 'error' as const }));
+    setBusy(false);
+    if (res.ok) { sfx.fanfare(); onBought(item); } else nope();
+  };
+
+  return (
+    <div className={m.show} style={rarityVars(item)}>
+      <div className={m.showGlow} aria-hidden="true" />
+      <div className={m.showHead}>
+        <span className={m.gem}>{r.label}</span>
+        <h2>{item.name}</h2>
+      </div>
+      <p className={m.showLine}>{item.line}</p>
+
+      {/* the figure takes all the room left: as big as the column's width and height allow */}
+      <div className={m.stageBox}>
+        <div className={m.podiumWrap}>
+          <div className={m.fig}>
+            {item.mascot
+              ? <MaxFigure item={item} mood={pose as Mood} onLive={() => setLive(true)} />
+              : <Showroom item={item} pose={pose} onLive={() => setLive(true)} />}
+          </div>
+          <div className={m.podium} aria-hidden="true"><span /></div>
+        </div>
+      </div>
+
+      <div className={`${m.poseChips} ${live && poses.length > 1 ? '' : m.posesOff}`} role="group" aria-label="Poses">
+        {poses.map(p => (
+          <button key={p.id} type="button" aria-pressed={pose === p.id} tabIndex={live ? 0 : -1}
+            onClick={() => { sfx.tap(); setPose(p.id); }}>{p.name}</button>
+        ))}
+      </div>
+
+      <div className={m.confirmBox}>
+        {picked ? (
+          <span className={`${m.confirm} ${m.confirmDone}`}><span><Tick size={26} />Picked</span></span>
+        ) : own ? (
+          <button type="button" className={`${m.confirm} ${shake ? m.shake : ''}`} onClick={pick} disabled={busy}><span>Pick</span></button>
+        ) : need > 0 && wallet.ready ? (
+          <>
+            <button type="button" className={`${m.confirm} ${m.confirmShort} ${shake ? m.shake : ''}`} onClick={buy}>
+              <span><Spark size={30} />{price(item)}</span>
+            </button>
+            <p className={m.need}>{need.toLocaleString()} more Sparks to go. <Link href="/learn">Earn them in lessons</Link></p>
+          </>
+        ) : (
+          <button type="button" className={`${m.confirm} ${shake ? m.shake : ''}`} onClick={buy} disabled={!wallet.ready || busy}>
+            <span>Buy <Spark size={30} />{price(item)}</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Max, live: the app's own Max (MaxProvider) stands on this spot; his picture shows until he's there. */
+function MaxFigure({ item, mood, onLive }: { item: Item; mood: Mood; onLive: () => void }) {
+  const { guide, failed } = useMax();
+  const [here, setHere] = useState(false);
+  const live = useRef(onLive); live.current = onLive;
+  useEffect(() => {
+    if (!guide) return;
+    let raf = 0;
+    const wait = () => { if (guide.ready) { setHere(true); live.current(); } else raf = requestAnimationFrame(wait); };
+    wait();
+    return () => cancelAnimationFrame(raf);
+  }, [guide]);
+  useEffect(() => { if (here) guide?.mood(mood); }, [guide, here, mood]);
+  return (
+    <div className={m.showroom} role="img" aria-label={item.name}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={item.art} alt="" className={m.showroomPic} style={{ opacity: here && !failed ? 0 : 1 }} draggable={false} />
+      <div data-max-spot="" className={m.maxSpot} />
     </div>
   );
 }
@@ -256,9 +531,15 @@ function Sheet({ item, wallet, onClose, onBought }: { item: Item; wallet: Wallet
           <span className={m.rarity}>{r.label} {sectionName(item.section)}</span>
           <h2 id="sheet-name">{item.name}</h2>
           <p>{item.line}</p>
-          {item.kind === 'freeze' && <p className={m.need}>You have {wallet.freezes} of {FREEZE_MAX}. One is used for each day you miss.</p>}
+          {item.kind === 'freeze' && <p className={m.need}>You have {wallet.held(item)} of {wallet.most(item)}. One is used for each day you miss.</p>}
+          {item.kind === 'heart' && <p className={m.need}>You have {wallet.held(item)} of {wallet.most(item)}. A new lesson uses one, and you get {HEARTS_DAY} free every day.</p>}
           {wallet.full(item) ? (
-            <span className={`${m.btn} ${m.btnOwned} ${m.btnStatic}`}><Tick />All {FREEZE_MAX} full</span>
+            <span className={`${m.btn} ${m.btnOwned} ${m.btnStatic}`}><Tick />All {wallet.most(item)} full</span>
+          ) : wallet.limited(item) ? (
+            <>
+              <span className={`${m.btn} ${m.btnOwned} ${m.btnStatic}`}><Tick />{HEARTS_BUY_DAY} bought today</span>
+              <p className={m.need}>You can buy more tomorrow.</p>
+            </>
           ) : own ? (
             section.wear
               ? <button type="button" className={`${m.btn} ${wallet.wears(item) ? m.btnOwned : ''}`} onClick={() => { sfx.pick(); wallet.wear(item); }}>
@@ -309,12 +590,12 @@ function Unlock({ item, onDone }: { item: Item; onDone: () => void }) {
         ))}
       </div>
       <div className={m.unlockBody}>
-        <small className={m.unlockKicker}>{item.kind === 'freeze' ? 'Got it!' : 'Unlocked!'}</small>
+        <small className={m.unlockKicker}>{item.kind ? 'Got it!' : 'Unlocked!'}</small>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={item.hero ?? item.art} alt="" className={m.unlockArt} draggable={false} />
         <span className={m.rarity}>{r.label}</span>
         <h2 id="unlock-title">{item.name}</h2>
-        <p>{item.kind === 'freeze' ? 'Miss a day and your streak stays safe.' : section.wear ? 'Ready for Max to wear.' : 'Joined your crew!'}</p>
+        <p>{item.kind === 'freeze' ? 'Miss a day and your streak stays safe.' : item.kind === 'heart' ? 'One more new lesson today!' : section.wear ? 'Ready for Max to wear.' : 'Joined your crew!'}</p>
         <button ref={go} type="button" className={m.btn} onClick={() => { sfx.tap(); onDone(); }}>Awesome!</button>
       </div>
     </div>

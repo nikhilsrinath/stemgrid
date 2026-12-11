@@ -1,10 +1,13 @@
 'use client';
 
 /* The frame every page of the learner app shares: the side nav, a dark "command deck" in deep space (icons only on
-   laptops, a bottom tab bar on phones). Under the nav a beacon says which universe you're in and how many of its rings
-   are lit (`where`, given by /learn). `space` puts the page itself in deep space too (/learn); with `day` as well (or
+   laptops, a bottom tab bar on phones). The places come first, most used on top (Universes, then the Marketplace where
+   Sparks are spent, then the Simulator; Leagues is coming), in plain Title Case for young readers, and the page you're
+   on lights up in the colours of the universe you're in. At the bottom a beacon says which universe that is and how
+   many of its rings are lit (`where`, given by /learn), and under it your own row: your picture and name (Profile)
+   with a ⋯ for More. `space` puts the page itself in deep space too (/learn); with `day` as well (or
    a day universe in `where`) it is the bright day sky instead (/marketplace). Without `space` the content stays on the
-   onboarding's white page (/profile). Pages parked in src/lib/parked.ts are left out of the nav. */
+   onboarding's white page. Pages parked in src/lib/parked.ts are left out of the nav. */
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -46,14 +49,15 @@ function SideNav({ name, avatarUrl, active, where }: { name: string; avatarUrl: 
 
   const items = ([
     { href: '/learn', label: 'Universes', icon: 'learn' },
+    { href: '/marketplace', label: 'Marketplace', icon: 'market' },
     { href: '/simulator', label: 'Simulator', icon: 'sim' },
     { href: '/projects', label: 'Projects', icon: 'projects' },
-    { href: '/marketplace', label: 'Marketplace', icon: 'market' },
   ] as { href: string; label: string; icon: NavIcon }[]).filter(it => !isParked(it.href));
   return (
-    <nav className={s.side} aria-label="Main">
+    <nav className={s.side} aria-label="Main"
+      style={where ? { '--nav': where.theme.c, '--nav-dk': where.theme.dk, '--nav-2': where.theme.c2 } as CSSProperties : undefined}>
       <div className={s.sideStars} aria-hidden="true" />
-      <Link href="/learn" className={s.logo} aria-label="StemGrid home"><BrandLogo height={34} chip /></Link>
+      <Link href="/learn" className={s.logo} aria-label="StemGrid home"><BrandLogo height={34} /></Link>
       <div className={s.navList}>
         {items.map(it => (
           <Link key={it.href} href={it.href} className={`${s.navItem} ${it.href === active ? s.navOn : ''}`} aria-current={it.href === active ? 'page' : undefined}>
@@ -63,23 +67,6 @@ function SideNav({ name, avatarUrl, active, where }: { name: string; avatarUrl: 
         <span className={`${s.navItem} ${s.navSoon}`} aria-disabled="true" title="Leagues are coming soon">
           <Nav name="leagues" /><span>Leagues</span><i>Soon</i>
         </span>
-        <Link href="/profile" className={`${s.navItem} ${active === '/profile' ? s.navOn : ''}`} aria-current={active === '/profile' ? 'page' : undefined}>
-          <span className={s.navAvatar}><Avatar name={name} url={avatarUrl} size={34} /></span><span>Profile</span>
-        </Link>
-        <div className={s.moreWrap} ref={moreRef}>
-          <button type="button" className={s.navItem} aria-expanded={more} aria-haspopup="menu" onClick={() => setMore(m => !m)}>
-            <Nav name="more" /><span>More</span>
-          </button>
-          {more && (
-            <div className={s.moreMenu} role="menu">
-              {!isParked('/tinkerai') && <Link role="menuitem" href="/tinkerai"><Nav name="tinker" size={26} />TinkerAI tutorials</Link>}
-              {!isParked('/course') && <Link role="menuitem" href="/course"><Course size={18} />Parts course</Link>}
-              <a role="menuitem" href={HOME_HREF}><Nav name="learn" size={26} />StemGrid home</a>
-              <Link role="menuitem" href="/profile"><Nav name="profile" size={26} />Settings</Link>
-              <form action={signOut}><button type="submit" role="menuitem">Log out</button></form>
-            </div>
-          )}
-        </div>
       </div>
 
       {where && (
@@ -96,6 +83,24 @@ function SideNav({ name, avatarUrl, active, where }: { name: string; avatarUrl: 
           </span>
         </Link>
       )}
+
+      <div className={s.account} ref={moreRef}>
+        <Link href="/profile" className={`${s.navItem} ${s.accountMe} ${active === '/profile' ? s.navOn : ''}`} aria-current={active === '/profile' ? 'page' : undefined} title="Profile">
+          <span className={s.navAvatar}><Avatar name={name} url={avatarUrl} size={34} /></span><span>{name || 'Profile'}</span>
+        </Link>
+        <button type="button" className={`${s.navItem} ${s.accountMore}`} aria-expanded={more} aria-haspopup="menu" aria-label="More" title="More" onClick={() => setMore(m => !m)}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="2.2" fill="currentColor" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><circle cx="19" cy="12" r="2.2" fill="currentColor" /></svg>
+        </button>
+        {more && (
+          <div className={s.moreMenu} role="menu">
+            {!isParked('/tinkerai') && <Link role="menuitem" href="/tinkerai"><Nav name="tinker" size={26} />TinkerAI tutorials</Link>}
+            {!isParked('/course') && <Link role="menuitem" href="/course"><Course size={18} />Parts course</Link>}
+            <a role="menuitem" href={HOME_HREF}><Nav name="learn" size={26} />StemGrid home</a>
+            <Link role="menuitem" href="/profile"><Nav name="profile" size={26} />Settings</Link>
+            <form action={signOut}><button type="submit" role="menuitem">Log out</button></form>
+          </div>
+        )}
+      </div>
     </nav>
   );
 }

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { appHref } from '@/lib/hosts';
-import { MaxHead as Head } from '@/ui/MaxLogo';
+import { MascotHead as Head } from '@/ui/BrandLogo';
 import s from './hero.module.css';
 
 export default function TopBar() {

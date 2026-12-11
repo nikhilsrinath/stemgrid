@@ -12,7 +12,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { sfx } from '@/onboard/sound';
-import { MiniLoop, Shades, press, reduced, type Task } from './kit';
+import { DockIcon, MiniLoop, PartSteps, Shades, press, reduced, type Task } from './kit';
 import { CellArt } from './volts';
 import { runFlow } from './safety';
 import p from './play.module.css';
@@ -28,13 +28,23 @@ export const GlowDef = ({ id }: { id: string }) => (
   </defs>
 );
 
+/** A small coiled filament from x − w to x + w at height y: a row of tight loops, like a real bulb's. */
+function coil(x: number, y: number, w: number) {
+  const n = 6, step = (2 * w) / n, h = Math.max(2.2, w * .32);
+  let d = `M${x - w} ${y}`;
+  for (let i = 0; i < n; i++) d += `c${step * .15} ${-h} ${step * .85} ${-h} ${step} 0c${-step * .2} ${h * .7} ${step * .2} ${h * .7} 0 0`;
+  return d;
+}
+
 /** A bulb at x, y: glow is 0 (off) to 1 (full). Uses GlowDef with the same id. */
 export function Bulb({ id, x, y, glow, r = 18 }: { id: string; x: number; y: number; glow: number; r?: number }) {
   return (
     <g>
       <circle cx={x} cy={y} r={r * 2.9} fill={`url(#${id}g)`} style={{ opacity: glow, transition: 'opacity .3s' }} pointerEvents="none" />
       <circle cx={x} cy={y} r={r} className={p.bulb} style={{ fill: glow > 0 ? `color-mix(in srgb, #fff3c4 ${Math.round(glow * 100)}%, var(--off))` : undefined }} />
-      <path d={`M${x - 8} ${y + 7}l3-12 4 9 4-9 3 12`} className={p.filament} style={{ stroke: glow > .15 ? '#ff9f1c' : undefined }} />
+      {/* two support wires up from the base, and the coiled filament strung between them */}
+      <path d={`M${x - r * .32} ${y + r}V${y + r * .05}M${x + r * .32} ${y + r}V${y + r * .05}`} stroke="#9aa1b4" strokeWidth="1.4" fill="none" />
+      <path d={coil(x, y + r * .05, r * .32)} className={p.filament} style={{ stroke: glow > .15 ? '#ff9f1c' : undefined, filter: glow > .5 ? 'drop-shadow(0 0 2px #ffcf4a)' : undefined }} />
       <ellipse cx={x - r * .4} cy={y - r * .45} rx={r * .3} ry={r * .2} fill="#fff" opacity=".45" transform={`rotate(-30 ${x - r * .4} ${y - r * .45})`} pointerEvents="none" />
     </g>
   );
@@ -68,16 +78,26 @@ const FREE = Array.from({ length: 18 }, (_, i) => [96 + ((i * 53) % 228), 112 + 
 /** A thick wire lying down: its plastic coat, a stripped end with copper strands, and its end cut across. Tap to
     slice it open: the top of the coat lifts away and shows the copper, full of charges that are free to move (they
     jiggle; the plastic's never do). Then tap each part to read about it. Done once it's open. */
-export function WireCut({ onTask }: { onTask?: Task }) {
+export function WireCut({ onTask, told }: { onTask?: Task; told?: number }) {
   const id = useId().replace(/:/g, '');
-  const [open, setOpen] = useState(false);
-  const [pick, setPick] = useState<WirePart | null>(null);
+  const [opened, setOpen] = useState(false);
+  const [picked, setPick] = useState<WirePart | null>(null);
+  // told: beat 1 slices it open, then one part per beat, then both
+  const telling = told !== undefined;
+  const open = telling ? told >= 1 : opened;
+  const pick = telling ? WIRE_PARTS[told - 2]?.id ?? null : picked;
+  useEffect(() => {
+    if (!telling) return;
+    if (told === 1) { sfx.whoosh(); const t = setTimeout(() => sfx.twinkle(), 600); return () => clearTimeout(t); }
+    if (told >= 2) sfx.pick();
+  }, [telling, told]);
   const slice = () => {
-    if (open) return;
+    if (open || telling) return;
     setOpen(true); sfx.whoosh(); setTimeout(() => sfx.twinkle(), 600);
     onTask?.(true);
   };
-  const choose = (k: WirePart) => { if (!open) return; sfx.pick(); setPick(k === pick ? null : k); };
+  const choose = (k: WirePart) => { if (!open || telling) return; sfx.pick(); setPick(k === pick ? null : k); };
+  const free = open && !telling;
   const now = WIRE_PARTS.find(x => x.id === pick);
   const coat = 'M84 78H326V146H84A12 34 0 0 1 84 78Z';
   return (
@@ -94,13 +114,13 @@ export function WireCut({ onTask }: { onTask?: Task }) {
           {/* the stripped end: bare strands fanning out a little */}
           {STRANDS.map((y, i) => <path key={i} d={`M322 ${112 + y * .9}Q346 ${112 + y * 1.1} ${362 + (i % 2) * 4} ${112 + y * 1.5}`} stroke={`url(#${id}cu)`} strokeWidth="3.4" fill="none" strokeLinecap="round" />)}
           {/* the copper core, strand by strand */}
-          <g className={`${p.part} ${open ? p.tappable : ''} ${pick === 'copper' ? p.partOn : ''}`} {...(open ? press(() => choose('copper')) : {})} aria-label={open ? 'Copper core' : undefined}>
+          <g className={`${p.part} ${free ? p.tappable : ''} ${pick === 'copper' ? p.partOn : ''}`} {...(free ? press(() => choose('copper')) : {})} aria-label={open ? 'Copper core' : undefined}>
             <rect x="84" y="96" width="242" height="32" rx="6" fill={`url(#${id}cu)`} />
             {STRANDS.map(y => <path key={y} d={`M88 ${112 + y}H322`} stroke="#ffd2a8" strokeOpacity=".35" strokeWidth="1.2" />)}
             {open && FREE.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.8" className={p.freeCharge} style={{ ['--i' as string]: i }} />)}
           </g>
           {/* the coat's bottom half stays, cut face showing; the top half lifts away when it's sliced */}
-          <g className={`${p.part} ${open ? p.tappable : ''} ${pick === 'coat' ? p.partOn : ''}`} {...(open ? press(() => choose('coat')) : {})} aria-label={open ? 'Plastic coat' : undefined}>
+          <g className={`${p.part} ${free ? p.tappable : ''} ${pick === 'coat' ? p.partOn : ''}`} {...(free ? press(() => choose('coat')) : {})} aria-label={open ? 'Plastic coat' : undefined}>
             <path d={coat} fill="var(--tone)" clipPath={`url(#${id}bot)`} />
             <path d={coat} fill={`url(#${id}sv)`} clipPath={`url(#${id}bot)`} />
             {open && <path d="M84 112H326V128H84Z" fill="#000" opacity=".12" />}
@@ -109,7 +129,7 @@ export function WireCut({ onTask }: { onTask?: Task }) {
             <ellipse cx="84" cy="112" rx="6" ry="16" fill={`url(#${id}cu)`} />
             {STRANDS.map(y => <circle key={y} cx={84 + (y % 8 === 0 ? 1.5 : -1.5)} cy={112 + y} r="1.6" fill="#ffd2a8" opacity=".8" />)}
           </g>
-          <g className={`${p.coatTop} ${open ? p.coatOff : p.tappable}`} {...(open ? {} : press(slice))} aria-label={open ? undefined : 'Slice the wire open'}>
+          <g className={`${p.coatTop} ${open ? p.coatOff : telling ? '' : p.tappable}`} {...(open || telling ? {} : press(slice))} aria-label={open || telling ? undefined : 'Slice the wire open'}>
             <path d={coat} fill="var(--tone)" clipPath={`url(#${id}top)`} />
             <path d={coat} fill={`url(#${id}sv)`} clipPath={`url(#${id}top)`} />
             <rect x="96" y="84" width="220" height="5" rx="2.5" fill="#fff" opacity=".45" />
@@ -119,10 +139,12 @@ export function WireCut({ onTask }: { onTask?: Task }) {
           {!open && <path d="M70 112H340" className={p.cutLine} />}
         </g>
 
-        {open && WIRE_PARTS.map((l, i) => {
+        {telling && pick && (() => { const at = WIRE_PARTS.find(x => x.id === pick)!.at; return <circle key={pick} cx={at[0]} cy={at[1]} r="13" className={p.spot} />; })()}
+        {open && (!telling || told >= 2) && WIRE_PARTS.map((l, i) => {
           const w = l.name.length * 7.4 + 22, up = l.tag[1] < 112, edge = l.tag[1] + (up ? 12 : -12);
           return (
-            <g key={l.id} className={`${p.label} ${pick === l.id ? p.labelOn : ''}`} style={{ ['--d' as string]: i }} {...press(() => choose(l.id))} aria-label={`${l.name}: ${l.fact}`}>
+            <g key={l.id} className={`${p.label} ${pick === l.id ? p.labelOn : ''}`} style={{ ['--d' as string]: telling && pick ? 0 : i }}
+              {...(telling ? {} : press(() => choose(l.id)))} aria-label={`${l.name}: ${l.fact}`}>
               <g className={p.lead}><path d={`M${l.at.join(' ')}L${l.tag[0]} ${edge}`} /><circle cx={l.at[0]} cy={l.at[1]} r="3.5" className={p.hot} /></g>
               <rect x={l.tag[0] - w / 2} y={l.tag[1] - 12} width={w} height="24" rx="12" />
               <text x={l.tag[0]} y={l.tag[1] + 4.5} textAnchor="middle">{l.name}</text>
@@ -130,11 +152,18 @@ export function WireCut({ onTask }: { onTask?: Task }) {
           );
         })}
       </svg>
+      {telling ? (
+        <div className={p.caption}>
+          {open ? <PartSteps names={WIRE_PARTS.map(x => x.name)} at={Math.min(told - 2, WIRE_PARTS.length)} />
+            : <p className={p.factHint}>What’s inside?</p>}
+        </div>
+      ) : (
       <div className={p.caption} aria-live="polite">
         {!open ? <button type="button" className={p.cue} onClick={slice}>Slice it open</button>
           : now ? <p key={now.id} className={p.fact}><b>{now.name}</b>{now.fact}</p>
           : <p className={p.factHint}>Tap a part to look closer</p>}
       </div>
+      )}
     </div>
   );
 }
@@ -268,7 +297,9 @@ export function Tester({ mode, onTask }: { mode: 'test' | 'fix'; onTask?: Task }
         {set.map((it, i) => {
           const cx = slotW * (i + .5), done = tested.has(it), on = inGap === it, f = ITEMS[it].flow;
           return (
-            <g key={it} className={`${p.slot} ${on ? p.slotOn : ''}`} {...press(() => put(it))} aria-label={`Test the ${ITEMS[it].name.toLowerCase()}`} aria-pressed={on}>
+            <g key={it} className={`${p.slot} ${on ? p.slotOn : ''}`} {...press(() => put(it))}
+              {...(mode === 'test' ? (set.find(x => !tested.has(x)) === it ? { 'data-hint': '' } : {})
+                : set.find(x => ITEMS[x].flow >= 1) === it ? { 'data-hint': '', 'data-hint-late': '' } : {})} aria-label={`Test the ${ITEMS[it].name.toLowerCase()}`} aria-pressed={on}>
               <rect x={cx - slotW / 2 + 3} y="208" width={slotW - 6} height="50" rx="12" />
               <g transform={`translate(${cx} 226)`} opacity={on ? .3 : 1}><ItemArt id={it} /></g>
               <text x={cx} y="252" textAnchor="middle" className={p.slotName}>{ITEMS[it].name.replace('Plastic ', '').replace('Rubber ', '').replace('Pencil ', '')}</text>
@@ -351,10 +382,10 @@ export function OneWire({ onTask }: { onTask?: Task }) {
       </svg>
       <div className={p.dock}>
         <button type="button" className={p.dockBtn} onClick={tryIt} disabled={back}>
-          <span className={p.dockIcon} aria-hidden="true">⚡</span><span><b>Try it</b>with one wire</span>
+          <DockIcon name="bolt" /><span><b>Try it</b>with one wire</span>
         </button>
-        <button type="button" className={`${p.dockBtn} ${tried && !back ? p.dockOn : ''}`} onClick={add} disabled={!tried || back}>
-          <span className={p.dockIcon} aria-hidden="true">↩</span><span><b>{back ? 'Loop closed' : 'Add a wire back'}</b>from the bulb to −</span>
+        <button type="button" className={`${p.dockBtn} ${tried && !back ? p.dockOn : ''}`} onClick={add} disabled={!tried || back} {...(tried ? { 'data-hint': '' } : {})}>
+          <DockIcon name={back ? 'check' : 'back'} /><span><b>{back ? 'Loop closed' : 'Add a wire back'}</b>from the bulb to −</span>
         </button>
       </div>
     </div>
