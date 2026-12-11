@@ -17,7 +17,7 @@ export default async function MarketplacePage() {
   const name = profile.display_name || profile.username || user.email?.split('@')[0] || '';
   const supabase = await supabaseServer();
   const { data } = await supabase.rpc('my_wallet');
-  const wallet = (data as Wallet | null) ?? { sparks: START_SPARKS, freezes: 0, hearts: 3, heartsBought: 0, owned: [], wearing: {} };
+  const wallet = (data as Wallet | null) ?? { sparks: START_SPARKS, freezes: 0, hearts: 3, heartsBought: 0, owned: [], wearing: {}, buddy: 'max' };
 
   return (
     <Shell name={name} avatarUrl={profile.avatar_url} active="/marketplace" space day>

@@ -2,6 +2,9 @@
 // Built by build-logo.mjs into logo.html; open it (or screenshot it headless) to get the picture.
 //   logo.html?bg=sun    warm orange sunburst (default)
 //   logo.html?bg=space  deep space with an orange glow
+//   logo.html?bg=none   no background: Max's headshot alone, for the store's character portraits (the app draws the
+//                       sunburst behind it in the character's colour); the picture is also written into #png as a
+//                       webp data URL, for packages/characters/make-portraits.mjs
 import * as THREE from 'three';
 import { EMOTIONS, rest } from './emotions.js';
 import { studio, silhouette, bolt as boltAt, sparkle as sparkleAt, sticker as stickerAt, TAU } from './art.js';
@@ -48,9 +51,10 @@ const out = document.createElement('canvas'); out.width = out.height = S;
 const ctx = out.getContext('2d');
 const cx = S / 2, cy = S / 2;     // the head sits dead centre, so the glow does too
 
-if (BG === 'space') space(); else sun();
+if (BG === 'space') space(); else if (BG !== 'none') sun();
 sticker(gl.domElement);
 document.body.appendChild(out);
+if (BG === 'none') { const pre = document.createElement('pre'); pre.id = 'png'; pre.textContent = out.toDataURL('image/webp', 0.9); document.body.appendChild(pre); }
 document.title = 'ready';
 
 function sun() {

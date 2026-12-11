@@ -7,7 +7,7 @@
   /* no z-index here: it would trap the item sheet and unlock moment below the side nav */
   position: relative; margin-left: var(--side); min-height: 100dvh; padding: 32px 28px 120px; color: var(--text);
 }
-.inner { max-width: 1000px; margin: 0 auto; }
+.inner { max-width: 1160px; margin: 0 auto; }
 
 /* ---------------------------------------------------------------- top bar: the store's name and your coins */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
@@ -83,7 +83,7 @@
 .showroomLive .showroomGl { opacity: 1; }
 
 /* ---------------------------------------------------------------- section tabs */
-.tabs { display: flex; gap: 12px; margin: 34px 0 20px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+.tabs { display: flex; gap: 12px; margin: 0 0 24px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab {
   display: flex; align-items: center; gap: 10px; flex: none; height: 58px; padding: 0 16px 0 12px; border-radius: 18px;
@@ -100,7 +100,7 @@
 }
 .tabOn b { background: var(--c); color: #fff; }
 
-.panel { animation: panelIn .3s var(--ease); }
+.panel { position: relative; animation: panelIn .3s var(--ease); }
 @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } }
 
 /* ---------------------------------------------------------------- the shelf: item cards */
@@ -149,6 +149,204 @@
 .soonHead h2 { margin: 0; font-size: 26px; font-weight: 800; }
 .soonHead p { display: flex; align-items: center; gap: 5px; margin: 2px 0 0; color: var(--muted); font-size: 14px; font-weight: 700; }
 .soon .grid { min-height: 240px; }
+
+/* ---------------------------------------------------------------- Home: a row per section */
+.row { margin-top: 38px; }
+.rowHead { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.rowHead h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
+.rowHead button {
+  display: flex; align-items: center; gap: 6px; margin-left: auto; height: 40px; padding: 0 14px; border: 2px solid var(--edge); border-radius: 12px;
+  background: #fff; color: color-mix(in srgb, var(--c) 80%, #000); box-shadow: 0 3px 0 var(--edge-dk);
+  font: 800 15px/1 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer;
+}
+.rowHead button span { font-size: 22px; line-height: 0; margin-top: -2px; }
+.rowHead button:active { transform: translateY(3px); box-shadow: none; }
+.rowHead button:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
+.boxes { min-height: 200px; }
+
+/* ---------------------------------------------------------------- Characters: the character select
+   The roster (a framed glass panel of portrait cards) on the left; on the right, with no box, the character on show:
+   its name with a rarity gem, the live figure on a podium that glows in its colour, poses and one big slanted button.
+   Every colour comes from the character (--s, --s-dk: its `stage`), so a new character fits with no new styles. */
+.roster { position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 34px; align-items: start; }
+
+.rosterList {
+  position: relative; padding: 22px 22px 24px; border-radius: 30px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .86), rgba(255, 255, 255, .7));
+  border: 2px solid rgba(255, 255, 255, .95); outline: 2px solid var(--edge); outline-offset: 4px;
+  box-shadow: 0 8px 0 var(--edge-dk), 0 26px 50px rgba(28, 64, 120, .12); backdrop-filter: blur(10px);
+}
+.rosterHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 4px 18px; }
+.rosterHead h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
+.rosterCount {
+  display: inline-flex; align-items: baseline; gap: 5px; padding: 8px 14px; border-radius: 999px; background: #eef3fa;
+  color: var(--muted); font-size: 14px; font-weight: 800; letter-spacing: .02em;
+}
+.rosterCount b { color: #3b6df6; font-size: 18px; }
+.rosterGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 16px; }
+
+/* a portrait card: the portrait fills it, a white frame round it, the name on a banner across its foot */
+.tile {
+  position: relative; display: block; padding: 5px; border: 0; border-radius: 24px; background: #fff; font: inherit; cursor: pointer;
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--s, var(--r)) 45%, var(--edge-dk)), 0 12px 22px rgba(28, 64, 120, .12);
+  transition: transform .2s var(--ease), box-shadow .2s; animation: tileIn .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms);
+}
+@keyframes tileIn { from { opacity: 0; transform: translateY(12px) scale(.94); } }
+.tile:hover { transform: translateY(-4px); }
+.tile:active { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--s, var(--r)) 45%, var(--edge-dk)); }
+.tile:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 4px; }
+.tileOn {
+  transform: translateY(-5px) scale(1.03);
+  box-shadow: 0 0 0 4px var(--s, var(--r)), 0 7px 0 4px var(--s-dk, var(--r-dk)), 0 18px 34px color-mix(in srgb, var(--s, var(--r)) 45%, transparent);
+}
+.tileOn:hover { transform: translateY(-6px) scale(1.03); }
+.tile .portrait { border-radius: 19px 19px 4px 4px; }
+.tileName {
+  display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 4px;
+  height: 36px; border-radius: 4px 4px 19px 19px; color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .01em;
+  background: linear-gradient(180deg, var(--s, var(--r)), var(--s-dk, var(--r-dk)));
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .18);
+}
+.tilePicked, .tileLock {
+  position: absolute; z-index: 2; top: -10px; right: -10px; display: grid; place-items: center; border-radius: 50%; border: 3px solid #fff;
+}
+.tilePicked {
+  width: 38px; height: 38px; background: #21a84a; color: #fff; box-shadow: 0 3px 0 #178a3a, 0 8px 16px rgba(23, 138, 58, .35);
+  animation: popIn .4s var(--ease);
+}
+@keyframes popIn { from { transform: scale(0) rotate(-30deg); } 70% { transform: scale(1.2); } }
+.tileLock { width: 32px; height: 32px; background: #fff; color: #7f8fa8; box-shadow: 0 3px 8px rgba(28, 64, 120, .22); }
+.tilePrice {
+  position: absolute; z-index: 2; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 4px;
+  border-radius: 10px; background: #fff6db; border: 2px solid #f3d27a; color: var(--gold-ink); font-size: 13px; font-weight: 800;
+  box-shadow: 0 2px 0 #ebc35c;
+}
+.tileSoon { position: relative; padding: 5px; border-radius: 24px; border: 2px dashed color-mix(in srgb, var(--c) 30%, var(--edge-dk)); background: rgba(255, 255, 255, .45); }
+.tileSoonArt { display: grid; place-items: center; aspect-ratio: 1; }
+.tileSoon { padding: 3px; }
+.tileSoonArt .mysteryBox { width: 50%; }
+.tileSoon .tileName { background: color-mix(in srgb, var(--c) 12%, #eef3fa); color: #8796ad; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; text-shadow: none; }
+
+/* the portrait: StemGrid's app-icon look in the character's colour. A warm light behind the head deepening to the
+   corners, twelve rays (wide and thin by turns), a soft corner shade, bolts and twinkles, then the headshot. */
+.portrait {
+  position: relative; display: block; aspect-ratio: 1; overflow: hidden; isolation: isolate;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--s, var(--r)) 30%, #fff1b8) 0%,
+    color-mix(in srgb, var(--s, var(--r)) 75%, #ffd27a) 30%, var(--s, var(--r)) 60%, var(--s-dk, var(--r-dk)) 100%);
+}
+.portrait::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, transparent 45%, color-mix(in srgb, var(--s-dk, var(--r-dk)) 55%, transparent) 105%);
+}
+.portraitRays {
+  position: absolute; inset: -30%; z-index: 0; rotate: -7deg;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 250, 225, .5) 0 23deg, transparent 23deg 30deg, rgba(255, 250, 225, .32) 30deg 44deg, transparent 44deg 60deg);
+  mask: radial-gradient(closest-side, #000 15%, rgba(0, 0, 0, .35) 100%);
+  transition: rotate 1.2s var(--ease);
+}
+.tile:hover .portraitRays, .tileOn .portraitRays { rotate: 8deg; }
+.portraitFx { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; }
+.bolt { fill: #ffe34d; stroke: color-mix(in srgb, var(--s-dk, var(--r-dk)) 70%, #5a1c00); stroke-width: .07; stroke-linejoin: round; filter: drop-shadow(0 0 1.6px rgba(255, 245, 170, .9)); }
+.sparkle { fill: #fff; opacity: .95; }
+.portraitFace { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--ease); user-select: none; }
+.tile:hover .portraitFace, .tileOn .portraitFace { transform: scale(1.05) translateY(-1.5%); }
+
+/* the character on show: no box, just a spotlight in its colour behind it. The name sits on top; the figure takes
+   all the room below it (as big as the column's width and height allow, via container units); the poses stand in a
+   column on its left and the big button overlaps the podium's foot on the right, so neither costs the figure height. */
+.show { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; text-align: center; animation: showIn .35s var(--ease); }
+@keyframes showIn { from { opacity: 0; transform: translateX(14px); } }
+.showGlow {
+  position: absolute; left: 50%; top: 58%; z-index: -1; width: 130%; aspect-ratio: 1; translate: -50% -50%; pointer-events: none;
+  background:
+    repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--s, var(--r)) 14%, transparent) 0 8deg, transparent 8deg 22.5deg),
+    radial-gradient(closest-side, color-mix(in srgb, var(--s, var(--r)) 30%, #fff) 0%, color-mix(in srgb, var(--s, var(--r)) 10%, transparent) 55%, transparent 75%);
+  mask: radial-gradient(closest-side, #000 30%, transparent 78%); animation: turn 80s linear infinite;
+}
+.showHead { position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.showHead h2 { margin: 0; font-size: clamp(34px, 5vh, 48px); line-height: 1; font-weight: 800; letter-spacing: -.03em; color: var(--text); }
+/* the rarity gem: a little hexagon badge in the rarity's colour */
+.gem {
+  display: grid; place-items: center; height: 36px; padding: 0 15px; color: #fff; font-size: 12.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  background: linear-gradient(180deg, var(--r), var(--r-dk)); clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0 50%);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .2);
+}
+.showLine { position: relative; z-index: 3; margin: 6px 0 0; color: var(--muted); font-size: 16px; font-weight: 700; }
+
+.stageBox { position: relative; z-index: 1; flex: 1; width: 100%; min-height: 440px; container-type: size; }
+/* the square the figure is framed in, on its podium; 1.12 × its width tall with the podium, so it fits the box */
+.podiumWrap { position: absolute; left: calc(50% + 44px); bottom: 4%; width: min(100cqw - 100px, 85cqh); translate: -50% 0; }
+.fig { position: relative; z-index: 2; }
+/* the podium: a white top with a neon ring in the character's colour, over a deep band; the figure's feet land on it */
+.podium { position: relative; z-index: 1; width: 86%; aspect-ratio: 3.1; margin: -21% auto 0; }
+.podium::before {     /* the band (the podium's side) */
+  content: ''; position: absolute; left: 0; right: 0; top: 16%; bottom: -12%; border-radius: 50%;
+  background: linear-gradient(180deg, var(--s-dk, var(--r-dk)), color-mix(in srgb, var(--s-dk, var(--r-dk)) 70%, #0b1030));
+  box-shadow: 0 18px 30px color-mix(in srgb, var(--s-dk, var(--r-dk)) 35%, transparent), 0 26px 50px rgba(28, 64, 120, .18);
+}
+.podium::after {      /* the top */
+  content: ''; position: absolute; inset: 0 0 12%; border-radius: 50%;
+  background: radial-gradient(60% 60% at 50% 40%, #fff, #e6edf8);
+  box-shadow: inset 0 -3px 0 rgba(28, 64, 120, .08);
+}
+.podium span {        /* the neon ring on the top */
+  position: absolute; z-index: 1; inset: 13% 9% 25%; border-radius: 50%; border: 3px solid var(--s, var(--r));
+  box-shadow: 0 0 12px 2px color-mix(in srgb, var(--s, var(--r)) 70%, transparent), inset 0 0 12px 2px color-mix(in srgb, var(--s, var(--r)) 55%, transparent);
+  animation: neon 2.6s ease-in-out infinite alternate;
+}
+@keyframes neon { from { opacity: .75; } to { opacity: 1; } }
+/* Max's own frame leaves room above his head for his hops, so his spot is drawn larger than the square, feet kept
+   on the podium, to stand him as tall as the other characters */
+.maxSpot { position: absolute; left: -12%; bottom: -1%; width: 124%; aspect-ratio: 1; pointer-events: none; }
+
+.poseChips { position: absolute; z-index: 3; left: 0; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.poseChips button {
+  height: 38px; padding: 0 15px; border: 2px solid #fff; border-radius: 999px; background: rgba(255, 255, 255, .82); color: var(--muted);
+  box-shadow: 0 3px 0 var(--edge-dk); font: 800 14px/1 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(6px);
+  transition: transform .15s var(--ease);
+}
+.poseChips button:hover { transform: translateX(3px); }
+.poseChips button:active { transform: translateY(3px); box-shadow: none; }
+.poseChips button[aria-pressed='true'] { background: var(--s, var(--r)); color: #fff; box-shadow: 0 3px 0 var(--s-dk, var(--r-dk)); }
+.poseChips button:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
+.posesOff { visibility: hidden; }
+
+/* the big slanted button, gold like a game's confirm */
+.confirmBox { position: absolute; z-index: 4; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-end; }
+.confirm {
+  display: grid; place-items: center; min-width: clamp(180px, 26vh, 230px); height: clamp(56px, 10vh, 76px); padding: 0 clamp(22px, 4vh, 34px); border: 0; border-radius: 18px; transform: skewX(-10deg);
+  background: linear-gradient(180deg, #ffe066 0%, #ffc42e 48%, #ffab14 100%); color: #6b3500;
+  box-shadow: 0 8px 0 #d98a0a, 0 16px 30px rgba(217, 138, 10, .35), inset 0 3px 0 rgba(255, 255, 255, .6);
+  font: 800 clamp(22px, 3.9vh, 30px)/1 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: .01em; cursor: pointer; transition: transform .08s, box-shadow .08s, filter .15s;
+}
+.confirm > span { display: inline-flex; align-items: center; gap: 10px; transform: skewX(10deg); }
+.confirm:hover { filter: brightness(1.05); }
+.confirm:active { transform: skewX(-10deg) translateY(8px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .6); }
+.confirm:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 4px; }
+.confirm:disabled { opacity: .7; cursor: default; }
+.confirm.shake { animation: shakeSkew .45s; }
+@keyframes shakeSkew { 20%, 60% { transform: skewX(-10deg) translateX(-8px); } 40%, 80% { transform: skewX(-10deg) translateX(8px); } }
+.confirmDone, .confirmDone:active { background: linear-gradient(180deg, #4fd27a, #21a84a); color: #fff; box-shadow: 0 8px 0 #178a3a, 0 16px 30px rgba(33, 168, 74, .28); cursor: default; transform: skewX(-10deg); filter: none; }
+.confirmShort { background: linear-gradient(180deg, #f3f6fa, #e3eaf3); color: #7f8fa8; box-shadow: 0 8px 0 #c8d5e5, inset 0 3px 0 #fff; }
+.confirmBox .need { text-align: right; }
+
+/* Characters fits the screen exactly (owner's request): on a computer the page doesn't scroll, only the roster does */
+@media (min-width: 861px) and (min-height: 560px) {
+  .fit { box-sizing: border-box; display: flex; flex-direction: column; height: 100dvh; min-height: 0; padding-top: 22px; padding-bottom: 22px; overflow: hidden; }
+  .fit .inner { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; }
+  .fit .top { margin-bottom: 14px; }
+  .fit .tabs { margin-bottom: 14px; }
+  .fit .panel { flex: 1; min-height: 0; }
+  .fit .roster { height: 100%; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .fit .rosterList { display: flex; flex-direction: column; min-height: 0; padding-bottom: 8px; }
+  .fit .rosterGrid {
+    flex: 1; min-height: 0; overflow-y: auto; align-content: start; overscroll-behavior: contain; scrollbar-width: thin;
+    margin: -14px -14px 0; padding: 14px 14px 22px;
+    mask: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent);
+  }
+  .fit .show { height: 100%; min-height: 0; }
+  .fit .stageBox { min-height: 0; }
+}
 
 /* ---------------------------------------------------------------- an item's sheet */
 .scrim {
@@ -234,6 +432,8 @@
   .sheetText { align-items: center; padding: 24px 24px 30px; text-align: center; }
   .sheetText h2 { font-size: 38px; }
   .sheetText > p { margin-bottom: 20px; }
+  .roster { grid-template-columns: 1fr; gap: 26px; }
+  .show { order: -1; }
 }
 @media (max-width: 720px) {
   .market { padding: 16px 14px 110px; }
@@ -248,6 +448,23 @@
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .card { padding: 10px 10px 14px; border-radius: 20px; }
   .cardName { font-size: 17px; }
+  .row { margin-top: 28px; }
+  .rowHead h2 { font-size: 21px; }
+  .rosterList { padding: 14px; border-radius: 24px; outline-offset: 3px; }
+  .rosterGrid { gap: 12px 10px; }
+  .tile, .tileSoon { border-radius: 18px; padding: 4px; }
+  .tile .portrait { border-radius: 14px; }
+  .tileName { left: 4px; right: 4px; bottom: 4px; height: 26px; font-size: 13px; border-radius: 0 0 14px 14px; }
+  .tilePrice { top: 8px; left: 8px; font-size: 11px; }
+  .tilePicked { width: 30px; height: 30px; }
+  .showHead h2 { font-size: 38px; }
+  .gem { height: 34px; padding: 0 12px; font-size: 11px; }
+  .stageBox { min-height: 0; height: min(86vw, 360px); }
+  .podiumWrap { left: 50%; width: min(100cqw, 85cqh); }
+  .poseChips { position: static; translate: none; flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+  .confirmBox { position: static; margin-top: 14px; align-items: center; width: 100%; }
+  .confirm { width: min(320px, 100%); height: 64px; font-size: 26px; }
+  .confirmBox .need { text-align: center; }
   .scrim { place-items: end center; padding: 0; }
   .sheet { border-radius: 28px 28px 0 0; max-height: 94dvh; animation: up .3s var(--ease); }
   .sheetStage .stand { max-width: 230px; }
@@ -256,6 +473,6 @@
   .unlockBody .btn { width: min(320px, 100%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rays, .unlockRays, .mysteryBox { animation: none; }
+  .rays, .unlockRays, .mysteryBox, .tilePicked, .tile, .showGlow, .podium span, .show { animation: none; }
   .confetti { display: none; }
 }

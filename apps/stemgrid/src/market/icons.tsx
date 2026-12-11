@@ -98,3 +98,17 @@ export function Mystery({ color }: { color: string }) {
     </svg>
   );
 }
+
+/* the store's Home tab: a little shop front with a striped awning */
+export function Shop({ size = 30 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+      <rect x="9" y="20" width="30" height="21" rx="3" fill="#fff" {...S} />
+      <rect x="20" y="28" width="9" height="13" rx="1.5" fill="#3b6df6" {...S} />
+      <path d="M7 13.5 10 7h28l3 6.5v3a4.3 4.3 0 0 1-8.5 0 4.3 4.3 0 0 1-8.5 0 4.3 4.3 0 0 1-8.5 0 4.3 4.3 0 0 1-8.5 0z" fill="#e3121b" {...S} />
+      <path d="M15.5 16.5 17 7M24 16.5V7M32.5 16.5 31 7" stroke="#fff" strokeWidth={3.2} />
+      <path d="M7 13.5 10 7h28l3 6.5v3a4.3 4.3 0 0 1-8.5 0 4.3 4.3 0 0 1-8.5 0 4.3 4.3 0 0 1-8.5 0 4.3 4.3 0 0 1-8.5 0z" fill="none" {...S} />
+      <circle cx="26.8" cy="34.5" r="1.1" fill="#ffc42e" />
+    </svg>
+  );
+}

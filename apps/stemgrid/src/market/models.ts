@@ -30,3 +30,8 @@ export const MODELS: Record<string, Model> = {
     art: 'idle', hero: 'idle',
   },
 };
+
+/** Max has no model here: he is the app's own Max (the onboard bundle, MaxProvider). His poses are his moods. */
+export const MAX_POSES: { id: 'wave' | 'cool' | 'celebrating' | 'laughing'; name: string }[] = [
+  { id: 'wave', name: 'Wave' }, { id: 'cool', name: 'Cool' }, { id: 'celebrating', name: 'Cheer' }, { id: 'laughing', name: 'Laugh' },
+];
