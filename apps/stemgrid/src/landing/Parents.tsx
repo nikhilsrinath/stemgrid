@@ -8,7 +8,7 @@ import s from './parents.module.css';
 
 const POINTS: [string, string, string][] = [
   ['mail', 'A report every week', 'Lessons finished, streak, time spent and what was learned, in your inbox every week.'],
-  ['shield', 'Safe and ad-free', 'No ads and no chat with strangers. Just Max, the lessons and the parts.'],
+  ['shield', 'A safe place to learn', 'No chat with strangers and nothing to worry about. Just Max, the lessons and the parts.'],
   ['clock', 'A few minutes a day', 'Short lessons that fit before school or after dinner, with a streak to keep the habit going.'],
   ['spark', 'Real science, made simple', 'Every circuit follows real physics, so what they learn works on a real bench too.'],
 ];
