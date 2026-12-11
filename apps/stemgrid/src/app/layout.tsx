@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   applicationName: 'StemGrid',
   openGraph: { type: 'website', siteName: 'StemGrid', title: TITLE, description: DESCRIPTION, url: '/', locale: 'en_IN' },
-  twitter: { card: 'summary', title: TITLE, description: DESCRIPTION },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
   appleWebApp: { title: 'StemGrid', capable: true, statusBarStyle: 'default' },
 };
 
