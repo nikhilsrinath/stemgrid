@@ -41,6 +41,8 @@ export type Learner = {
   parts: PartName[];
   /** the guest onboarding is finished: /start shows progress, not the questions */
   finished: boolean;
+  /** the character picked in the store (learner_progress.buddy): it guides them on /learn and in lessons. Missing: Max */
+  buddy?: string;
   updatedAt: string;
 };
 
@@ -233,7 +235,7 @@ export type ProgressRow = {
   xp: number; level: number; sparks?: number; streak_count: number; streak_best: number; streak_last: string | null;
   streak_goal: number | null; streak_paid?: number; freezes?: number; frozen_days?: string[]; goal_target?: number | null;
   goal_floor?: number; hearts?: number; hearts_day?: string | null; hearts_bought?: number; hearts_paid?: string[];
-  tz?: string; active_days: string[]; lessons: Record<string, LessonResult>; parts: string[]; answers: Answers;
+  tz?: string; buddy?: string; active_days: string[]; lessons: Record<string, LessonResult>; parts: string[]; answers: Answers;
   updated_at?: string;
 };
 
@@ -246,5 +248,6 @@ export function fromRow(r: ProgressRow | null | undefined): Learner {
       freezes: r.freezes ?? 0, frozen: r.frozen_days ?? [], target: r.goal_target ?? null, floor: r.goal_floor ?? 0 },
     hearts: { count: r.hearts ?? HEARTS_DAY, day: r.hearts_day ?? null, bought: r.hearts_bought ?? 0, paid: r.hearts_paid ?? [] },
     lessons: r.lessons ?? {}, parts: (r.parts ?? []) as PartName[], finished: true, updatedAt: r.updated_at ?? new Date().toISOString(),
+    buddy: r.buddy ?? undefined,
   };
 }

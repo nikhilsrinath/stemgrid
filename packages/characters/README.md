@@ -11,6 +11,9 @@ After editing `source/`, run `pnpm build` in this folder.
 - `source/kit.js` shared shapes and materials (sculpted spheres, cords, cloth shells, vinyl and cloth materials)
 - `source/nikolas.js` Nikolas: spiky blue hair, orange ski goggles, navy hoodie. `createNikolas()` returns
   `{ object, update(dt), pose(id), rest(), poses, name, tagline }`. He stands on y = 0, faces +z and is about 3 units tall.
+  It can also stand in for Max in the game when a learner picks him in the store: `talk(on)`, `lookAt(x, y)`, `poke()`
+  and `moods` (each of Max's moods, `surf` and `surfcool` included, to one of his poses). `packages/mascot/source/buddy.js`
+  wraps him for the guide and every big scene. A new character needs the same to replace Max.
 - `source/freeze.js` the streak freeze power-up: a block of ice with a flame frozen inside, a snow cap, orbiting
   shards. Same shape as Nikolas (`createFreeze()`); poses Chill and Glow. Open `freeze.html` to see it.
 - `source/heart.js` the heart power-up: a puffy candy-red heart with a gold lightning bolt, little hearts circling it.

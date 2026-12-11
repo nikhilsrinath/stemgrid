@@ -43,7 +43,7 @@ export default function Player({ lesson, universe, next, member, start = 0, prev
   const vars = { '--tone': universe.theme.c, '--tone-dk': universe.theme.dk, '--tone-2': universe.theme.c2, '--tone-ink': universe.theme.ink } as CSSProperties;
   return (
     <div className={`${o.page} ${universe.theme.day ? p.day : ''}`} style={vars}>
-      <MaxProvider party screen={`${screen}:${at}`}>
+      <MaxProvider party screen={`${screen}:${at}`} character={member.buddy}>
         <Run lesson={lesson} universe={universe} next={next} preview={preview} member={member} screen={screen} setScreen={setScreen} at={at} setAt={setAt} />
       </MaxProvider>
     </div>
@@ -366,7 +366,7 @@ const DEPART_SOUNDS: Record<DepartEvent, () => void> = {
     its planet with every ring lit, and the next universe. Without the show (reduced motion, or the 3D can't load)
     the card comes straight away. */
 function Finale({ universe, next, text, onNext }: { universe: Universe; next: AtlasEntry | null; text: string; onNext: () => void }) {
-  const { hide } = useMax();
+  const { hide, character } = useMax();
   const ref = useRef<HTMLCanvasElement>(null), show = useRef<Depart | null>(null);
   const [phase, setPhase] = useState<'wait' | 'show' | 'card'>('wait');
   const [mounted, setMounted] = useState(false);
@@ -380,13 +380,13 @@ function Finale({ universe, next, text, onNext }: { universe: Universe; next: At
     const slow = setTimeout(() => { if (!show.current) card(); }, 5000);      // the 3D is taking too long: no show
     loadOnboard().then(mod => {
       if (dead || !ref.current) return;
-      try { show.current = mod.depart(ref.current, { onEvent: e => DEPART_SOUNDS[e]?.() }); } catch { card(); return; }
+      try { show.current = mod.depart(ref.current, { onEvent: e => DEPART_SOUNDS[e]?.(), character }); } catch { card(); return; }
       clearTimeout(slow); hide(true); setPhase('show');
       show.current.play({ color: universe.theme.c, color2: universe.theme.c2, dark: universe.theme.dk, next: next?.c, day: universe.theme.day },
         { done: () => { card(); sfx.level(); } });
     }).catch(card);
     return () => { dead = true; clearTimeout(slow); show.current?.destroy(); show.current = null; hide(false); };
-  }, [mounted]);
+  }, [mounted, character]);
 
   useEffect(() => {
     if (phase !== 'show') return;

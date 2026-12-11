@@ -1,6 +1,6 @@
 /* The onboarding's 3D: public/mascot/onboard.js, built from packages/mascot (pnpm --filter @stemgrid/mascot
    build:onboard). It carries its own three.js, so it is loaded at run time. Raise v after every rebuild. */
-export const ONBOARD = '/mascot/onboard.js?v=49';
+export const ONBOARD = '/mascot/onboard.js?v=55';
 
 export type Mood =
   | 'happy' | 'excited' | 'laughing' | 'winking' | 'cool' | 'thinking' | 'curious' | 'surprised' | 'sad' | 'love'
@@ -101,14 +101,14 @@ export type Ride = {
 export type Pictures = Partial<Record<'battery' | 'led' | 'resistor' | 'wire' | 'button', string>>;
 
 export type OnboardModule = {
-  guide(canvas: HTMLCanvasElement, o?: { theme?: string; still?: boolean; onTap?: () => void }): Guide;
+  guide(canvas: HTMLCanvasElement, o?: { theme?: string; still?: boolean; onTap?: () => void; character?: string }): Guide;
   bench(canvas: HTMLCanvasElement, o?: { theme?: string; still?: boolean; onEvent?: (e: BenchEvent, detail?: string) => void }): Bench;
   portraits(size?: number, only?: string[]): Pictures;
-  party(canvas: HTMLCanvasElement, o?: { theme?: string; onEvent?: (e: PartyEvent) => void }): Party;
-  warp(canvas: HTMLCanvasElement, o?: { onEvent?: (e: WarpEvent) => void }): Warp;
-  depart(canvas: HTMLCanvasElement, o?: { onEvent?: (e: DepartEvent) => void }): Depart;
-  skate(canvas: HTMLCanvasElement, o?: { onEvent?: (e: SkateEvent) => void }): Skate;
-  ride(canvas: HTMLCanvasElement, o?: { onEvent?: (e: RideEvent) => void }): Ride;
+  party(canvas: HTMLCanvasElement, o?: { theme?: string; onEvent?: (e: PartyEvent) => void; character?: string }): Party;
+  warp(canvas: HTMLCanvasElement, o?: { onEvent?: (e: WarpEvent) => void; character?: string }): Warp;
+  depart(canvas: HTMLCanvasElement, o?: { onEvent?: (e: DepartEvent) => void; character?: string }): Depart;
+  skate(canvas: HTMLCanvasElement, o?: { onEvent?: (e: SkateEvent) => void; character?: string }): Skate;
+  ride(canvas: HTMLCanvasElement, o?: { onEvent?: (e: RideEvent) => void; character?: string }): Ride;
 };
 
 let loading: Promise<OnboardModule> | null = null;

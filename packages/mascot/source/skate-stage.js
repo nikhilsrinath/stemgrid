@@ -27,7 +27,7 @@
 // onEvent(name) is for sounds: whoosh, slam, hop, land, ignite, ollie, launch, portal, grind, jump, slow, flash.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { createMascot } from './mascot.js';
+import { figure } from './buddy.js';
 import { THEMES } from './themes.js';
 import { sharedRenderer } from './shared.js';
 import { frameGuide } from './guide-stage.js';
@@ -275,7 +275,7 @@ function makeGate() {
   return { group, ring, ring2, ringMat, ring2Mat, skinMat, u };
 }
 
-export function skate(canvas, { onEvent } = {}) {
+export function skate(canvas, { onEvent, character } = {}) {
   const T = THEMES.orange, renderer = sharedRenderer(canvas);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const scene = new THREE.Scene();
@@ -286,7 +286,7 @@ export function skate(canvas, { onEvent } = {}) {
   const fireLight = new THREE.PointLight('#ff8a2a', 0, 0, 1.3); scene.add(fireLight);
 
   /* Max on his board: craft (at his feet) > squash (from his feet) > Max, and craft > lift > flip > the board */
-  const mascot = createMascot(); mascot.theme('orange', true);
+  const mascot = figure(character); mascot.theme('orange', true);
   const craft = new THREE.Group(), squash = new THREE.Group(), lift = new THREE.Group(), flip = new THREE.Group();
   craft.add(squash); squash.add(mascot.object); craft.add(lift); lift.add(flip); scene.add(craft);
   const board = makeBoard(); flip.add(board.group);

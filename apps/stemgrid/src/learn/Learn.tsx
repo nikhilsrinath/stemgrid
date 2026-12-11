@@ -134,7 +134,7 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts }:
   return (
     <Shell name={name} avatarUrl={avatarUrl} active="/learn" space
       where={{ n: u.n, world: u.world, part: u.part, theme: u.theme, lit, total }}>
-      <MaxProvider screen="learn">
+      <MaxProvider screen="learn" character={learner.buddy}>
         <MaxMood mood={mood} />
         <SkateLayer bind={skate} onEnter={n => {
           if (n > entered.n) entered.set(n);
@@ -312,7 +312,7 @@ type SkateTo = (from: Universe, to: Universe) => void;
     motion, or the 3D can't load) the page just turns. It sits above the card, which is gone once the page turns;
     `bind` gets the function that starts it. */
 function SkateLayer({ bind, onEnter }: { bind: { current: SkateTo | null }; onEnter: (n: number) => void }) {
-  const { hide, guide } = useMax();
+  const { hide, guide, character } = useMax();
   const ref = useRef<HTMLCanvasElement>(null), show = useRef<Skate | null>(null);
   const [on, setOn] = useState(false), [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -322,10 +322,10 @@ function SkateLayer({ bind, onEnter }: { bind: { current: SkateTo | null }; onEn
     let dead = false;
     loadOnboard().then(mod => {
       if (dead || !ref.current) return;
-      try { show.current = mod.skate(ref.current, { onEvent: e => SKATE_SOUNDS[e]?.() }); } catch { show.current = null; }
+      try { show.current = mod.skate(ref.current, { onEvent: e => SKATE_SOUNDS[e]?.(), character }); } catch { show.current = null; }
     }).catch(() => {});
     return () => { dead = true; show.current?.destroy(); show.current = null; };
-  }, [mounted]);
+  }, [mounted, character]);
 
   useEffect(() => {
     if (!on) return;
@@ -363,7 +363,7 @@ const RIDE_SOUNDS: Record<RideEvent, () => void> = { whoosh: sfx.zoom, hop: sfx.
     any key skips to the end. Off with reduced motion, or if the 3D can't load: the link just opens the lesson. */
 function useWarpLaunch(u: Universe) {
   const router = useRouter();
-  const { hide } = useMax();
+  const { hide, character } = useMax();
   const ref = useRef<HTMLCanvasElement>(null), warp = useRef<Ride | null>(null);
   const [on, setOn] = useState(false), [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -373,10 +373,10 @@ function useWarpLaunch(u: Universe) {
     let dead = false;
     loadOnboard().then(mod => {
       if (dead || !ref.current) return;
-      try { warp.current = mod.ride(ref.current, { onEvent: e => RIDE_SOUNDS[e]?.() }); } catch { warp.current = null; }
+      try { warp.current = mod.ride(ref.current, { onEvent: e => RIDE_SOUNDS[e]?.(), character }); } catch { warp.current = null; }
     }).catch(() => {});
     return () => { dead = true; warp.current?.destroy(); warp.current = null; };
-  }, [mounted]);
+  }, [mounted, character]);
 
   useEffect(() => {
     if (!on) return;

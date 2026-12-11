@@ -5,6 +5,7 @@ import { FIRST_LESSON, dayIn, fromRow, heartDue, liveHearts, type ProgressRow } 
 import { getCourse, getLesson } from '@/learn/content';
 import Player from '@/learn/play/Player';
 import Flow from '@/onboard/Flow';
+import { toldBy } from '@/market/catalog';
 
 export const metadata: Metadata = { title: 'Lesson · StemGrid' };
 
@@ -31,5 +32,5 @@ export default async function LessonPage({ params }: PageProps<'/learn/[lesson]'
   const universe = lesson && course.universes.find(u => u.n === lesson.universe);
   if (!lesson || !universe) notFound();
   const next = course.atlas.find(a => a.n > universe.n) ?? null;
-  return <Player lesson={lesson} universe={universe} next={next} member={member} />;
+  return <Player lesson={toldBy(lesson, member.buddy)} universe={universe} next={next} member={member} />;
 }

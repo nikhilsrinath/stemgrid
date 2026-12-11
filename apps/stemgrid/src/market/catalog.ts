@@ -98,3 +98,10 @@ export const isStarter = (id: string) => ITEMS.some(it => it.id === id && it.sta
 export const BUDDY = 'max';   // the character everyone starts with
 export const isOpen = (s: Section) => !s.soon && shelfItems(s.id).length > 0;
 export const featuredItem = () => ITEMS.find(it => it.featured);
+
+/** A lesson as the learner's character tells it: every "Max" in its text becomes that character's name (Max, a
+    missing pick or an unknown one leave it as it is). The lesson is plain data, so this works on any of it. */
+export function toldBy<T>(lesson: T, buddy: string | undefined): T {
+  const it = buddy && buddy !== BUDDY ? ITEMS.find(i => i.id === buddy && i.section === 'characters') : null;
+  return it ? JSON.parse(JSON.stringify(lesson).replace(/\bMax\b/g, it.name)) as T : lesson;
+}

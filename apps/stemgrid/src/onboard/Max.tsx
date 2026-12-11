@@ -28,8 +28,9 @@ export type Show = {
   cancel(kind?: 'arrive' | 'leave' | 'hello'): void;
 };
 
-/** hide: hide the page's Max at once, or bring him straight back (another Max is drawn in his place, e.g. the warp). */
-type Ctx = { guide: Guide | null; mod: OnboardModule | null; failed: boolean; show: Show | null; showOff: boolean; hide: (on: boolean) => void };
+/** hide: hide the page's Max at once, or bring him straight back (another Max is drawn in his place, e.g. the warp).
+    character: the learner's character, drawn in Max's place; the page's big scenes (ride, skate, send-off) pass it on. */
+type Ctx = { guide: Guide | null; mod: OnboardModule | null; failed: boolean; show: Show | null; showOff: boolean; hide: (on: boolean) => void; character?: string };
 const MaxCtx = createContext<Ctx>({ guide: null, mod: null, failed: false, show: null, showOff: false, hide: () => {} });
 export const useMax = () => useContext(MaxCtx);
 
@@ -37,8 +38,9 @@ const SOUNDS: Record<PartyEvent, () => void> = {
   whoosh: sfx.zoom, pass: sfx.pass, spiral: sfx.spiral, land: sfx.land, ignite: sfx.ignite, launch: sfx.launch, twinkle: sfx.twinkle,
 };
 
-/** party: also set up the rewards' big show (useMax().show). */
-export function MaxProvider({ children, screen, party: withParty }: { children: ReactNode; screen: string; party?: boolean }) {
+/** party: also set up the rewards' big show (useMax().show). character: the learner's pick from the store, drawn in
+    Max's place here and in the big shows (packages/mascot buddy.js); Max if missing. */
+export function MaxProvider({ children, screen, party: withParty, character }: { children: ReactNode; screen: string; party?: boolean; character?: string }) {
   const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), stageCanvas = useRef<HTMLCanvasElement>(null);
   const [base, setBase] = useState<{ guide: Guide | null; mod: OnboardModule | null; failed: boolean; party: Party | null; still: boolean }>(
     { guide: null, mod: null, failed: false, party: null, still: false });
@@ -49,8 +51,8 @@ export function MaxProvider({ children, screen, party: withParty }: { children: 
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     loadOnboard().then(mod => {
       if (dead || !canvas.current) return;
-      g = mod.guide(canvas.current, { theme: 'orange', still, onTap: () => sfx.tap() });
-      if (withParty && !still && stageCanvas.current) { try { p = mod.party(stageCanvas.current, { theme: 'orange', onEvent: e => SOUNDS[e]?.() }); } catch { p = null; } }
+      g = mod.guide(canvas.current, { theme: 'orange', still, onTap: () => sfx.tap(), character });
+      if (withParty && !still && stageCanvas.current) { try { p = mod.party(stageCanvas.current, { theme: 'orange', onEvent: e => SOUNDS[e]?.(), character }); } catch { p = null; } }
       setBase({ guide: g, mod, failed: false, party: p, still });
     }).catch(() => { if (!dead) setBase(c => ({ ...c, failed: true })); });
     return () => { dead = true; p?.destroy(); g?.destroy(); };
@@ -99,8 +101,8 @@ export function MaxProvider({ children, screen, party: withParty }: { children: 
       skip: () => party.skip(),
       cancel: kind => { party.cancel(kind); away(false); guide.look(null); },
     } : null;
-    return { guide, mod: base.mod, failed: base.failed, show, showOff: base.failed || base.still || (!!base.guide && !party), hide: away };
-  }, [base]);
+    return { guide, mod: base.mod, failed: base.failed, show, showOff: base.failed || base.still || (!!base.guide && !party), hide: away, character };
+  }, [base]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // follow the screen's spot
   useLayoutEffect(() => {

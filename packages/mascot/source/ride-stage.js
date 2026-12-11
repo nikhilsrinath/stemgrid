@@ -16,7 +16,7 @@
 //   r.skip(); r.clear() (the lesson won't open after all: show the page again); r.destroy();
 // onEvent(name) is for sounds: whoosh, hop, land, launch, twinkle.
 import * as THREE from 'three';
-import { createMascot } from './mascot.js';
+import { figure } from './buddy.js';
 import { THEMES } from './themes.js';
 import { sharedRenderer } from './shared.js';
 import { frameGuide } from './guide-stage.js';
@@ -39,7 +39,7 @@ const PLANET = V(0, PY, PZ), GATE = V(0, PY + PR * 0.1, PZ + PR * 0.97);   // wh
 const A0 = 0.35;
 const along = τ => { const k = span(τ, GO, ARRIVE); return (k < A0 ? k * k / (2 * A0) : A0 / 2 + (k - A0)) / (1 - A0 / 2); };
 
-export function ride(canvas, { onEvent } = {}) {
+export function ride(canvas, { onEvent, character } = {}) {
   const T = THEMES.orange, renderer = sharedRenderer(canvas);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const scene = new THREE.Scene();
@@ -52,7 +52,7 @@ export function ride(canvas, { onEvent } = {}) {
 
   /* Max on his board: craft (at his feet) > squash (from his feet) > Max, and craft > lift > the board, its length
      along the way he faces, so from behind he rides it straight ahead */
-  const mascot = createMascot(); mascot.theme('orange', true);
+  const mascot = figure(character); mascot.theme('orange', true);
   const craft = new THREE.Group(), squash = new THREE.Group(), lift = new THREE.Group();
   craft.add(squash); squash.add(mascot.object); craft.add(lift); scene.add(craft);
   const board = makeBoard(); board.group.rotation.y = Math.PI / 2; lift.add(board.group);

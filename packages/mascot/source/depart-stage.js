@@ -19,7 +19,7 @@
 // done: the window is all light (the page fades the canvas out). onEvent(name) is for sounds: ring, hop, charge,
 // launch, slow, ignite, whoosh, wave, warp, flash.
 import * as THREE from 'three';
-import { createMascot } from './mascot.js';
+import { figure } from './buddy.js';
 import { THEMES } from './themes.js';
 import { sharedRenderer } from './shared.js';
 import { flameGeometry, burn } from './streak-stage.js';
@@ -86,7 +86,7 @@ function makePlanet(r, glowTex) {
   };
 }
 
-export function depart(canvas, { onEvent } = {}) {
+export function depart(canvas, { onEvent, character } = {}) {
   const T = THEMES.orange, renderer = sharedRenderer(canvas);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const scene = new THREE.Scene();
@@ -115,7 +115,7 @@ export function depart(canvas, { onEvent } = {}) {
   const next = makePlanet(14, glowTex); scene.add(next.g);
 
   /* Max: craft (his middle) > spin (about his own length) > squash (from his feet) */
-  const mascot = createMascot(); mascot.theme('orange', true);
+  const mascot = figure(character); mascot.theme('orange', true);
   const craft = new THREE.Group(), spin = new THREE.Group(), squash = new THREE.Group();
   craft.add(spin); spin.add(squash); squash.position.y = -MID; squash.add(mascot.object); scene.add(craft); craft.scale.setScalar(S);
   const fire = flameGeometry(40, 6), fm = ['#ff4a10', '#ff9d00', '#ffe26a'].map(c => plastic(new THREE.Color(c).multiplyScalar(0.45), { emissive: c, emissiveIntensity: 0.65, clearcoat: 0 }));

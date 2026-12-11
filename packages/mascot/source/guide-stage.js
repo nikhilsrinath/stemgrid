@@ -1,13 +1,13 @@
 // Max on his own, the voice of the onboarding. The page moves the canvas around (big in the middle, small beside a
 // question, popping up from the bottom); the scene just keeps Max framed, alive and reacting. Transparent canvas,
 // made for a white page.
-//   const g = guide(canvas, { theme, still, onTap });
+//   const g = guide(canvas, { theme, still, onTap, character });   character: the learner's pick (buddy.js); Max if none
 //   g.mood('wave'); g.say(1800); g.hop(); g.jump(); g.enter(); g.pause(true); g.destroy();
 import * as THREE from 'three';
-import { createMascot } from './mascot.js';
 import { THEMES } from './themes.js';
 import { sharedRenderer } from './shared.js';
 import { actor } from './actor.js';
+import { figure } from './buddy.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const REACT = ['laughing', 'love', 'surprised', 'winking'];
@@ -21,7 +21,7 @@ export function frameGuide(camera) {
   camera.position.set(0, mid + 0.6, d); camera.lookAt(0, mid, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
 }
 
-export function guide(canvas, { theme = 'orange', still = false, onTap } = {}) {
+export function guide(canvas, { theme = 'orange', still = false, onTap, character } = {}) {
   const T = THEMES[theme], renderer = sharedRenderer(canvas);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
@@ -33,7 +33,7 @@ export function guide(canvas, { theme = 'orange', still = false, onTap } = {}) {
   const floor = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48), new THREE.ShadowMaterial({ color: '#5a3a24', opacity: 0.16 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
-  const mascot = createMascot(); mascot.theme(theme, true);
+  const mascot = figure(character); mascot.theme(theme, true);
   mascot.object.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const me = actor(mascot); scene.add(me.root);
 
