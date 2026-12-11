@@ -16,7 +16,7 @@ import { featuredItem, isOpen, RARITY, SECTIONS, sectionItems, type Item, type S
 import { Lock, Mystery, SectionIcon, Spark, Tick } from './icons';
 import { MODELS } from './models';
 import Showroom from './Showroom';
-import { FREEZE_MAX } from '@/lib/learner';
+import { HEARTS_BUY_DAY, HEARTS_DAY } from '@/lib/learner';
 import { useWallet, type Wallet as WalletData } from './wallet';
 import m from './market.module.css';
 
@@ -173,7 +173,7 @@ function Card({ item, wallet, onOpen }: { item: Item; wallet: Wallet; onOpen: ()
       </span>
       <span className={m.cardRarity}>{r.label}</span>
       <span className={m.cardName}>{item.name}</span>
-      {item.kind === 'freeze' && <span className={m.cardRarity}>You have {wallet.freezes}/{FREEZE_MAX}</span>}
+      {item.kind && <span className={m.cardRarity}>You have {wallet.held(item)}/{wallet.most(item)}</span>}
       {own
         ? <span className={`${m.price} ${m.priceOwned}`}><Tick size={16} />Yours</span>
         : <span className={`${m.price} ${short ? m.priceShort : ''}`}><Spark size={22} />{price(item)}</span>}
@@ -256,9 +256,15 @@ function Sheet({ item, wallet, onClose, onBought }: { item: Item; wallet: Wallet
           <span className={m.rarity}>{r.label} {sectionName(item.section)}</span>
           <h2 id="sheet-name">{item.name}</h2>
           <p>{item.line}</p>
-          {item.kind === 'freeze' && <p className={m.need}>You have {wallet.freezes} of {FREEZE_MAX}. One is used for each day you miss.</p>}
+          {item.kind === 'freeze' && <p className={m.need}>You have {wallet.held(item)} of {wallet.most(item)}. One is used for each day you miss.</p>}
+          {item.kind === 'heart' && <p className={m.need}>You have {wallet.held(item)} of {wallet.most(item)}. A new lesson uses one, and you get {HEARTS_DAY} free every day.</p>}
           {wallet.full(item) ? (
-            <span className={`${m.btn} ${m.btnOwned} ${m.btnStatic}`}><Tick />All {FREEZE_MAX} full</span>
+            <span className={`${m.btn} ${m.btnOwned} ${m.btnStatic}`}><Tick />All {wallet.most(item)} full</span>
+          ) : wallet.limited(item) ? (
+            <>
+              <span className={`${m.btn} ${m.btnOwned} ${m.btnStatic}`}><Tick />{HEARTS_BUY_DAY} bought today</span>
+              <p className={m.need}>You can buy more tomorrow.</p>
+            </>
           ) : own ? (
             section.wear
               ? <button type="button" className={`${m.btn} ${wallet.wears(item) ? m.btnOwned : ''}`} onClick={() => { sfx.pick(); wallet.wear(item); }}>
@@ -309,12 +315,12 @@ function Unlock({ item, onDone }: { item: Item; onDone: () => void }) {
         ))}
       </div>
       <div className={m.unlockBody}>
-        <small className={m.unlockKicker}>{item.kind === 'freeze' ? 'Got it!' : 'Unlocked!'}</small>
+        <small className={m.unlockKicker}>{item.kind ? 'Got it!' : 'Unlocked!'}</small>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={item.hero ?? item.art} alt="" className={m.unlockArt} draggable={false} />
         <span className={m.rarity}>{r.label}</span>
         <h2 id="unlock-title">{item.name}</h2>
-        <p>{item.kind === 'freeze' ? 'Miss a day and your streak stays safe.' : section.wear ? 'Ready for Max to wear.' : 'Joined your crew!'}</p>
+        <p>{item.kind === 'freeze' ? 'Miss a day and your streak stays safe.' : item.kind === 'heart' ? 'One more new lesson today!' : section.wear ? 'Ready for Max to wear.' : 'Joined your crew!'}</p>
         <button ref={go} type="button" className={m.btn} onClick={() => { sfx.tap(); onDone(); }}>Awesome!</button>
       </div>
     </div>

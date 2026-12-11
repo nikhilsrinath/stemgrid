@@ -5,7 +5,10 @@
    - left: the command deck (Shell): the nav, and a beacon saying which universe you're in
    - centre: the universe's name, then one card: its planet with Max beside it, the next lesson and a big Start button,
      and under it the universe's stops on one straight track (tap one to bring it into the card)
-   - right: streak, XP and Maker level, this week's streak and today's quests
+   - right: streak, hearts, Sparks and Maker level, this week's streak and today's quests
+   Hearts: a new lesson costs one, taken when Start is pressed (startLesson, while Max flies in). With none left, Start
+   opens the hearts sheet instead (buy one for Sparks, or wait for tomorrow's 3); so does the hearts stat, and so does
+   a lesson link opened with none left (the lesson page sends it back here with ?hearts=0).
    Only lessons marked live in course.ts can be played; the rest are locked and "coming soon". Progress comes from the
    learner_progress row (src/lib/learner.ts `fromRow`). Days are the learner's own local dates, so anything that
    depends on today waits for the browser (the first render uses the saved values). */
@@ -14,7 +17,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
-import { liveStreak, today, week, type Learner } from '@/lib/learner';
+import { HEART_PRICE, HEARTS_BUY_DAY, HEARTS_DAY, HEARTS_MAX, heartDue, liveHearts, liveStreak, timeZone, today, week, type Learner } from '@/lib/learner';
+import { startLesson, type StartResult } from '@/app/(app)/learn/actions';
+import { buyItem } from '@/app/(app)/marketplace/actions';
 import { HOME_HREF } from '@/lib/hosts';
 import { LINKS } from '@/lib/links';
 import { MaxProvider, MaxSpot, useMax } from '@/onboard/Max';
@@ -22,7 +27,7 @@ import { sfx } from '@/onboard/sound';
 import { loadOnboard, type Mood, type Skate, type SkateEvent, type Warp, type WarpEvent } from '@/onboard/stage';
 import { Icon } from '@/onboard/icons';
 import BrandLogo from '@/ui/BrandLogo';
-import { Freeze, Spark } from '@/market/icons';
+import { Freeze, Heart, Spark } from '@/market/icons';
 import o from '@/onboard/onboard.module.css';
 import { PROLOGUE, type AtlasEntry, type Course as CourseMap, type Glyph, type Universe } from './course';
 import { Bolt, Check, Course, Flame, GlyphIcon, Lock, Medal, Nav } from './art';
@@ -46,7 +51,9 @@ const placeholder = (course: CourseMap): Universe => ({
 });
 
 /** `course` is the map from the database (src/learn/content.ts). */
-export default function Learn({ learner, name, avatarUrl, course }: { learner: Learner; name: string; avatarUrl: string | null; course: CourseMap }) {
+export default function Learn({ learner, name, avatarUrl, course, outOfHearts }: {
+  learner: Learner; name: string; avatarUrl: string | null; course: CourseMap; outOfHearts?: boolean;
+}) {
   const { universes: UNIVERSES, atlas: ATLAS } = course;
   const ORDER = course.order;
   const LIVE = useMemo(() => new Set(course.live), [course.live]);
@@ -56,6 +63,13 @@ export default function Learn({ learner, name, avatarUrl, course }: { learner: L
   const streak = day ? liveStreak(learner, day) : learner.streak.count;
   const practisedToday = !!day && learner.streak.last === day;
   const level = Math.max(1, learner.level);
+
+  // hearts as they stand today (a new day tops them up); a heart bought here updates them without a reload
+  const [wallet, setWallet] = useState<{ hearts: number; bought: number; sparks: number } | null>(null);
+  const live = day ? liveHearts(learner, day) : learner.hearts;
+  const hearts = wallet?.hearts ?? live.count, heartsBought = wallet?.bought ?? live.bought, sparks = wallet?.sparks ?? learner.sparks;
+  const [sheet, setSheet] = useState(!!outOfHearts);
+  const openHearts = () => { sfx.tap(); setSheet(true); };
 
   // every stop's state: lessons done, the first playable one not done is "current", everything else locked
   const states = useMemo(() => {
@@ -116,7 +130,7 @@ export default function Learn({ learner, name, avatarUrl, course }: { learner: L
   const [arrived, setArrived] = useState(0);         // bumps when Max skates into a new universe: the page plays its arrival
   const skate = useRef<SkateTo | null>(null);
   const [guide, setGuide] = useState<Universe | null>(null);
-  const stats = <Stats streak={streak} on={practisedToday} sparks={learner.sparks} xp={learner.xp} level={level} />;
+  const stats = <Stats streak={streak} on={practisedToday} hearts={hearts} sparks={sparks} xp={learner.xp} level={level} onHearts={openHearts} />;
 
   return (
     <Shell name={name} avatarUrl={avatarUrl} active="/learn" space
@@ -160,7 +174,8 @@ export default function Learn({ learner, name, avatarUrl, course }: { learner: L
               {here && !picked
                 ? <Complete universe={u} next={after} coming={coming} first={steps[0]?.id ?? PROLOGUE.id}
                     onNext={() => after && skate.current?.(u, after)} />
-                : <Next step={sel} state={states.get(sel.id)!} total={total} universe={u} />}
+                : <Next step={sel} state={states.get(sel.id)!} total={total} universe={u}
+                    due={heartDue(learner, sel.id)} hearts={hearts} onNoHearts={() => setSheet(true)} />}
 
               <ol className={s.track} aria-label={`${u.world}: ${lit} of ${total} lessons done`} style={{ '--p': reach / Math.max(1, steps.length - 1) } as CSSProperties}>
                 {steps.map(m => {
@@ -187,6 +202,7 @@ export default function Learn({ learner, name, avatarUrl, course }: { learner: L
         </div>
 
         {guide && <FieldGuide universe={guide} onClose={() => setGuide(null)} />}
+        {sheet && <HeartSheet hearts={hearts} bought={heartsBought} sparks={sparks} onBought={setWallet} onClose={() => setSheet(false)} />}
       </MaxProvider>
     </Shell>
   );
@@ -200,18 +216,28 @@ function MaxMood({ mood }: { mood: Mood }) {
 }
 
 /* ---------------------------------------------------------------- the next step */
-function Next({ step: m, state, total, universe: u }: { step: Step; state: State; total: number; universe: Universe }) {
+/** `due`: this lesson costs a heart (new, not paid for yet). With none left, Start opens the hearts sheet; otherwise
+    the heart is taken (startLesson) while Max flies in, and the lesson opens once it's paid. */
+function Next({ step: m, state, total, universe: u, due, hearts, onNoHearts }: {
+  step: Step; state: State; total: number; universe: Universe; due: boolean; hearts: number; onNoHearts: () => void;
+}) {
   const kicker = m.kind === 'prologue' ? 'Start here' : m.kind === 'project' ? 'Final project' : `Lesson ${m.n} of ${total}`;
   const launch = useWarpLaunch(u);
   const href = `/learn/${m.id}`;
   // the Prologue opens the onboarding's white lesson; every other lesson happens in the universe's sky (day or night)
   const end = m.kind === 'prologue' ? '#ffffff' : u.theme.day ? '#d8efff' : '#0f0d1c';
+  const start = (e: MouseEvent) => {
+    if (!due) return launch.go(e, href, end);
+    if (hearts < 1) { e.preventDefault(); sfx.tap(); onNoHearts(); return; }
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;   // a new tab: record_lesson takes the heart at the end
+    launch.go(e, href, end, { pay: startLesson(m.id, timeZone()), refused: onNoHearts });
+  };
   return (
     <>
       <div key={m.id} className={s.next}>
         <small>{kicker}</small>
         <h2>{m.title}</h2>
-        {state === 'current' && <Link href={href} className={s.go} onClick={e => launch.go(e, href, end)}>Start</Link>}
+        {state === 'current' && <Link href={href} className={s.go} onClick={start}>Start</Link>}
         {state === 'done' && <Link href={href} className={`${s.go} ${s.goQuiet}`} onClick={e => launch.go(e, href, end)}>Practise again</Link>}
         {state === 'locked' && <span className={`${s.go} ${s.goOff}`}><Lock size={16} /> {m.kind === 'project' ? 'Locked' : 'Coming soon'}</span>}
       </div>
@@ -358,17 +384,29 @@ function useWarpLaunch(u: Universe) {
     addEventListener('keydown', key); return () => removeEventListener('keydown', key);
   }, [on]);
 
-  const go = (e: MouseEvent, href: string, end: string) => {
+  /* `gate`: a heart being paid for (startLesson). The lesson opens once it's settled; refused (none left), the light
+     fades back to /learn and `refused` runs. A failed call still opens it: the lesson page and record_lesson check again. */
+  const go = (e: MouseEvent, href: string, end: string, gate?: { pay: Promise<StartResult>; refused: () => void }) => {
     sfx.tap();
+    const open = () => {
+      if (!gate) return router.push(href);
+      gate.pay.catch((): StartResult => ({ ok: false, reason: 'error' })).then(r => {
+        if (r.ok || r.reason === 'error') router.push(href);
+        else { setOn(false); hide(false); gate.refused(); }
+      });
+    };
     const w = warp.current;
-    if (!w || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;   // no show: the link opens the lesson
+    if (!w || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) {   // no show: the link opens the lesson
+      if (gate) { e.preventDefault(); open(); }
+      return;
+    }
     e.preventDefault();
     if (w.busy) return;
     router.prefetch(href);
     setOn(true);
     w.play(() => document.querySelector('[data-max-spot]')?.getBoundingClientRect(),
       { color: u.theme.c, color2: u.theme.c2, dark: u.theme.dk, end, day: u.theme.day },
-      { swap: () => hide(true), done: () => router.push(href) });
+      { swap: () => hide(true), done: open });
   };
 
   // on <body>, so it covers the nav and the top bar too
@@ -377,11 +415,17 @@ function useWarpLaunch(u: Universe) {
 }
 
 /* ---------------------------------------------------------------- right column */
-function Stats({ streak, on, sparks, xp, level }: { streak: number; on: boolean; sparks: number; xp: number; level: number }) {
+function Stats({ streak, on, hearts, sparks, xp, level, onHearts }: {
+  streak: number; on: boolean; hearts: number; sparks: number; xp: number; level: number; onHearts: () => void;
+}) {
   return (
     <div className={s.stats}>
       <span className={s.stat} title="Electronics course"><Course size={24} /></span>
       <span className={`${s.stat} ${s.statStreak} ${on ? '' : s.statOff}`} title={`${streak} day streak`}><Flame on={on} /><b>{streak}</b></span>
+      <button type="button" className={`${s.stat} ${s.statHearts} ${hearts ? '' : s.statOff}`} onClick={onHearts}
+        title={`${hearts} heart${hearts === 1 ? '' : 's'}`} aria-label={`${hearts} heart${hearts === 1 ? '' : 's'} left, more about hearts`}>
+        <Heart size={25} off={!hearts} /><b>{hearts}</b>
+      </button>
       <Link href="/marketplace" className={`${s.stat} ${s.statSparks}`} title={`${sparks} Sparks`} aria-label={`${sparks} Sparks, open the marketplace`}><Spark size={26} /><b>{sparks.toLocaleString()}</b></Link>
       <span className={`${s.stat} ${s.statLevel}`} title={`Maker level ${level}, ${xp} XP`}><Medal level={level} /><b>Lv {level}</b></span>
     </div>
@@ -420,6 +464,59 @@ function StreakCard({ learner, day, streak, on }: { learner: Learner; day: strin
         </div>
       )}
     </section>
+  );
+}
+
+/* ---------------------------------------------------------------- hearts */
+/** The hearts sheet: how many are left, when the next 3 come, and a heart from the store for HEART_PRICE Sparks (at
+    most HEARTS_BUY_DAY a day, HEARTS_MAX held; buy_item checks the same). */
+function HeartSheet({ hearts, bought, sparks, onBought, onClose }: {
+  hearts: number; bought: number; sparks: number;
+  onBought: (w: { hearts: number; bought: number; sparks: number }) => void; onClose: () => void;
+}) {
+  const [busy, setBusy] = useState(false), [pop, setPop] = useState(false), [left, setLeft] = useState('');
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', key); return () => removeEventListener('keydown', key);
+  }, [onClose]);
+  useEffect(() => {
+    const tick = () => { const n = new Date(), end = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), ms = +end - +n, h = Math.floor(ms / 3.6e6); setLeft(h > 0 ? `${h} h` : `${Math.ceil(ms / 6e4)} min`); };
+    tick(); const t = setInterval(tick, 60_000); return () => clearInterval(t);
+  }, []);
+
+  const why = hearts >= HEARTS_MAX ? 'full' : bought >= HEARTS_BUY_DAY ? 'limit' : sparks < HEART_PRICE ? 'sparks' : null;
+  const buy = async () => {
+    if (why || busy) return;
+    sfx.tap(); setBusy(true);
+    const res = await buyItem('heart').catch(() => null);
+    setBusy(false);
+    if (res?.ok) {
+      const w = res.wallet;
+      onBought({ hearts: w.hearts ?? hearts + 1, bought: w.heartsBought ?? bought + 1, sparks: w.sparks });
+      sfx.fanfare(); setPop(true); setTimeout(() => setPop(false), 700);
+    } else sfx.wrong();
+  };
+  const slots = Math.max(HEARTS_DAY, hearts);
+  return (
+    <div className={s.modalBack} onClick={onClose}>
+      <div className={`${s.modal} ${s.heartModal}`} role="dialog" aria-modal="true" aria-labelledby="hearts-h" onClick={e => e.stopPropagation()}>
+        <button type="button" className={`${s.modalX} ${s.heartX}`} aria-label="Close" onClick={onClose}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
+        </button>
+        <ol className={`${s.heartRow} ${pop ? s.heartPop : ''}`} aria-label={`${hearts} of ${slots} hearts`}>
+          {Array.from({ length: slots }, (_, i) => <li key={i}><Heart size={58} off={i >= hearts} /></li>)}
+        </ol>
+        <h2 id="hearts-h" className={s.heartTitle}>{hearts ? `${hearts} heart${hearts === 1 ? '' : 's'} left` : 'Out of hearts'}</h2>
+        <p className={s.heartLine}>A new lesson uses one. Practising again is free.</p>
+        <p className={s.heartSoon}>{HEARTS_DAY} new hearts in <b>{left}</b></p>
+        <button type="button" className={`${s.heartBuy} ${why ? s.heartBuyOff : ''}`} onClick={buy} disabled={!!why || busy}>
+          {why === 'full' ? 'Hearts full' : why === 'limit' ? `${HEARTS_BUY_DAY} bought today` : <>Get a heart <span><Spark size={22} />{HEART_PRICE}</span></>}
+        </button>
+        {why === 'sparks' && <p className={s.heartNeed}>You need {HEART_PRICE} Sparks. You have {sparks}.</p>}
+        {why === 'limit' && <p className={s.heartNeed}>You can buy more tomorrow.</p>}
+        <button type="button" className={s.heartLater} onClick={onClose}>{hearts ? 'Got it' : 'Come back tomorrow'}</button>
+      </div>
+    </div>
   );
 }
 

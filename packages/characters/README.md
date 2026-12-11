@@ -13,6 +13,8 @@ After editing `source/`, run `pnpm build` in this folder.
   `{ object, update(dt), pose(id), rest(), poses, name, tagline }`. He stands on y = 0, faces +z and is about 3 units tall.
 - `source/freeze.js` the streak freeze power-up: a block of ice with a flame frozen inside, a snow cap, orbiting
   shards. Same shape as Nikolas (`createFreeze()`); poses Chill and Glow. Open `freeze.html` to see it.
+- `source/heart.js` the heart power-up: a puffy candy-red heart with a gold lightning bolt, little hearts circling it.
+  `createHeart()`; poses Float and Beat. Open `heart.html` to see it.
 - `source/viewer.html`, `source/viewer.js` the viewer page; `build.mjs` bundles it into one HTML file per character
 
 The app uses a character two ways (`apps/stemgrid/src/market/`): as pictures for the marketplace (square, transparent

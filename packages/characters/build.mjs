@@ -2,7 +2,7 @@
 import { build } from 'esbuild';
 import fs from 'node:fs';
 
-const CHARACTERS = ['nikolas', 'freeze'];
+const CHARACTERS = ['nikolas', 'freeze', 'heart'];
 for (const id of CHARACTERS) {
   const r = await build({
     entryPoints: ['source/viewer.js'], bundle: true, minify: true, format: 'esm', write: false, target: 'es2022',

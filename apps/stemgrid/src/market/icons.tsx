@@ -31,6 +31,19 @@ export function Freeze({ size = 24 }: { size?: number }) {
   );
 }
 
+/* a heart: one lesson's worth of the day's limit; `off` greys it out (an empty slot) */
+export function Heart({ size = 24, off }: { size?: number; off?: boolean }) {
+  const body = off ? '#c9c4dd' : '#ff3b4e', deep = off ? '#9a93b8' : '#c3122a';
+  return (
+    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+      <path d="M24 44.5C14 37.4 5 30.2 5 19.6 5 13.3 9.7 8.5 15.6 8.5c3.7 0 6.6 1.9 8.4 4.8 1.8-2.9 4.7-4.8 8.4-4.8C38.3 8.5 43 13.3 43 19.6c0 10.6-9 17.8-19 24.9z" fill={deep} {...S} />
+      <path d="M24 41.5C14 34.4 5 27.2 5 16.6 5 10.3 9.7 5.5 15.6 5.5c3.7 0 6.6 1.9 8.4 4.8 1.8-2.9 4.7-4.8 8.4-4.8C38.3 5.5 43 10.3 43 16.6c0 10.6-9 17.8-19 24.9z" fill={body} {...S} />
+      <path d="M11 15.5c0-3 2-5 4.6-5" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity={off ? .5 : .85} />
+      <circle cx="11.2" cy="20.2" r="1.7" fill="#fff" opacity={off ? .4 : .75} />
+    </svg>
+  );
+}
+
 export function SectionIcon({ name, size = 30 }: { name: 'character' | 'suit' | 'power'; size?: number }) {
   if (name === 'power') return <Freeze size={size} />;
   return (

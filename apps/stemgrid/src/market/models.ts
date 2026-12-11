@@ -19,6 +19,11 @@ export const MODELS: Record<string, Model> = {
     poses: [{ id: 'wave', name: 'Wave' }, { id: 'cheer', name: 'Cheer' }, { id: 'clear', name: 'Goggles up' }, { id: 'idle', name: 'Cool' }],
     art: 'wave', hero: 'cheer',
   },
+  heart: {
+    load: () => import('@stemgrid/characters/heart').then(m => m.createHeart as () => Figure),
+    poses: [{ id: 'idle', name: 'Float' }, { id: 'beat', name: 'Beat' }],
+    art: 'idle', hero: 'idle',
+  },
   freeze: {
     load: () => import('@stemgrid/characters/freeze').then(m => m.createFreeze as () => Figure),
     poses: [{ id: 'idle', name: 'Chill' }, { id: 'glow', name: 'Glow' }],
