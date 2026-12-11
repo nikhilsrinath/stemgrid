@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect, RedirectType } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { safeNext } from '@/lib/safe-next';
+import { AGE_MAX, AGE_MIN, CITY_MAX, GRADES, SCHOOL_MAX } from '@/lib/profile-details';
 import type { Role } from '@/lib/types';
 
 /* Redirects that end a flow replace its page in the browser history (a Server Action's redirect pushes by default),
@@ -40,11 +41,46 @@ async function write(values: Record<string, unknown>): Promise<ProfileState> {
   return undefined;
 }
 
+/** What /onboarding sends: the name, age and class, the school and city if given, and the role (from /start). */
+function readOnboarding(form: FormData): { error: string; field: string } | { values: { display_name: string } & Record<string, unknown> } {
+  const display_name = str(form, 'display_name').slice(0, 50);
+  const role = str(form, 'role') as Role;
+  const age = Number(str(form, 'age'));
+  const grade = str(form, 'grade');
+  if (!display_name) return { error: 'Tell me what to call you first.', field: 'display_name' };
+  if (!Number.isInteger(age) || age < AGE_MIN || age > AGE_MAX) return { error: 'Tap how old you are.', field: 'age' };
+  if (!GRADES.some(g => g.value === grade)) return { error: 'Pick your class from the list.', field: 'grade' };
+  if (!ROLES.includes(role)) return { error: 'Pick the one that fits you best.', field: 'role' };
+  return { values: { display_name, role, age, grade, school: str(form, 'school').slice(0, SCHOOL_MAX), city: str(form, 'city').slice(0, CITY_MAX) } };
+}
+
+/** Usernames to try for someone who never picked one: their name itself, then with more and more digits on it. */
+function usernames(name: string): string[] {
+  const base = name.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '').slice(0, 14).replace(/_+$/, '');
+  const ok = base.length >= 3, stem = ok ? base : 'maker';
+  const digits = (n: number) => String(Math.floor(Math.random() * 10 ** n)).padStart(n, '0');
+  return [...(ok ? [base] : []), ...[2, 3, 4, 5, 6].map(n => stem + digits(n))];
+}
+
+/* The onboarding doesn't ask for a username: one is made from the name (it can be changed on /profile). */
 export async function completeOnboarding(_: ProfileState, form: FormData): Promise<ProfileState> {
-  const r = read(form);
+  const r = readOnboarding(form);
   if ('error' in r) return r;
-  const res = await write({ ...r.values, onboarded: true });
-  if (res?.error) return res;
+  const supabase = await supabaseServer();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login');
+  const { data: me } = await supabase.from('profiles').select('username').eq('id', user.id).single<{ username: string | null }>();
+  const values = { ...r.values, onboarded: true };
+  let error: { code: string; message: string } | null = null;
+  for (const username of me?.username ? [null] : usernames(r.values.display_name)) {
+    ({ error } = await supabase.from('profiles').update(username ? { ...values, username } : values).eq('id', user.id));
+    if (error?.code !== '23505') break;   // 23505: that username is taken, so try the next one
+  }
+  if (error) {
+    console.error('completeOnboarding:', error.code, error.message);
+    return { error: "Couldn't save your profile. Try again in a moment." };
+  }
   revalidatePath('/', 'layout');
   redirect(safeNext(str(form, 'next')), RedirectType.replace);
 }

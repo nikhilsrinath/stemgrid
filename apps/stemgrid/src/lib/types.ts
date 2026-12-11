@@ -7,6 +7,11 @@ export type Profile = {
   avatar_url: string | null;
   role: Role | null;
   bio: string;
+  /* asked on /onboarding (options in src/lib/profile-details.ts) */
+  age: number | null;
+  grade: string | null;
+  school: string;
+  city: string;
   onboarded: boolean;
   created_at: string;
   updated_at: string;

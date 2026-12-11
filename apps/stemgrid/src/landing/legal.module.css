@@ -1,0 +1,43 @@
+/* The legal pages (LegalDoc.tsx: /privacy, /terms): the landing's top bar and footer around one white reading column, in the landing's
+   typeface and colours (brand orange FF8303, dark brown ink). Headings and paragraphs come from Markdown, so they are styled
+   by element inside .doc. */
+.page {
+  --brand: #FF8303; --brand-deep: #B85A00; --ink: #24150C; --text: #45352B; --line: #EFE7E0;
+  --bar: 64px;                                   /* the fixed top bar's height (TopBar.tsx) */
+  min-height: 100svh; display: flex; flex-direction: column;
+  background: #fff; color: var(--text);
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+@media (max-width: 860px) { .page { --bar: 58px; } }
+.page *, .page *::before, .page *::after { box-sizing: border-box; }
+
+.main { flex: 1; padding: calc(var(--bar) + clamp(32px, 6vw, 64px)) 20px clamp(56px, 9vw, 96px); }
+.doc { max-width: 720px; margin: 0 auto; font-size: 17px; line-height: 1.7; overflow-wrap: break-word; }
+
+.doc h1 {
+  margin: 0 0 12px; color: var(--ink);
+  font-size: clamp(34px, 6vw, 46px); font-weight: 800; line-height: 1.08; letter-spacing: -.035em;
+}
+/* the effective date, right under the title */
+.doc h1 + p { margin: 0 0 32px; padding-bottom: 24px; border-bottom: 2px solid var(--line); color: #7A6A5F; font-size: 15px; }
+.doc h1 + p strong { color: inherit; }
+
+.doc h2 {
+  margin: 44px 0 12px; color: var(--ink);
+  font-size: 23px; font-weight: 800; line-height: 1.25; letter-spacing: -.02em;
+}
+.doc p { margin: 0 0 16px; }
+.doc ul { margin: 0 0 16px; padding-left: 22px; }
+.doc li { margin: 0 0 10px; padding-left: 4px; }
+.doc li::marker { color: var(--brand); }
+.doc strong { color: var(--ink); font-weight: 700; }
+.doc a { color: var(--brand-deep); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.doc a:hover { color: var(--brand); }
+.doc a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+
+@media (max-width: 560px) {
+  .doc { font-size: 16px; line-height: 1.65; }
+  .doc h2 { margin-top: 36px; font-size: 20px; }
+  .doc h1 + p { margin-bottom: 24px; padding-bottom: 20px; }
+}

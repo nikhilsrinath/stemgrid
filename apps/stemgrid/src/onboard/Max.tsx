@@ -129,11 +129,23 @@ export function MaxProvider({ children, screen, party: withParty }: { children: 
     raf = requestAnimationFrame(tick);
     const onResize = () => { until = performance.now() + 300; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); };
     addEventListener('resize', onResize);
+    // the spot can also move while the window keeps its size: the box it sits in grows or shrinks (a longer line, a
+    // font arriving late, a hot reload), so follow any change in size of the spot or of anything it sits in
+    const ro = new ResizeObserver(() => onResize());
+    const watch = () => {
+      ro.disconnect(); ro.observe(root);
+      for (let e = root.querySelector<HTMLElement>('[data-max-spot]'); e && e !== root; e = e.parentElement) ro.observe(e);
+    };
+    watch();
+    document.fonts?.addEventListener('loadingdone', onResize);
     // a spot can also come, go or be swapped for another inside a screen (Max popping up mid-lesson, the next question)
     let had = root.querySelector('[data-max-spot]');
-    const mo = new MutationObserver(() => { const now = root.querySelector('[data-max-spot]'); if (now !== had) { had = now; onResize(); } });
+    const mo = new MutationObserver(() => { const now = root.querySelector('[data-max-spot]'); if (now !== had) { had = now; watch(); onResize(); } });
     mo.observe(root, { childList: true, subtree: true });
-    return () => { cancelAnimationFrame(raf); removeEventListener('resize', onResize); mo.disconnect(); };
+    return () => {
+      cancelAnimationFrame(raf); removeEventListener('resize', onResize); mo.disconnect(); ro.disconnect();
+      document.fonts?.removeEventListener('loadingdone', onResize);
+    };
   }, [screen, ctx.guide]);
 
   return (

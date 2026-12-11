@@ -19,18 +19,21 @@ const MEMBER = 'sg_member';
 
 const under = (path: string, list: string[]) => list.some(p => p.endsWith('/') ? path.startsWith(p) : path === p || path.startsWith(p + '/'));
 
-/* stemgrid.in serves only the landing page; simulator.stemgrid.in serves everything else.
+/* stemgrid.in serves only the landing page and the legal pages; simulator.stemgrid.in serves everything else.
    Keeping logins on one host means one session cookie. Off in dev (no HOME_URL). */
+// Google's OAuth review checks the privacy policy on the homepage's own domain, so /privacy (and /terms beside it) live on stemgrid.in.
+const HOME_PAGES = ['/', '/privacy', '/terms'];
+
 function splitHosts(request: NextRequest) {
   if (!HOME_HOST || !APP_HOST || HOME_HOST === APP_HOST) return null;
   const host = (request.headers.get('x-forwarded-host') ?? request.headers.get('host') ?? '').toLowerCase();
   const { pathname: path, search, searchParams } = request.nextUrl;
   if (host === HOME_HOST || host === `www.${HOME_HOST}`) {
     // The landing's scroll demo embeds /simulator?demo and drives it through window.__sgDemo, so it must stay same-origin.
-    const keep = path === '/' || path.startsWith('/api/') || (path === '/simulator' && searchParams.has('demo'));
+    const keep = HOME_PAGES.includes(path) || path.startsWith('/api/') || (path === '/simulator' && searchParams.has('demo'));
     return keep ? null : NextResponse.redirect(`${APP_URL}${path}${search}`);
   }
-  if (host === APP_HOST && path === '/') return NextResponse.redirect(`${HOME_URL}/${search}`);
+  if (host === APP_HOST && HOME_PAGES.includes(path)) return NextResponse.redirect(`${HOME_URL}${path}${search}`);
   return null;
 }
 

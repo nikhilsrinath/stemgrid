@@ -1,199 +1,209 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useFormStatus } from 'react-dom';
+import { useActionState, useEffect, useState, type ReactNode } from 'react';
 import { HOME_HREF } from '@/lib/hosts';
+import { AGES, CITY_MAX, GRADES, SCHOOL_MAX } from '@/lib/profile-details';
 import { useStepHistory } from '@/lib/step-history';
-import { initials, type Profile, type Role } from '@/lib/types';
-import BrandLogo from '@/ui/BrandLogo';
-import { uploadAvatar } from '@/ui/avatar-upload';
+import type { Profile } from '@/lib/types';
+import { MaxProvider, MaxSpot, Say, useMax } from '@/onboard/Max';
+import { sfx } from '@/onboard/sound';
+import type { Mood } from '@/onboard/stage';
+import { Button, useKeys } from '@/onboard/ui';
+import ob from '@/onboard/onboard.module.css';
+import MaxLogo from '@/ui/MaxLogo';
 import { signOut } from '../../(auth)/actions';
 import { completeOnboarding, type ProfileState } from '../actions';
-import { ROLE_INFO, useUsernameAvail } from '../ProfileFields';
-import o from './onboarding.module.css';
+import x from './onboarding.module.css';
 
-const suggest = (name: string) => name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 16);
+/* The profile set-up after a learner's first sign-in, in the /start onboarding's look (src/onboard): the progress bar
+   on top, and each question in one box in the middle of a soft grey page, with Max asking it from his bubble at the
+   top of the box (and reading out anything that went wrong, in a rose bubble), the answer under him and the chunky
+   red button along the bottom. Five questions, one a step (owner's list, 10 Dec 2026): name, age (tiles), class
+   (a dropdown), then school and city, which may be left blank; everything is sent once, at the end. Not asked here:
+   the username (the server makes one from the name), the picture and bio, and the role (the one picked on /start,
+   which page.tsx passes in, or student); all of them can be changed on /profile. Each step is a browser history
+   entry, so Back and Forward move between steps. */
 
-const STEPS = [
-  { tab: 'Your details', title: 'Let’s start with your details', sub: 'This is how other builders see you on StemGrid.' },
-  { tab: 'Your role', title: 'Which of these are you?', sub: 'Pick the one that fits best. You can change it later.' },
-  { tab: 'Your picture', title: 'Add a picture', sub: 'A face and a line about what you like to build.' },
+const firstName = (name: string) => { const f = name.trim().split(/\s+/)[0] ?? ''; return f ? f[0].toUpperCase() + f.slice(1) : ''; };
+
+/* What Max asks on each step. The name is the one known when the step opens, so the line doesn't change (and he
+   doesn't start again) while it's being typed. */
+const ASK: { tab: string; line: (first: string) => string; mood: Mood }[] = [
+  { tab: 'Your name', line: () => 'Welcome to StemGrid! I’m Max. What’s your name?', mood: 'wave' },
+  { tab: 'Your age', line: f => `Nice to meet you${f ? `, ${f}` : ''}! How old are you?`, mood: 'excited' },
+  { tab: 'Your class', line: () => 'Which class are you studying in?', mood: 'curious' },
+  { tab: 'Your school', line: () => 'What’s your school name?', mood: 'happy' },
+  { tab: 'Your city', line: () => 'Last one! Which city are you from?', mood: 'winking' },
 ];
+const LAST = ASK.length - 1;
+/** The step to go back to when the server finds a problem with a field. */
+const STEP_OF: Record<string, number> = { display_name: 0, age: 1, grade: 2, school: 3, city: 4 };
 
-const Arrow = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
-const Chevron = () => <svg className={o.chev} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>;
-const Check = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5 10 17l9-10" /></svg>;
+/* ---------------------------------------------------------------- the frame */
+function Top({ progress }: { progress?: number }) {
+  return (
+    <header className={`${ob.top} ${x.top}`}>
+      <div className={`${ob.topIn} ${x.topIn}`}>
+        <Link href={HOME_HREF} className={x.logo} aria-label="StemGrid home"><MaxLogo /></Link>
+        {progress != null ? (
+          <div className={ob.bar} role="progressbar" aria-label="Your profile" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+            <i style={{ width: `${Math.max(4, progress * 100)}%` }} />
+          </div>
+        ) : <div className={ob.barSpace} />}
+        <form action={signOut}><button className={x.out}>Sign out</button></form>
+      </div>
+    </header>
+  );
+}
 
-/* The onboarding page: a centred card on a soft red glow with a step pill above it.
-   Three short steps (details, role, picture + bio); everything is sent once, at the end. */
+/** The soft grey page with the top bar, and the box in the middle of it. */
+function Page({ progress, children }: { progress?: number; children: ReactNode }) {
+  return (
+    <div className={`${ob.frame} ${x.page}`}>
+      <Top progress={progress} />
+      <main className={x.main}>{children}</main>
+    </div>
+  );
+}
+
+/** The page without the steps (for the "couldn't load your profile" message). */
 export function OnboardingShell({ children }: { children: ReactNode }) {
   return (
-    <div className={o.page}>
-      <div className={o.glow} aria-hidden="true" />
-      <header className={o.top}>
-        <Link href={HOME_HREF} className={o.logo}><BrandLogo height={34} /></Link>
-        <form action={signOut}><button className={o.out}>Sign out</button></form>
-      </header>
-      <main className={o.center}>{children}</main>
+    <div className={ob.page}>
+      <Page><div className={`${x.box} ${x.note}`}>{children}</div></Page>
     </div>
   );
 }
 
-export default function Onboarding({ profile, next }: { profile: Profile; next: string }) {
-  const [step, setStep] = useState(0);
+/* ---------------------------------------------------------------- the steps */
+/** at: the step it opens on (only the /dev/onboarding preview passes it). */
+export default function Onboarding({ profile, next, at = 0 }: { profile: Profile; next: string; at?: number }) {
+  const [step, setStep] = useState(at);
   const [name, setName] = useState(profile.display_name);
-  const [username, setUsername] = useState(profile.username ?? (suggest(profile.display_name).length >= 3 ? suggest(profile.display_name) : ''));
-  const [role, setRole] = useState<Role | null>(profile.role);
-  const [avatar, setAvatar] = useState<string | null>(profile.avatar_url);
-  const [bio, setBio] = useState(profile.bio);
-  const [state, action] = useActionState<ProfileState, FormData>(completeOnboarding, undefined);
-  const [local, setLocal] = useState('');
-  const avail = useUsernameAvail(username, profile.username);
-  // each step is a browser history entry, so Back and Forward move between steps
-  const steps = useStepHistory('sg:onboarding', step, s => { setLocal(''); setStep(s); }, { fresh: true });
+  const [age, setAge] = useState<number | null>(profile.age ?? null);
+  const [grade, setGrade] = useState(profile.grade ?? '');
+  const [school, setSchool] = useState(profile.school ?? '');
+  const [city, setCity] = useState(profile.city ?? '');
+  const role = profile.role ?? 'student';
+  const [state, action, pending] = useActionState<ProfileState, FormData>(completeOnboarding, undefined);
+  const [oops, setOops] = useState('');
+  const [asked, setAsked] = useState(() => firstName(profile.display_name));   // the name in Max's line
+  useKeys();
 
-  // a username error from the server sends you back to step 1
-  useEffect(() => { if (state?.field === 'username') { steps.replace(0); setStep(0); } }, [state]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const show = (s: number) => { setOops(''); setAsked(firstName(name)); setStep(s); window.scrollTo({ top: 0 }); };
+  const steps = useStepHistory('sg:onboarding', step, show, { fresh: true });
+
+  // the server's answer: Max reads out what went wrong, on the step it's about
+  useEffect(() => {
+    if (!state?.error) return;
+    const s = state.field ? STEP_OF[state.field] : undefined;
+    if (s != null && s !== step) { steps.replace(s); setStep(s); }
+    setOops(state.error);
+  }, [state]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** What's missing before this step can move on, if anything (school and city may be left blank). */
+  const missing = (s: number) =>
+    s === 0 && !name.trim() ? 'Tell me what to call you first.'
+    : s === 1 && age == null ? 'Tap how old you are.'
+    : s === 2 && !grade ? 'Pick your class from the list.'
+    : '';
 
   const go = (n: number) => {
-    setLocal('');
-    if (n < step) { if (!steps.back()) { steps.replace(n); setStep(n); } return; }
-    if (n > step && step === 0) {
-      if (!name.trim()) return setLocal('Tell us what to call you.');
-      if (!/^[a-z0-9_]{3,20}$/.test(username)) return setLocal('Pick a username: 3 to 20 characters, lowercase letters, numbers and _.');
-      if (avail === 'taken') return setLocal('Someone already has that username. Try another.');
-    }
-    if (n > step && step === 1 && !role) return setLocal('Pick the one that fits you best.');
-    if (n === step) return;
-    steps.push(n); setStep(n);
+    if (n < step) { if (!steps.back()) { steps.replace(n); show(n); } return; }
+    const why = missing(step);
+    if (why) return setOops(why);
+    steps.push(n); show(n);
   };
 
-  const err = local || state?.error;
-  const cur = STEPS[step];
+  const ask = ASK[step];
 
   return (
-    <OnboardingShell>
-      <ol className={o.steps} aria-label={`Step ${step + 1} of 3`}>
-        {STEPS.map((x, i) => (
-          <li key={x.tab} data-on={i === step} data-done={i < step} aria-current={i === step ? 'step' : undefined}>
-            {i > 0 && <Chevron />}
-            <span className={o.num}>{i < step ? <Check /> : i + 1}</span><span className={o.lbl}>{x.tab}</span>
-          </li>
-        ))}
-      </ol>
-
-      <form action={action} className={o.card} onSubmit={e => { if (step < 2) { e.preventDefault(); go(step + 1); } }} noValidate>
-        <div className={o.head}>
-          <h1 className={o.h1}>{cur.title}</h1>
-          <p className={o.sub}>{cur.sub}</p>
-        </div>
-
-        <div key={step} className={o.body}>
-          {err && <div className={o.error} role="alert">{err}</div>}
-
-          {step === 0 && (
-            <>
-              <label className={o.field}>
-                <span className={o.label}><span>Full name<sup aria-hidden="true">*</sup></span></span>
-                <input className={o.input} value={name} onChange={e => setName(e.target.value)} maxLength={50} autoComplete="name" placeholder="Asha Raman" autoFocus />
-              </label>
-              <label className={o.field}>
-                <span className={o.label}><span>Username<sup aria-hidden="true">*</sup></span></span>
-                <span className={o.joined}>
-                  <b aria-hidden="true">@</b>
-                  <input
-                    value={username} maxLength={20} autoComplete="username" spellCheck={false} placeholder="asha_builds"
-                    aria-invalid={avail === 'taken' || avail === 'bad'}
-                    onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
-                  />
-                  <span className={o.status} aria-live="polite">
-                    {avail === 'checking' && <span className={o.checking}>Checking…</span>}
-                    {avail === 'ok' && <span className={o.ok}>Available</span>}
-                    {avail === 'taken' && <span className={o.bad}>Taken</span>}
-                  </span>
-                </span>
-                <span className={`${o.hint} ${avail === 'bad' ? o.bad : ''}`}>3 to 20 characters: lowercase letters, numbers and _</span>
-              </label>
-            </>
-          )}
-
-          {step === 1 && (
-            <div className={o.roles} role="radiogroup" aria-label="Which of these are you?">
-              {ROLE_INFO.map(r => (
-                <button key={r.id} type="button" role="radio" aria-checked={role === r.id} className={o.roleOpt} onClick={() => { setRole(r.id); setLocal(''); }}>
-                  {r.icon}
-                  <span><b>{r.name}</b><small>{r.blurb}</small></span>
-                  <i className={o.radio} aria-hidden="true" />
-                </button>
-              ))}
+    <div className={ob.page}>
+      <MaxProvider screen={`profile-${step}`}>
+        <Page progress={0.1 + 0.9 * (step / ASK.length)}>
+          <form action={action} className={x.box} noValidate
+            onSubmit={e => { if (step < LAST) { e.preventDefault(); go(step + 1); } else setOops(''); }}>
+            <Cues step={step} />
+            <div className={x.head}>
+              <span className={x.stepTag}>Step {step + 1} of {ASK.length} · {ask.tab}</span>
+              <div className={`${ob.ask2} ${x.ask}`}>
+                <MaxSpot size={112} />
+                <Say key={oops || step} text={oops || ask.line(asked)} mood={oops ? 'sad' : ask.mood} className={oops ? x.oops : undefined} />
+              </div>
             </div>
-          )}
 
-          {step === 2 && (
-            <>
-              <PicturePicker uid={profile.id} name={name} url={avatar} onChange={setAvatar} />
-              <label className={o.field}>
-                <span className={o.label}><span>Bio <em>(optional)</em></span><em>{bio.length}/280</em></span>
-                <textarea className={o.textarea} maxLength={280} value={bio} onChange={e => setBio(e.target.value)} placeholder="What do you like to build?" />
-              </label>
-            </>
-          )}
-        </div>
+            <div key={step} className={x.body}>
+              {step === 0 && (
+                <label className={x.field}>
+                  <span className={x.label}>Your name</span>
+                  <input className={x.input} value={name} onChange={e => setName(e.target.value)} maxLength={50} autoComplete="name" placeholder="Asha Raman" autoFocus />
+                </label>
+              )}
 
-        <input type="hidden" name="next" value={next} />
-        <input type="hidden" name="display_name" value={name} />
-        <input type="hidden" name="username" value={username} />
-        <input type="hidden" name="role" value={role ?? ''} />
-        <input type="hidden" name="avatar_url" value={avatar ?? ''} />
-        <input type="hidden" name="bio" value={bio} />
+              {step === 1 && (
+                <div className={x.ages} role="group" aria-label="How old are you?">
+                  {AGES.map(a => (
+                    <button key={a.value} type="button" data-key={`age-${a.value}`} aria-pressed={age === a.value}
+                      className={`${ob.tile} ${x.age} ${age === a.value ? ob.tileOn : ''}`}
+                      onClick={() => { sfx.tap(); setAge(a.value); setOops(''); }}>
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+              )}
 
-        <div className={o.foot}>
-          {step > 0 ? <button type="button" className={`${o.btn} ${o.ghost}`} onClick={() => go(step - 1)}>Go back</button> : <span />}
-          {step < 2 ? <button type="submit" className={o.btn}>Next step<Arrow /></button> : <Finish />}
-        </div>
-      </form>
-    </OnboardingShell>
-  );
-}
+              {step === 2 && (
+                <label className={x.field}>
+                  <span className={x.label}>Your class</span>
+                  <select className={`${x.input} ${x.select}`} value={grade} onChange={e => { setGrade(e.target.value); setOops(''); }} data-empty={!grade || undefined} autoFocus>
+                    <option value="" disabled>Pick your class</option>
+                    {GRADES.map(g => <option key={g.value} value={g.value}>{g.label}</option>)}
+                  </select>
+                </label>
+              )}
 
-function Finish() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className={o.btn} disabled={pending}>
-      {pending ? <span className={o.spinner} aria-hidden="true" /> : null}Start building{!pending && <Arrow />}
-    </button>
-  );
-}
+              {step === 3 && (
+                <label className={x.field}>
+                  <span className={x.label}><span>School name <em>(optional)</em></span></span>
+                  <input className={x.input} value={school} onChange={e => setSchool(e.target.value)} maxLength={SCHOOL_MAX} autoComplete="off" placeholder="e.g. Sunrise Public School" autoFocus />
+                </label>
+              )}
 
-function PicturePicker({ uid, name, url, onChange }: { uid: string; name: string; url: string | null; onChange: (url: string | null) => void }) {
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
-  const input = useRef<HTMLInputElement>(null);
-  const pick = async (f?: File) => {
-    if (!f) return;
-    setBusy(true); setErr('');
-    try { onChange(await uploadAvatar(uid, f)); } catch (e) { setErr(e instanceof Error ? e.message : 'Upload failed. Try another picture.'); }
-    finally { setBusy(false); if (input.current) input.current.value = ''; }
-  };
-  return (
-    <div className={o.field}>
-      <span className={o.label}><span>Profile picture <em>(optional)</em></span></span>
-      <div className={o.picRow}>
-        <span className={o.face} aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {url ? <img src={url} alt="" referrerPolicy="no-referrer" /> : initials(name || '?')}
-        </span>
-        <div className={o.picBtns}>
-          <button type="button" className={`${o.btn} ${o.ghost}`} onClick={() => input.current?.click()} disabled={busy}>
-            {busy && <span className={o.spinner} aria-hidden="true" />}{url ? 'Change picture' : 'Upload a picture'}
-          </button>
-          {url && !busy && <button type="button" className={o.link} onClick={() => onChange(null)}>Remove</button>}
-          <span className={o.hint} style={{ flexBasis: '100%' }}>PNG, JPG or WebP</span>
-        </div>
-        <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e => pick(e.target.files?.[0])} />
-      </div>
-      {err && <span className={`${o.hint} ${o.bad}`}>{err}</span>}
+              {step === 4 && (
+                <label className={x.field}>
+                  <span className={x.label}><span>City <em>(optional)</em></span></span>
+                  <input className={x.input} value={city} onChange={e => setCity(e.target.value)} maxLength={CITY_MAX} autoComplete="address-level2" placeholder="e.g. Chennai" autoFocus />
+                </label>
+              )}
+            </div>
+
+            <input type="hidden" name="next" value={next} />
+            <input type="hidden" name="display_name" value={name} />
+            <input type="hidden" name="role" value={role} />
+            <input type="hidden" name="age" value={age ?? ''} />
+            <input type="hidden" name="grade" value={grade} />
+            <input type="hidden" name="school" value={school} />
+            <input type="hidden" name="city" value={city} />
+
+            <div className={x.foot}>
+              {step > 0 ? <Button kind="ghost" onClick={() => go(step - 1)} disabled={pending}>Back</Button> : <span />}
+              <Button primary type="submit" disabled={!!missing(step) || pending}>
+                {pending && <span className={x.spin} aria-hidden="true" />}
+                {step < LAST ? 'Continue' : 'Start learning'}
+              </Button>
+            </div>
+          </form>
+        </Page>
+      </MaxProvider>
     </div>
   );
+}
+
+/** Max waves as he comes in, and hops a little as each new question comes up (inside MaxProvider, for useMax). */
+function Cues({ step }: { step: number }) {
+  const { guide } = useMax();
+  useEffect(() => { guide?.enter('wave'); }, [guide]);
+  useEffect(() => { if (step === 0) return; const t = setTimeout(() => guide?.hop(0.22), 420); return () => clearTimeout(t); }, [guide, step]);
+  return null;
 }

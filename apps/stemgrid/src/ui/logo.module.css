@@ -1,0 +1,4 @@
+/* MaxLogo: the landing top bar's logo, Max's head and the wordmark in his orange. */
+.logo { display: inline-flex; align-items: center; gap: 8px; line-height: 1; }
+.logo svg { width: 40px; height: 35px; flex: none; }
+.word { color: #ff8303; font: 800 26px/1 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -.035em; }

@@ -1,6 +1,7 @@
 /* Landing page footer: StemGrid orange, link columns in the manner of a big learning app, then the last line.
    Social, contact, app and legal addresses come from the environment (src/lib/links.ts): a link with no address
-   isn't shown, and nor is a column left with no links. The apps show "Soon" until their store links are set. */
+   isn't shown, and nor is a column left with no links. The apps show "Soon" until their store links are set.
+   The Terms of Use and Privacy Policy are the exception: they are this app's own pages, /terms and /privacy, and always shown. */
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -58,8 +59,9 @@ export default function Footer() {
     { label: 'WhatsApp', href: L.whatsapp },
   ] };
   const legal: Group = { title: 'Privacy and terms', items: [
-    { label: 'Terms of use', href: L.terms },
-    { label: 'Privacy policy', href: L.privacy },
+    // always shown: this app's own pages (src/app/terms, src/app/privacy); Google's OAuth review needs the privacy link on the homepage
+    { label: 'Terms of Use', href: '/terms' },
+    { label: 'Privacy Policy', href: '/privacy' },
   ] };
   const social: Group = { title: 'Social', items: [
     { label: 'Blog', href: L.blog },
