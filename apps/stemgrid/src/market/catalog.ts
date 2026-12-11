@@ -57,7 +57,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: 'heart', section: 'power-ups', name: 'Heart', line: 'One more new lesson today.',
-    art: '/market/power-ups/heart.webp', model: 'heart', price: 50, rarity: 'common', kind: 'heart',
+    art: '/market/power-ups/heart.webp', model: 'heart', price: 100, rarity: 'common', kind: 'heart',
     stage: { color: '#ff3b4e', deep: '#c3122a' },
   },
   {

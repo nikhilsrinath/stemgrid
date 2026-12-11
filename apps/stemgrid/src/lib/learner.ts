@@ -96,7 +96,7 @@ export type StreakNews = { used: number; won: number; reached: StreakGoal | null
    record_lesson, buy_item); these are for showing them. */
 export const HEARTS_DAY = 3;
 export const HEARTS_MAX = 5;
-export const HEART_PRICE = 50;
+export const HEART_PRICE = 100;
 export const HEARTS_BUY_DAY = 2;
 
 const pad = (n: number) => String(n).padStart(2, '0');
