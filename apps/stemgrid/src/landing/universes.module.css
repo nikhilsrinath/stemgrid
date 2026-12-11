@@ -26,7 +26,7 @@
 .lede { margin: clamp(12px, 2svh, 20px) auto 0; max-width: 26em; color: var(--muted); font-size: clamp(18px, 1.6vw, 22px); line-height: 1.45; font-weight: 600; text-wrap: balance; }
 
 /* the four planets */
-.planets { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 1240px; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(8px, 2vw, 32px); }
+.planets { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 1240px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 32px); }
 .planets li { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 .float { width: 100%; animation: bob 6s ease-in-out infinite; animation-delay: calc(var(--i) * -1.5s); }
 @keyframes bob { 50% { translate: 0 -12px; } }
@@ -48,7 +48,7 @@
 
 @media (max-width: 860px) {
   .head h2 { font-size: min(13vw, 64px); }
-  .planets { grid-template-columns: repeat(2, 1fr); row-gap: 28px; max-width: 520px; }
+  .planets { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; max-width: 520px; }
   .planets h3 { font-size: 22px; }
   .dots { gap: 8px; }
   .dots i { width: 8px; height: 8px; }
