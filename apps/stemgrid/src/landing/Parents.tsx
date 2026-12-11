@@ -1,7 +1,7 @@
 'use client';
 
-/* For parents: the weekly report is the star (a sample report card that fills in when it comes into view), with
-   four short promises beside it. Light and calm, after the dark leagues and before the app section. */
+/* For parents: four short promises, and beside them a learner on her tablet with Max (public/landing/parents-max.webp,
+   trimmed to its edges) standing on the section's floor. Light and calm, after the dark leagues and before the app section. */
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import s from './parents.module.css';
@@ -13,9 +13,6 @@ const POINTS: [string, string, string][] = [
   ['spark', 'Real science, made simple', 'Every circuit follows real physics, so what they learn works on a real bench too.'],
 ];
 
-const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-const DONE = [1, 1, 1, 0, 1, 1, 1];
-const LEARNED = ['Volts are the push', 'Stacking batteries', 'Close the loop'];
 
 function Icon({ name }: { name: string }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
@@ -29,7 +26,7 @@ export default function Parents() {
   const section = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setSeen(true); io.disconnect(); } }, { threshold: 0.3 });
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setSeen(true); io.disconnect(); } }, { rootMargin: '0px 0px -15% 0px' });
     io.observe(section.current!);
     return () => io.disconnect();
   }, []);
@@ -50,28 +47,9 @@ export default function Parents() {
           </ul>
         </div>
 
-        <figure className={s.report} aria-label="A sample weekly report">
-          <div className={s.mailTop}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={s.from} src="/icons/icon-192.png" alt="" aria-hidden="true" />
-            <span><b>Max from StemGrid</b><small>Your weekly report</small></span>
-            <em>Sample</em>
-          </div>
-          <h3>What a week! 🔥</h3>
-          <div className={s.stats}>
-            <div><b>6</b><small>lessons</small></div>
-            <div><b>6</b><small>day streak</small></div>
-            <div><b>42</b><small>minutes</small></div>
-          </div>
-          <ol className={s.week} aria-label="Days learned this week">
-            {DAYS.map((d, i) => <li key={i} data-done={DONE[i] || undefined} style={{ '--i': i } as CSSProperties}><i />{d}</li>)}
-          </ol>
-          <p className={s.learnedH}>Learned this week</p>
-          <ul className={s.learned}>
-            {LEARNED.map((l, i) => <li key={l} style={{ '--i': i } as CSSProperties}>{l}</li>)}
-          </ul>
-          <div className={s.next}><span>Up next</span> Wires in real life</div>
-        </figure>
+        {/* a learner on a tablet with Max's hand on her shoulder; it stands on the section's floor */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={s.photo} src="/landing/parents-max.webp" alt="A girl smiling at a lesson on her tablet while Max gives a thumbs up" width={1102} height={1015} loading="lazy" draggable={false} data-scene="" />
       </div>
     </section>
   );
