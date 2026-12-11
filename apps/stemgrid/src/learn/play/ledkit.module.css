@@ -37,6 +37,7 @@
 .labName { fill: #9a94c4; font-size: 8.5px; font-weight: 800; letter-spacing: .14em; }
 
 /* ---------------------------------------------------------------- the resistor */
+.resTurn { transition: transform .8s cubic-bezier(.6, -.2, .3, 1.25); }
 .resLead { stroke: #c8773a; stroke-width: 6; stroke-linecap: round; }
 .resBody { fill: #e8cf9f; stroke: #b49768; stroke-width: 1; }
 .resSheen { fill: rgba(255, 255, 255, .16); pointer-events: none; }
@@ -66,7 +67,7 @@
 .miniSmoke { fill: #8f88b8; opacity: 0; transform-box: fill-box; transform-origin: center; animation: smoke 2.4s ease-out infinite; animation-delay: calc(var(--i) * .6s); }
 
 @media (prefers-reduced-motion: reduce) {
-  .ledSpot { transition: none; }
+  .ledSpot, .resTurn { transition: none; }
   .surging .ledSpot, .flare, .smoke, .miniSmoke, .resHeat, .resGap rect, .flowOver .segOn { animation: none; }
   .smoke, .miniSmoke { opacity: .5; }
   .seg { transition: none; }

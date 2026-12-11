@@ -32,7 +32,7 @@ export type PartName = (typeof PARTS)[number];
 /** The little pictures on the map's stops (apps/stemgrid/src/learn/art.tsx GlyphIcon). */
 export const GLYPHS = [
   'led', 'button', 'knob', 'loop', 'wrench', 'sun', 'buzzer', 'tilt', 'chip', 'code', 'wave', 'motor',
-  'battery', 'gauge', 'stack', 'shield', 'station', 'wire', 'zap', 'clip', 'bridge',
+  'battery', 'gauge', 'stack', 'shield', 'station', 'wire', 'zap', 'clip', 'bridge', 'resistor', 'bands', 'lighthouse',
 ] as const;
 export type Glyph = (typeof GLYPHS)[number];
 
@@ -52,6 +52,7 @@ export const PICS = [
   'coin', 'eraser', 'stick', 'wireCore', 'oneWire', 'shortBulb', 'redPlus', 'redMinus',
   'ledPic', 'symLed', 'symDiode', 'symBulb',
   'ledOn', 'ledBack', 'mapOn', 'mapBack', 'popNine', 'safeCoin', 'safeRes',
+  'resPic', 'symRes', 'glowBright', 'glowFaint', 'popTiny', 'dimHuge', 'band220', 'band470', 'band1k', 'band10k',
 ] as const;
 export type PicId = (typeof PICS)[number];
 
@@ -218,6 +219,66 @@ export const SCENES = {
   badgeBuild: { label: 'Build the badge', about: 'Pick the LED’s colour, push it through the felt star, slide the coin cell between its legs (+ face on the long leg) and tape it. Done when it glows.', props: {} },
   cityFix: { label: 'Fix the city’s signs', about: 'Three dark signs, each with a fault: an LED in backwards, a blue LED on one AA, an LED burnt out on 9 V. Pick the right fixes. Done when all three glow.', props: {} },
   symbolBuild: { label: 'Build the symbol', about: 'Build the LED’s symbol from pieces (triangle, bar, light arrows), with a resistor’s zigzag and a bulb’s circle mixed in.', props: {} },
+  rockIntro: {
+    label: 'Resistor Rock', about: 'Told in beats: 0 the planet, its rings striped like a resistor, 1 the dark lighthouse and boats lost in the fog, 2 on its 9 V battery the lamp flares and pops, 3 a resistor drops in: the holder-back it needs.',
+    props: {},
+  },
+  resistorHero: {
+    label: 'Meet the resistor', about: 'A big resistor. Told in beats: 0 it floats in, 1 no resistor: charges rush round a pipe in a flood, 2 a resistor is a narrow squeeze: they squish through and the whole flow slows, 3 ohms, Ω, 4 two look-alikes, 100 Ω and 100,000 Ω: the stripes tell them apart.',
+    props: {},
+  },
+  resistorParts: {
+    label: 'The resistor, up close', about: 'A big resistor whose coat turns see-through. Told: one part per beat (two legs, ceramic body, carbon spiral, metal caps, colour stripes), then all five. Without beats: tap each part (done when all five are found).',
+    props: {},
+  },
+  resistorSymbol: {
+    label: 'The resistor’s symbols', about: 'Told in beats: 0 a real resistor, 1 the zigzag symbol draws itself, 2 the box symbol: both mean a resistor, 3 charges flow through both, either way: no + or −.',
+    props: {},
+  },
+  flipTest: { label: 'Turn it round', about: 'A red LED and a 470 Ω resistor on 9 V: turn each one round. Done when the learner has seen that the resistor still works turned round and the LED goes dark.', props: {} },
+  resistorHunt: { label: 'Find the resistors', about: 'A jumbled parts box of nine parts: tap the three resistors (two beige, one blue). A wrong part says what it is.', props: {} },
+  dimmerTrio: {
+    label: 'Three loops, three glows', about: 'Three 9 V loops with a red LED and 470, 4,700 and 47,000 Ω. Told in beats: 0 all off, 1 to 3 each lights in turn, dimmer each time, 4 more ohms → less flow → dimmer.',
+    props: {},
+  },
+  kiloOhm: {
+    label: 'k means a thousand', about: 'Told in beats: 0 1,000 Ω written out, 1 the zeros become a k: 1 kΩ, 2 10,000 Ω = 10 kΩ, 3 4,700 Ω = 4.7 kΩ.',
+    props: {},
+  },
+  pipeModel: {
+    label: 'The loop as a pipe', about: 'The loop as a pipe full of charges, the resistor a narrow squeeze. Told in beats: 0 still, 1 a small resistor: they zip round, 2 a big one: they crawl everywhere in the loop, 3 none pile up, none get used up.',
+    props: {},
+  },
+  dimLab: { label: 'Dimmer lab', about: 'A red LED on 9 V and four resistors to try (470 Ω, 1 kΩ, 10 kΩ, 100 kΩ), with a flow meter and a brightness chart. Done when all four are on the chart.', props: {} },
+  matchGlow: { label: 'Match the glow', about: 'Three 9 V lamps that want a medium, a bright and a faint glow, and three resistors (470 Ω, 4.7 kΩ, 47 kΩ): drag each to the lamp it suits. Done when all three glow as asked.', props: {} },
+  goldilocks: {
+    label: 'Too few, too many, just right', about: 'A red LED on 9 V over a strip of resistor sizes (pop, bright and safe, too dim). Told in beats: 0 an empty spot, 1 10 Ω: it pops, 2 100 kΩ: too dim, 3 470 Ω: just right.',
+    props: {},
+  },
+  anywhere: {
+    label: 'Either side of the LED', about: 'A red LED and a 470 Ω resistor on 9 V. Told in beats: 0 the resistor after the LED, 1 two flow meters read the same, 2 it moves to the + side, 3 the same glow and the same flow.',
+    props: {},
+  },
+  safeLab: { label: 'Safe lab', about: 'A red LED on 9 V, three resistors to try (10 Ω, 470 Ω, 100 kΩ) and a button that moves the resistor to the other side. Done when the learner has seen all three results (pop, bright and safe, too dim).', props: {} },
+  popCheck: { label: 'Check before power-on', about: 'Four red LEDs on 9 V: one with no resistor and one with 10 Ω would pop. Tap the ones that need a fix (they get 470 Ω), then power on. Done when all four glow.', props: {} },
+  colourLadder: {
+    label: 'The colour code', about: 'Ten colours, black to white. Told in beats: 1 black 0 to yellow 4 light up with their numbers, 2 green 5 to white 9, 3 the trick: black, brown, the rainbow, grey, white.',
+    props: {},
+  },
+  readBands: {
+    label: 'Read the stripes', about: 'A big resistor read band by band. Told in beats: 1 the first digit, 2 the second digit, 3 how many zeros: the value, 4 the gold band (within 5 %).',
+    props: { example: { type: 'enum', label: 'Resistor', options: ['r220', 'r1k'], labels: ['Red, red, brown (220 Ω)', 'Brown, black, red (1 kΩ)'] } },
+  },
+  ringBuilder: { label: 'Stripe factory', about: 'A resistor whose three bands can be set: tap a band, then a colour. Make the three values on the order (220 Ω, 1 kΩ, 47 kΩ).', props: {} },
+  drawerSort: { label: 'The spilled drawer', about: 'Four resistors with only their stripes (220 Ω, 470 Ω, 1 kΩ, 10 kΩ): drag each into its labelled box. Done when all four are put away.', props: {} },
+  lighthouse: {
+    label: 'The lighthouse harbour', about: 'Resistor Rock’s harbour at night. Told in beats: 0 the lighthouse dark, the boats lost in the fog, 1 to 4 the keeper’s kit, one card each (9 V battery, white LED, resistors, red LED). Relit (the project’s finale): 0 the beam sweeps out and the fog lifts, 1 the boats sail home under fireworks.',
+    props: { relit: { type: 'bool', label: 'Finale: the lighthouse shines again' } },
+  },
+  lighthouseBuild: {
+    label: 'Build a harbour light', about: 'A 9 V loop, an empty resistor spot and a drawer of four resistors that show only their stripes. The beam: turn the white LED the right way round, pick the bright-but-safe resistor (470 Ω), switch on. The harbour light: a red LED that should glow gently (4.7 kΩ). Done when the light is right.',
+    props: { light: { type: 'enum', label: 'Which light', options: ['tower', 'harbour'], labels: ['The lighthouse beam', 'The harbour light'] } },
+  },
 } as const satisfies Record<string, SceneSpec>;
 export type SceneId = keyof typeof SCENES;
 export const SCENE_IDS = Object.keys(SCENES) as SceneId[];

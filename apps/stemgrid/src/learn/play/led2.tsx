@@ -229,7 +229,7 @@ export function LedHunt({ onTask }: { onTask?: Task }) {
 
 /* ---------------------------------------------------------------- drag, or tap then tap */
 /** Pieces dragged (or tapped, then a spot tapped) onto spots. `drop` gets the piece and the spot's id. */
-function useDrop<P extends string>(drop: (piece: P, slot: string) => void) {
+export function useDrop<P extends string>(drop: (piece: P, slot: string) => void) {
   const [held, setHeld] = useState<P | null>(null);
   const [drag, setDrag] = useState<{ piece: P; x: number; y: number } | null>(null);
   const [over, setOver] = useState<string | null>(null);
@@ -267,12 +267,12 @@ function useDrop<P extends string>(drop: (piece: P, slot: string) => void) {
 }
 
 /** The piece following the finger while it is dragged, over everything (in a portal, so it is never clipped). */
-function Ghost({ at, tone, children }: { at: { x: number; y: number } | null; tone: string; children: React.ReactNode }) {
+export function Ghost({ at, tone, children }: { at: { x: number; y: number } | null; tone: string; children: React.ReactNode }) {
   if (!at || typeof document === 'undefined') return null;
   return createPortal(
     <div className={l.ghost} style={{ left: at.x, top: at.y, ['--tone' as string]: tone }} aria-hidden="true">{children}</div>, document.body);
 }
-const toneOf = (el: HTMLElement | null) => (el ? getComputedStyle(el).getPropertyValue('--tone').trim() : '') || '#ff4f8b';
+export const toneOf = (el: HTMLElement | null) => (el ? getComputedStyle(el).getPropertyValue('--tone').trim() : '') || '#ff4f8b';
 
 /* ---------------------------------------------------------------- 7. label the LED */
 type TagId = 'plus' | 'minus' | 'chip';

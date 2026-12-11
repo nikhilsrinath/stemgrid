@@ -21,10 +21,14 @@ export const PIC_LABELS: Record<PicId, string> = {
   ledPic: 'An LED, glowing', symLed: 'LED symbol (with light arrows)', symDiode: 'Diode symbol (no arrows)', symBulb: 'Bulb symbol (circle with a cross)',
   ledOn: 'LED loop, long leg on + (lit)', ledBack: 'LED loop, LED backwards (dark)', mapOn: 'Circuit map: LED arrow with the flow', mapBack: 'Circuit map: LED arrow against the flow',
   popNine: 'Bare LED on 9 V (burnt out)', safeCoin: 'LED on a coin cell (glowing)', safeRes: 'LED and resistor on 9 V (glowing)',
+  resPic: 'A resistor', symRes: 'Resistor symbol (zigzag)', glowBright: 'LED on 9 V with 470 Ω (bright)', glowFaint: 'LED on 9 V with 47 kΩ (faint)',
+  popTiny: 'LED on 9 V with 10 Ω (burnt out)', dimHuge: 'LED on 9 V with 100 kΩ (barely glowing)',
+  band220: 'Resistor: red, red, brown (220 Ω)', band470: 'Resistor: yellow, violet, brown (470 Ω)', band1k: 'Resistor: brown, black, red (1 kΩ)', band10k: 'Resistor: brown, black, orange (10 kΩ)',
 };
 
 export const GLYPH_LABELS: Record<Glyph, string> = {
   led: 'LED', button: 'Button', knob: 'Knob', loop: 'Loop', wrench: 'Wrench', sun: 'Sun', buzzer: 'Buzzer', tilt: 'Tilt',
   chip: 'Chip', code: 'Code', wave: 'Wave', motor: 'Motor', battery: 'Battery', gauge: 'Gauge', stack: 'Stack',
   shield: 'Shield', station: 'Station', wire: 'Wire', zap: 'Zap', clip: 'Clip', bridge: 'Bridge',
+  resistor: 'Resistor', bands: 'Colour bands', lighthouse: 'Lighthouse',
 };

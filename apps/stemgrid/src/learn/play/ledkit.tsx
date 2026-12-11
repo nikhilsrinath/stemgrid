@@ -75,6 +75,8 @@ const WY = 196, TY = 96, LX = 40, RX = 320;
 export const LED_X = 180, LED_Y = 64, LED_S = .9;
 const LEG_L = LED_X - 9 * LED_S, LEG_R = LED_X + 9 * LED_S;
 export const RES_X = RX, RES_Y = 146;
+/** the resistor's spot on the left-hand wire (before the LED, the + side) */
+export const RES_LX = LX;
 /** where each battery's two ends meet the bottom wire (left, right) */
 const ENDS: Record<CellKind, [number, number]> = { coin: [138, 222], aa: [124, 236], nine: [168, 192], lab: [126, 234] };
 /** the legs, long and short: both reach the top wire */
@@ -156,17 +158,24 @@ export function LoopCell({ id, cell, flip = false, push = 0 }: { id: string; cel
   );
 }
 
-/** A real resistor standing up: a beige body with its colour bands (orange, orange, brown, gold: 330 Ω). `warm`
-    shows heat coming off it. Centred on (x, y). */
-export function ResistorArt({ x, y, warm = false, s = 1 }: { x: number; y: number; warm?: boolean; s?: number }) {
+/** The usual resistor's bands: orange, orange, brown, gold (330 Ω). */
+export const BANDS_330 = ['#ff8a1c', '#ff8a1c', '#8a4b1e', '#e2b64a'];
+
+/** A real resistor standing up: a beige body with its colour bands (`bands`, read from the top; by default orange,
+    orange, brown, gold: 330 Ω). `warm` shows heat coming off it. `flip` turns it end over end (the gold band comes to
+    the top): it works just the same. Centred on (x, y). */
+export function ResistorArt({ x, y, warm = false, s = 1, bands = BANDS_330, flip = false }: {
+  x: number; y: number; warm?: boolean; s?: number; bands?: readonly string[]; flip?: boolean;
+}) {
+  const last = bands.length - 1;
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} className={k.res}>
-      <path d="M0 -30V30" className={k.resLead} />
-      <path d="M-8 -16Q-8 -21 -3 -21H3Q8 -21 8 -16V16Q8 21 3 21H-3Q-8 21 -8 16Z" className={k.resBody} />
-      {[['#ff8a1c', -13], ['#ff8a1c', -6], ['#8a4b1e', 1], ['#e2b64a', 11]].map(([c, by], i) => (
-        <rect key={i} x="-8" y={by as number} width="16" height="4" fill={c as string} />
-      ))}
-      <path d="M-8 -16Q-8 -21 -3 -21H3Q8 -21 8 -16V16Q8 21 3 21H-3Q-8 21 -8 16Z" className={k.resSheen} />
+      <g className={k.resTurn} style={{ transform: flip ? 'rotate(180deg)' : 'none' }}>
+        <path d="M0 -30V30" className={k.resLead} />
+        <path d="M-8 -16Q-8 -21 -3 -21H3Q8 -21 8 -16V16Q8 21 3 21H-3Q-8 21 -8 16Z" className={k.resBody} />
+        {bands.map((c, i) => <rect key={i} x="-8" y={i === last ? 11 : -13 + i * (last > 3 ? 5 : 7)} width="16" height={last > 3 ? 3.4 : 4} fill={c} />)}
+        <path d="M-8 -16Q-8 -21 -3 -21H3Q8 -21 8 -16V16Q8 21 3 21H-3Q-8 21 -8 16Z" className={k.resSheen} />
+      </g>
       {warm && [0, 1, 2].map(i => <path key={i} d={`M${14 + i * 7} 8q-4 -6 0 -12q4 -6 0 -12`} className={k.resHeat} style={{ ['--i' as string]: i }} />)}
     </g>
   );
@@ -175,9 +184,16 @@ export function ResistorArt({ x, y, warm = false, s = 1 }: { x: number; y: numbe
 /** A battery, an LED (any colour, either way round) and maybe a resistor, in one loop; the charges flow (or stand
     still) as `show` says. `resistor` 'gap' draws an empty dashed spot where one could go. `legs` overrides the LED's
     leg lengths (cut legs). `glow` and `speed` override the look for a push dial. Draw inside an svg with viewBox VIEW. */
-export function LedCircuit({ cell, cellFlip = false, colour = 'red', ledFlip = false, resistor = false, show, legs, push, glow, speed, dots = 22, children }: {
+export function LedCircuit({ cell, cellFlip = false, colour = 'red', ledFlip = false, resistor = false, show, legs, push, glow, speed, dots = 22, children,
+  resSide = 'right', bands, resFlip = false, resWarm }: {
   cell: CellKind; cellFlip?: boolean; colour?: Colour; ledFlip?: boolean; resistor?: boolean | 'gap'; show: Show;
   legs?: [number, number]; push?: number; glow?: number; speed?: number; dots?: number; children?: React.ReactNode;
+  /** which wire the resistor (or its empty spot) is on: the right one, after the LED (the − side), or the left one,
+      before it (the + side). The flow is the same either way. */
+  resSide?: 'right' | 'left';
+  /** the resistor's colour bands (default 330 Ω), whether it is turned end over end, and whether it is warm (default:
+      lit on 9 V) */
+  bands?: readonly string[]; resFlip?: boolean; resWarm?: boolean;
 }) {
   const id = useId().replace(/:/g, '');
   const path = useRef<SVGPathElement>(null);
@@ -195,19 +211,22 @@ export function LedCircuit({ cell, cellFlip = false, colour = 'red', ledFlip = f
     });
   }, [cell]);
   const lit = glow ?? GLOW[show];
-  const gap = resistor === 'gap';
+  const gap = resistor === 'gap', left = resSide === 'left', rx = left ? LX : RX;
   return (
     <g className={`${k.circuit} ${show === 'surge' ? k.surging : ''}`}>
       <Shades id={id} />
       {/* the wire, drawn in pieces round the LED's legs (and round an empty resistor spot) */}
-      <path d={`M${a} ${WY}H${LX + 16}Q${LX} ${WY} ${LX} ${WY - 16}V${TY + 16}Q${LX} ${TY} ${LX + 16} ${TY}H${LEG_L}`} className={p.wire} />
-      <path d={`M${LEG_R} ${TY}H${RX - 16}Q${RX} ${TY} ${RX} ${TY + 16}V${gap ? RES_Y - 26 : WY - 16}${gap ? '' : `Q${RX} ${WY} ${RX - 16} ${WY}H${b}`}`} className={p.wire} />
-      {gap && <path d={`M${RX} ${RES_Y + 26}V${WY - 16}Q${RX} ${WY} ${RX - 16} ${WY}H${b}`} className={p.wire} />}
+      {gap && left ? <>
+        <path d={`M${a} ${WY}H${LX + 16}Q${LX} ${WY} ${LX} ${WY - 16}V${RES_Y + 26}`} className={p.wire} />
+        <path d={`M${LX} ${RES_Y - 26}V${TY + 16}Q${LX} ${TY} ${LX + 16} ${TY}H${LEG_L}`} className={p.wire} />
+      </> : <path d={`M${a} ${WY}H${LX + 16}Q${LX} ${WY} ${LX} ${WY - 16}V${TY + 16}Q${LX} ${TY} ${LX + 16} ${TY}H${LEG_L}`} className={p.wire} />}
+      <path d={`M${LEG_R} ${TY}H${RX - 16}Q${RX} ${TY} ${RX} ${TY + 16}V${gap && !left ? RES_Y - 26 : WY - 16}${gap && !left ? '' : `Q${RX} ${WY} ${RX - 16} ${WY}H${b}`}`} className={p.wire} />
+      {gap && !left && <path d={`M${RX} ${RES_Y + 26}V${WY - 16}Q${RX} ${WY} ${RX - 16} ${WY}H${b}`} className={p.wire} />}
       <path ref={path} d={around(a, b)} fill="none" stroke="none" key={cell} />
       {Array.from({ length: dots }, (_, i) => <circle key={i} ref={c => { dot.current[i] = c; }} r="4.2" cx={a} cy={WY} className={p.dot} />)}
 
-      {resistor === true && <ResistorArt x={RES_X} y={RES_Y} warm={show === 'ok' && cell === 'nine'} />}
-      {gap && <g className={k.resGap}><rect x={RX - 13} y={RES_Y - 26} width="26" height="52" rx="8" /><text x={RX} y={RES_Y + 5} textAnchor="middle">?</text></g>}
+      {resistor === true && <ResistorArt x={rx} y={RES_Y} warm={resWarm ?? (show === 'ok' && cell === 'nine')} bands={bands} flip={resFlip} />}
+      {gap && <g className={k.resGap}><rect x={rx - 13} y={RES_Y - 26} width="26" height="52" rx="8" /><text x={rx} y={RES_Y + 5} textAnchor="middle">?</text></g>}
 
       <LoopCell id={id} cell={cell} flip={cellFlip} push={push} />
 
