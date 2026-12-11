@@ -5,9 +5,17 @@ import SystemBars from './SystemBars';
 
 const GA_ID = 'G-743ZZRQL2G';
 
+/* What Google and link previews (WhatsApp, LinkedIn, X) show for the site. Pages with their own title keep it. */
+const TITLE = 'StemGrid | Learn Electronics the Fun and Easy Way';
+const DESCRIPTION = 'Learn electronics with short, animated lessons and Max the robot. Light up LEDs, build real circuits and keep your streak going. No kit or experience needed. Free to start.';
+
 export const metadata: Metadata = {
-  title: 'StemGrid',
-  description: 'Build, wire and code the StemGrid Quark kit in your browser.',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_HOME_URL || 'https://stemgrid.in'),
+  title: TITLE,
+  description: DESCRIPTION,
+  applicationName: 'StemGrid',
+  openGraph: { type: 'website', siteName: 'StemGrid', title: TITLE, description: DESCRIPTION, url: '/', locale: 'en_IN' },
+  twitter: { card: 'summary', title: TITLE, description: DESCRIPTION },
   appleWebApp: { title: 'StemGrid', capable: true, statusBarStyle: 'default' },
 };
 

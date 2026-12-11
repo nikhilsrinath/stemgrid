@@ -1,6 +1,6 @@
 # StemGrid
 
-> StemGrid is a fun, daily way to learn electronics, with Max the robot. Short animated lessons, real circuit physics and a streak, for students in Classes 6 to 12 and beginners. Lessons follow the NCERT syllabus where it covers the topic.
+> StemGrid is a fun, daily way to learn electronics, with Max the robot. Short animated lessons, real circuit physics and a streak, for anyone who wants to learn, from school students to complete beginners. No kit or experience needed. Lessons follow the NCERT syllabus where it covers the topic.
 
 The guides below are free, plain-language explainers. Each one answers its question in the first lines, then explains it with worked numbers, tables and a short FAQ.
 
