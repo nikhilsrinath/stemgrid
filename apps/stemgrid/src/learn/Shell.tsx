@@ -7,7 +7,7 @@
    many of its rings are lit (`where`, given by /learn), and under it your own row: your picture and name (Profile)
    with a ⋯ for More. `space` puts the page itself in deep space too (/learn); with `day` as well (or
    a day universe in `where`) it is the bright day sky instead (/marketplace). Without `space` the content stays on the
-   onboarding's white page (/profile). Pages parked in src/lib/parked.ts are left out of the nav. */
+   onboarding's white page. Pages parked in src/lib/parked.ts are left out of the nav. */
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
