@@ -11,7 +11,8 @@
    turned around in 3D in the showroom; without one the picture is shown.
    To open a section: add items to it and drop `soon`. To add a new kind of thing: add a section.
    An item with `kind: 'freeze'` is a streak freeze: bought again and again (up to FREEZE_MAX held), never "owned";
-   its store_items row has kind 'freeze'. */
+   its store_items row has kind 'freeze'. An item with `kind: 'heart'` is a heart (one more new lesson today): bought
+   again and again, up to HEARTS_MAX held and HEARTS_BUY_DAY a day; its store_items row has kind 'heart'. */
 
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 
@@ -38,7 +39,7 @@ export type Item = {
   rarity: Rarity;
   tag?: 'new' | 'limited';
   featured?: boolean;
-  kind?: 'freeze';       // a streak freeze: bought many times, held up to FREEZE_MAX
+  kind?: 'freeze' | 'heart';   // a power-up bought many times: a streak freeze (up to FREEZE_MAX) or a heart
   stage?: { color: string; deep: string };  // colours its display (rays, glow, stand) instead of its rarity's
 };
 
@@ -53,6 +54,11 @@ export const ITEMS: Item[] = [
     id: 'nikolas', section: 'characters', name: 'Nikolas', line: 'Builds anything with a battery.',
     art: '/market/characters/nikolas.webp', hero: '/market/characters/nikolas-cheer.webp', model: 'nikolas',
     price: 1500, rarity: 'epic', tag: 'new', featured: true,
+  },
+  {
+    id: 'heart', section: 'power-ups', name: 'Heart', line: 'One more new lesson today.',
+    art: '/market/power-ups/heart.webp', model: 'heart', price: 50, rarity: 'common', kind: 'heart',
+    stage: { color: '#ff3b4e', deep: '#c3122a' },
   },
   {
     id: 'streak-freeze', section: 'power-ups', name: 'Streak freeze', line: 'Miss a day and your streak stays safe.',

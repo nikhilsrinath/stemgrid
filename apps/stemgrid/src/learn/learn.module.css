@@ -107,7 +107,7 @@
 /* ---------------------------------------------------------------- stats */
 .stats { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px; border: 1.5px solid var(--rim); border-radius: 18px; background: var(--glass); }
 .stat {
-  display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; font-size: 17px; font-weight: 800;
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 12px; font-size: 17px; font-weight: 800; white-space: nowrap;
   font-variant-numeric: tabular-nums; cursor: default; transition: background .15s;
 }
 .stat:hover { background: var(--glass2); }
@@ -116,6 +116,9 @@
 .statXp { color: #ffd166; }
 .statSparks { color: #ffb347; text-decoration: none; }
 .statLevel { color: #ff5a60; }
+.statHearts { border: 0; background: none; color: #ff5a6e; font-family: inherit; cursor: pointer; }
+.statHearts:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
+.statHearts.statOff svg { opacity: .8; }
 
 /* ---------------------------------------------------------------- the universe and its next step */
 .uHead { margin: 6px 0 18px; text-align: center; }
@@ -298,6 +301,39 @@
 .myth p:first-child { text-decoration: line-through; text-decoration-color: rgba(255, 120, 125, .5); color: #aaa3d2; }
 .myth p:last-child span { background: rgba(33, 168, 74, .22); color: #6ee79a; }
 .modalBtn { display: block; width: calc(100% - 48px); margin: 18px 24px 24px; }
+
+/* ---------------------------------------------------------------- hearts sheet (HeartSheet in Learn.tsx) */
+.heartModal { position: relative; width: min(420px, 100%); padding: 34px 26px 22px; text-align: center; border-color: rgba(255, 59, 78, .35); box-shadow: 0 24px 60px rgba(0, 0, 0, .5), 0 0 70px rgba(255, 59, 78, .16); }
+.heartX { color: var(--muted, #aaa3d2); background: rgba(var(--w), .06); }
+.heartRow { display: flex; justify-content: center; gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; }
+.heartRow li { animation: heartIn .45s cubic-bezier(.2, .9, .3, 1.4) both; filter: drop-shadow(0 6px 14px rgba(255, 59, 78, .3)); }
+.heartRow li:nth-child(2) { animation-delay: .06s; } .heartRow li:nth-child(3) { animation-delay: .12s; }
+.heartRow li:nth-child(4) { animation-delay: .18s; } .heartRow li:nth-child(5) { animation-delay: .24s; }
+@keyframes heartIn { from { opacity: 0; transform: scale(.4) translateY(10px); } }
+.heartPop li { animation: heartPop .6s cubic-bezier(.2, .9, .3, 1.5); }
+@keyframes heartPop { 40% { transform: scale(1.25) rotate(-6deg); } }
+.heartTitle { margin: 0; font-size: 28px; font-weight: 800; }
+.heartLine { margin: 8px 0 0; color: var(--muted, #aaa3d2); font-size: 15px; font-weight: 700; }
+.heartSoon { margin: 4px 0 20px; color: var(--muted, #aaa3d2); font-size: 14px; font-weight: 700; }
+.heartSoon b { color: #ff7a8a; }
+.heartBuy {
+  display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 58px; border: 0; border-radius: 16px;
+  background: #ff3b4e; color: #fff; box-shadow: 0 6px 0 #b80f26; font-family: inherit; font-size: 17px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  cursor: pointer; transition: transform .08s, box-shadow .08s, filter .15s;
+}
+.heartBuy span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 6px; border-radius: 999px; background: rgba(0, 0, 0, .18); letter-spacing: 0; }
+.heartBuy:hover { filter: brightness(1.06); }
+.heartBuy:active { transform: translateY(6px); box-shadow: none; }
+.heartBuy:focus-visible, .heartLater:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 3px; }
+.heartBuyOff, .heartBuyOff:hover, .heartBuyOff:active { background: #2a2552; color: #8f88bd; box-shadow: 0 6px 0 #15122a; transform: none; filter: none; cursor: default; }
+.heartBuyOff span { opacity: .6; }
+.heartNeed { margin: 12px 0 0; color: #ff8a8e; font-size: 14px; font-weight: 700; }
+.heartLater { display: block; width: 100%; margin-top: 14px; padding: 12px; border: 0; border-radius: 14px; background: none; color: var(--muted, #aaa3d2); font-family: inherit; font-size: 15px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.heartLater:hover { background: rgba(var(--w), .06); }
+.day .heartModal { box-shadow: 0 24px 60px rgba(28, 64, 120, .25); }
+.day .heartBuyOff, .day .heartBuyOff:hover { background: #e3eaf3; color: #8b9ab3; box-shadow: 0 6px 0 #c8d5e5; }
+.day .heartNeed, .day .heartSoon b { color: #d6213a; }
+@media (prefers-reduced-motion: reduce) { .heartRow li, .heartPop li { animation: none; } }
 
 /* ---------------------------------------------------------------- a day universe (Theme.day)
    The universe you're in can live under a bright daytime sky instead of night space: white-blue, with clouds drifting
@@ -484,6 +520,9 @@
   .mtopIn .stat { gap: 5px; padding: 6px 7px; font-size: 15px; white-space: nowrap; }
   .mtopIn .stat:first-child { display: none; }      /* the course icon: it says nothing a learner needs here */
   .mtopIn .stat svg { width: 21px; height: 21px; }
+  /* four stats (streak, hearts, Sparks, level) beside the logo: tighter, so they fit a 360px phone */
+  .mtopIn .stat { gap: 3px; padding: 6px 4px; font-size: 14.5px; }
+  .mtopIn .stat svg { width: 19px; height: 19px; }
 
   /* the page's heading stays for screen readers; the card shows the name */
   .uHead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
