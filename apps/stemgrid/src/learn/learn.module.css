@@ -11,6 +11,7 @@
   --void: #08071a; --glass: rgba(var(--w), .045); --glass2: rgba(var(--w), .075); --rim: rgba(var(--w), .1);
   --text: #f3f0ff; --muted: #aaa3d2; --dim: #706a9c;
   min-height: 100dvh; background: var(--void); color: var(--text);
+  --bars: var(--void); /* the phone's status and nav bars match the page (SystemBars); a day universe's --void makes them light */
 }
 .sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
   background:

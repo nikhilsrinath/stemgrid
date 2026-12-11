@@ -9,6 +9,7 @@
   --w: 255, 255, 255; --chip: #17142b; --chip2: #262046; --chip-rim: #3a3466; --off: #2a2647; --ok-txt: #6fdc8c; --bad-txt: #ff8a8e;
   /* the scenes' devices: meter faces, rails, the ground, switched-off parts and tick marks */
   --face1: #262046; --face2: #141127; --rail: #2e2952; --ground: #1b1832; --ground-rim: #3a3466; --off2: #2b2840; --tick: #6f6990;
+  --bars: var(--space); /* the phone's status and nav bars take the world's colour (SystemBars) */
   --col: 760px;      /* top bar, step and footer all share this column, so their edges line up */
   position: relative; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; color: var(--text);
 }
