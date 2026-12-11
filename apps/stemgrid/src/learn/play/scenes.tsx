@@ -29,6 +29,12 @@ import { FlipLab, LED3_PICS, LedClues, LedFix, LedFlipStory } from './led3';
 import { ColourHill, ColourLab, LedRainbow, RgbMix } from './led4';
 import { HoldBack, LED5_PICS, LedPop, PopLab, Rescue } from './led5';
 import { BadgeBuild, BadgeKit, CityFix } from './led6';
+import { RES_PICS } from './reskit';
+import { FlipTest, ResistorHero, ResistorHunt, ResistorParts, ResistorSymbol, RockIntro } from './res1';
+import { DimLab, DimmerTrio, KiloOhm, MatchGlow, PipeModel } from './res2';
+import { Anywhere, Goldilocks, PopCheck, SafeLab } from './res3';
+import { ColourLadder, DrawerSort, ReadBands, RingBuilder } from './res4';
+import { Lighthouse, LighthouseBuild } from './res5';
 import p from './play.module.css';
 
 /** A question answered in the scene itself: what's picked, whether it's been checked, and how to pick. */
@@ -85,6 +91,27 @@ export function Scene({ id, props, onTask, answer, told }: { id: SceneId; props?
   if (id === 'badgeKit') return <BadgeKit beat={beat} />;
   if (id === 'badgeBuild') return <BadgeBuild onTask={onTask} />;
   if (id === 'cityFix') return <CityFix onTask={onTask} />;
+  if (id === 'rockIntro') return <RockIntro beat={beat} />;
+  if (id === 'resistorHero') return <ResistorHero beat={beat} />;
+  if (id === 'resistorParts') return <ResistorParts onTask={onTask} told={told} />;
+  if (id === 'resistorSymbol') return <ResistorSymbol beat={beat} />;
+  if (id === 'flipTest') return <FlipTest onTask={onTask} />;
+  if (id === 'resistorHunt') return <ResistorHunt onTask={onTask} />;
+  if (id === 'dimmerTrio') return <DimmerTrio beat={beat} />;
+  if (id === 'kiloOhm') return <KiloOhm beat={beat} />;
+  if (id === 'pipeModel') return <PipeModel beat={beat} />;
+  if (id === 'dimLab') return <DimLab onTask={onTask} />;
+  if (id === 'matchGlow') return <MatchGlow onTask={onTask} />;
+  if (id === 'goldilocks') return <Goldilocks beat={beat} />;
+  if (id === 'anywhere') return <Anywhere beat={beat} />;
+  if (id === 'safeLab') return <SafeLab onTask={onTask} />;
+  if (id === 'popCheck') return <PopCheck onTask={onTask} />;
+  if (id === 'colourLadder') return <ColourLadder beat={beat} />;
+  if (id === 'readBands') return <ReadBands beat={beat} example={props?.example === 'r1k' ? 'r1k' : 'r220'} />;
+  if (id === 'ringBuilder') return <RingBuilder onTask={onTask} />;
+  if (id === 'drawerSort') return <DrawerSort onTask={onTask} />;
+  if (id === 'lighthouse') return <Lighthouse beat={beat} relit={!!props?.relit} />;
+  if (id === 'lighthouseBuild') return <LighthouseBuild light={props?.light === 'harbour' ? 'harbour' : 'tower'} onTask={onTask} />;
   if (id === 'canyon') return <Canyon level={Number(props?.level ?? 1)} beacon={!!props?.beacon} onTask={onTask} />;
   // every scene the course format lists (@stemgrid/course SCENES) must be drawn above: a new one fails the build here
   const missing: never = id;
@@ -483,6 +510,7 @@ const PICS: Record<PicId, () => React.ReactNode> = {
   ...LED_PICS,
   ...LED3_PICS,
   ...LED5_PICS,
+  ...RES_PICS,
   pump: () => (
     <MiniLoop lit gold={() => true}>
       <path d="M50 12l8 8-8 8M80 84l-8-8 8-8" className={p.miniArrow} />
