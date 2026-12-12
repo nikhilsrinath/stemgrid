@@ -40,7 +40,7 @@ export type Glyph = (typeof GLYPHS)[number];
 export const GUIDE_ICONS = [
   'robot', 'bulb', 'siren', 'gamepad', 'house', 'school', 'compass', 'backpack', 'family', 'board', 'tools', 'seedling', 'sprout',
   'tree', 'cap', 'chat', 'video', 'camera', 'van', 'search', 'sparkles', 'chick', 'battery', 'chip', 'hand', 'led',
-  'resistor', 'rocket', 'gadget', 'party',
+  'resistor', 'rocket', 'gadget', 'party', 'briefcase', 'shop',
 ] as const;
 export type GuideIcon = (typeof GUIDE_ICONS)[number];
 
