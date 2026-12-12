@@ -4,6 +4,7 @@ import { getSession } from '@/lib/supabase/server';
 import { fromRow, levelFor, liveStreak, type ProgressRow } from '@/lib/learner';
 import { getCourse } from '@/learn/content';
 import Shell from '@/learn/Shell';
+import type { ParentRow } from '@/lib/parent';
 import Profile, { type PlanetRow } from './Profile';
 
 export const metadata: Metadata = { title: 'Profile · StemGrid' };
@@ -15,10 +16,11 @@ export default async function ProfilePage() {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login?next=/profile');
   if (!profile) redirect('/onboarding');
-  const [{ data: { user: full } }, { data: row }, course] = await Promise.all([
+  const [{ data: { user: full } }, { data: row }, course, { data: parent }] = await Promise.all([
     supabase.auth.getUser(),
     supabase.from('learner_progress').select('*').eq('user_id', user.id).maybeSingle<ProgressRow>(),
     coursing,
+    supabase.from('parent_consents').select('parent_name, parent_email, parent_phone, sent_at, approved_at').eq('user_id', user.id).maybeSingle<ParentRow>(),
   ]);
   const usesPassword = (full?.identities ?? []).some(i => i.provider === 'email');
   const name = profile.display_name || profile.username || user.email?.split('@')[0] || '';
@@ -41,7 +43,7 @@ export default async function ProfilePage() {
     <Shell name={name} avatarUrl={profile.avatar_url} active="/profile" space
       where={here && { n: here.n, world: here.world, part: course.universes.find(u => u.n === here.n)?.part ?? '', theme: here.theme, lit: here.lit, total: here.total }}>
       <Profile
-        profile={profile} name={name} usesPassword={usesPassword} planets={planets} here={here?.n ?? null}
+        profile={profile} parent={parent ?? null} name={name} usesPassword={usesPassword} planets={planets} here={here?.n ?? null}
         stats={{ streak: liveStreak(learner), best: learner.streak.best, level: Math.max(1, levelFor(learner.xp)), xp: learner.xp, sparks: learner.sparks, lessons: lessonsDone, universes: planets.filter(p => p.done).length }}
       />
     </Shell>

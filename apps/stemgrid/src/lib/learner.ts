@@ -8,7 +8,8 @@
    server works out a signed-in learner's day itself, from their time zone, timeZone()). */
 
 export type Goal = 'robots' | 'gadgets' | 'fun' | 'games' | 'home' | 'exploring';
-export type Who = 'student' | 'teacher' | 'parent' | 'hobbyist';
+export type Who = 'school' | 'college' | 'student' | 'working' | 'business' | 'teacher' | 'parent' | 'hobbyist';
+/** Asked on /start until 13 Dec 2026 (now only on /onboarding); kept for progress saved before then. */
 export type Age = '8-10' | '11-13' | '14-17' | '18+';
 export type Heard = 'school' | 'friends' | 'youtube' | 'instagram' | 'lab' | 'search' | 'other';
 export type Experience = 'new' | 'some' | 'built';

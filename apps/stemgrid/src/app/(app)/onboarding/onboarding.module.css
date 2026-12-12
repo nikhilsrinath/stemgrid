@@ -82,6 +82,15 @@
 .ages .age { justify-content: center; min-height: 60px; padding: 8px 4px; text-align: center; font-size: 19px; font-weight: 800; white-space: nowrap; }
 .ages .age:nth-child(1) { font-size: 15px; }   /* "Under 8" */
 
+/* what they do: tiles, three a row (one on phones) */
+.jobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.jobs kbd { display: none; }                /* no room for the key numbers (the keys still work) */
+.jobs button { gap: 10px; padding-left: 12px; padding-right: 10px; }
+@media (max-width: 700px) { .jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* the note under the parent's details */
+.hint { margin: 0; color: #71717a; font-size: 14px; line-height: 1.5; }
+
 /* a white spinner in the red button while it saves */
 .spin {
   display: inline-block; width: 18px; height: 18px; margin: -4px 10px -4px 0; vertical-align: middle; border-radius: 50%;
@@ -100,6 +109,7 @@
   .foot { padding: 14px 16px 16px; }
   .ages { grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .ages .age { min-height: 54px; }
+  .jobs { gap: 8px; }
   .topIn { gap: 12px; }
   .logo svg + span { display: none; }       /* just Max's head */
   .out { padding: 0 8px; }

@@ -1,10 +1,10 @@
-// For parents: "Turn screen time into skill time." A calm, light poster (1080 × 1350).
-//   The landing's parents photo (a girl on her tablet, Max's hand on her shoulder, thumbs up) inside a big orange sun:
-//   the circle cuts them off at the bottom, their heads rise out of the top. Three small floating cards carry the
-//   landing's promises to parents (Parents.tsx). The website's logo on top, the address at the foot.
+// For parents: "Turn screen time into skill time." A calm, editorial poster (1080 × 1350).
+//   The headline left-aligned at the top; the landing's parents photo (a girl on her tablet, Max's hand on her shoulder,
+//   thumbs up) large and frameless, standing on the bottom edge in a soft orange glow with faint arcs behind.
+//   The website's logo top left, "Launching soon" and the address top right.
 // Built by build-logo.mjs into parents.html; render it with:
 //   node build-logo.mjs && PAGE=parents NAME=parents-skill-time ./make-poster.sh
-// Tuning: &pw= &px= &py= (photo width, centre, bottom), &cy= &cr= (the sun's centre y and radius)
+// Tuning: &pw= &px= (photo width, centre x), &hpx= (headline size)
 import { sparkle, TAU } from './art.js';
 import { canvas } from './hunt-kit.js';
 
@@ -23,143 +23,93 @@ const [headImg, photo] = await Promise.all([
 ]);
 await Promise.all([document.fonts.load(`800 100px ${DISPLAY}`), document.fonts.load(`700 40px ${BODY}`), document.fonts.load(`600 40px ${BODY}`)]);
 
-const CX = 540, CY = n('cy', 815), CR = n('cr', 390);   // the sun
+const CX = n('px', 610), BOT = 1350;                // the photo's centre x; it stands on the poster's bottom edge
 
 /* ------------------------------------------------------------------ the picture */
 const out = canvas(W, H), ctx = out.getContext('2d');
 page();
-logo(540, 92);
-headline();
-sun();
+glow();
 people();
-cards();
-footer();
+logo(80, 92, 'left');
+corner();
+headline();
 document.body.appendChild(out);
 document.title = 'ready';
 
-/* ------------------------------------------------------------------ a warm cream page, the plate's holes very faint */
+/* ------------------------------------------------------------------ a warm cream page, darkening a touch to peach at the foot */
 function page() {
-  ctx.fillStyle = '#fff8ef'; ctx.fillRect(0, 0, W, H);
-  const step = S(30), r = step * 0.1;
-  for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) {
-    const d = Math.hypot(x - S(CX), y - S(CY)) / S(700);
-    ctx.fillStyle = `rgba(255,131,3,${Math.max(0, 0.13 - d * 0.07)})`; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-  }
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#fffaf3'); g.addColorStop(0.55, '#fff3e4'); g.addColorStop(1, '#ffe6c9');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 }
 
-/* ------------------------------------------------------------------ the headline and its line */
-function headline() {
-  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; try { ctx.fontStretch = 'semi-condensed'; } catch {}
-  const px = S(n('hpx', 92));
-  ctx.font = `800 ${px}px ${DISPLAY}`; ctx.letterSpacing = `${-0.03 * px}px`;
-  ctx.fillStyle = BROWN; ctx.fillText('Turn screen time', S(540), S(250));
-  // "into skill time." with "skill time" in orange and a hand-drawn underline under it
-  const a = 'into ', b = 'skill time.';
-  const wa = ctx.measureText(a).width, wb = ctx.measureText(b).width, x0 = S(540) - (wa + wb) / 2;
-  ctx.textAlign = 'left';
-  ctx.fillText(a, x0, S(250) + px * 0.98);
-  ctx.fillStyle = BRAND; ctx.fillText(b, x0 + wa, S(250) + px * 0.98);
-  ctx.strokeStyle = '#FFC44D'; ctx.lineWidth = S(9); ctx.lineCap = 'round';
-  const uy = S(250) + px * 1.14, ux = x0 + wa + S(6), uw = wb - S(34);
-  ctx.beginPath(); ctx.moveTo(ux, uy); ctx.quadraticCurveTo(ux + uw * 0.5, uy + S(10), ux + uw, uy - S(4)); ctx.stroke();
-  // the line under it
-  ctx.textAlign = 'center'; ctx.letterSpacing = '0px';
-  ctx.font = `600 ${S(27)}px ${BODY}`; ctx.fillStyle = 'rgba(36,21,12,0.72)';
-  ctx.fillText('Bite-size electronics lessons with Max, made for curious minds.', S(540), S(405));
+/* behind the two of them: a soft orange glow and a few faint arcs rising from the floor, like ripples */
+function glow() {
+  const cx = S(CX), cy = S(1080);
+  let g = ctx.createRadialGradient(cx, cy, 0, cx, cy, S(620));
+  g.addColorStop(0, 'rgba(255,145,35,0.75)'); g.addColorStop(0.45, 'rgba(255,160,60,0.3)'); g.addColorStop(1, 'rgba(255,170,80,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.lineWidth = S(1.6);
+  [430, 540, 660, 790].forEach((r, i) => {
+    ctx.strokeStyle = `rgba(255,131,3,${0.34 - i * 0.07})`;
+    ctx.beginPath(); ctx.arc(cx, S(BOT + 60), S(r), Math.PI, TAU); ctx.stroke();
+  });
   ctx.restore();
+  sparkle(ctx, S(230), S(780), S(13)); sparkle(ctx, S(1010), S(600), S(11)); sparkle(ctx, S(160), S(1010), S(9));
 }
 
-/* ------------------------------------------------------------------ the sun: an orange disc with soft rays */
-function sun() {
-  const cx = S(CX), cy = S(CY), r = S(CR);
-  ctx.save();
-  ctx.shadowColor = 'rgba(230,110,0,0.25)'; ctx.shadowBlur = S(70); ctx.shadowOffsetY = S(24);
-  let g = ctx.createRadialGradient(cx, cy - r * 0.35, r * 0.05, cx, cy, r);
-  g.addColorStop(0, '#fff1d6'); g.addColorStop(0.55, '#ffd9a3'); g.addColorStop(1, '#ffb86a');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
-  ctx.restore();
-  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.clip();
-  ctx.translate(cx, cy - r * 0.3);
-  for (let i = 0; i < 16; i++) {
-    const a = i / 16 * TAU, w = 0.06 * TAU / 2;
-    ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r * 2, a - w, a + w); ctx.closePath(); ctx.fill();
-  }
-  ctx.restore();
-  // a thin ring just outside, like an orbit
-  ctx.save(); ctx.strokeStyle = 'rgba(255,131,3,0.5)'; ctx.lineWidth = S(3); ctx.setLineDash([S(2), S(12)]); ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(cx, cy, r + S(34), 0, TAU); ctx.stroke(); ctx.restore();
-  sparkle(ctx, S(150), S(560), S(16)); sparkle(ctx, S(955), S(520), S(13)); sparkle(ctx, S(980), S(1060), S(11));
-}
-
-/* ------------------------------------------------------------------ the photo: cut by the sun's lower arc, free above its centre */
+/* ------------------------------------------------------------------ the photo, large, standing on the bottom edge */
 function people() {
   if (!photo) return;
-  const pw = S(n('pw', 790)), ph = pw * photo.height / photo.width;
-  const x = S(n('px', 548)) - pw / 2, y = S(n('py', CY + CR + 10)) - ph;
-  // clean the photo's edge: drop the faint coloured fringe (low-alpha pixels) the cut-out left
+  const pw = S(n('pw', 900)), ph = pw * photo.height / photo.width;
   const c = canvas(Math.round(pw), Math.round(ph)), cc = c.getContext('2d', { willReadFrequently: true });
   cc.drawImage(photo, 0, 0, c.width, c.height);
+  // clean the cut-out's edge: drop the faint coloured fringe (low-alpha pixels)
   const id = cc.getImageData(0, 0, c.width, c.height), d = id.data;
   for (let i = 3; i < d.length; i += 4) { const a = d[i]; d[i] = a < 90 ? 0 : Math.min(255, (a - 90) * 255 / 120); }
   cc.putImageData(id, 0, 0);
-  ctx.save();
-  ctx.beginPath(); ctx.rect(0, 0, W, S(CY)); ctx.arc(S(CX), S(CY), S(CR), 0, TAU); ctx.clip('nonzero');
-  ctx.shadowColor = 'rgba(120,40,0,0.25)'; ctx.shadowBlur = S(30); ctx.shadowOffsetY = S(10);
-  ctx.drawImage(c, x, y);
+  ctx.save(); ctx.shadowColor = 'rgba(140,50,0,0.22)'; ctx.shadowBlur = S(50); ctx.shadowOffsetY = S(10);
+  ctx.drawImage(c, S(CX) - pw / 2, S(BOT) - ph + S(4)); ctx.restore();
+}
+
+/* ------------------------------------------------------------------ the headline, left-aligned, and its line */
+function headline() {
+  const L = S(80);
+  ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; try { ctx.fontStretch = 'semi-condensed'; } catch {}
+  ctx.fillStyle = BRAND; ctx.font = `800 ${S(22)}px ${DISPLAY}`; ctx.letterSpacing = `${0.18 * S(22)}px`;
+  ctx.fillText('FOR PARENTS', L, S(210));
+  const px = S(n('hpx', 104));
+  ctx.font = `800 ${px}px ${DISPLAY}`; ctx.letterSpacing = `${-0.035 * px}px`;
+  const y1 = S(300), y2 = y1 + px * 0.96;
+  ctx.fillStyle = BROWN; ctx.fillText('Turn screen time', L, y1);
+  const a = 'into ', wa = ctx.measureText(a).width;
+  ctx.fillText(a, L, y2);
+  ctx.fillStyle = BRAND; ctx.fillText('skill time.', L + wa, y2);
+  ctx.letterSpacing = '0px';
+  ctx.font = `500 ${S(28)}px ${BODY}`; ctx.fillStyle = 'rgba(36,21,12,0.66)';
+  ctx.fillText('Bite-size electronics lessons with Max.', L, y2 + S(68));
+  ctx.fillText('A few minutes a day. A weekly report for you.', L, y2 + S(108));
   ctx.restore();
 }
 
-/* ------------------------------------------------------------------ three floating cards: the landing's promises */
-function cards() {
-  const ICON = {
-    mail: c => { c.beginPath(); c.roundRect(3, 5, 18, 14, 3); c.stroke(); c.stroke(new Path2D('m4 7 8 6 8-6')); },
-    shield: c => { c.stroke(new Path2D('M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z')); c.stroke(new Path2D('m8.8 12 2.2 2.2 4.4-4.4')); },
-    clock: c => { c.beginPath(); c.arc(12, 12, 8.5, 0, TAU); c.stroke(); c.stroke(new Path2D('M12 7.5V12l3 2')); },
-  };
-  const card = (x, y, icon, title, sub, rot) => {
-    ctx.save(); ctx.translate(S(x), S(y)); ctx.rotate(rot);
-    ctx.font = `700 ${S(25)}px ${BODY}`; const tw = ctx.measureText(title).width;
-    ctx.font = `600 ${S(19)}px ${BODY}`; const sw = ctx.measureText(sub).width;
-    const h = S(84), w = S(84) + Math.max(tw, sw) + S(28);
-    ctx.shadowColor = 'rgba(120,45,0,0.22)'; ctx.shadowBlur = S(30); ctx.shadowOffsetY = S(12);
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(0, 0, w, h, S(22)); ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.fillStyle = '#fff1df'; ctx.beginPath(); ctx.roundRect(S(14), S(14), S(56), S(56), S(16)); ctx.fill();
-    ctx.save(); ctx.translate(S(14 + 28 - 15), S(14 + 28 - 15)); ctx.scale(S(30) / 24, S(30) / 24);
-    ctx.strokeStyle = BRAND; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ICON[icon](ctx); ctx.restore();
-    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = BROWN; ctx.font = `700 ${S(25)}px ${BODY}`; ctx.fillText(title, S(84), S(38));
-    ctx.fillStyle = 'rgba(36,21,12,0.6)'; ctx.font = `600 ${S(19)}px ${BODY}`; ctx.fillText(sub, S(84), S(64));
-    ctx.restore();
-  };
-  card(n('c1x', 30), n('c1y', 560), 'mail', 'A report every week', 'Progress, streak, time spent', -0.035);
-  card(n('c2x', 700), n('c2y', 905), 'shield', 'A safe place to learn', 'No chat with strangers', 0.03);
-  card(n('c3x', 64), n('c3y', 1050), 'clock', 'A few minutes a day', 'Short lessons, a daily habit', -0.02);
-}
-
-/* ------------------------------------------------------------------ the foot: launching soon, the address */
-function footer() {
-  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; try { ctx.fontStretch = 'semi-condensed'; } catch {}
-  const y = S(n('fy', 1268));
-  ctx.font = `800 ${S(26)}px ${DISPLAY}`; ctx.letterSpacing = `${0.16 * S(26)}px`;
-  const t1 = 'LAUNCHING SOON', w1 = ctx.measureText(t1).width;
-  ctx.letterSpacing = '0px'; ctx.font = `800 ${S(28)}px ${DISPLAY}`;
-  const t2 = 'stemgrid.in', w2 = ctx.measureText(t2).width, pw = w2 + S(52), ph = S(56), gap = S(26);
-  const total = w1 + gap + pw, x0 = S(540) - total / 2;
-  ctx.textAlign = 'left'; ctx.font = `800 ${S(26)}px ${DISPLAY}`; ctx.letterSpacing = `${0.16 * S(26)}px`;
-  ctx.fillStyle = BROWN; ctx.fillText(t1, x0, y + S(1));
-  ctx.letterSpacing = '0px'; ctx.font = `800 ${S(28)}px ${DISPLAY}`;
-  const px0 = x0 + w1 + gap;
-  ctx.fillStyle = BRAND; ctx.beginPath(); ctx.roundRect(px0, y - ph / 2, pw, ph, ph / 2); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(t2, px0 + pw / 2, y + S(1));
+/* top right: launching soon and the address, quiet */
+function corner() {
+  ctx.save(); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; try { ctx.fontStretch = 'semi-condensed'; } catch {}
+  const R = S(1000), y = S(92);
+  ctx.font = `800 ${S(26)}px ${DISPLAY}`;
+  const t = 'stemgrid.in', w = ctx.measureText(t).width, pw = w + S(44), ph = S(50);
+  ctx.strokeStyle = BROWN; ctx.lineWidth = S(2); ctx.beginPath(); ctx.roundRect(R - pw, y - ph / 2, pw, ph, ph / 2); ctx.stroke();
+  ctx.fillStyle = BROWN; ctx.textAlign = 'center'; ctx.fillText(t, R - pw / 2, y + S(1));
+  ctx.textAlign = 'right'; ctx.font = `800 ${S(20)}px ${DISPLAY}`; ctx.letterSpacing = `${0.18 * S(20)}px`;
+  ctx.fillStyle = 'rgba(36,21,12,0.55)'; ctx.fillText('LAUNCHING SOON', R - pw - S(22) + 0.18 * S(20), y + S(1));
   ctx.restore();
 }
 
 /* ------------------------------------------------------------------ the website's logo, orange word on the light page */
-function logo(cx, y) {
+function logo(cx, y, align = 'center') {
   const hh = S(n('lh', 60)), hw = hh * 64 / 56, fpx = hh * 0.66, gap = hh * 0.2;
   ctx.save(); ctx.font = `800 ${fpx}px ${DISPLAY}`; ctx.letterSpacing = `${-0.035 * fpx}px`;
-  const tw = ctx.measureText('stemgrid').width, x0 = S(cx) - (hw + gap + tw) / 2, cy = S(y);
+  const tw = ctx.measureText('stemgrid').width, x0 = align === 'left' ? S(cx) : S(cx) - (hw + gap + tw) / 2, cy = S(y);
   if (headImg) ctx.drawImage(headImg, x0, cy - hh / 2, hw, hh);
   ctx.fillStyle = BRAND; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   ctx.fillText('stemgrid', x0 + hw + gap, cy + hh * 0.06);

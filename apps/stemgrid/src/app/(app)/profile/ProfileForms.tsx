@@ -7,11 +7,13 @@
 
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
-import type { Profile, Role } from '@/lib/types';
+import { AGES, CITY_MAX, GRADES, SCHOOL_MAX, occupation, occupationsFor } from '@/lib/profile-details';
+import type { Profile } from '@/lib/types';
 import ui from '@/ui/ui.module.css';
 import { ErrorLine } from '../../(auth)/forms';
-import { changePassword, deleteAccount, updateProfile, type ProfileState } from '../actions';
-import { AvatarPicker, BioField, RolePicker, UsernameField } from '../ProfileFields';
+import { changePassword, deleteAccount, resendParentEmail, saveParentDetails, updateProfile, type ProfileState } from '../actions';
+import { needsParent, type ParentRow } from '@/lib/parent';
+import { AvatarPicker, BioField, UsernameField } from '../ProfileFields';
 import s from './profile.module.css';
 
 function Save({ label = 'Save changes', danger }: { label?: string; danger?: boolean }) {
@@ -50,10 +52,18 @@ function Fold({ icon, title, note, danger, open, children }: { icon: ReactNode; 
 
 const icon = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
-export default function ProfileForms({ profile, usesPassword }: { profile: Profile; usesPassword: boolean }) {
+export default function ProfileForms({ profile, parent, usesPassword }: { profile: Profile; parent: ParentRow | null; usesPassword: boolean }) {
   const [name, setName] = useState(profile.display_name);
   const [username, setUsername] = useState(profile.username ?? '');
-  const [role, setRole] = useState<Role | null>(profile.role);
+  const [age, setAge] = useState(profile.age ? String(profile.age) : '');
+  const [job, setJob] = useState(profile.occupation ?? '');
+  const [grade, setGrade] = useState(profile.grade ?? '');
+  const [school, setSchool] = useState(profile.school ?? '');
+  const [city, setCity] = useState(profile.city ?? '');
+  const jobs = occupationsFor(age ? Number(age) : 18), where = occupation(job);
+  const org = where && 'org' in where ? where.org : null;
+  // a new answer to "What do you do?": where they were before no longer applies
+  const pickJob = (v: string) => { setJob(v); setSchool(''); };
   const [avatar, setAvatar] = useState<string | null>(profile.avatar_url);
   const [bio, setBio] = useState(profile.bio);
   const [state, action] = useActionState<ProfileState, FormData>(updateProfile, undefined);
@@ -69,15 +79,16 @@ export default function ProfileForms({ profile, usesPassword }: { profile: Profi
 
   // the card's Edit profile button links to #settings: open the first fold and bring it into view
   const [editOpen, setEditOpen] = useState(false);
+  const [parentOpen, setParentOpen] = useState(false);
   useEffect(() => {
-    const go = () => { if (location.hash === '#settings') setEditOpen(true); };
+    const go = () => { if (location.hash === '#settings') setEditOpen(true); if (location.hash === '#parent') { setParentOpen(true); document.getElementById('parent')?.scrollIntoView({ block: 'center' }); } };
     go(); addEventListener('hashchange', go);
     return () => removeEventListener('hashchange', go);
   }, []);
 
   return (
     <div className={`${ui.root} ${s.forms}`}>
-      <Fold key={editOpen ? 'open' : 'shut'} open={editOpen} title="Edit profile" note="Your name, picture, username, role and bio"
+      <Fold key={editOpen ? 'open' : 'shut'} open={editOpen} title="Edit profile" note="Your name, picture, what you do and bio"
         icon={<svg viewBox="0 0 24 24" {...icon}><circle cx="12" cy="8" r="4" /><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" /></svg>}>
         <form action={action} className={s.form}>
           <ErrorLine msg={state?.field === 'username' ? null : state?.error} />
@@ -90,11 +101,45 @@ export default function ProfileForms({ profile, usesPassword }: { profile: Profi
             </label>
             <UsernameField value={username} onChange={setUsername} initial={profile.username} error={state?.field === 'username' ? state.error : undefined} />
           </div>
-          <div className={ui.field}>
-            <span className={ui.label}>Role</span>
-            <RolePicker value={role} onChange={setRole} />
-            <input type="hidden" name="role" value={role ?? ''} />
+          <div className={ui.two}>
+            <label className={ui.field}>
+              <span className={ui.label}>Age</span>
+              <select className={ui.input} name="age" value={age}
+                onChange={e => { setAge(e.target.value); if (job && !occupationsFor(Number(e.target.value)).some(o => o.value === job)) pickJob(''); }}>
+                <option value="" disabled>Pick your age</option>
+                {AGES.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
+              </select>
+            </label>
+            <label className={ui.field}>
+              <span className={ui.label}>What do you do?</span>
+              <select className={ui.input} name="occupation" value={job} onChange={e => pickJob(e.target.value)}>
+                <option value="" disabled>Pick one</option>
+                {jobs.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </label>
           </div>
+          {job === 'school' && (
+            <label className={ui.field}>
+              <span className={ui.label}>Class</span>
+              <select className={ui.input} name="grade" value={GRADES.some(g => g.value === grade) ? grade : ''} onChange={e => setGrade(e.target.value)} required>
+                <option value="" disabled>Pick your class</option>
+                {GRADES.map(g => <option key={g.value} value={g.value}>{g.label}</option>)}
+              </select>
+            </label>
+          )}
+          <div className={ui.two}>
+            {org && (
+              <label className={ui.field}>
+                <span className={ui.label}>{org.label}</span>
+                <input className={ui.input} name="school" value={school} onChange={e => setSchool(e.target.value)} maxLength={SCHOOL_MAX} autoComplete="off" placeholder={org.hint} />
+              </label>
+            )}
+            <label className={ui.field}>
+              <span className={ui.label}>City</span>
+              <input className={ui.input} name="city" value={city} onChange={e => setCity(e.target.value)} maxLength={CITY_MAX} autoComplete="address-level2" placeholder="e.g. Chennai" />
+            </label>
+          </div>
+          <input type="hidden" name="role" value={profile.role ?? ''} />
           <BioField value={bio} onChange={setBio} />
           <div className={s.saveRow}>
             {saved && <span className={s.saved} role="status">Saved!</span>}
@@ -102,6 +147,12 @@ export default function ProfileForms({ profile, usesPassword }: { profile: Profi
           </div>
         </form>
       </Fold>
+
+      {needsParent(profile.age) && (
+        <div id="parent">
+          <ParentFold key={parentOpen ? 'open' : 'shut'} open={parentOpen} parent={parent} />
+        </div>
+      )}
 
       {usesPassword && (
         <Fold title="Password" note="Change the password you log in with"
@@ -144,5 +195,46 @@ export default function ProfileForms({ profile, usesPassword }: { profile: Profi
         </form>
       </Fold>
     </div>
+  );
+}
+
+/** Learners under 18: their parent's or guardian's details, whether they have approved, and Send again. */
+function ParentFold({ parent, open }: { parent: ParentRow | null; open: boolean }) {
+  const [state, action] = useActionState<ProfileState, FormData>(saveParentDetails, undefined);
+  const [again, againAction] = useActionState<ProfileState, FormData>(resendParentEmail, undefined);
+  const saved = useSavedFlash(state), sent = useSavedFlash(again);
+  const note = parent?.approved_at ? `Approved on ${new Date(parent.approved_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`
+    : parent?.sent_at ? `Waiting for ${parent.parent_name} to approve` : parent ? 'Not emailed yet' : 'A parent or guardian needs to approve your account';
+  return (
+    <Fold open={open || !parent?.approved_at} title="Parent or guardian" note={note}
+      icon={<svg viewBox="0 0 24 24" {...icon}><circle cx="9" cy="7.5" r="3" /><circle cx="17" cy="10" r="2.2" /><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5M14.5 19c.4-2.2 1.4-3.6 2.5-3.6s2.4 1.4 2.8 3.6" /></svg>}>
+      <form action={action} className={s.form}>
+        <ErrorLine msg={state?.error ?? again?.error} />
+        <p className={s.note}>
+          {parent?.approved_at ? 'Thank you! Your account is approved. Changing their email asks them to approve again.'
+            : parent?.sent_at ? <>We emailed <b>{parent.parent_email}</b> a link to approve your account. Ask them to look in their inbox (and spam).</>
+            : 'You’re under 18, so a parent or guardian needs to approve your account. We’ll email them a link.'}
+        </p>
+        <div className={ui.two}>
+          <label className={ui.field}>
+            <span className={ui.label}>Their name</span>
+            <input className={ui.input} name="parent_name" defaultValue={parent?.parent_name ?? ''} maxLength={80} required autoComplete="off" />
+          </label>
+          <label className={ui.field}>
+            <span className={ui.label}>Their mobile number</span>
+            <input className={ui.input} name="parent_phone" type="tel" defaultValue={parent?.parent_phone ?? ''} maxLength={20} required autoComplete="off" placeholder="+91 98765 43210" />
+          </label>
+        </div>
+        <label className={ui.field}>
+          <span className={ui.label}>Their email</span>
+          <input className={ui.input} name="parent_email" type="email" defaultValue={parent?.parent_email ?? ''} maxLength={160} required autoComplete="off" />
+        </label>
+        <div className={s.saveRow}>
+          {(saved || sent) && <span className={s.saved} role="status">{sent ? 'Sent!' : 'Saved!'}</span>}
+          {parent && !parent.approved_at && <button type="submit" formAction={againAction} formNoValidate className={`${s.save} ${s.saveGhost}`}>Send again</button>}
+          <Save label={parent ? 'Save' : 'Ask them'} />
+        </div>
+      </form>
+    </Fold>
   );
 }

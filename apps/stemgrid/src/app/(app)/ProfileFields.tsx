@@ -1,6 +1,6 @@
 'use client';
 
-/* Profile inputs shared by onboarding and the profile page. */
+/* The profile page's inputs, and the roles' names. */
 import { useEffect, useRef, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import type { Role } from '@/lib/types';
@@ -22,18 +22,6 @@ export const ROLE_INFO: { id: Role; name: string; blurb: string; icon: React.Rea
     icon: <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"><rect x="8" y="14" width="32" height="22" rx="4" fill="#FF8044" /><path d="M16 14V8M24 14V8M32 14V8M16 42v-6M24 42v-6M32 42v-6" /><circle cx="24" cy="25" r="4" fill="#fff" /></svg>,
   },
 ];
-
-export function RolePicker({ value, onChange }: { value: Role | null; onChange: (r: Role) => void }) {
-  return (
-    <div className={s.roles} role="radiogroup" aria-label="Which of these are you?">
-      {ROLE_INFO.map(r => (
-        <button key={r.id} type="button" role="radio" aria-checked={value === r.id} className={s.role} onClick={() => onChange(r.id)}>
-          {r.icon}<span><b>{r.name}</b><br /><small>{r.blurb}</small></span>
-        </button>
-      ))}
-    </div>
-  );
-}
 
 export type Avail = 'idle' | 'checking' | 'ok' | 'taken' | 'bad';
 /* Live, debounced availability check for a username. Your current one counts as free. */

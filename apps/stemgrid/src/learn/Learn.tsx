@@ -14,6 +14,7 @@
    depends on today waits for the browser (the first render uses the saved values). */
 
 import Link from 'next/link';
+import type { ParentStatus } from '@/lib/parent';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
@@ -50,8 +51,8 @@ const placeholder = (course: CourseMap): Universe => ({
 });
 
 /** `course` is the map from the database (src/learn/content.ts). */
-export default function Learn({ learner, name, avatarUrl, course, outOfHearts }: {
-  learner: Learner; name: string; avatarUrl: string | null; course: CourseMap; outOfHearts?: boolean;
+export default function Learn({ learner, name, avatarUrl, course, outOfHearts, parent = null }: {
+  learner: Learner; name: string; avatarUrl: string | null; course: CourseMap; outOfHearts?: boolean; parent?: ParentStatus;
 }) {
   const { universes: UNIVERSES, atlas: ATLAS } = course;
   const ORDER = course.order;
@@ -151,6 +152,12 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts }:
 
         <div className={s.body}>
           <main className={`${s.center} ${arrived ? s.arrive : ''}`} style={themeVars(u)}>
+            {parent && (
+              <Link href="/profile#parent" className={s.parentNote}>
+                {parent.state === 'ask' ? 'Ask a parent to approve your account' : parent.sent ? `Waiting for your parent to approve (${parent.email})` : 'We couldn’t email your parent yet. Send it again'}
+                <b aria-hidden="true">›</b>
+              </Link>
+            )}
             <header className={s.uHead}>
               <small>Universe {u.n} of {ATLAS.length}</small>
               <h1 id="universe">{u.world}</h1>

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Effective date:** 11 December 2026
+**Effective date:** 13 December 2026
 
 StemGrid ("StemGrid", "we", "us") is an online app that teaches electronics through short lessons and a 3D simulator in the browser. StemGrid is based in Chennai, Tamil Nadu, India. This policy explains what personal data we collect, why we collect it, and the choices you have.
 
@@ -10,19 +10,20 @@ This policy covers students, parents and guardians, teachers, institutions and a
 
 ## 2. Data we collect
 
-- **Account details you give us:** name, email address, username, password, role (student, teacher or institution), class or grade, and optionally your school or institution. Passwords are stored in hashed form by our sign-in provider; we never see them in plain text.
+- **Account details you give us:** name, email address, username, password, role (student, teacher or maker), age, what you do (for example studying, working or running a business), your class if you are a school student, and optionally the name of your school, college, company or business and your city. Passwords are stored in hashed form by our sign-in provider; we never see them in plain text.
 - **Data from Google Sign-In:** if you choose "Continue with Google", Google shares your name, email address and profile picture with us. We ask Google for nothing else. We do not access your Gmail, Google Drive, contacts or any other Google data.
 - **Parent or guardian details:** for students under 18, the parent's or guardian's name and contact details, and a record of their consent.
 - **Learning activity:** lessons started and completed, quiz answers, circuits and code you build in the simulator, XP, streaks, league standings, badges and build cards.
 - **Technical data:** device and browser type, IP address, app version, crash reports and basic usage events.
-- **Messages:** emails and support requests you send us.
+- **Messages:** emails and support requests you send us, and which buttons you tap in our emails (for example a quiz answer or why you stopped learning), used only to improve StemGrid.
 
 ## 3. How we use your data
 
 - To create your account, sign you in and keep it secure
 - To run lessons, the simulator, progress tracking, streaks, leagues and leaderboards
 - To show teachers and institutions the progress of students in their classes
-- To send service messages (sign-in, policy changes) and, if you turn them on, learning reminders, which you can switch off at any time
+- To send service messages (sign-in, password reset, policy changes), and emails about learning: reminders, progress and wins for adults, and for students under 18 a weekly report and their big wins sent to their parent or guardian once they have approved the account (never to the student). At most one a day, and every one has a one-tap unsubscribe
+- To choose which ads and StemGrid offers adults see inside the Service, using details such as age, city and what you do. We do this ourselves: advertisers and other third parties do not receive your data. Students under 18 are never sorted or targeted for ads
 - To fix problems, prevent abuse and improve the Service
 - To meet our legal obligations
 
@@ -35,6 +36,8 @@ We use the name, email address and profile picture we receive from Google only t
 ## 5. Children and students under 18
 
 - Under India's Digital Personal Data Protection Act, 2023, anyone under 18 is a child. Before a student under 18 uses features that need personal data, we ask a parent or guardian for verifiable consent.
+- When someone under 18 signs up, we ask for a parent's or guardian's name, email address and mobile number, and email the parent a link to review and approve the account. We record when they approve. Until they do, the student sees a reminder to ask them.
+- We never use the data of anyone under 18 to sort or target ads.
 - Parents and guardians can review, correct or delete their child's data, and withdraw consent, by writing to info@stemgrid.in.
 - Leagues and leaderboards show a student's display name and avatar only, never their email address.
 - Build cards are shared only when the user chooses to share them.

@@ -20,7 +20,7 @@ import {
   FIRST_LESSON, chooseGoal, finishLesson, fromRow, goalChoices, loadLearner, saveLearner, timeZone,
   type Answers, type Learner, type StreakGoal, type StreakNews,
 } from '@/lib/learner';
-import { AGES, AGE_ASK, CLASS, EXPERIENCE, GOALS, HEARD, LESSON, PLAN, WHO, type ClassChoice, type Option } from './content';
+import { CLASS, EXPERIENCE, GOALS, HEARD, LESSON, PLAN, WHO, type ClassChoice, type Option } from './content';
 import Build from './Build';
 import Lesson from './Lesson';
 import { MaxProvider, MaxSpot, Say, useMax } from './Max';
@@ -32,10 +32,10 @@ import { Icon } from './icons';
 import o from './onboard.module.css';
 
 type Screen =
-  | 'hi' | 'party' | 'goal' | 'who' | 'age' | 'class' | 'heard' | 'level' | 'plan'
+  | 'hi' | 'party' | 'goal' | 'who' | 'class' | 'heard' | 'level' | 'plan'
   | 'lesson' | 'build' | 'complete' | 'levelup' | 'streak' | 'streakgoal' | 'save' | 'home';
 
-const ACT2: Screen[] = ['goal', 'who', 'age', 'class', 'heard', 'level', 'plan'];
+const ACT2: Screen[] = ['goal', 'who', 'class', 'heard', 'level', 'plan'];
 
 const MEMBER: Screen[] = ['lesson', 'build', 'complete', 'levelup', 'streak', 'streakgoal'];
 
@@ -45,7 +45,6 @@ function sequence(a: Answers, member: boolean): Screen[] {
   if (member) return MEMBER;
   return [
     'hi', 'party', 'goal', 'who',
-    ...(a.role === 'student' || a.role === 'parent' ? ['age' as const] : []),
     ...(a.role === 'teacher' ? ['class' as const] : []),
     'heard', 'level', 'plan', 'lesson', 'build', 'complete', 'levelup', 'streak', 'streakgoal', 'save', 'home',
   ];
@@ -102,10 +101,10 @@ function Screens({ member, account, learner, setLearner, screen, setScreen, bump
   const finish = () => router.replace('/learn');
   const answer = (patch: Answers) => update({ ...learner, answers: { ...learner.answers, ...patch } });
   const show = (s: Screen) => { setScreen(s); window.scrollTo({ top: 0 }); };
-  // the browser's Back or Forward: that entry's screen (an age or class question the new role skips: the role question)
+  // the browser's Back or Forward: that entry's screen (the class question a new role skips: the role question)
   const steps = useStepHistory<Screen>(STEP_KEY, screen, s => {
     setLeaving(false);
-    const to = seq.includes(s) ? s : s === 'age' || s === 'class' ? 'who' : null;
+    const to = seq.includes(s) ? s : s === 'class' ? 'who' : null;
     if (to) show(to);
   });
   const go = (s: Screen) => { if (s === screen) return; steps.push(s); show(s); };
@@ -167,9 +166,6 @@ function Screens({ member, account, learner, setLearner, screen, setScreen, bump
       break;
     case 'who':
       view = choice('Who’s learning today?', 'happy', WHO, a.role, v => answer({ role: v }));
-      break;
-    case 'age':
-      view = choice(AGE_ASK[a.role ?? 'student'] ?? 'How old are you?', 'curious', AGES, a.age, v => answer({ age: v }));
       break;
     case 'class':
       view = choice('Are you setting StemGrid up for a class?', 'thinking', CLASS, classChoice ?? undefined, v => setClassChoice(v), 'row',

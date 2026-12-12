@@ -119,6 +119,7 @@
 .save:hover:not(:disabled) { filter: brightness(1.07); }
 .save:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
 .save:disabled { opacity: .45; cursor: default; }
+.saveGhost { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px var(--tone, #e3121b); }
 .saveDanger { background: #ff4d57; color: #fff; box-shadow: 0 4px 0 #b3202a; }
 
 @media (max-width: 960px) { .stats { grid-template-columns: repeat(2, 1fr); } }

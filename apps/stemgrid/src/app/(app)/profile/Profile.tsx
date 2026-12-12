@@ -14,20 +14,22 @@ import type { Theme } from '@/learn/course';
 import { Flame, Medal } from '@/learn/art';
 import Planet from '@/learn/Planet';
 import { Spark } from '@/market/icons';
+import { occupation } from '@/lib/profile-details';
 import Avatar from '@/ui/Avatar';
 import { ROLE_INFO } from '../ProfileFields';
+import type { ParentRow } from '@/lib/parent';
 import ProfileForms from './ProfileForms';
 import s from './profile.module.css';
 
 export type PlanetRow = { n: number; world: string; theme: Theme; lit: number; total: number; done: boolean };
 type Stats = { streak: number; best: number; level: number; xp: number; sparks: number; lessons: number; universes: number };
 
-export default function Profile({ profile, name, usesPassword, planets, here, stats }: {
-  profile: ProfileT; name: string; usesPassword: boolean; planets: PlanetRow[]; here: number | null; stats: Stats;
+export default function Profile({ profile, parent, name, usesPassword, planets, here, stats }: {
+  profile: ProfileT; parent: ParentRow | null; name: string; usesPassword: boolean; planets: PlanetRow[]; here: number | null; stats: Stats;
 }) {
   const at = planets.find(p => p.n === here) ?? planets[0];
   const tone = at ? ({ '--tone': at.theme.c, '--tone-dk': at.theme.dk, '--tone-2': at.theme.c2 } as CSSProperties) : undefined;
-  const role = ROLE_INFO.find(r => r.id === profile.role)?.name;
+  const role = occupation(profile.occupation ?? '')?.label ?? ROLE_INFO.find(r => r.id === profile.role)?.name;
   const joined = new Date(profile.created_at).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   const p = Math.min(1, Math.max(0, (stats.xp - xpAt(stats.level)) / xpToNext(stats.level)));
   const toNext = Math.max(0, xpAt(stats.level + 1) - stats.xp);
@@ -96,7 +98,7 @@ export default function Profile({ profile, name, usesPassword, planets, here, st
         {/* settings, folded away */}
         <section id="settings" className={s.settings} aria-labelledby="settings-h">
           <h2 id="settings-h">Settings</h2>
-          <ProfileForms profile={profile} usesPassword={usesPassword} />
+          <ProfileForms profile={profile} parent={parent} usesPassword={usesPassword} />
         </section>
       </div>
     </main>
