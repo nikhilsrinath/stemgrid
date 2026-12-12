@@ -36,7 +36,10 @@ export async function deliver(to: string, mail: Mail, unsub?: { uid: string; aud
   let html = mail.html, attachments: unknown[] | undefined;
   if (process.env.MAIL_INLINE_IMAGES === '1') ({ html, attachments } = await inline(html));
   const headers: Record<string, string> = {};
-  if (unsub) {
+  // Off by default: tested 13 Dec 2026, the header alone moved Max's emails from Gmail's Promotions tab to Primary.
+  // Every email still has Unsubscribe in its footer. Turn it on (MAIL_UNSUB_HEADER=1) before sending ~5,000 a day
+  // to Gmail, where Google requires one-click unsubscribe.
+  if (unsub && process.env.MAIL_UNSUB_HEADER === '1') {
     headers['List-Unsubscribe'] = `<${oneClickUrl(unsub.uid, unsub.aud)}>`;
     headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
   }
