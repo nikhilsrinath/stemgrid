@@ -2,12 +2,14 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { APP_HOST, APP_URL, HOME_HOST, HOME_URL } from '@/lib/hosts';
 import { isParked } from '@/lib/parked';
+import { hasDoneStart } from '@/lib/start-gate';
 
 /* Runs before every page request:
    - refreshes the Supabase session cookie (Server Components can't write cookies)
    - signed-out visitors to account pages go to /login?next=...
    - signed-in visitors to /login or /signup go to their home, /learn
-   - signed-in users who haven't finished onboarding go to /onboarding
+   - signed-in users who haven't finished onboarding go to /start (a new account that never played the guest
+     onboarding, e.g. Google from /login), then to /onboarding (the profile questions)
    - a signed-out "Get started" on a device that has had an account goes to /login (sg_member) */
 const PRIVATE = ['/learn', '/marketplace', '/projects', '/tinkerai', '/course', '/profile', '/onboarding'];
 const AUTH_ONLY_GUESTS = ['/login', '/signup', '/forgot-password'];
@@ -104,7 +106,10 @@ export async function proxy(request: NextRequest) {
   // profile lookup, a round trip to Supabase. It only gates the onboarding redirect, nothing private.
   if (uid && under(path, NEEDS_PROFILE) && request.cookies.get(ONBOARDED)?.value !== uid) {
     const { data: p } = await supabase.from('profiles').select('onboarded').eq('id', uid).single();
-    if (p && !p.onboarded) return redirect('/onboarding', { next: path + request.nextUrl.search });
+    if (p && !p.onboarded) {
+      if (!(await hasDoneStart(supabase, uid))) return redirect('/start');
+      return redirect('/onboarding', { next: path + request.nextUrl.search });
+    }
     if (p?.onboarded) response.cookies.set(ONBOARDED, uid, { path: '/', httpOnly: true, sameSite: 'lax', secure: request.nextUrl.protocol === 'https:', maxAge: 60 * 60 * 24 * 365 });
   }
   return response;

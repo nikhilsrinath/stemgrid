@@ -54,7 +54,7 @@ The engine, its architecture and the rules for editing it are in `packages/simul
 - `src/proxy.ts` (Next 16's renamed middleware):
   - refreshes the session
   - sends signed-out visitors on `/learn`, `/projects`, `/profile` and `/onboarding` to `/login?next=…`, and signed-in visitors on `/login` or `/signup` to `/learn`
-  - sends signed-in users who haven't onboarded to `/onboarding`
+  - sends signed-in users who haven't onboarded to `/onboarding`, but first to `/start` if the account never played the guest onboarding (no `first-circuit` and not `guest_claimed` in `learner_progress`, `src/lib/start-gate.ts`): a new account made with Google or email straight from `/login` or `/signup` plays `/start` signed in (`Flow` with `account`: no "I already have an account", no sign-up at the end; it goes straight to `/start/saved`, whose Skip goes to `/onboarding`), then the profile questions
 - `src/app/auth/callback/route.ts` swaps the code for a session. Google sign-in, email confirmation and password reset all land there.
 - Routes:
   - `(auth)/`: login, signup, forgot-password, reset-password (Server Actions in `actions.ts`; learner forms in `learner.tsx`, the institution enquiry in `forms.tsx`)
