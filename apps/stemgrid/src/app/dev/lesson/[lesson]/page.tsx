@@ -4,7 +4,7 @@ import { getCourse, getLesson } from '@/learn/content';
 import Player from '@/learn/play/Player';
 import { toldBy } from '@/market/catalog';
 
-export const metadata = { title: 'Lesson preview · StemGrid (dev)' };
+export const metadata = { title: 'Lesson preview (dev)' };
 
 /* Any live universe lesson in the lesson player, without signing in, as a brand-new learner. Development only;
    nothing is saved (record_lesson needs a session). ?at=<n> opens it at step n (counted from 0); ?buddy=<id> plays it

@@ -5,7 +5,7 @@ import { AuthCard, MaxSays } from '@/ui/AuthCard';
 import o from '@/onboard/onboard.module.css';
 import s from '@/ui/signin.module.css';
 
-export const metadata: Metadata = { title: 'Thanks · StemGrid', robots: { index: false } };
+export const metadata: Metadata = { title: 'Thanks', robots: { index: false } };
 
 /* After "why'd you stop?" in Max's last email. */
 export default function MailThanks() {

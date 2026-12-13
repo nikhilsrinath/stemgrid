@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import Saved from './Saved';
 
-export const metadata: Metadata = { title: 'Saving your progress · StemGrid' };
+export const metadata: Metadata = { title: 'Saving your progress' };
 
 /* Where sign-up from the onboarding lands: the guest's progress moves onto the new account. */
 export default async function SavedPage() {

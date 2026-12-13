@@ -6,7 +6,7 @@ import { SignupForm } from '../learner';
 
 export async function generateMetadata({ searchParams }: PageProps<'/signup'>): Promise<Metadata> {
   const as = (await searchParams).as;
-  return { title: as === 'institution' ? 'Partner with StemGrid' : 'Create your profile · StemGrid' };
+  return { title: as === 'institution' ? { absolute: 'Partner with StemGrid' } : 'Create your profile' };
 }
 
 /* /signup is the learner sign-up. /signup?as=institution is the separate enquiry form for schools and organisations

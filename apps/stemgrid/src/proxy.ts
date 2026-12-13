@@ -24,8 +24,10 @@ const under = (path: string, list: string[]) => list.some(p => p.endsWith('/') ?
 /* The public, crawlable pages: the guides (static HTML in public/guides, see next.config.ts) and the files
    crawlers read. They live on stemgrid.in, need no session and never redirect to a login. */
 const PUBLIC_DOCS = ['/robots.txt', '/sitemap.xml', '/llms.txt'];
+// IndexNow's key file (public/<key>.txt, see scripts/indexnow.ts): Bing fetches it at the site's root to check the key
+const INDEXNOW_KEY = /^\/[a-f0-9]{32}\.txt$/;
 const isGuide = (path: string) => path === '/guides' || path.startsWith('/guides/');
-const isPublicDoc = (path: string) => isGuide(path) || PUBLIC_DOCS.includes(path);
+const isPublicDoc = (path: string) => isGuide(path) || PUBLIC_DOCS.includes(path) || INDEXNOW_KEY.test(path);
 
 /* stemgrid.in serves the landing page, the legal pages and the guides; simulator.stemgrid.in serves everything else.
    Keeping logins on one host means one session cookie. Off in dev (no HOME_URL). */
@@ -34,6 +36,9 @@ const HOME_PAGES = ['/', '/privacy', '/terms'];
 
 function splitHosts(request: NextRequest) {
   if (!HOME_HOST || !APP_HOST || HOME_HOST === APP_HOST) return null;
+  // stemgrid.in and www.stemgrid.in are one site, not two: splitting them would send the app's pages back to the
+  // same host in a loop (production serves everything on www, with the bare domain redirecting there)
+  if (APP_HOST === `www.${HOME_HOST}` || HOME_HOST === `www.${APP_HOST}`) return null;
   const host = (request.headers.get('x-forwarded-host') ?? request.headers.get('host') ?? '').toLowerCase();
   const { pathname: path, search, searchParams } = request.nextUrl;
   if (host === HOME_HOST || host === `www.${HOME_HOST}`) {

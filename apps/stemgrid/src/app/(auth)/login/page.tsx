@@ -3,7 +3,7 @@ import { providerButtons } from '@/lib/origin';
 import { safeNext } from '@/lib/safe-next';
 import { LoginForm } from '../learner';
 
-export const metadata: Metadata = { title: 'Log in · StemGrid' };
+export const metadata: Metadata = { title: 'Log in' };
 
 export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
   const q = await searchParams;

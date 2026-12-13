@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import Onboarding from '../../(app)/onboarding/Onboarding';
 
-export const metadata = { title: 'Profile set-up preview · StemGrid (dev)' };
+export const metadata = { title: 'Profile set-up preview (dev)' };
 
 /* /onboarding without signing in, to build and check its look. Development only. ?name= sets the name it starts
    with and ?at=0 to 7 the step it opens on. The last step's Start learning needs a real session, so it fails here. */
