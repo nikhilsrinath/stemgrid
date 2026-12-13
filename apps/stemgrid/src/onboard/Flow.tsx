@@ -15,7 +15,8 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { HOME_HREF } from '@/lib/hosts';
 import { savedStep, useStepHistory } from '@/lib/step-history';
-import { recordLesson, setStreakGoal } from '@/app/(app)/learn/actions';
+import { openAttempt, quitAttempt, recordLesson, setStreakGoal } from '@/app/(app)/learn/actions';
+import { track } from '@/lib/track';
 import {
   FIRST_LESSON, chooseGoal, finishLesson, fromRow, goalChoices, loadLearner, saveLearner, timeZone,
   type Answers, type Learner, type StreakGoal, type StreakNews,
@@ -99,6 +100,22 @@ function Screens({ member, account, learner, setLearner, screen, setScreen, bump
   const a = learner.answers, seq = sequence(a, member);
   const update = useCallback((l: Learner) => { setLearner(l); if (!member) saveLearner(l); }, [setLearner, member]);
   const finish = () => router.replace('/learn');
+
+  /* A signed-in learner replaying the Prologue: an attempt for the console's analytics (free: no heart), ended by
+     Leave or by finishing (record_lesson). */
+  const attempt = useRef<Promise<number | null> | null>(null);
+  useEffect(() => {
+    if (!member || attempt.current || (screen !== 'lesson' && screen !== 'build')) return;
+    attempt.current = openAttempt(FIRST_LESSON, null, timeZone()).then(r => (r.ok ? r.attempt : null)).catch(() => null);
+    track('lesson_start', { lesson_id: FIRST_LESSON, replay: !!learner.lessons[FIRST_LESSON] });
+  }, [member, screen]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const leaveMember = async () => {
+    if (attempt.current && (screen === 'lesson' || screen === 'build')) {
+      track('lesson_quit', { lesson_id: FIRST_LESSON, step: screen });
+      await Promise.race([attempt.current.then(id => (id ? quitAttempt(id) : undefined)).catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+    }
+    finish();
+  };
   const answer = (patch: Answers) => update({ ...learner, answers: { ...learner.answers, ...patch } });
   const show = (s: Screen) => { setScreen(s); window.scrollTo({ top: 0 }); };
   // the browser's Back or Forward: that entry's screen (the class question a new role skips: the role question)
@@ -195,7 +212,10 @@ function Screens({ member, account, learner, setLearner, screen, setScreen, bump
       view = <Build progress={LESSON.length / (LESSON.length + 1)} onExit={() => setLeaving(true)} onDone={() => {
         const r = finishLesson(learner, FIRST_LESSON, firstTry, LESSON.length, ['battery', 'led', 'wire']);
         update(r.learner); setNews(r.news); setResult({ gained: r.gained, accuracy: r.accuracy, levelUp: r.levelUp, sparks: r.sparks.total }); next();
-        if (member) recordLesson(FIRST_LESSON, firstTry, LESSON.length, timeZone()).then(res => { if (res.ok) setLearner(fromRow(res.row)); }).catch(() => {});
+        if (member) {
+          track('lesson_complete', { lesson_id: FIRST_LESSON, accuracy: r.accuracy });
+          recordLesson(FIRST_LESSON, firstTry, LESSON.length, timeZone()).then(res => { if (res.ok) setLearner(fromRow(res.row)); }).catch(() => {});
+        }
       }} />;
       break;
     case 'complete':
@@ -230,7 +250,7 @@ function Screens({ member, account, learner, setLearner, screen, setScreen, bump
             <h2 id="leave-h">Wait, don’t go!</h2>
             <p>You’re only a few minutes away from lighting up your first LED.</p>
             <Button primary kind="primary" onClick={() => setLeaving(false)}>Keep learning</Button>
-            <Button kind="ghost" onClick={() => (member ? finish() : router.push(HOME_HREF))}>Leave</Button>
+            <Button kind="ghost" onClick={() => (member ? leaveMember() : router.push(HOME_HREF))}>Leave</Button>
           </div>
         </div>
       )}

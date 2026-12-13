@@ -47,13 +47,15 @@ export async function loadCourse(db: SupabaseClient): Promise<Universe[]> {
 
 export async function loadCtx(db: SupabaseClient, row: { user_id: string; audience: Audience; kind: string; data: Record<string, unknown> }): Promise<Ctx | { skip: string }> {
   const uid = row.user_id;
-  const [{ data: prof }, { data: lp }, { data: pc }, { data: au }, universes, { data: ledger }] = await Promise.all([
+  const [{ data: prof }, { data: lp }, { data: pc }, { data: au }, universes, { data: ledger }, { data: runs }] = await Promise.all([
     db.from('profiles').select('display_name, age').eq('id', uid).maybeSingle(),
-    db.from('learner_progress').select('xp, level, streak_count, streak_best, streak_goal, freezes, sparks, lessons, tz, active_days, frozen_days').eq('user_id', uid).maybeSingle(),
+    db.from('learner_progress').select('xp, level, streak_count, streak_last, streak_best, streak_goal, freezes, sparks, lessons, tz, active_days, frozen_days').eq('user_id', uid).maybeSingle(),
     db.from('parent_consents').select('parent_name, parent_email, approved_at').eq('user_id', uid).maybeSingle(),
     db.auth.admin.getUserById(uid),
     loadCourse(db),
     db.from('sparks_ledger').select('amount').eq('user_id', uid).gt('amount', 0).gt('created_at', new Date(Date.now() - 7 * 864e5).toISOString()),
+    // every lesson finished in the last 7 days, replays included (lesson_attempts)
+    db.from('lesson_attempts').select('lesson_id, finished_at').eq('user_id', uid).gt('finished_at', new Date(Date.now() - 7 * 864e5).toISOString()),
   ]);
   if (!prof) return { skip: 'no profile' };
   const minor = prof.age != null && prof.age < 18;
@@ -83,25 +85,31 @@ export async function loadCtx(db: SupabaseClient, row: { user_id: string; audien
   const here = universes.find(u => u.stops.some(s => s.status === 'live' && !lessons[s.id])) ?? universes[universes.length - 1];
   const next = here?.stops.find(s => s.status === 'live' && !lessons[s.id]);
 
-  // this week: lessons whose last finish is within 7 days, by day (Mon..Sun of the 7 days ending today)
+  // this week: every lesson finished in the last 7 days, replays too, by day (Mon..Sun); XP and the best run come from
+  // the new lessons among them (a replay earns no XP)
   const since = Date.now() - 7 * 864e5;
   const recent = Object.entries(lessons).filter(([, v]) => v?.at && Date.parse(v.at) > since);
+  const finishes: { lesson_id: string; finished_at: string }[] = runs ?? recent.map(([id, v]) => ({ lesson_id: id, finished_at: v.at }));
   const title = (id: string) => universes.flatMap(u => u.stops).find(s => s.id === id)?.title ?? (id === 'first-circuit' ? 'Your first circuit' : id);
   const perDay = Array(7).fill(0);
-  for (const [, v] of recent) { const d = localDay(new Date(v.at), tz); const i = (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7; perDay[i]++; }
+  for (const f of finishes) { const d = localDay(new Date(f.finished_at), tz); const i = (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7; perDay[i]++; }
   const bestRun = [...recent].sort((a, b) => (b[1].accuracy ?? 0) - (a[1].accuracy ?? 0))[0];
 
   const level = lp?.level ?? 0;
+  // the streak as it stands today (as liveStreak() in learner.ts): out once more days were missed than freezes cover
+  const last: string | null = lp?.streak_last ?? null;
+  const missed = last ? Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${last}T12:00:00Z`)) / 864e5) - 1 : Infinity;
+  const liveCount = missed <= (lp?.freezes ?? 0) ? lp?.streak_count ?? 0 : 0;
   return {
     uid, aud: row.audience, kind: row.kind, data: row.data ?? {}, to,
     first: firstName(prof.display_name), parent: pc?.parent_name ? firstName(pc.parent_name) : undefined,
     level, xpInto: Math.max(0, (lp?.xp ?? 0) - xpAt(Math.max(1, level))), xpNeed: xpToNext(level),
-    streak: lp?.streak_count ?? 0, best: lp?.streak_best ?? 0, freezes: lp?.freezes ?? 0, sparks: lp?.sparks ?? 0, goal: lp?.streak_goal ?? null,
+    streak: liveCount, best: lp?.streak_best ?? 0, freezes: lp?.freezes ?? 0, sparks: lp?.sparks ?? 0, goal: lp?.streak_goal ?? null,
     lessons, tz, week, universes, here, next, doneIn,
     weekly: {
-      lessons: recent.length, xp: recent.reduce((a, [, v]) => a + (v.xp ?? 0), 0),
+      lessons: finishes.length, xp: recent.reduce((a, [, v]) => a + (v.xp ?? 0), 0),
       sparks: (ledger ?? []).reduce((a, r) => a + r.amount, 0), perDay,
-      titles: recent.map(([id]) => title(id)),
+      titles: finishes.map(f => title(f.lesson_id)),
       best: bestRun ? { title: title(bestRun[0]), accuracy: bestRun[1].accuracy } : undefined,
     },
   };

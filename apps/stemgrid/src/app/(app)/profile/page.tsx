@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
-import { fromRow, levelFor, liveStreak, type ProgressRow } from '@/lib/learner';
+import { dayIn, fromRow, liveStreak, type ProgressRow } from '@/lib/learner';
 import { getCourse } from '@/learn/content';
 import Shell from '@/learn/Shell';
 import type { ParentRow } from '@/lib/parent';
@@ -44,7 +44,7 @@ export default async function ProfilePage() {
       where={here && { n: here.n, world: here.world, part: course.universes.find(u => u.n === here.n)?.part ?? '', theme: here.theme, lit: here.lit, total: here.total }}>
       <Profile
         profile={profile} parent={parent ?? null} name={name} usesPassword={usesPassword} planets={planets} here={here?.n ?? null}
-        stats={{ streak: liveStreak(learner), best: learner.streak.best, level: Math.max(1, levelFor(learner.xp)), xp: learner.xp, sparks: learner.sparks, lessons: lessonsDone, universes: planets.filter(p => p.done).length }}
+        stats={{ streak: liveStreak(learner, dayIn(row?.tz)), best: learner.streak.best, level: Math.max(1, learner.level), xp: learner.xp, sparks: learner.sparks, lessons: lessonsDone, universes: planets.filter(p => p.done).length }}
       />
     </Shell>
   );

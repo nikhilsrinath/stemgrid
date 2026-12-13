@@ -8,7 +8,7 @@ import { safeNext } from '@/lib/safe-next';
 import { AGE_MAX, AGE_MIN, CITY_MAX, GRADES, SCHOOL_MAX, occupationsFor, roleFor } from '@/lib/profile-details';
 import type { Role } from '@/lib/types';
 import { needsParent, parentProblem, readParentForm } from '@/lib/parent';
-import { emailParent, RESEND_AFTER_S, saveParent } from '@/lib/parent-consent';
+import { emailParent, MAILS_PER_DAY, RESEND_AFTER_S, saveParent } from '@/lib/parent-consent';
 import { sendDue } from '@/mail/send';
 
 /* Redirects that end a flow replace its page in the browser history (a Server Action's redirect pushes by default),
@@ -19,6 +19,9 @@ export type ProfileState = { error?: string; field?: string; saved?: boolean } |
 const ROLES: Role[] = ['student', 'teacher', 'maker'];
 const USERNAME = /^[a-z0-9_]{3,20}$/;
 const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
+
+/** Shown when an under-18 tries to change their age to 18 or over (the database refuses it: profiles_age_guard). */
+const AGE_LOCKED = 'Your parent or guardian looks after this account until you’re 18. If your age is wrong, ask them to write to info@stemgrid.in.';
 
 function read(form: FormData): { error: string; field: string } | { values: Record<string, unknown> } {
   const display_name = str(form, 'display_name').slice(0, 50);
@@ -51,6 +54,7 @@ async function write(values: Record<string, unknown>): Promise<ProfileState> {
   const { error } = await supabase.from('profiles').update(values).eq('id', user.id);
   if (error) {
     if (error.code === '23505') return { error: 'Someone already has that username. Try another.', field: 'username' };
+    if (/age locked/.test(error.message)) return { error: AGE_LOCKED, field: 'age' };
     return { error: "Couldn't save your profile. Try again in a moment." };
   }
   return undefined;
@@ -95,6 +99,7 @@ export async function completeOnboarding(_: ProfileState, form: FormData): Promi
     if (bad) return bad;
     const saved = await saveParent(supabase, user.id, r.values.display_name, d);
     if (saved.error) return { error: saved.error, field: 'parent_name' };
+    // a send that didn't go isn't a reason to stop: /learn and /profile ask them to send it again
   }
   const values = { ...r.values, onboarded: true };
   let error: { code: string; message: string } | null = null;
@@ -102,6 +107,7 @@ export async function completeOnboarding(_: ProfileState, form: FormData): Promi
     ({ error } = await supabase.from('profiles').update(username ? { ...values, username } : values).eq('id', user.id));
     if (error?.code !== '23505') break;   // 23505: that username is taken, so try the next one
   }
+  if (error && /age locked/.test(error.message)) return { error: AGE_LOCKED, field: 'age' };
   if (error) {
     console.error('completeOnboarding:', error.code, error.message);
     return { error: "Couldn't save your profile. Try again in a moment." };
@@ -165,7 +171,9 @@ export async function saveParentDetails(_: ProfileState, form: FormData): Promis
   const r = await saveParent(supabase, user.id, me?.display_name ?? '', d);
   if (r.error) return { error: r.error };
   revalidatePath('/', 'layout');
-  return r.sent ? { saved: true } : { error: 'Saved, but we couldn’t email them just now. Try Send again in a minute.' };
+  if (r.sent === 'sent' || r.sent === 'already') return { saved: true };
+  return { error: r.sent === 'limit' ? `Saved. We’ve sent a lot of emails today, so we can’t email them again yet. Try Send again tomorrow.`
+    : 'Saved, but we couldn’t email them just now. Try Send again in a minute.' };
 }
 
 /** Sends the parent a new link (at most once a minute). */
@@ -176,9 +184,13 @@ export async function resendParentEmail(_: ProfileState): Promise<ProfileState> 
   const { data: row } = await supabase.from('parent_consents').select('sent_at, approved_at').eq('user_id', user.id).maybeSingle<{ sent_at: string | null; approved_at: string | null }>();
   if (!row) return { error: 'Add your parent’s details first.' };
   if (row.approved_at) return { saved: true };
-  if (row.sent_at && Date.now() - new Date(row.sent_at).getTime() < RESEND_AFTER_S * 1000) return { error: 'We just emailed them. Wait a minute before sending again.' };
   const { data: me } = await supabase.from('profiles').select('display_name').eq('id', user.id).single<{ display_name: string }>();
-  const ok = await emailParent(user.id, me?.display_name ?? '');
+  const sent = await emailParent(user.id, me?.display_name ?? '');
   revalidatePath('/', 'layout');
-  return ok ? { saved: true } : { error: 'We couldn’t email them just now. Try again in a minute.' };
+  if (sent === 'sent') return { saved: true };
+  if (sent === 'limit') {
+    const just = row.sent_at && Date.now() - new Date(row.sent_at).getTime() < RESEND_AFTER_S * 1000;
+    return { error: just ? 'We just emailed them. Wait a minute before sending again.' : `That’s ${MAILS_PER_DAY} emails today already. Try again tomorrow.` };
+  }
+  return { error: 'We couldn’t email them just now. Try again in a minute.' };
 }

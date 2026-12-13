@@ -48,7 +48,7 @@ export async function sendDue(only?: { userId: string }) {
     // the parent reminder is the approval email again, with a fresh link
     if (row.kind === 'parent_reminder') {
       const { data: prof } = await db.from('profiles').select('display_name').eq('id', row.user_id).maybeSingle();
-      const ok = await emailParent(row.user_id, prof?.display_name ?? '', { reminder: true });
+      const ok = (await emailParent(row.user_id, prof?.display_name ?? '', { reminder: true })) === 'sent';
       await done(row.id, ok ? 'sent' : 'skipped', ok ? undefined : 'already approved or not sendable');
       ok ? out.sent++ : out.skipped++;
       continue;

@@ -34,3 +34,30 @@ export async function setStreakGoal(goal: StreakGoal): Promise<Result> {
   revalidatePath('/learn');
   return { ok: true, row: data as ProgressRow };
 }
+
+/* A lesson attempt (migration 20261227100000_lesson_attempts.sql): the lesson page opens one when it mounts (or
+   carries on the one Start began), each step done is noted, and Leave ends it. A heart pays for one attempt: after
+   Leave, or 2 hours with nothing done, a new lesson costs another heart. They also feed the console's analytics. */
+export type AttemptResult = { ok: true; attempt: number; paid: boolean; hearts: number } | { ok: false; reason: 'hearts' | 'error' };
+export async function openAttempt(lesson: string, steps: number | null, tz: string | null): Promise<AttemptResult> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('open_attempt', { p_lesson: lesson, p_steps: steps, p_tz: tz });
+  if (error || !data) return { ok: false, reason: error?.message.includes('no hearts') ? 'hearts' : 'error' };
+  const d = data as { attempt: number; paid: boolean; hearts: number };
+  return { ok: true, attempt: d.attempt, paid: d.paid, hearts: d.hearts };
+}
+
+/** Step `step` (0-based) is done; `clean`: right first time, or null when the step had nothing to answer. */
+export async function stepDone(attempt: number, step: number, clean: boolean | null): Promise<void> {
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc('attempt_step', { p_attempt: attempt, p_step: step, p_clean: clean });
+  if (error) console.error('stepDone:', error.message);
+}
+
+/** Leave: the attempt ends (a heart paid for it is spent). */
+export async function quitAttempt(attempt: number): Promise<void> {
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc('quit_attempt', { p_attempt: attempt });
+  if (error) console.error('quitAttempt:', error.message);
+  revalidatePath('/learn');
+}

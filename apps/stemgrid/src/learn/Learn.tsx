@@ -562,7 +562,7 @@ function HeartSheet({ hearts, bought, sparks, onBought, onClose }: {
           {Array.from({ length: slots }, (_, i) => <li key={i}><Heart size={58} off={i >= hearts} /></li>)}
         </ol>
         <h2 id="hearts-h" className={s.heartTitle}>{hearts ? `${hearts} heart${hearts === 1 ? '' : 's'} left` : 'Out of hearts'}</h2>
-        <p className={s.heartLine}>A new lesson uses one. Practising again is free.</p>
+        <p className={s.heartLine}>A new lesson uses one. Leave it halfway and starting again uses another. Practising again is free.</p>
         <p className={s.heartSoon}>{HEARTS_DAY} new hearts in <b>{left}</b></p>
         <button type="button" className={`${s.heartBuy} ${why ? s.heartBuyOff : ''}`} onClick={buy} disabled={!!why || busy}>
           {why === 'full' ? 'Hearts full' : why === 'limit' ? `${HEARTS_BUY_DAY} bought today` : <>Get a heart <span><Spark size={22} />{HEART_PRICE}</span></>}

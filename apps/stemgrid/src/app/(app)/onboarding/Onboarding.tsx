@@ -38,10 +38,10 @@ type Ask = { key: Key; tab: string; line: string; mood: Mood };
 /* The steps for this answer to "What do you do?", and what Max asks on each. The name is the one known when the step
    opens, so the line doesn't change (and he doesn't start again) while it's being typed. known: what they do, when
    /start already said it (then it isn't asked again). minor: under 18, so a parent's details come last. */
-function asks(job: string, first: string, known: boolean, minor: boolean): Ask[] {
+function asks(job: string, first: string, known: boolean, minor: boolean, again = false): Ask[] {
   const o = occupation(job);
   return [
-    { key: 'name', tab: 'Your name', line: 'Welcome to StemGrid! I’m Max. What’s your name?', mood: 'wave' },
+    { key: 'name', tab: 'Your name', line: again ? 'Welcome back! A few quick questions I never asked you. Is this your name?' : 'Welcome to StemGrid! I’m Max. What’s your name?', mood: 'wave' },
     { key: 'age', tab: 'Your age', line: `Nice to meet you${first ? `, ${first}` : ''}! How old are you?`, mood: 'excited' },
     ...(known ? [] : [{ key: 'occupation', tab: 'What you do', line: 'And what do you do?', mood: 'curious' } as Ask]),
     ...(job === 'school' ? [{ key: 'grade', tab: 'Your class', line: 'Which class are you studying in?', mood: 'curious' } as Ask] : []),
@@ -91,7 +91,8 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
 
 /* ---------------------------------------------------------------- the steps */
 /** at: the step it opens on (only the /dev/onboarding preview passes it). */
-export default function Onboarding({ profile, next, at = 0, known = null }: { profile: Profile; next: string; at?: number; known?: string | null }) {
+/** again: an account that finished onboarding before the age was asked (13 Dec 2026), sent back once to answer it. */
+export default function Onboarding({ profile, next, at = 0, known = null, again = false }: { profile: Profile; next: string; at?: number; known?: string | null; again?: boolean }) {
   const [step, setStep] = useState(at);
   const [name, setName] = useState(profile.display_name);
   const [age, setAge] = useState<number | null>(profile.age ?? null);
@@ -119,7 +120,7 @@ export default function Onboarding({ profile, next, at = 0, known = null }: { pr
   }, [state]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const minor = needsParent(age);
-  const ASK = asks(job, asked, !!known && job === known, minor), LAST = ASK.length - 1;
+  const ASK = asks(job, asked, !!known && job === known, minor, again), LAST = ASK.length - 1;
   const at_ = Math.min(step, LAST), ask = ASK[at_], where = occupation(job);
   const org = where && 'org' in where ? where.org : null;
 

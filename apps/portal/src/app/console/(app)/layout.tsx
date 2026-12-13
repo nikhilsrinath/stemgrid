@@ -9,6 +9,7 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
   const staff = await pageStaff();
   const b = await consoleBase();
   const nav = [
+    { href: `${b}/learners`, label: 'Learners' },
     { href: `${b}/enquiries`, label: 'Enquiries' },
     { href: `${b}/institutes`, label: 'Institutes' },
     { href: `${b}/onboarding`, label: 'Onboarding' },

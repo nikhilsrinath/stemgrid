@@ -10,7 +10,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { recordLesson, setStreakGoal } from '@/app/(app)/learn/actions';
+import { openAttempt, quitAttempt, recordLesson, setStreakGoal, stepDone } from '@/app/(app)/learn/actions';
+import { track } from '@/lib/track';
 import { chooseGoal, finishLesson, fromRow, goalChoices, timeZone, type Learner, type StreakGoal, type StreakNews } from '@/lib/learner';
 import { PRAISE } from '@/onboard/content';
 import { MaxProvider, MaxSpot, Say, useMax } from '@/onboard/Max';
@@ -61,12 +62,42 @@ function Run({ lesson, universe, next, preview, member, screen, setScreen, at, s
   const [leaving, setLeaving] = useState(false);
   const total = exercises(lesson.steps);
   const home = () => (preview ? preview.onLeave() : router.replace('/learn'));
+
+  /* The attempt (lesson_attempts): opened here, or carried on from Start; each step is noted; Leave ends it. A new
+     lesson's heart pays for one attempt, so after Leave starting again costs another (the dialog says so). Someone
+     who arrives with no heart left for it goes back to /learn, which offers one. Nothing in a preview. */
+  const attempt = useRef<Promise<number | null>>(Promise.resolve(null));
+  const [paid, setPaid] = useState(false);
+  const ended = useRef(false);
+  const noted = useRef<Promise<void>>(Promise.resolve());   // the last step's note: the finish waits for it
+  useEffect(() => {
+    if (preview) return;
+    attempt.current = openAttempt(lesson.id, lesson.steps.length, timeZone()).then(r => {
+      if (r.ok) { setPaid(r.paid); return r.attempt; }
+      if (r.reason === 'hearts') router.replace('/learn?hearts=0');
+      return null;
+    }).catch(() => null);
+    track('lesson_start', { lesson_id: lesson.id, replay: !!member.lessons[lesson.id] });
+  }, [lesson.id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const leave = async () => {
+    if (!preview && !ended.current) {
+      ended.current = true;
+      track('lesson_quit', { lesson_id: lesson.id, step: at });
+      // wait for it (briefly), so /learn shows the heart as spent
+      await Promise.race([attempt.current.then(id => (id ? quitAttempt(id) : undefined)).catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+    }
+    home();
+  };
   const go = (s: Screen) => { setScreen(s); window.scrollTo({ top: 0 }); };
 
   const finish = (ft: number) => {
     const r = finishLesson(learner, lesson.id, ft, total, lesson.parts);
     setLearner(r.learner); setNews(r.news); setResult({ gained: r.gained, accuracy: r.accuracy, levelUp: r.levelUp, sparks: r.sparks.total });
-    if (!preview) recordLesson(lesson.id, ft, total, timeZone()).then(res => { if (res.ok) setLearner(fromRow(res.row)); }).catch(() => {});
+    ended.current = true;
+    if (!preview) {
+      track('lesson_complete', { lesson_id: lesson.id, accuracy: r.accuracy });
+      noted.current.then(() => recordLesson(lesson.id, ft, total, timeZone())).then(res => { if (res.ok) setLearner(fromRow(res.row)); }).catch(() => {});
+    }
     go(lesson.kind === 'project' ? 'universe' : 'ring');
   };
 
@@ -75,6 +106,8 @@ function Run({ lesson, universe, next, preview, member, screen, setScreen, at, s
     case 'steps':
       view = <Steps key={at} lesson={lesson} at={at} onExit={() => setLeaving(true)}
         onNext={clean => {
+          const kind = lesson.steps[at].kind, step = at;
+          noted.current = attempt.current.then(id => (id ? stepDone(id, step, kind === 'teach' ? null : clean) : undefined)).catch(() => {});
           const ft = firstTry + (clean ? 1 : 0); setFirstTry(ft);
           if (at + 1 >= lesson.steps.length) finish(ft); else { setAt(at + 1); window.scrollTo({ top: 0 }); }
         }} />;
@@ -114,8 +147,9 @@ function Run({ lesson, universe, next, preview, member, screen, setScreen, at, s
           <div className={o.sheet} role="dialog" aria-modal="true" aria-labelledby="leave-h" onClick={e => e.stopPropagation()}>
             <h2 id="leave-h">Wait, don’t go!</h2>
             <p>You’re only a few minutes away from lighting {universe.world}’s next ring.</p>
+            {paid && <p>Leave now and the heart for this lesson is used up: starting again costs another.</p>}
             <Button primary kind="primary" onClick={() => setLeaving(false)}>Keep learning</Button>
-            <Button kind="ghost" onClick={home}>Leave</Button>
+            <Button kind="ghost" onClick={leave}>Leave</Button>
           </div>
         </div>
       )}

@@ -56,6 +56,7 @@ export default function ProfileForms({ profile, parent, usesPassword }: { profil
   const [name, setName] = useState(profile.display_name);
   const [username, setUsername] = useState(profile.username ?? '');
   const [age, setAge] = useState(profile.age ? String(profile.age) : '');
+  const minor = needsParent(profile.age);   // under 18: the age can't go to 18+ here (profiles_age_guard)
   const [job, setJob] = useState(profile.occupation ?? '');
   const [grade, setGrade] = useState(profile.grade ?? '');
   const [school, setSchool] = useState(profile.school ?? '');
@@ -107,8 +108,9 @@ export default function ProfileForms({ profile, parent, usesPassword }: { profil
               <select className={ui.input} name="age" value={age}
                 onChange={e => { setAge(e.target.value); if (job && !occupationsFor(Number(e.target.value)).some(o => o.value === job)) pickJob(''); }}>
                 <option value="" disabled>Pick your age</option>
-                {AGES.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
+                {AGES.filter(a => !minor || a.value < 18).map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
               </select>
+              {minor && <span className={ui.hint}>Your parent or guardian looks after your account until you’re 18. Wrong age? Ask them to write to info@stemgrid.in.</span>}
             </label>
             <label className={ui.field}>
               <span className={ui.label}>What do you do?</span>

@@ -11,7 +11,8 @@ export default async function OnboardingPage({ searchParams }: PageProps<'/onboa
   if (!user) redirect('/login?next=/onboarding');
   const q = await searchParams;
   const next = safeNext(Array.isArray(q.next) ? q.next[0] : q.next);
-  if (profile?.onboarded) redirect(next);
+  // an account onboarded before the age was asked comes back once to answer it (and, under 18, give a parent)
+  if (profile?.onboarded && profile.age != null) redirect(next);
   if (!profile) {
     return (
       <OnboardingShell>
@@ -26,5 +27,5 @@ export default async function OnboardingPage({ searchParams }: PageProps<'/onboa
   const { supabase } = await getSession();
   const { data: lp } = await supabase.from('learner_progress').select('answers').eq('user_id', user.id).maybeSingle<{ answers: { role?: string } }>();
   const guessed = ({ school: 'school', college: 'college', teacher: 'teacher', working: 'working', business: 'business' } as Record<string, string>)[lp?.answers?.role ?? ''] ?? null;
-  return <Onboarding profile={{ ...profile, occupation: profile.occupation ?? guessed }} known={profile.occupation ? null : guessed} next={next} />;
+  return <Onboarding profile={{ ...profile, occupation: profile.occupation ?? guessed }} known={profile.occupation ? null : guessed} next={next} again={!!profile.onboarded} />;
 }

@@ -28,7 +28,7 @@ export default function Approve({ view, home }: { view: View; home: string }) {
     <AuthCard close={home}>
       <MaxSays mood="thinking" oops text={view.state === 'old' ? 'This link is too old now.' : 'This link doesn’t work any more.'} />
       <h1 className={s.h1}>{view.state === 'old' ? 'Link expired' : 'Link not valid'}</h1>
-      <p className={s.sub}>It may have been used already, or a newer email replaced it. Ask your child to send a new one from their profile, or write to info@stemgrid.in.</p>
+      <p className={s.sub}>It may have been used already, or your child changed the parent email on their account. Ask your child to send a new one from their profile, or write to info@stemgrid.in.</p>
     </AuthCard>
   );
   return (

@@ -15,6 +15,7 @@ export async function approve(form: FormData) {
   const { error } = await supabaseAdmin()!.from('parent_consents')
     .update({ approved_at: new Date().toISOString(), token_hash: null }).eq('user_id', link.userId).is('approved_at', null);
   if (error) { console.error('[parent] approve failed', error.message); redirect(`/parent/approve?t=${encodeURIComponent(t)}&oops=1`); }
+  await supabaseAdmin()!.from('parent_links').delete().eq('user_id', link.userId);   // every link is used up now
   const h = Number(form.get('h'));
   if ([8, 13, 18, 20].includes(h)) {
     await supabaseAdmin()!.from('mail_settings').upsert({ user_id: link.userId, remind_hour: h }, { onConflict: 'user_id' });

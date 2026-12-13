@@ -3,7 +3,8 @@
    /start/saved hands it to claim_guest_progress() (supabase/migrations/20261204100000_learner_progress.sql), which
    merges it into the learner_progress row, and the guest copy is cleared. The rules here (XP per lesson, levels,
    Sparks, streak days) must stay in step with the server's (record_lesson and claim_guest_progress, migration
-   20261209100000_sparks_and_levels.sql; freezes and goals: 20261210100000_streak_freeze.sql; hearts: 20261218100000_hearts.sql). For a signed-in learner the server's numbers always win; a guest's Sparks are
+   20261209100000_sparks_and_levels.sql; freezes and goals: 20261210100000_streak_freeze.sql and
+   20261225100000_streak_no_revive.sql; hearts: 20261218100000_hearts.sql). For a signed-in learner the server's numbers always win; a guest's Sparks are
    only shown, and are worked out again from their lessons when claimed. Days are the learner's own local dates (the
    server works out a signed-in learner's day itself, from their time zone, timeZone()). */
 
@@ -36,7 +37,8 @@ export type Learner = {
   };
   /** Hearts, the daily lesson limit (signed-in learners only; a guest plays only the Prologue, which is free).
       count: held now; day: the learner's day they were last topped up; bought: bought on that day;
-      paid: lessons a heart was already paid for (opening them again is free). */
+      paid: new lessons with a paid attempt still running (opening them again carries it on for free; after Leave, or
+      2 hours with nothing done, the next attempt costs another heart: lesson_attempts on the server). */
   hearts: { count: number; day: string | null; bought: number; paid: string[] };
   lessons: Record<string, LessonResult>;
   parts: PartName[];
@@ -84,7 +86,9 @@ export type SparksEarned = { lesson: number; perfect: number; level: number; str
 
 /* Streak freezes. A missed day uses one when the learner next practises (one per missed day): the streak carries on,
    but a frozen day doesn't add to it. Reaching the chosen goal pays GOAL_FREEZES; then a bigger goal is picked, and
-   after 30 it carries on at 30. The store sells them for FREEZE_PRICE Sparks. */
+   after 30 it carries on at 30. The store sells them for FREEZE_PRICE Sparks. A streak that has already gone out
+   (more days missed than freezes held) stays out: freezes got afterwards protect the next streak, never bring an
+   old one back (buy_item() settles it first on the server, settleStreak() here). */
 export const FREEZE_MAX = 5;
 export const FREEZE_PRICE = 200;
 export const GOAL_FREEZES: Record<StreakGoal, number> = { 3: 0, 7: 1, 14: 2, 30: 4 };
@@ -94,7 +98,8 @@ export const goalTarget = (g: number, n: number) => g * (Math.floor(Math.max(0, 
 export type StreakNews = { used: number; won: number; reached: StreakGoal | null };
 
 /* Hearts. 3 free a day (topped back up to 3 when the learner's day turns; bought ones on top are kept, up to
-   HEARTS_MAX). A lesson not finished before costs 1, paid once when Start is pressed; replays and the Prologue are
+   HEARTS_MAX). A lesson not finished before costs 1 for each attempt, paid when Start is pressed (quitting it, or leaving it
+   2 hours, ends the attempt); replays and the Prologue are
    free. The store sells one for HEART_PRICE Sparks, at most HEARTS_BUY_DAY a day. The server decides (start_lesson,
    record_lesson, buy_item); these are for showing them. */
 export const HEARTS_DAY = 3;
@@ -150,6 +155,14 @@ export function liveStreak(l: Learner, day = today()) {
   return last && daysBetween(last, day) - 1 <= freezes ? count : 0;
 }
 
+/** Ends a streak that has already gone out (as the server's settle_streak() does before a freeze is bought), so
+    freezes got afterwards can't bring it back. The last day is kept. */
+export function settleStreak(l: Learner, day = today()): Learner {
+  const s = l.streak;
+  if (s.count === 0 || !s.last || liveStreak(l, day) > 0) return l;
+  return { ...l, streak: { ...s, count: 0, paid: 0, floor: 0, target: null } };
+}
+
 /** The hearts as they stand today: a new day tops them up to HEARTS_DAY and clears the day's purchases. */
 export function liveHearts(l: Learner, day = today()) {
   const h = l.hearts ?? fresh().hearts;
@@ -167,8 +180,8 @@ export function advance(l: Learner, day = today()): { learner: Learner; news: St
   const s = { ...l.streak }, news: StreakNews = { used: 0, won: 0, reached: null };
   if (s.last === day) return { learner: l, news };
   const gap = s.last ? daysBetween(s.last, day) - 1 : -1;
-  if (gap === 0) s.count += 1;
-  else if (gap >= 1 && gap <= s.freezes) {
+  if (gap === 0 && s.count > 0) s.count += 1;
+  else if (gap >= 1 && gap <= s.freezes && s.count > 0) {   // frozen: only a streak still running
     s.freezes -= gap; news.used = gap;
     s.frozen = [...s.frozen, ...Array.from({ length: gap }, (_, i) => daysBefore(day, gap - i))];
     s.count += 1;
