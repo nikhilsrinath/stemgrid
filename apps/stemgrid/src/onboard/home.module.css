@@ -68,9 +68,9 @@
 .pad:focus-visible, .battery:focus-visible, .goal:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 5px; }
 .pad > svg { width: 64%; height: 64%; overflow: visible; }
 .padDone { --ring: var(--green); --ring-dk: var(--green-dk); }
-.padNext { --ring: var(--red); --ring-dk: var(--red-dk); }
+.padNext { --ring: var(--brand); --ring-dk: var(--brand-dk); }
 .padNext::after {                                                /* "you are here": a ring rippling out */
-  content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 4px solid var(--red); pointer-events: none;
+  content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 4px solid var(--brand); pointer-events: none;
   animation: ripple 1.8s ease-out 1.4s infinite;
 }
 @keyframes ripple { from { opacity: .55; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
@@ -160,7 +160,7 @@
 /* "Next" / "Start", bobbing over the part to do next */
 .nextTag {
   position: absolute; left: 0; top: -84px; transform: translateX(-50%); padding: 7px 14px; border: 2px solid var(--line); border-radius: 12px;
-  background: #fff; color: var(--red); font-size: 14px; font-weight: 800; white-space: nowrap; pointer-events: none;
+  background: #fff; color: var(--brand); font-size: 14px; font-weight: 800; white-space: nowrap; pointer-events: none;
   animation: tagIn .4s var(--ease) 1.3s both, bob 1.6s ease-in-out 1.7s infinite;
 }
 .nextTag::after {

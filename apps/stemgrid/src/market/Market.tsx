@@ -33,7 +33,7 @@ const rarityVars = (it: Item) => ({
   ...(it.stage && { '--s': it.stage.color, '--s-dk': it.stage.deep }),
 }) as CSSProperties;
 
-const HOME = { color: '#e3121b' };
+const HOME = { color: '#ff8303' };
 
 /* phones and small tablets, where the character select is the roster plus a bottom sheet */
 const PHONE = '(max-width: 860px)';

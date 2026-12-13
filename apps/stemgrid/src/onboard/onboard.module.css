@@ -3,7 +3,7 @@
 
 .page {
   --ink: #18181b; --sub: #6b6b76; --line: #e5e5ea; --line2: #d4d4da; --soft: #f6f6f8;
-  --red: #e3121b; --red-dk: #b20912; --green: #21a84a; --green-dk: #178a3a; --green-tint: #e8f8ec;
+  --brand: #ff8303; --brand-dk: #c46200; --green: #21a84a; --green-dk: #178a3a; --green-tint: #e8f8ec;
   --rose: #e5484d; --rose-dk: #c22d32; --rose-tint: #fdeeee; --blue: #1c9bf0; --blue-dk: #1580c8; --blue-tint: #e6f5ff;
   --gold: #f5a524; --ease: cubic-bezier(.2, .8, .2, 1);
   position: relative; isolation: isolate; min-height: 100dvh; background: #fff; color: var(--ink); overflow-x: clip;
@@ -33,7 +33,7 @@
 .barSpace { flex: 1; }
 .bar { position: relative; flex: 1; height: 16px; border-radius: 99px; background: #ececf0; overflow: visible; }
 .bar > i {
-  position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--red); transition: width .6s var(--ease), background .4s;
+  position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--brand); transition: width .6s var(--ease), background .4s;
 }
 .bar > i::after { content: ''; position: absolute; left: 8px; right: 8px; top: 4px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .35); }
 .barHot > i { background: linear-gradient(90deg, #ffb020, var(--gold)); box-shadow: 0 0 14px rgba(245, 165, 36, .55); }
@@ -55,7 +55,7 @@
 
 /* ---------------------------------------------------------------- buttons */
 .btn {
-  --c: var(--red); --d: var(--red-dk); --t: #fff;
+  --c: var(--brand); --d: var(--brand-dk); --t: #fff;
   min-width: 150px; height: 52px; padding: 0 26px; border: 0; border-radius: 16px; background: var(--c); color: var(--t);
   box-shadow: 0 4px 0 var(--d); font: 800 16px/1 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: .01em; cursor: pointer;
   transition: transform .08s, box-shadow .08s, filter .15s, background .15s; -webkit-tap-highlight-color: transparent;
@@ -222,14 +222,14 @@
 .bench { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; opacity: 0; transition: opacity .6s; }
 .benchWrap[data-ready] .bench { opacity: 1; }
 .benchLoading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--sub); font-weight: 600; }
-.spinner { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #e4e4e7; border-top-color: var(--red); animation: spin .8s linear infinite; }
+.spinner { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #e4e4e7; border-top-color: var(--brand); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .hint {
   position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; white-space: nowrap;
   padding: 8px 16px 8px 8px; border-radius: 99px; background: rgba(255, 255, 255, .94); box-shadow: 0 4px 18px rgba(0, 0, 0, .08); font-size: 14px; font-weight: 700;
   animation: tileIn .4s var(--ease) both;
 }
-.hint b { width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-size: 13px; }
+.hint b { width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 13px; }
 .meter {
   position: absolute; right: 14px; top: 14px; display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 99px;
   background: #fffbea; border: 2px solid #ffe08a; color: #9a6400; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; animation: popIn .4s var(--ease);
