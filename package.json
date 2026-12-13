@@ -15,7 +15,9 @@
     "preview": "pnpm --filter lab preview",
     "portal:local": "pnpm --filter portal local",
     "portal:reset": "pnpm --filter portal reset",
-    "test": "pnpm --filter @stemgrid/circuit --filter @stemgrid/parts --filter @stemgrid/course test"
+    "test": "pnpm --filter @stemgrid/circuit --filter @stemgrid/parts --filter @stemgrid/course test",
+    "validate:learn": "pnpm --filter stemgrid validate:learn",
+    "check:ssr": "pnpm --filter stemgrid check:ssr"
 
     
   }

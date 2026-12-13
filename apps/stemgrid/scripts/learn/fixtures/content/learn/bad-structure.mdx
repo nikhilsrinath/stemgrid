@@ -1,0 +1,60 @@
+---
+title: "Parallel circuit basics"
+description: "A parallel circuit gives current more than one path, so each branch gets the full battery voltage. See how current splits and why one break leaves the rest on."
+slug: bad-structure
+primaryKeyword: parallel circuit
+unit: Circuits
+order: 5
+updated: "14 Dec"
+colour: orange
+quickAnswer: "Lots of people wire lights this way at home because it keeps every light at full brightness and lets one fail without the others going dark, and you will find it in sockets, in cars, in torches and in almost every gadget you own, which is why it matters so much to understand it properly before you start building your own projects with batteries and wires and parts of every kind."
+faq:
+  - q: Does each branch get the full voltage?
+    a: Yes. Every branch is joined straight across the battery, so each branch gets the whole push from the battery no matter how many other branches there are, and this is true whether the branch holds a bulb, a resistor, a motor or an LED with its own resistor, which is one of the main reasons people choose this kind of wiring for the lights and sockets in a house, where every lamp should glow at full brightness all the time and never dim when another lamp is switched on somewhere else.
+  - q: Is the current shared?
+    a: Yes, it splits between the branches.
+  - q: What if one branch breaks?
+    a: The other branches keep working.
+quiz:
+  - question: How many paths does a parallel circuit have?
+    options:
+      - text: One
+        correct: true
+      - text: More than one
+        correct: true
+  - question: What is shared between branches?
+    options:
+      - text: Current
+        correct: true
+      - text: Voltage
+sources:
+  - title: "Parallel circuits, Khan Academy"
+    url: https://www.khanacademy.org/science/physics/circuits-topic
+  - title: "Parallel circuits, BBC Bitesize"
+    url: https://www.bbc.co.uk/bitesize/guides/zgdxgdm/revision/2
+---
+
+import { Hook, QuickAnswer, Quiz, FAQ } from '@/components/learn';
+
+# Parallel circuit basics
+
+<Hook>
+A parallel circuit gives the current more than one way to get home.
+</Hook>
+
+<QuickAnswer />
+
+<Sparkle colour="orange" />
+
+A parallel circuit splits the path into branches. Read about [resistors](/guides/resistors), the [series circuit](/guides/series-circuit) and [more](/guides/bad-style-seo).
+
+## Branches and current
+
+Each branch gets the full battery voltage.
+
+## Parallel circuits at home
+
+Sockets are wired this way.
+
+<Quiz />
+<FAQ />
