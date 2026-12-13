@@ -3,7 +3,7 @@ import { dayOf, fromRow, levelFor, streakSparks } from '@/lib/learner';
 import { getCourse } from '@/learn/content';
 import Learn from '@/learn/Learn';
 
-export const metadata = { title: 'Learn preview · StemGrid (dev)' };
+export const metadata = { title: 'Learn preview (dev)' };
 
 /* /learn without signing in, to build and check its look. Development only. ?done=<n> marks the Prologue and the
    first n lessons done (default 2); ?streak=<n> gives a streak of n days; ?hearts=<n> leaves n hearts today (0 opens

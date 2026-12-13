@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import Gallery from './Gallery';
 
-export const metadata = { title: 'Parts gallery · StemGrid (dev)' };
+export const metadata = { title: 'Parts gallery (dev)' };
 
 /* The electronics parts on turntables, and live circuits. Development only: a check on quality before
    the parts go into the onboarding. */

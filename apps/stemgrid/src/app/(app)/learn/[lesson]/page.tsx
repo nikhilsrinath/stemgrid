@@ -7,7 +7,7 @@ import Player from '@/learn/play/Player';
 import Flow from '@/onboard/Flow';
 import { toldBy } from '@/market/catalog';
 
-export const metadata: Metadata = { title: 'Lesson · StemGrid' };
+export const metadata: Metadata = { title: 'Lesson' };
 
 /* A lesson for a signed-in learner, saved to their account. The Prologue (first-circuit) is the onboarding's lesson,
    build and rewards; every universe lesson comes from the database (only live ones) and runs in the lesson player.

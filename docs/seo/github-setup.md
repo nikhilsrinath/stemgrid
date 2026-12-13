@@ -70,7 +70,7 @@ JSON
   they take in `main` (`git merge origin/main`, push) and the check runs on them.
 - **Direct pushes to main stop working**, for everyone, once `enforce_admins` is on. Everything goes through a pull
   request, including your own quick fixes.
-- **IndexNow needs no secret.** The key is in `apps/stemgrid/public/guides/<key>.txt` and is public by design.
+- **IndexNow needs no secret.** The key is in `apps/stemgrid/public/<key>.txt` (served at the site root, so it covers every page) and is public by design.
   Search engines fetch that file to check the key, so do not delete or rename it.
 - **The IndexNow job waits for the deploy.** It polls the key file and each lesson URL for up to 10 minutes before it
   sends them. For a lesson that already existed, the old version answers 200 too, so the ping can land a little

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Box from './Box';
 
-export const metadata: Metadata = { title: 'Your mystery box · StemGrid', robots: { index: false } };
+export const metadata: Metadata = { title: 'Your mystery box', robots: { index: false } };
 
 /* Where "open my box" in the level-up email lands (?l=<level>). Only a show: the Sparks were paid with the level. */
 export default async function MailBox({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {

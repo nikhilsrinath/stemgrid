@@ -1,19 +1,26 @@
-/* Tell search engines (Bing, Yandex, Seznam, Naver and others that share IndexNow) about new or changed lessons.
-   node scripts/indexnow.ts --from-git <before> <after>   lessons added or changed between two commits
-   node scripts/indexnow.ts https://www.stemgrid.in/guides/x ...   these URLs
-   Options: --dry-run prints what would be sent; --wait <seconds> (default 600) waits for each URL to answer 200
-   first, so the ping lands after the deploy, not before it; --wait 0 skips that.
+/* IndexNow: tells Bing (and the engines that share IndexNow: Yandex, Seznam, Naver and others) that pages were added or
+   changed, so they are crawled again within hours instead of weeks. Bing's index also feeds Copilot and ChatGPT search.
 
-   The key is public by design: IndexNow checks that https://<host>/guides/<key>.txt holds it, which proves we own
-   the host. A key file under /guides/ only covers URLs under /guides/, which is all we submit. Dependency free, so
-   the post-merge job needs no install. SITE_URL overrides the host (default https://www.stemgrid.in). */
+   Run from apps/stemgrid:
+     node scripts/indexnow.ts --from-git <before> <after>   lessons (content/learn) added or changed between two commits
+                                                           (the post-merge job in .github/workflows/learn.yml)
+     node scripts/indexnow.ts --sitemap                      every address in the live sitemap.xml
+     node scripts/indexnow.ts https://stemgrid.in/guides/x   these addresses
+   Options: --dry-run prints what would be sent and sends nothing; --wait <seconds> (default 600) first waits for the
+   key file and each address to answer 200, so the ping lands after the deploy, not before it; --wait 0 skips that.
+
+   The key is public by design: the file public/<32 hex>.txt holds its own name, and IndexNow fetches it at the site's
+   root to check we own the host (the proxy lets it through on the home host). A root key covers every page.
+   The host is the site's one public address, as in src/lib/hosts.ts: SITE_URL or NEXT_PUBLIC_HOME_URL, else
+   https://stemgrid.in. Only addresses on it are sent. Dependency free, so the post-merge job needs no install. */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const APP_DIR = path.resolve(import.meta.dirname, '..');
-const KEY_DIR = path.join(APP_DIR, 'public', 'guides');
-const SITE = (process.env.SITE_URL ?? 'https://www.stemgrid.in').replace(/\/$/, '');
+const KEY_DIR = path.join(APP_DIR, 'public');
+const SITE = (process.env.SITE_URL || process.env.NEXT_PUBLIC_HOME_URL || 'https://stemgrid.in').replace(/\/$/, '');
+const HOST = new URL(SITE).host;
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
@@ -22,10 +29,14 @@ const waitSeconds = waitArg === -1 ? 600 : Number(args[waitArg + 1]);
 
 const keyFiles = fs.readdirSync(KEY_DIR).filter((f) => /^[a-f0-9]{32}\.txt$/.test(f));
 if (keyFiles.length !== 1) {
-  console.error(`indexnow: expected exactly one <32 hex>.txt key file in public/guides, found ${keyFiles.length}.`);
+  console.error(`indexnow: expected exactly one <32 hex>.txt key file in public/, found ${keyFiles.length}.`);
   process.exit(1);
 }
 const key = keyFiles[0].slice(0, -4);
+if (fs.readFileSync(path.join(KEY_DIR, keyFiles[0]), 'utf8').trim() !== key) {
+  console.error(`indexnow: public/${keyFiles[0]} must contain its own key.`);
+  process.exit(1);
+}
 
 let urls: string[];
 const fromGit = args.indexOf('--from-git');
@@ -45,21 +56,31 @@ if (fromGit !== -1) {
     .map((s) => s.trim())
     .filter((s) => /\.mdx?$/.test(s))
     .map((s) => `${SITE}/guides/${path.basename(s).replace(/\.mdx?$/, '')}`);
+} else if (args.includes('--sitemap')) {
+  const res = await fetch(`${SITE}/sitemap.xml`);
+  if (!res.ok) {
+    console.error(`indexnow: ${SITE}/sitemap.xml answered HTTP ${res.status}.`);
+    process.exit(1);
+  }
+  urls = [...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
 } else urls = args.filter((a, i) => /^https:\/\//.test(a) && args[i - 1] !== '--wait');
 
 urls = [...new Set(urls)];
 if (!urls.length) {
-  console.log('indexnow: no lessons added or changed; nothing to send.');
+  console.log('indexnow: no pages added or changed; nothing to send.');
   process.exit(0);
 }
-const host = new URL(SITE).host;
-const foreign = urls.filter((u) => new URL(u).host !== host || !new URL(u).pathname.startsWith('/guides/'));
+const foreign = urls.filter((u) => new URL(u).host !== HOST);
 if (foreign.length) {
-  console.error(`indexnow: only ${SITE}/guides/ URLs can be sent with this key: ${foreign.join(', ')}`);
+  console.error(`indexnow: only ${SITE} addresses can be sent with this key: ${foreign.join(', ')}`);
+  process.exit(1);
+}
+if (urls.length > 10_000) {
+  console.error('indexnow: at most 10,000 addresses a request.');
   process.exit(1);
 }
 
-const body = { host, key, keyLocation: `${SITE}/guides/${key}.txt`, urlList: urls };
+const body = { host: HOST, key, keyLocation: `${SITE}/${key}.txt`, urlList: urls };
 console.log(`indexnow: ${urls.length} URL(s)\n  ${urls.join('\n  ')}`);
 if (dryRun) {
   console.log(JSON.stringify(body, null, 2));
@@ -101,6 +122,7 @@ const res = await fetch('https://api.indexnow.org/indexnow', {
 const text = await res.text().catch(() => '');
 if (res.status === 200 || res.status === 202) console.log(`indexnow: accepted (HTTP ${res.status}).`);
 else {
+  // 403: the key file is not live at keyLocation; 422: an address is not on the host
   console.error(`indexnow: HTTP ${res.status} ${text.slice(0, 300)}`);
   process.exit(1);
 }

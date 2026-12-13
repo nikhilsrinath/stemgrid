@@ -6,7 +6,7 @@ import Shell from '@/learn/Shell';
 import Market from '@/market/Market';
 import type { Wallet } from '@/market/wallet';
 
-export const metadata: Metadata = { title: 'Marketplace · StemGrid' };
+export const metadata: Metadata = { title: 'Marketplace' };
 
 /* The marketplace, in the learner app's frame under the day sky. What it sells is in src/market/catalog.ts; the
    learner's Sparks and items come from my_wallet(). */

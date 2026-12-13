@@ -4,7 +4,13 @@ import { getSession } from '@/lib/supabase/server';
 import { hasDoneStart } from '@/lib/start-gate';
 import Flow from '@/onboard/Flow';
 
-export const metadata: Metadata = { title: 'Build your first circuit · StemGrid', description: 'Meet Max and light up your first LED in a few minutes. No account needed.' };
+const DESCRIPTION = 'Meet Max and light up your first LED in a few minutes. No account needed.';
+export const metadata: Metadata = {
+  title: 'Build your first circuit',
+  description: DESCRIPTION,
+  alternates: { canonical: '/start' },
+  openGraph: { type: 'website', siteName: 'StemGrid', title: 'Build your first circuit | StemGrid', description: DESCRIPTION, url: '/start', locale: 'en_IN' },
+};
 
 /* "Get started": the guest onboarding with Max (src/onboard). Signed-in learners already have a home, except a new
    account that skipped it (made with Google or email straight from /login or /signup): it plays it here signed in,

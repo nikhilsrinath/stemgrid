@@ -7,7 +7,7 @@ import AppNav from '@/ui/AppNav';
 import s from '@/ui/ui.module.css';
 import Projects from './Projects';
 
-export const metadata: Metadata = { title: 'My projects · StemGrid' };
+export const metadata: Metadata = { title: 'My projects' };
 
 export default async function ProjectsPage({ searchParams }: PageProps<'/projects'>) {
   // the session and the list in parallel (RLS scopes the list to the signed-in user)

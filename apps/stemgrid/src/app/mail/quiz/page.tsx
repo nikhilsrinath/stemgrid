@@ -6,7 +6,7 @@ import { AuthCard, MaxSays } from '@/ui/AuthCard';
 import o from '@/onboard/onboard.module.css';
 import s from '@/ui/signin.module.css';
 
-export const metadata: Metadata = { title: 'Quiz · StemGrid', robots: { index: false } };
+export const metadata: Metadata = { title: 'Quiz', robots: { index: false } };
 
 /* The answer to a quiz tapped in one of Max's emails (?q=<quiz>&a=<answer>), or the dinner-table answer for a
    parent (?q=<quiz>&p=1). */

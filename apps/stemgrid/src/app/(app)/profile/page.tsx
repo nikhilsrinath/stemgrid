@@ -7,7 +7,7 @@ import Shell from '@/learn/Shell';
 import type { ParentRow } from '@/lib/parent';
 import Profile, { type PlanetRow } from './Profile';
 
-export const metadata: Metadata = { title: 'Profile · StemGrid' };
+export const metadata: Metadata = { title: 'Profile' };
 
 /* The learner's profile, in the learner app's frame and in the colours of the universe they're in (like /learn):
    a player card, their numbers, the planets they've lit, and the account settings folded away underneath. */
