@@ -75,19 +75,16 @@
 .or::before, .or::after { content: ''; flex: 1; height: 2px; background: var(--line); border-radius: 2px; }
 
 .social { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.social:has(> form:only-child) { grid-template-columns: 1fr; }
-.social form { display: contents; }
-.socialBtn {
-  --d: var(--line2);
-  height: clamp(44px, 7vh, 52px); display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 2px solid var(--line2);
-  border-radius: 16px; background: #fff; box-shadow: 0 4px 0 var(--d); color: var(--ink); font: 800 15px/1 'Plus Jakarta Sans', system-ui, sans-serif;
-  cursor: pointer; transition: transform .08s, box-shadow .08s, background .15s; -webkit-tap-highlight-color: transparent;
-}
-.socialBtn:hover:not(:disabled) { background: var(--soft); }
-.socialBtn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 var(--d); }
-.socialBtn:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 3px; }
-.socialBtn:disabled { cursor: default; opacity: .7; }
-.socialBtn svg { width: 20px; height: 20px; flex: none; }
+.social:has(> :only-child) { grid-template-columns: 1fr; }
+
+/* "Continue with Google" (GoogleSignIn.tsx): Google's own button, drawn in its iframe and centred. The row keeps
+   its height while the script loads, so nothing below jumps when the button appears. */
+.gsi { display: grid; justify-items: center; gap: 10px; }
+.gsiButton { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; transition: opacity .15s; }
+.gsiButton[aria-busy] { opacity: .55; pointer-events: none; }
+.gsiNote, .gsiError { margin: 0; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.45; }
+.gsiNote { color: var(--sub); }
+.gsiError { padding: 10px 14px; border: 2px solid #f5b5b7; border-radius: 14px; background: var(--rose-tint); color: #9f1d22; }
 
 .foot { margin: clamp(12px, 2.6vh, 26px) 0 0; text-align: center; color: var(--sub); font-size: 15px; font-weight: 600; }
 .foot a { color: var(--blue-dk); font-weight: 800; text-decoration: none; }

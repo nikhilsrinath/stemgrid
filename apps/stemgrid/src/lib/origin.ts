@@ -1,7 +1,7 @@
 import 'server-only';
 import { headers } from 'next/headers';
 
-/* This site's origin as the browser sees it, for links Supabase sends back (email + OAuth). */
+/* This site's origin as the browser sees it, for the links Supabase emails (confirm sign-up, reset password). */
 export async function siteOrigin() {
   if (process.env.NEXT_PUBLIC_APP_URL) return process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '');
   const h = await headers();
@@ -28,9 +28,11 @@ export async function providersOn(): Promise<Providers> {
   }
 }
 
-/* The button to show. In development it shows anyway, so the page can be seen before the provider is set up;
-   pressing it while it is off just says so (signInWithProvider checks providersOn). */
+/* The button to show. In development it shows anyway, so the page can be seen before Google is set up; the button
+   then says it isn't switched on (no NEXT_PUBLIC_GOOGLE_CLIENT_ID, or Supabase refuses the token). In production it
+   needs both the client ID and Google switched on in Supabase. */
 export async function providerButtons(): Promise<Providers> {
   if (process.env.NODE_ENV === 'development') return { google: true };
+  if (!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) return { google: false };
   return providersOn();
 }
