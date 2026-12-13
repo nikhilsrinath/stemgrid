@@ -2,9 +2,10 @@
 
 import { redirect, RedirectType } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
-import { providersOn, siteOrigin } from '@/lib/origin';
+import { siteOrigin } from '@/lib/origin';
 import { safeNext } from '@/lib/safe-next';
 import { isParked } from '@/lib/parked';
+import { friendlyAuthError as friendly } from '@/lib/auth-errors';
 
 /* Once you're signed in (or have a new password) the form's page is replaced in the browser history: a Server
    Action's redirect pushes by default, and Back would land on /login, which only sends a signed-in user on again. */
@@ -14,19 +15,6 @@ export type FormState = { error?: string; done?: boolean; email?: string } | und
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
-
-/* Supabase's messages, in plain words. */
-function friendly(msg: string) {
-  const m = msg.toLowerCase();
-  if (m.includes('invalid login')) return "That email and password don't match. Check them and try again.";
-  if (m.includes('email not confirmed')) return 'Confirm your email first. Open the link we sent you when you signed up.';
-  if (m.includes('already registered') || m.includes('already been registered')) return 'There is already an account with that email. Try signing in.';
-  if (m.includes('password') && (m.includes('least') || m.includes('short') || m.includes('weak'))) return 'Pick a longer password: at least 8 characters.';
-  if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return 'Too many tries in a short time. Wait a minute, then try again.';
-  if (m.includes('same as the old') || m.includes('different from the old')) return 'Your new password has to be different from your old one.';
-  if (m.includes('provider is not enabled') || m.includes('unsupported provider')) return "That sign-in option isn't switched on yet. Use your email for now.";
-  return 'Something went wrong. Try again in a moment.';
-}
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   const email = str(form, 'email').toLowerCase(), password = String(form.get('password') ?? '');
@@ -57,24 +45,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   return { done: true, email };
 }
 
-/* "Continue with Google" (only on the sign-up after the onboarding): off to Google, back through /auth/callback. */
-export async function signInWithProvider(form: FormData) {
-  const next = safeNext(str(form, 'next'));
-  const fail = (msg: string): never => {
-    const q = new URLSearchParams({ error: msg });
-    if (next !== '/learn') q.set('next', next);
-    redirect(`${str(form, 'from') === 'login' ? '/login' : '/signup'}?${q}`);
-  };
-  // Supabase answers a switched-off provider with a bare JSON error page, so ask first
-  if (!(await providersOn()).google) fail(friendly('provider is not enabled'));
-  const supabase = await supabaseServer();
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: `${await siteOrigin()}/auth/callback?next=${encodeURIComponent(next)}` },
-  });
-  if (error || !data.url) fail(friendly(error?.message ?? ''));
-  redirect(data!.url!);
-}
+/* "Continue with Google" isn't a Server Action: it runs in the browser (src/ui/GoogleSignIn.tsx, signInWithIdToken). */
 
 export async function forgotPassword(_: FormState, form: FormData): Promise<FormState> {
   const email = str(form, 'email').toLowerCase();

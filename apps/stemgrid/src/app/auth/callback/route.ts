@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { supabaseServer } from '@/lib/supabase/server';
 import { safeNext } from '@/lib/safe-next';
 
-/* Lands here from Google sign-in, the "confirm your email" link and the password-reset link.
+/* Lands here from the "confirm your email" link and the password-reset link (Google sign-in no longer comes
+   through here: src/ui/GoogleSignIn.tsx signs in with an ID token in the browser).
    Swaps the one-time code for a session, then sends the user on. */
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;

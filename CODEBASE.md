@@ -195,7 +195,7 @@ Loaded **by name from Google Fonts** in `src/app/layout.tsx`: Plus Jakarta Sans 
 | `/signup?as=institution` | same | anyone | Three-step institution enquiry form (not an account). Open to signed-in users too. |
 | `/forgot-password` | `src/app/(auth)/forgot-password/page.tsx` | guests | Sends a reset email |
 | `/reset-password` | `src/app/(auth)/reset-password/page.tsx` | via email link | Set a new password |
-| `/auth/callback` | `src/app/auth/callback/route.ts` | — | Route handler: exchanges the one-time `code` for a session (Google sign-in, email confirmation, password reset), then redirects to a safe `next` |
+| `/auth/callback` | `src/app/auth/callback/route.ts` | — | Route handler: exchanges the one-time `code` for a session (email confirmation, password reset; Google sign-in signs in with an ID token in the browser instead), then redirects to a safe `next` |
 | `/onboarding` | `src/app/(app)/onboarding/page.tsx` | signed in | Pick username, display name, role (student / teacher / maker), avatar; sets `onboarded = true` |
 | `/projects` | `src/app/(app)/projects/page.tsx` | signed in + onboarded | Saved builds grid: open, rename, duplicate, delete |
 | `/profile` | `src/app/(app)/profile/page.tsx` | signed in + onboarded | Edit profile, change password, delete account |
@@ -226,7 +226,7 @@ See `apps/stemgrid/README.md` ("What's in the folder").
 ### 5.8 Data: Supabase
 - Project **StemGrid Testing** (ref `zypjfcqsdghofsulpvoh`, region ap-northeast-2, Supabase account info@stemgrid.in; moved from `otynoieladqnxrhkfhfs` on 7 Dec 2026). Postgres 17.
 - Schema lives in `supabase/migrations/`; apply with `supabase db push`. Auth settings in `supabase/config.toml`; apply with `supabase config push` (CLI 2.106 fails on the storage section: set `[storage] enabled = false` temporarily, push, then restore).
-- Auth: email + password (confirmation on, min length 8) and Google OAuth (only shown when enabled in Supabase). Redirect URLs allowed: `http://localhost:3001/**` and `https://simulator.stemgrid.in/**`. Before launch, set up custom SMTP: the built-in mailer only sends a few emails an hour.
+- Auth: email + password (confirmation on, min length 8) and Google (Google Identity Services button + One Tap → `signInWithIdToken`, `src/ui/GoogleSignIn.tsx`; only shown when enabled in Supabase and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set). Redirect URLs allowed: `http://localhost:3001/**` and `https://simulator.stemgrid.in/**`. Before launch, set up custom SMTP: the built-in mailer only sends a few emails an hour.
 
 Tables (all with Row Level Security):
 
@@ -259,10 +259,11 @@ Migrations:
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | yes | Supabase publishable (anon) key |
-| `NEXT_PUBLIC_APP_URL` | production | This app's public origin, for email and OAuth links (falls back to request headers) |
+| `NEXT_PUBLIC_APP_URL` | production | This app's public origin, for email links (falls back to request headers) |
 | `NEXT_PUBLIC_SITE_URL` | optional | Services site URL (defaults to localhost:4321 in dev, https://stemgrid.in in prod) |
 | `SUPABASE_DB_PASSWORD` | CLI only | For `supabase db push` |
 | `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET` | CLI only | Google provider, used by `config.toml` |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | for Google sign-in | Google OAuth Web client ID for the Google Identity Services button and One Tap; must also be listed in Supabase's Google provider. Without it the button is hidden in production |
 | `RESEND_API_KEY`, `ENQUIRY_NOTIFY_TO`, `ENQUIRY_NOTIFY_FROM` | optional | Enquiry notification emails |
 
 Services site: `PUBLIC_SIMULATOR_URL` (optional; defaults as described in section 1).
@@ -286,7 +287,7 @@ simulator.stemgrid.in (Next.js 16)
    ├─ /simulator[/id]   SimulatorHost (client) → engine.js (Three.js)
    │    ├─ guest: localStorage draft
    │    └─ signed in: supabase-js (browser) → projects table + thumbnails bucket (RLS)
-   ├─ /login /signup …  Server Actions → Supabase Auth → email/Google → /auth/callback
+   ├─ /login /signup …  Server Actions → Supabase Auth → email links → /auth/callback; Google → GIS ID token → signInWithIdToken (browser)
    ├─ /signup?as=institution → submitEnquiry → institution_enquiries (+ Resend email)
    └─ /onboarding /projects /profile → Server Components + Server Actions → profiles / projects
 ```
