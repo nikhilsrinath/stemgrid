@@ -1,15 +1,18 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
-import { FIRST_LESSON, fromRow, type ProgressRow } from '@/lib/learner';
+import { FIRST_LESSON, dayIn, fromRow, heartDue, liveHearts, type ProgressRow } from '@/lib/learner';
 import { getCourse, getLesson } from '@/learn/content';
 import Player from '@/learn/play/Player';
 import Flow from '@/onboard/Flow';
+import { toldBy } from '@/market/catalog';
 
 export const metadata: Metadata = { title: 'Lesson · StemGrid' };
 
 /* A lesson for a signed-in learner, saved to their account. The Prologue (first-circuit) is the onboarding's lesson,
-   build and rewards; every universe lesson comes from the database (only live ones) and runs in the lesson player. */
+   build and rewards; every universe lesson comes from the database (only live ones) and runs in the lesson player.
+   A new lesson needs a heart: Start on /learn pays it (start_lesson); someone who arrives here with none left and the
+   lesson not paid for goes back to /learn, which offers a heart from the store. */
 export default async function LessonPage({ params }: PageProps<'/learn/[lesson]'>) {
   const { lesson: id } = await params;
   const first = id === FIRST_LESSON;
@@ -23,9 +26,11 @@ export default async function LessonPage({ params }: PageProps<'/learn/[lesson]'
     loading,
   ]);
   if (first) return <Flow member={fromRow(data)} />;
+  const member = fromRow(data);
+  if (heartDue(member, id) && liveHearts(member, dayIn(data?.tz)).count < 1) redirect('/learn?hearts=0');
   const [lesson, course] = content!;
   const universe = lesson && course.universes.find(u => u.n === lesson.universe);
   if (!lesson || !universe) notFound();
   const next = course.atlas.find(a => a.n > universe.n) ?? null;
-  return <Player lesson={lesson} universe={universe} next={next} member={fromRow(data)} />;
+  return <Player lesson={toldBy(lesson, member.buddy)} universe={universe} next={next} member={member} />;
 }

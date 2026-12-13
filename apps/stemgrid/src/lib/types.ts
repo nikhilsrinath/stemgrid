@@ -9,6 +9,7 @@ export type Profile = {
   bio: string;
   /* asked on /onboarding (options in src/lib/profile-details.ts) */
   age: number | null;
+  occupation: string | null;
   grade: string | null;
   school: string;
   city: string;

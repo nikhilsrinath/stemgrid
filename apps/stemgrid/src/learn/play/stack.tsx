@@ -97,6 +97,15 @@ export function StackBench({ mode, start = '', slots: want, target = 'robot', ni
   const R = row(slots, building ? 262 : 258), n = cells.length, v = nine ? 9 : total(cells);
   const need = GADGETS[target].needs, done = test?.kind === 'ok';
   const quiz = mode === 'quiz' ? answer : undefined;
+  // the tap hint's next move: turn a backwards cell round, then add or take out cells until the push is right, then
+  // switch on (building); flipping, just the backwards cells; adding, the Add button
+  const backAt = nine ? -1 : cells.indexOf(true);
+  const nextMove: 'cell' | 'add' | 'remove' | 'switch' | null = quiz || done ? null
+    : mode === 'flip' ? (backAt >= 0 ? 'cell' : null)
+    : mode === 'add' ? 'add'
+    : !building ? null
+    : backAt >= 0 ? 'cell' : v === need ? 'switch' : v < need ? (n < slots ? 'add' : null) : 'remove';
+  const hintIf = (m: typeof nextMove) => (nextMove === m ? { 'data-hint': '' } : {});
 
   const add = () => {
     if (n >= slots || done) return;
@@ -170,7 +179,7 @@ export function StackBench({ mode, start = '', slots: want, target = 'robot', ni
           const state = q && q.status !== 'answering' ? (i === q.right ? p.cellRight : i === q.choice ? p.cellWrong : '') : q?.choice === i ? p.cellPicked : '';
           const tap = mode === 'flip' || mode === 'build' || !!q;
           return (
-            <g key={i} className={`${p.cellSlot} ${tap ? p.tappable : ''} ${state}`} {...(tap ? press(() => turn(i)) : {})}
+            <g key={i} className={`${p.cellSlot} ${tap ? p.tappable : ''} ${state}`} {...(tap ? press(() => turn(i)) : {})} {...(i === backAt ? hintIf('cell') : {})}
               aria-label={tap ? (q ? `Cell ${i + 1}` : `Cell ${i + 1}, ${back ? 'backwards' : 'the right way round'}: turn it round`) : undefined}
               aria-pressed={q ? q.choice === i : undefined}>
               {i > 0 && <rect x={R.mid(i - 1) + R.len / 2 + R.r * .3} y={R.y - 3} width={R.W - R.len - R.r * .6} height="6" rx="2" fill={`url(#${id}st)`} />}
@@ -209,11 +218,11 @@ export function StackBench({ mode, start = '', slots: want, target = 'robot', ni
       )}
       {(mode === 'add' || building) && (
         <div className={p.dock} role="group" aria-label="Build the battery">
-          <button type="button" className={p.dockBtn} onClick={add} disabled={n >= slots || done} aria-label="Add a 1.5 V cell">
+          <button type="button" className={p.dockBtn} onClick={add} disabled={n >= slots || done} aria-label="Add a 1.5 V cell" {...hintIf('add')}>
             <CellPic cell="aa" className={p.dockPic} /><span><b>Add</b>1.5 V cell</span>
           </button>
           {building && (
-            <button type="button" className={p.dockBtn} onClick={remove} disabled={!n || done} aria-label="Take a cell out">
+            <button type="button" className={p.dockBtn} onClick={remove} disabled={!n || done} aria-label="Take a cell out" {...hintIf('remove')}>
               <span className={p.dockIcon} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12h12" /></svg></span><span><b>Take out</b>a cell</span>
             </button>
           )}
@@ -223,7 +232,7 @@ export function StackBench({ mode, start = '', slots: want, target = 'robot', ni
             </button>
           )}
           {building && (
-            <button type="button" className={`${p.dockBtn} ${p.switchOn}`} onClick={switchOn} disabled={done || (!n && !nine)}>
+            <button type="button" className={`${p.dockBtn} ${p.switchOn}`} onClick={switchOn} disabled={done || (!n && !nine)} {...hintIf('switch')}>
               <span className={p.dockIcon} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v8M7.2 6.6a7 7 0 1 0 9.6 0" /></svg></span><span><b>Switch on</b>the {name}</span>
             </button>
           )}

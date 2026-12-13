@@ -134,6 +134,9 @@ export function GlyphIcon({ glyph, size = 34 }: { glyph: Glyph; size?: number })
     zap: <path d="M23 3 9 22h9l-3 15 15-20h-9z" {...f} />,
     clip: <><path d="M5 17h9l14-6 5 4-15 5 15 5-5 4-14-6H5z" {...f} /><path d="M18 14v3M23 13v3" {...g} strokeWidth={2} /></>,
     bridge: <><path d="M3 28h34M8 28V18M32 28V18M3 18c8-8 26-8 34 0" {...g} /><path d="M14 28v-7M20 28v-8M26 28v-7" {...g} strokeWidth={2.4} /></>,
+    resistor: <path d="M2 20h7l3-8 5 16 5-16 5 16 5-16 3 8h6" {...g} />,
+    bands: <><path d="M2 20h6M32 20h6" {...g} /><rect x="8" y="12" width="24" height="16" rx="6" {...g} /><path d="M14 13v14M19.5 13v14M27 13v14" {...g} strokeWidth={2.6} /></>,
+    lighthouse: <><path d="M14 36l3-20h6l3 20z" {...f} /><path d="M16 16V10h8v6M15 16h10" {...g} strokeWidth={2.6} /><path d="M26 11l10-5M26 14l10 4" {...g} strokeWidth={2.4} /><path d="M4 36h32" {...g} /></>,
   };
   return <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">{art[glyph]}</svg>;
 }

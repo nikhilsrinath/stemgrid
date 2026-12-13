@@ -1,0 +1,61 @@
+/* LED Land lesson 4 (led5.tsx). Colours from the lesson world's variables (play.module.css .world). */
+
+.big.big { max-width: 680px; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------------------------------------------------------------- the split push */
+.split { animation: rise .45s .2s backwards; }
+.splitBox { fill: var(--chip); stroke: var(--chip-rim); stroke-width: 1.4; }
+.splitName { fill: var(--muted); font-size: 9px; font-weight: 900; letter-spacing: .14em; }
+.piece rect { fill: var(--c); transform-box: fill-box; transform-origin: left; animation: grow .6s cubic-bezier(.2, .9, .3, 1) backwards; animation-delay: calc(.4s + var(--i) * .5s); }
+@keyframes grow { from { transform: scaleX(0); } }
+.piece text { fill: var(--c); font-size: 10.5px; font-weight: 900; animation: rise .4s backwards; animation-delay: calc(.8s + var(--i) * .5s); }
+.badge { animation: rise .4s .4s backwards; }
+.badge rect { fill: color-mix(in srgb, #e5484d 22%, var(--chip)); stroke: #e5484d; stroke-width: 1.4; }
+.badge text { fill: var(--bad-txt); font-size: 11.5px; font-weight: 900; }
+
+/* ---------------------------------------------------------------- hold it back */
+.tag { animation: rise .45s .5s backwards; }
+.tag path { stroke: color-mix(in srgb, var(--tone) 75%, transparent); stroke-width: 1.5; }
+.tag rect { fill: var(--chip); stroke: var(--tone); stroke-width: 1.5; }
+.tag text { fill: var(--text); font-size: 11.5px; font-weight: 800; }
+.inside { animation: rise .5s .5s backwards; }
+.insideLens { fill: rgba(10, 6, 24, .82); stroke: #ffb020; stroke-width: 2; stroke-dasharray: 4 3; }
+.insideZig { fill: none; stroke: #ffb020; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px #ffb020); }
+
+/* ---------------------------------------------------------------- the pop lab */
+.seen { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.seen span {
+  padding: 5px 11px; border-radius: 99px; border: 1.5px dashed rgba(var(--w), .2); color: var(--muted); font-size: 12px; font-weight: 800;
+  transition: color .3s, border-color .3s, background .3s;
+}
+.seen .seenOn { border-style: solid; border-color: var(--ok-txt); color: var(--ok-txt); background: color-mix(in srgb, var(--ok-txt) 10%, transparent); animation: rise .35s; }
+.seen .seenBad { border-style: solid; border-color: #e5484d; color: var(--bad-txt); background: color-mix(in srgb, #e5484d 12%, transparent); animation: rise .35s; }
+.resIcon { width: 14px; height: 36px; overflow: visible; }
+
+/* ---------------------------------------------------------------- the rescue */
+.grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 620px; }
+.card {
+  padding: 6px; border: 1.5px solid rgba(var(--w), .1); border-radius: 18px; background: rgba(var(--w), .03); cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .3); transition: border-color .3s, background .3s, transform .15s;
+}
+.card:hover { background: rgba(var(--w), .06); }
+.card:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .3); }
+.card:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
+.cardRes { border-color: color-mix(in srgb, #ffb020 55%, transparent); }
+.card { position: relative; min-height: 0; }
+.card svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* on a wide screen the step has a fixed height: the cards share it, each picture drawn as big as its card allows */
+@media (min-width: 721px) {
+  .card { min-height: 90px; }
+  .card svg { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
+}
+.shake { animation: shake .4s; }
+@keyframes shake { 20% { translate: -6px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 3px 0; } }
+.tray { display: inline-flex; align-items: center; gap: 10px; padding: 0 14px; height: 64px; border-radius: 16px; background: rgba(var(--w), .04); border: 1.5px solid rgba(var(--w), .08); }
+.tray .resIcon { width: 18px; height: 46px; transition: opacity .3s, transform .3s; }
+.tray .used { opacity: .15; transform: scale(.8); }
+
+@media (prefers-reduced-motion: reduce) {
+  .split, .piece rect, .piece text, .badge, .tag, .inside, .seen .seenOn, .seen .seenBad, .shake { animation: none; }
+}

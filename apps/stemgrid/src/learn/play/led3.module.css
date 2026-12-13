@@ -1,0 +1,92 @@
+/* LED Land lesson 2 (led3.tsx). Colours from the lesson world's variables (play.module.css .world). */
+
+.big.big { max-width: 680px; }
+
+/* ---------------------------------------------------------------- tags with leader lines */
+.tag { opacity: 0; animation: tagIn .5s cubic-bezier(.2, .9, .3, 1.2) forwards; animation-delay: calc(.5s + var(--d) * .5s); }
+@keyframes tagIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tag path { stroke: color-mix(in srgb, var(--tone) 75%, transparent); stroke-width: 1.5; }
+.tag circle { fill: var(--tone); stroke: #fff; stroke-width: 1.4; }
+.tag rect { fill: var(--chip); stroke: var(--tone); stroke-width: 1.5; }
+.tag text { fill: var(--text); font-size: 12px; font-weight: 800; }
+
+/* ---------------------------------------------------------------- the door close-up */
+.door { animation: doorIn .5s .2s cubic-bezier(.2, .9, .3, 1.2) backwards; transform-box: fill-box; transform-origin: center; }
+@keyframes doorIn { from { opacity: 0; transform: scale(.7); } }
+.doorBox { fill: var(--chip); stroke: color-mix(in srgb, var(--tone) 60%, transparent); stroke-width: 1.5; }
+.doorWire { stroke: var(--text); stroke-width: 3; stroke-linecap: round; opacity: .55; }
+.doorTri { fill: color-mix(in srgb, var(--tone) 35%, transparent); stroke: var(--tone); stroke-width: 3; stroke-linejoin: round; }
+.doorBar { stroke: var(--tone); stroke-width: 4; stroke-linecap: round; }
+.through { fill: #ffd54a; filter: drop-shadow(0 0 4px #ffd54a); animation: through 2.4s linear infinite; animation-delay: calc(var(--i) * -.8s); }
+@keyframes through { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(146px); opacity: 0; } }
+.bounce { fill: #8f88b8; animation: bounceBar 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * -.8s); }
+@keyframes bounceBar {
+  0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 40% { transform: translateX(50px); }
+  48% { transform: translateX(36px); } 55% { transform: translateX(46px); } 62% { transform: translateX(42px); opacity: 1; } 85%, 100% { transform: translateX(42px); opacity: 0; }
+}
+.okTxt { fill: var(--ok-txt); font-size: 11.5px; font-weight: 800; }
+.noTxt { fill: var(--bad-txt); font-size: 11.5px; font-weight: 800; }
+.again { animation: doorIn .5s .8s cubic-bezier(.2, 1.4, .4, 1) backwards; transform-box: fill-box; transform-origin: center; }
+.again rect { fill: color-mix(in srgb, var(--ok-txt) 16%, var(--chip)); stroke: var(--ok-txt); stroke-width: 1.6; }
+.again text { fill: var(--ok-txt); font-size: 14px; font-weight: 900; }
+
+/* ---------------------------------------------------------------- the clues */
+.scissors path { stroke: #d9dde8; stroke-width: 5; stroke-linecap: round; }
+.scissors circle { fill: none; stroke: #ff4f8b; stroke-width: 4; }
+.scissors { animation: snipIn 1.2s ease-out forwards; }
+@keyframes snipIn { 0% { opacity: 0; translate: -30px 0; } 25% { opacity: 1; translate: 0 0; } 70% { opacity: 1; } 100% { opacity: 0; } }
+.fall path { stroke: #e3e7ee; stroke-width: 3.6; stroke-linecap: round; }
+.fall { animation: fall 1.4s .45s ease-in forwards; transform-box: fill-box; transform-origin: center; }
+.fall2 { animation-delay: .5s; }
+@keyframes fall { to { transform: translate(14px, 70px) rotate(70deg); opacity: 0; } }
+.which text { fill: var(--tone); font-size: 15px; font-weight: 900; }
+.which { animation: tagIn .5s 1.4s backwards; }
+.verdict { animation: tagIn .5s 1.2s backwards; }
+.plusTxt { fill: #ff7a7a; font-size: 26px; font-weight: 900; }
+.minusTxt { fill: #7cc4ff; font-size: 26px; font-weight: 900; }
+
+/* ---------------------------------------------------------------- the flip lab */
+.ways { display: flex; gap: 10px; justify-content: center; }
+.ways span {
+  padding: 6px 14px; border-radius: 99px; border: 1.5px dashed rgba(var(--w), .22); color: var(--muted); font-size: 13px; font-weight: 800;
+  transition: background .3s, color .3s, border-color .3s;
+}
+.ways .wayOn { border-style: solid; border-color: var(--ok-txt); color: var(--ok-txt); background: color-mix(in srgb, var(--ok-txt) 12%, transparent); animation: wayPop .45s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes wayPop { from { transform: scale(.7); } }
+
+/* ---------------------------------------------------------------- fix the lights */
+.grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 620px; }
+.card {
+  padding: 6px; border: 1.5px solid rgba(var(--w), .1); border-radius: 18px; background: rgba(var(--w), .03); cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .3); transition: border-color .3s, background .3s, transform .15s;
+}
+.card:hover { background: rgba(var(--w), .06); }
+.card:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .3); }
+.card:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
+.cardOn { border-color: color-mix(in srgb, var(--ok-txt) 55%, transparent); background: color-mix(in srgb, var(--ok-txt) 6%, transparent); }
+.card { position: relative; min-height: 0; }
+.card svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* on a wide screen the step has a fixed height: the cards share it, each picture drawn as big as its card allows */
+@media (min-width: 721px) {
+  .card { min-height: 90px; }
+  .card svg { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
+}
+.top { pointer-events: none; }
+.topLens { fill: rgba(10, 6, 24, .85); stroke: var(--tone); stroke-width: 2; }
+.topDome { fill-opacity: .55; stroke: rgba(255, 255, 255, .5); stroke-width: 1.2; }
+.topFlat { stroke: #fff; stroke-width: 3.4; stroke-linecap: round; filter: drop-shadow(0 0 3px #fff); }
+.topTxt { fill: var(--muted); font-size: 10px; font-weight: 800; }
+
+/* ---------------------------------------------------------------- circuit maps (check pictures) */
+.map path { fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.map .plate { stroke-width: 3; }
+.map .plateShort { stroke-width: 5.5; }
+.map .mapTri { fill: color-mix(in srgb, var(--tone) 30%, transparent); }
+.mapPlus { fill: #ff7a7a; font-size: 13px; font-weight: 900; }
+.map .mapRays path { stroke: var(--tone); filter: drop-shadow(0 0 3px var(--tone)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tag, .door, .again, .which, .verdict { animation: none; opacity: 1; }
+  .through, .bounce, .scissors, .fall { animation: none; }
+  .scissors, .fall, .bounce { opacity: 0; }
+}

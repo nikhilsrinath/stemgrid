@@ -1,0 +1,158 @@
+/* LED Land lesson 1's comparison, hunt and tasks (led2.tsx). Same variables as led.module.css. */
+
+/* ---------------------------------------------------------------- old bulb vs LED */
+.race.race { max-width: 700px; }
+.divide { stroke: rgba(var(--w), .12); stroke-width: 1.5; stroke-dasharray: 4 6; }
+.title { fill: var(--muted); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.warm { opacity: 0; transition: opacity .12s; pointer-events: none; mix-blend-mode: screen; }
+.glass { fill: var(--off); stroke: rgba(var(--w), .5); stroke-width: 1.6; transition: fill .12s; }
+.filament { fill: none; stroke: #8a8098; stroke-width: 1.8; stroke-linejoin: round; transition: stroke .12s; }
+.glint { fill: none; stroke: #fff; stroke-opacity: .5; stroke-width: 2.4; stroke-linecap: round; }
+.bulbOn .warm { opacity: 1; }
+.bulbOn .glass { fill: #fff1bd; }
+.bulbOn .filament { stroke: #ff8c1a; filter: drop-shadow(0 0 3px #ffb347); }
+.race[data-stage='1'] .bulbOn .glass { fill: #ffe0a0; }
+.heat { fill: none; stroke: #ff7a3d; stroke-width: 2.4; stroke-linecap: round; opacity: 0; animation: heat 1.8s ease-in-out infinite; animation-delay: calc(var(--i) * .5s); }
+@keyframes heat { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(-8px); } }
+.thermos { transition: opacity .5s; }
+.race[data-stage='2'] .thermos { opacity: 0; }
+.tube { fill: rgba(var(--w), .06); stroke: rgba(var(--w), .35); stroke-width: 1.4; }
+.mercury { transform-box: fill-box; transform-origin: bottom; transition: transform 2.6s cubic-bezier(.3, .6, .3, 1); }
+.hot .mercury, .hot .mercuryBulb { fill: #ff4d3a; }
+.cool .mercury, .cool .mercuryBulb { fill: #4fc3ff; }
+.hot .mercuryBulb { filter: drop-shadow(0 0 6px #ff4d3a); }
+.notch { stroke: rgba(var(--w), .35); stroke-width: 1.2; }
+.hotTxt { fill: #ff8a6a; font-size: 14px; font-weight: 900; animation: popIn .5s 1.6s backwards; }
+.coolTxt { fill: #7fd3ff; font-size: 14px; font-weight: 900; animation: popIn .5s 1.9s backwards; }
+@keyframes popIn { from { opacity: 0; transform: translateY(6px); } }
+.countTxt { fill: var(--text); font-size: 12.5px; font-weight: 800; animation: popIn .4s .5s backwards; }
+.dead circle { fill: #4a4560; stroke: #6c6585; stroke-width: 1; }
+.dead rect { fill: #6c6585; }
+.dead { animation: drop .35s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+@keyframes drop { from { opacity: 0; transform: translateY(-10px); } }
+.stillTxt { fill: var(--tone); font-size: 15px; font-weight: 900; filter: drop-shadow(0 0 6px var(--tone)); animation: popIn .5s backwards; }
+.year { fill: var(--text); font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.yearTrack { fill: rgba(var(--w), .1); }
+.yearFill { fill: var(--tone); }
+
+/* ---------------------------------------------------------------- LEDs everywhere */
+.huntScene { justify-content: center; }
+.hunt { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; width: 100%; max-width: 560px; }
+.hunt > .huntCard { grid-column: span 2; }
+.hunt > .huntCard:nth-child(4) { grid-column: 2 / span 2; }
+.huntCard {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 10px; border-radius: 18px; cursor: pointer;
+  background: rgba(var(--w), .04); border: 1.5px solid rgba(var(--w), .1); color: var(--text); font: inherit;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .3); transition: transform .15s, border-color .25s, background .25s, box-shadow .25s;
+  animation: cardIn .45s cubic-bezier(.2, .9, .3, 1.2) backwards;
+}
+@keyframes cardIn { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+.huntCard:hover { border-color: color-mix(in srgb, var(--tone) 55%, transparent); }
+.huntCard:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .3); }
+.huntCard svg { width: 100%; height: auto; max-height: 118px; overflow: visible; }
+.huntOn { background: color-mix(in srgb, var(--tone) 10%, transparent); border-color: color-mix(in srgb, var(--tone) 70%, transparent); box-shadow: 0 4px 0 rgba(0, 0, 0, .3), 0 0 22px color-mix(in srgb, var(--tone) 25%, transparent); }
+.huntLast { outline: 2px solid var(--tone); outline-offset: 2px; }
+.huntName { font-size: 12.5px; font-weight: 800; display: flex; gap: 5px; align-items: center; }
+.huntName i { font-style: normal; color: var(--ok-txt); }
+.found { display: block; margin-top: 6px; font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+
+.tlLamp { fill: #2d3146; transition: fill .2s; }
+.tlDot { fill: #3c4159; }
+.tlOn .tlLamp { animation: tl 3s steps(1) infinite; animation-delay: calc(var(--i) * 1s); }
+.tlOn .tlDot { animation: tlDot 3s steps(1) infinite; animation-delay: calc(var(--i) * 1s); }
+@keyframes tl { 0% { fill: color-mix(in srgb, var(--c) 45%, #000); filter: drop-shadow(0 0 7px var(--c)); } 33.3%, 100% { fill: #2d3146; filter: none; } }
+@keyframes tlDot { 0% { fill: #fff; } 33.3%, 100% { fill: #3c4159; } }
+.beam { fill: #fff8d6; opacity: .3; filter: blur(1.5px); animation: fadeIn .3s backwards; }
+.torchLed { filter: drop-shadow(0 0 5px #fff); }
+.fairy { fill: #3a3f55; transition: fill .3s; }
+.fairyOn .fairy { fill: var(--c); filter: drop-shadow(0 0 5px var(--c)); animation: twinkle 1.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.37s); }
+@keyframes twinkle { 50% { opacity: .45; } }
+.screen { fill: #0d0f18; }
+.screenOn { fill: #3b5bdb; filter: drop-shadow(0 0 8px #6b8cff); animation: fadeIn .4s backwards; }
+.app { fill: #fff; opacity: .85; animation: fadeIn .3s backwards; animation-delay: calc(.15s + var(--i) * .05s); }
+.flashOff { fill: #3a3f58; }
+.flashOn { fill: #fff; filter: drop-shadow(0 0 4px #fff); }
+.irOn { animation: ir .9s steps(2) infinite; filter: drop-shadow(0 0 6px #c58cff); }
+@keyframes ir { 50% { opacity: .2; } }
+.irHalo { fill: #c58cff; opacity: .45; filter: blur(3px); animation: ir .9s steps(2) infinite; }
+.camView path { fill: none; stroke: #c58cff; stroke-width: 2.4; stroke-linecap: round; }
+.camView text { fill: #c58cff; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.camView { animation: fadeIn .4s .2s backwards; }
+@keyframes fadeIn { from { opacity: 0; } }
+
+/* ---------------------------------------------------------------- the tasks: a board with spots, and a tray */
+.taskScene { gap: 10px; }
+.board { position: relative; width: min(100%, 560px); aspect-ratio: 400 / 230; flex: none; }
+.symBoard { aspect-ratio: 400 / 200; }
+.boardSvg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.leadLine path { stroke: rgba(var(--w), .3); stroke-width: 1.4; stroke-dasharray: 3 4; fill: none; transition: stroke .3s; }
+.leadLine circle { fill: rgba(var(--w), .45); }
+.leadDone path { stroke: var(--tone); stroke-dasharray: none; }
+.leadDone circle { fill: var(--tone); }
+.spot {
+  position: absolute; transform: translate(-50%, -50%); min-width: 112px; height: 36px; padding: 0 12px; border-radius: 12px;
+  border: 2px dashed rgba(var(--w), .35); background: rgba(var(--w), .04); color: var(--muted);
+  font: 800 13px/1 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; transition: border-color .2s, background .2s, transform .2s;
+}
+.spotWait { border-color: color-mix(in srgb, var(--tone) 70%, transparent); animation: wait 1.2s ease-in-out infinite; }
+@keyframes wait { 50% { background: color-mix(in srgb, var(--tone) 14%, transparent); } }
+.spotOver { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 22%, transparent); }
+.spot.spotOver { transform: translate(-50%, -50%) scale(1.06); }
+.spotDone { border: 2px solid var(--tone); background: var(--tone); color: var(--tone-ink); cursor: default; animation: snapIn .35s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes snapIn { from { transform: translate(-50%, -50%) scale(.8); } }
+.shake { animation: shake .45s; border-color: var(--bad-txt); }
+@keyframes shake { 20%, 60% { margin-left: -6px; } 40%, 80% { margin-left: 6px; } }
+.tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 48px; }
+.trayGap { width: 112px; height: 44px; border-radius: 14px; border: 1.5px dashed rgba(var(--w), .1); }
+.pieceGap { width: 64px; height: 64px; }
+.chipTag {
+  height: 44px; padding: 0 16px; border-radius: 14px; border: 2px solid color-mix(in srgb, var(--tone, #ff4f8b) 70%, transparent);
+  background: var(--chip, #17142b); color: var(--text, #f3f0ff); font: 800 14px/1 'Plus Jakarta Sans', system-ui, sans-serif;
+  display: inline-flex; align-items: center; cursor: grab; touch-action: none; user-select: none; box-shadow: 0 4px 0 rgba(0, 0, 0, .35);
+  transition: transform .15s, background .2s;
+}
+.chipTag:hover { background: var(--chip2, #262046); }
+.chipHeld { background: var(--tone) !important; color: var(--tone-ink); transform: translateY(-3px); }
+.chipLifted { opacity: .35; }
+.hint { margin: 0; min-height: 20px; font-size: 14px; font-weight: 700; color: var(--bad-txt); text-align: center; }
+.ghost { position: fixed; z-index: 1000; pointer-events: none; transform: translate(-50%, -60%) rotate(-3deg); filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .45)); }
+
+/* the symbol builder */
+.wireLine { fill: none; stroke: var(--text); stroke-width: 4.5; stroke-linecap: round; }
+.wireEnd { fill: var(--text); }
+.plusTxt { fill: #ff7a7a; font-size: 22px; font-weight: 900; }
+.minusTxt { fill: #7cc4ff; font-size: 22px; font-weight: 900; }
+.ghostShape { fill: none; stroke: rgba(var(--w), .35); stroke-width: 3; stroke-dasharray: 5 5; stroke-linecap: round; stroke-linejoin: round; animation: dash 1.2s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -20; } }
+.pTri { fill: color-mix(in srgb, var(--tone, #ff4f8b) 30%, transparent); stroke: var(--text, #f3f0ff); stroke-width: 4.5; stroke-linejoin: round; }
+.pStroke, .pStroke path, .pStroke circle { fill: none; stroke: var(--text, #f3f0ff); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.pRays path { fill: none; stroke: var(--tone, #ff4f8b); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.landed { animation: landed .4s cubic-bezier(.2, 1.6, .4, 1) backwards; transform-box: fill-box; transform-origin: center; }
+@keyframes landed { from { transform: scale(1.3); opacity: 0; } }
+.raysLive { animation: raysLive 1.4s ease-in-out infinite; }
+.raysLive path { filter: drop-shadow(0 0 6px var(--tone)); }
+@keyframes raysLive { 50% { transform: translate(4px, -4px); opacity: .6; } }
+.symDone .pTri { fill: color-mix(in srgb, var(--tone) 60%, transparent); filter: drop-shadow(0 0 8px var(--tone)); transition: fill .4s; }
+.flowDot { fill: #ffd54a; filter: drop-shadow(0 0 4px #ffd54a); animation: flow 2.6s linear infinite; animation-delay: calc(var(--i) * -.65s); }
+@keyframes flow { 0% { transform: translateX(0); opacity: 0; } 6%, 94% { opacity: 1; } 100% { transform: translateX(288px); opacity: 0; } }
+.slotHit { position: absolute; border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
+.slotHit.spotWait, .slotHit.spotOver { background: color-mix(in srgb, var(--tone) 16%, transparent); }
+.slotHit.shake { background: color-mix(in srgb, var(--bad-txt) 18%, transparent); }
+.piece {
+  width: 64px; height: 64px; padding: 6px; border-radius: 16px; border: 2px solid rgba(var(--w, 255, 255, 255), .16); background: var(--chip, #17142b);
+  cursor: grab; touch-action: none; display: grid; place-items: center; box-shadow: 0 4px 0 rgba(0, 0, 0, .35); transition: transform .15s, border-color .2s;
+}
+.piece:hover { border-color: color-mix(in srgb, var(--tone) 60%, transparent); }
+.piece svg { width: 100%; height: 100%; overflow: visible; }
+.piece.chipHeld { background: color-mix(in srgb, var(--tone) 22%, var(--chip)) !important; border-color: var(--tone); }
+
+@media (prefers-reduced-motion: reduce) {
+  .irHalo, .heat, .tlOn .tlLamp, .tlOn .tlDot, .fairyOn .fairy, .irOn, .ghostShape, .raysLive, .flowDot, .spotWait { animation: none; }
+  .mercury { transition: none; }
+}
+/* a wide screen: the five things in one row, as big as the height allows */
+@media (min-width: 960px) {
+  .hunt { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 900px; }
+  .hunt > .huntCard, .hunt > .huntCard:nth-child(4) { grid-column: auto; }
+  .huntCard svg { max-height: min(150px, calc(100dvh - 420px)); }
+}

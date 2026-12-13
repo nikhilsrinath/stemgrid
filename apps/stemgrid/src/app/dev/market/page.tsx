@@ -10,7 +10,7 @@ export default function MarketPreview() {
   if (process.env.NODE_ENV === 'production') notFound();
   return (
     <Shell name="Max" avatarUrl={null} active="/marketplace" space day>
-      <Market wallet={{ sparks: 1600, freezes: 1, owned: [], wearing: {} }} live={false} />
+      <Market wallet={{ sparks: 1600, freezes: 1, hearts: 2, heartsBought: 0, owned: [], wearing: {}, buddy: 'max' }} live={false} />
     </Shell>
   );
 }

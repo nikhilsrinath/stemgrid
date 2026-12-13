@@ -13,7 +13,7 @@
 //   w.skip(); w.destroy();
 // onEvent(name) is for sounds: ignite, launch, whoosh, pass, twinkle.
 import * as THREE from 'three';
-import { createMascot } from './mascot.js';
+import { figure } from './buddy.js';
 import { THEMES } from './themes.js';
 import { sharedRenderer } from './shared.js';
 import { flameGeometry, burn } from './streak-stage.js';
@@ -57,7 +57,7 @@ export function glowMap() {
 }
 const rgb = hex => { const c = new THREE.Color(hex); return [Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255)]; };
 
-export function warp(canvas, { onEvent } = {}) {
+export function warp(canvas, { onEvent, character } = {}) {
   const T = THEMES.orange, renderer = sharedRenderer(canvas);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const scene = new THREE.Scene();
@@ -67,7 +67,7 @@ export function warp(canvas, { onEvent } = {}) {
   key.position.set(-1.6, 7, 4.4); rim.position.set(3, 4, -4); scene.add(new THREE.HemisphereLight('#ffffff', '#ffd2a8', 0.85), key, rim);
 
   /* Max: craft (his middle) > spin (rolls about his own length) > squash (from his feet) */
-  const mascot = createMascot(); mascot.theme('orange', true);
+  const mascot = figure(character); mascot.theme('orange', true);
   const craft = new THREE.Group(), spin = new THREE.Group(), squash = new THREE.Group();
   craft.add(spin); spin.add(squash); squash.position.y = -MID; squash.add(mascot.object); scene.add(craft); craft.visible = false;
   const fire = flameGeometry(40, 6), fm = ['#ff4a10', '#ff9d00', '#ffe26a'].map(c => plastic(new THREE.Color(c).multiplyScalar(0.45), { emissive: c, emissiveIntensity: 0.65, clearcoat: 0 }));

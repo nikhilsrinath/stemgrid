@@ -1,5 +1,5 @@
 /* The two public hosts this app is served on (both point at the same deployment):
-   - HOME_URL (stemgrid.in): only the landing page. Every other route redirects to the app host (see proxy.ts).
+   - HOME_URL (stemgrid.in): the landing page and the guides (/guides). Every other route redirects to the app host (see proxy.ts).
    - APP_URL (simulator.stemgrid.in): login, signup, the simulator, projects, profile. Sessions live here.
    Both are unset in dev, so everything stays relative on localhost:3001. */
 const clean = (u?: string) => (u ?? '').replace(/\/$/, '');

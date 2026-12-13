@@ -28,8 +28,9 @@ export type Show = {
   cancel(kind?: 'arrive' | 'leave' | 'hello'): void;
 };
 
-/** hide: hide the page's Max at once, or bring him straight back (another Max is drawn in his place, e.g. the warp). */
-type Ctx = { guide: Guide | null; mod: OnboardModule | null; failed: boolean; show: Show | null; showOff: boolean; hide: (on: boolean) => void };
+/** hide: hide the page's Max at once, or bring him straight back (another Max is drawn in his place, e.g. the warp).
+    character: the learner's character, drawn in Max's place; the page's big scenes (ride, skate, send-off) pass it on. */
+type Ctx = { guide: Guide | null; mod: OnboardModule | null; failed: boolean; show: Show | null; showOff: boolean; hide: (on: boolean) => void; character?: string };
 const MaxCtx = createContext<Ctx>({ guide: null, mod: null, failed: false, show: null, showOff: false, hide: () => {} });
 export const useMax = () => useContext(MaxCtx);
 
@@ -37,8 +38,9 @@ const SOUNDS: Record<PartyEvent, () => void> = {
   whoosh: sfx.zoom, pass: sfx.pass, spiral: sfx.spiral, land: sfx.land, ignite: sfx.ignite, launch: sfx.launch, twinkle: sfx.twinkle,
 };
 
-/** party: also set up the rewards' big show (useMax().show). */
-export function MaxProvider({ children, screen, party: withParty }: { children: ReactNode; screen: string; party?: boolean }) {
+/** party: also set up the rewards' big show (useMax().show). character: the learner's pick from the store, drawn in
+    Max's place here and in the big shows (packages/mascot buddy.js); Max if missing. */
+export function MaxProvider({ children, screen, party: withParty, character }: { children: ReactNode; screen: string; party?: boolean; character?: string }) {
   const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), stageCanvas = useRef<HTMLCanvasElement>(null);
   const [base, setBase] = useState<{ guide: Guide | null; mod: OnboardModule | null; failed: boolean; party: Party | null; still: boolean }>(
     { guide: null, mod: null, failed: false, party: null, still: false });
@@ -49,8 +51,8 @@ export function MaxProvider({ children, screen, party: withParty }: { children: 
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     loadOnboard().then(mod => {
       if (dead || !canvas.current) return;
-      g = mod.guide(canvas.current, { theme: 'orange', still, onTap: () => sfx.tap() });
-      if (withParty && !still && stageCanvas.current) { try { p = mod.party(stageCanvas.current, { theme: 'orange', onEvent: e => SOUNDS[e]?.() }); } catch { p = null; } }
+      g = mod.guide(canvas.current, { theme: 'orange', still, onTap: () => sfx.tap(), character });
+      if (withParty && !still && stageCanvas.current) { try { p = mod.party(stageCanvas.current, { theme: 'orange', onEvent: e => SOUNDS[e]?.(), character }); } catch { p = null; } }
       setBase({ guide: g, mod, failed: false, party: p, still });
     }).catch(() => { if (!dead) setBase(c => ({ ...c, failed: true })); });
     return () => { dead = true; p?.destroy(); g?.destroy(); };
@@ -99,8 +101,8 @@ export function MaxProvider({ children, screen, party: withParty }: { children: 
       skip: () => party.skip(),
       cancel: kind => { party.cancel(kind); away(false); guide.look(null); },
     } : null;
-    return { guide, mod: base.mod, failed: base.failed, show, showOff: base.failed || base.still || (!!base.guide && !party), hide: away };
-  }, [base]);
+    return { guide, mod: base.mod, failed: base.failed, show, showOff: base.failed || base.still || (!!base.guide && !party), hide: away, character };
+  }, [base]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // follow the screen's spot
   useLayoutEffect(() => {
@@ -164,6 +166,9 @@ export function MaxSpot({ size, rise, className }: { size: number; rise?: boolea
   return <div data-max-spot={rise ? 'rise' : ''} className={`${o.maxSpot} ${className ?? ''}`} style={{ width: size, height: size }} />;
 }
 
+/** How long each letter takes to type, in ms. */
+const TYPE_MS = 14;
+
 /** A line from Max: typed out, with his mouth moving. tail: which way the bubble points (at Max). hold: keep its place
     on the page but hidden, and start when it turns off. */
 export function Say({ text, mood, tail = 'left', delay = 0, hold = false, onDone, className, children }: {
@@ -183,11 +188,12 @@ export function Say({ text, mood, tail = 'left', delay = 0, hold = false, onDone
     setN(reduced ? text.length : 0);
     let i = 0, timer = 0, gone = false, audio: Line | null = null;
     const voice = loadVoice(text);                    // starts loading now, so the delay overlaps it
-    // types the line out over `ms`; with no recorded voice, soft blips stand in for it
-    const type = (ms: number, blips: boolean) => {
-      guide?.say(ms + 150);
+    // Max talks for `talk` ms; the words type out faster than that (TYPE_MS a letter) so nobody waits on them.
+    // With no voice, soft blips stand in for it.
+    const type = (talk: number, blips: boolean) => {
+      guide?.say(talk + 150);
       if (reduced) { done.current?.(); return; }
-      const per = ms / text.length;
+      const per = Math.min(TYPE_MS, talk / text.length);
       timer = window.setInterval(() => {
         i += 1; setN(i);
         if (blips && i % 3 === 1 && /\w/.test(text[i - 1] ?? '')) sfx.blip(i);
@@ -201,7 +207,7 @@ export function Say({ text, mood, tail = 'left', delay = 0, hold = false, onDone
         if (gone) { a.pause(); return; }
         audio = a;
         type(Math.max(400, a.duration * 1000 * 0.92), false);   // the words land just ahead of his voice
-      } else type(text.length * (text.length > 90 ? 17 : 24), true);
+      } else type(text.length * TYPE_MS, true);
     }, delay);
     return () => { gone = true; clearTimeout(start); clearInterval(timer); if (audio) { stopVoice(audio); audio.pause(); } guide?.hush(); };
   }, [text, guide, delay, reduced, hold]);

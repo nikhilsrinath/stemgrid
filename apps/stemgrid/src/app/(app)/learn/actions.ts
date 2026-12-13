@@ -16,6 +16,17 @@ export async function recordLesson(lesson: string, firstTry: number, total: numb
   return { ok: true, row: data as ProgressRow };
 }
 
+/* Start was pressed on a lesson: start_lesson() takes a heart if it is a new lesson not paid for yet (replays and the
+   Prologue are free) and says how many are left. `hearts: false` means there was none to take. */
+export type StartResult = { ok: true; hearts: number } | { ok: false; reason: 'hearts' | 'error' };
+export async function startLesson(lesson: string, tz: string | null): Promise<StartResult> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('start_lesson', { p_lesson: lesson, p_tz: tz });
+  if (error || !data) return { ok: false, reason: error?.message.includes('no hearts') ? 'hearts' : 'error' };
+  revalidatePath('/learn');
+  return { ok: true, hearts: (data as { hearts: number }).hearts };
+}
+
 export async function setStreakGoal(goal: StreakGoal): Promise<Result> {
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc('set_streak_goal', { g: goal });

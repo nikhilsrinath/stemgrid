@@ -5,6 +5,8 @@
    guests). A guest who has finished sees their progress (Home) instead of the questions again.
    With `member` (a signed-in learner's progress, from /learn/<lesson>) it starts at the lesson, saves to the account
    through record_lesson() / set_streak_goal(), and ends back on /learn.
+   With `account` (a new account that hasn't played it, e.g. Google straight from /login) it is the guest flow, but
+   signed in: no "Save your progress" sign-up at the end, the progress goes straight to the account (/start/saved).
    Every screen is its own browser history entry (src/lib/step-history.ts): Back and Forward move between screens, and
    a reload stays on the screen. */
 
@@ -18,7 +20,7 @@ import {
   FIRST_LESSON, chooseGoal, finishLesson, fromRow, goalChoices, loadLearner, saveLearner, timeZone,
   type Answers, type Learner, type StreakGoal, type StreakNews,
 } from '@/lib/learner';
-import { AGES, AGE_ASK, CLASS, EXPERIENCE, GOALS, HEARD, LESSON, PLAN, WHO, type ClassChoice, type Option } from './content';
+import { CLASS, EXPERIENCE, GOALS, HEARD, LESSON, PLAN, WHO, type ClassChoice, type Option } from './content';
 import Build from './Build';
 import Lesson from './Lesson';
 import { MaxProvider, MaxSpot, Say, useMax } from './Max';
@@ -30,10 +32,10 @@ import { Icon } from './icons';
 import o from './onboard.module.css';
 
 type Screen =
-  | 'hi' | 'party' | 'goal' | 'who' | 'age' | 'class' | 'heard' | 'level' | 'plan'
+  | 'hi' | 'party' | 'goal' | 'who' | 'class' | 'heard' | 'level' | 'plan'
   | 'lesson' | 'build' | 'complete' | 'levelup' | 'streak' | 'streakgoal' | 'save' | 'home';
 
-const ACT2: Screen[] = ['goal', 'who', 'age', 'class', 'heard', 'level', 'plan'];
+const ACT2: Screen[] = ['goal', 'who', 'class', 'heard', 'level', 'plan'];
 
 const MEMBER: Screen[] = ['lesson', 'build', 'complete', 'levelup', 'streak', 'streakgoal'];
 
@@ -43,13 +45,13 @@ function sequence(a: Answers, member: boolean): Screen[] {
   if (member) return MEMBER;
   return [
     'hi', 'party', 'goal', 'who',
-    ...(a.role === 'student' || a.role === 'parent' ? ['age' as const] : []),
     ...(a.role === 'teacher' ? ['class' as const] : []),
     'heard', 'level', 'plan', 'lesson', 'build', 'complete', 'levelup', 'streak', 'streakgoal', 'save', 'home',
   ];
 }
 
-export default function Flow({ member }: { member?: Learner }) {
+export default function Flow({ member, account = false }: { member?: Learner; account?: boolean }) {
+  const router = useRouter();
   const [learner, setLearner] = useState<Learner | null>(member ?? null);
   const [screen, setScreen] = useState<Screen>(member ? 'lesson' : 'hi');
   const [sub, setSub] = useState(0);                 // bumps when a screen changes inside (so Max re-finds his spot)
@@ -58,7 +60,10 @@ export default function Flow({ member }: { member?: Learner }) {
     // Back/Forward into the page, or a reload: the screen this history entry was on
     const saved = savedStep<Screen>(STEP_KEY);
     if (member) { if (saved && MEMBER.includes(saved)) setScreen(saved); return; }
-    const l = loadLearner(); setLearner(l);
+    const l = loadLearner();
+    // signed in, and already through it as a guest on this device (or at its end): save it to the account
+    if (account && (l.finished || saved === 'save' || saved === 'home')) { router.replace('/start/saved'); return; }
+    setLearner(l);
     if (saved && sequence(l.answers, false).includes(saved)) setScreen(saved);
     else if (l.finished) setScreen('home');
     // development only: /start?at=build jumps to a screen
@@ -69,14 +74,14 @@ export default function Flow({ member }: { member?: Learner }) {
   return (
     <div className={o.page}>
       <MaxProvider party screen={`${screen}:${sub}`}>
-        {learner && <Screens member={!!member} learner={learner} setLearner={setLearner} screen={screen} setScreen={setScreen} bump={() => setSub(s => s + 1)} />}
+        {learner && <Screens member={!!member} account={account} learner={learner} setLearner={setLearner} screen={screen} setScreen={setScreen} bump={() => setSub(s => s + 1)} />}
       </MaxProvider>
     </div>
   );
 }
 
-function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
-  member: boolean; learner: Learner; setLearner: (l: Learner) => void; screen: Screen; setScreen: (s: Screen) => void; bump: () => void;
+function Screens({ member, account, learner, setLearner, screen, setScreen, bump }: {
+  member: boolean; account: boolean; learner: Learner; setLearner: (l: Learner) => void; screen: Screen; setScreen: (s: Screen) => void; bump: () => void;
 }) {
   const router = useRouter();
   const { guide, mod } = useMax();
@@ -96,10 +101,10 @@ function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
   const finish = () => router.replace('/learn');
   const answer = (patch: Answers) => update({ ...learner, answers: { ...learner.answers, ...patch } });
   const show = (s: Screen) => { setScreen(s); window.scrollTo({ top: 0 }); };
-  // the browser's Back or Forward: that entry's screen (an age or class question the new role skips: the role question)
+  // the browser's Back or Forward: that entry's screen (the class question a new role skips: the role question)
   const steps = useStepHistory<Screen>(STEP_KEY, screen, s => {
     setLeaving(false);
-    const to = seq.includes(s) ? s : s === 'age' || s === 'class' ? 'who' : null;
+    const to = seq.includes(s) ? s : s === 'class' ? 'who' : null;
     if (to) show(to);
   });
   const go = (s: Screen) => { if (s === screen) return; steps.push(s); show(s); };
@@ -110,6 +115,8 @@ function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
     steps.replace(seq[i - 1]); show(seq[i - 1]);
   };
   const create = () => router.push('/signup?next=' + encodeURIComponent('/start/saved'));
+  // signed in already (account): no sign-up, the progress goes straight onto the account
+  const toAccount = () => { update({ ...learner, finished: true }); router.replace('/start/saved'); };
 
   // the part pictures, drawn while the learner answers the questions
   useEffect(() => {
@@ -142,7 +149,7 @@ function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
   let view: React.ReactNode = null;
   switch (screen) {
     case 'hi':
-      view = <Hello onNext={next} />;
+      view = <Hello onNext={next} signedIn={account} />;
       break;
     case 'party':
       view = (
@@ -159,9 +166,6 @@ function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
       break;
     case 'who':
       view = choice('Who’s learning today?', 'happy', WHO, a.role, v => answer({ role: v }));
-      break;
-    case 'age':
-      view = choice(AGE_ASK[a.role ?? 'student'] ?? 'How old are you?', 'curious', AGES, a.age, v => answer({ age: v }));
       break;
     case 'class':
       view = choice('Are you setting StemGrid up for a class?', 'thinking', CLASS, classChoice ?? undefined, v => setClassChoice(v), 'row',
@@ -201,12 +205,12 @@ function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
       view = <LevelUp level={learner.level} onNext={next} />;
       break;
     case 'streak':
-      view = <Streak learner={learner} news={news} onNext={() => (learner.streak.goal ? (member ? finish() : go('save')) : go('streakgoal'))} />;
+      view = <Streak learner={learner} news={news} onNext={() => (learner.streak.goal ? (member ? finish() : account ? toAccount() : go('save')) : go('streakgoal'))} />;
       break;
     case 'streakgoal':
       view = <GoalPick initial={learner.streak.goal} choices={goalChoices(learner)} reached={news?.reached ?? null} onPick={(g: StreakGoal) => {
         update(chooseGoal(learner, g));
-        if (member) setStreakGoal(g).catch(() => {}).finally(finish); else next();
+        if (member) setStreakGoal(g).catch(() => {}).finally(finish); else if (account) toAccount(); else next();
       }} />;
       break;
     case 'save':
@@ -237,7 +241,7 @@ function Screens({ member, learner, setLearner, screen, setScreen, bump }: {
 /* The very first screen. Max rides in from the left on his phone board, skids to a stop, hops off onto his spot with a
    spin and waves (useMax().show, the hello in party-stage), and only then says hi. A tap or Enter while he rides hurries
    him down. With no show (reduced motion, no 3D, or the 3D slow to load) he says hi straight away. */
-function Hello({ onNext }: { onNext: () => void }) {
+function Hello({ onNext, signedIn }: { onNext: () => void; signedIn: boolean }) {
   const { guide, show, showOff } = useMax();
   const [stage, setStage] = useState<'wait' | 'ride' | 'here'>('wait');
   const now = useRef(stage); now.current = stage;
@@ -255,7 +259,7 @@ function Hello({ onNext }: { onNext: () => void }) {
   useLayoutEffect(() => () => { if (now.current === 'ride') live.current?.cancel('hello'); }, []);
 
   return (
-    <Frame center bottom={<BottomBar left={<Link href="/login?next=/learn" className={o.linkBtn}>I already have an account</Link>}><Button primary onClick={() => (stage === 'ride' ? show?.skip() : onNext())}>Continue</Button></BottomBar>}>
+    <Frame center bottom={<BottomBar left={signedIn ? undefined : <Link href="/login?next=/learn" className={o.linkBtn}>I already have an account</Link>}><Button primary onClick={() => (stage === 'ride' ? show?.skip() : onNext())}>Continue</Button></BottomBar>}>
       <div className={o.hello}>
         <Say tail="bottom" hold={stage !== 'here'} delay={rode.current ? 150 : 700} text="Hi there! I’m Max." mood="wave" className={o.helloSay} />
         <MaxSpot size={280} />

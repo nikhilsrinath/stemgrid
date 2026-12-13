@@ -56,7 +56,7 @@
 }
 
 /* the turn: the number goes red */
-.turn .stat { color: var(--red); }
+.turn .stat { color: var(--brand); }
 .turn .body { max-width: 42ch; }
 
 /* ---------- the 3D scene ---------- */
@@ -76,7 +76,7 @@
   background: #D4D4DB; box-shadow: inset 0 1px 2px rgb(23 23 28 / .22);
   transition: background .3s, box-shadow .3s;
 }
-.rail li[data-on] { background: var(--red-hot); box-shadow: 0 0 0 3.3px rgb(255 42 51 / .16), 0 0 11px rgb(255 42 51 / .6); }
+.rail li[data-on] { background: var(--brand-hot); box-shadow: 0 0 0 3.3px rgb(255 154 46 / .16), 0 0 11px rgb(255 154 46 / .6); }
 
 /* ---------- smaller screens: globe on top, story underneath ---------- */
 @media (max-width: 1056px) {

@@ -6,9 +6,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { createNikolas } from './nikolas.js';
 import { createFreeze } from './freeze.js';
+import { createHeart } from './heart.js';
 
 /* global CHARACTER */
-const MAKERS = { nikolas: createNikolas, freeze: createFreeze };
+const MAKERS = { nikolas: createNikolas, freeze: createFreeze, heart: createHeart };
 const id = typeof CHARACTER === 'string' ? CHARACTER : 'nikolas';
 const $ = s => document.querySelector(s);
 const canvas = $('#view');

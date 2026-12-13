@@ -1,0 +1,108 @@
+import 'server-only';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { xpAt, xpToNext } from '@/lib/learner';
+import type { Audience } from './links';
+
+/* Everything an email needs to know about its learner, read with the secret key at send time (never from what was
+   queued, so the numbers are the latest): who reads it, their progress, the course, this week. */
+
+export type Theme = { c: string; c2: string; dk: string; ink: string; day?: boolean };
+export type Stop = { id: string; title: string; kind: 'lesson' | 'project'; status: 'live' | 'soon' };
+export type Universe = { n: number; world: string; part: string; theme: Theme; stops: Stop[] };
+export type Done = Record<string, { xp: number; accuracy: number; at: string }>;
+export type Day = 'on' | 'frz' | 'today' | '';
+
+export type Ctx = {
+  uid: string; aud: Audience; kind: string; data: Record<string, unknown>;
+  to: string;               // the address this goes to
+  first: string;            // the learner's first name
+  parent?: string;          // the parent's name (parent emails and the approval)
+  level: number; xpInto: number; xpNeed: number;
+  streak: number; best: number; freezes: number; sparks: number; goal: number | null;
+  lessons: Done; tz: string;
+  week: Day[];              // this week, Monday to Sunday, in their time zone
+  universes: Universe[];    // the published ones, in order
+  here: Universe;           // the one they're in
+  next?: Stop;              // their next live stop there
+  doneIn: (u: Universe) => number;
+  weekly: { lessons: number; xp: number; sparks: number; perDay: number[]; titles: string[]; best?: { title: string; accuracy: number } };
+};
+
+export const firstName = (name: string | null | undefined, fallback = 'there') => (name ?? '').trim().split(/\s+/)[0] || fallback;
+
+/** YYYY-MM-DD of a moment in a time zone */
+export const localDay = (d: Date, tz: string) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+const addDays = (day: string, n: number) => { const d = new Date(`${day}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+
+export async function loadCourse(db: SupabaseClient): Promise<Universe[]> {
+  const [{ data: us }, { data: ls }] = await Promise.all([
+    db.from('course_universes').select('n, world, part, theme').eq('published', true).order('n'),
+    db.from('course_lessons').select('id, universe, title, kind, status, position').in('status', ['live', 'soon']).order('position'),
+  ]);
+  return (us ?? []).map(u => ({
+    n: u.n, world: u.world, part: u.part, theme: u.theme as Theme,
+    stops: (ls ?? []).filter(l => l.universe === u.n).map(l => ({ id: l.id, title: l.title, kind: l.kind, status: l.status })),
+  }));
+}
+
+export async function loadCtx(db: SupabaseClient, row: { user_id: string; audience: Audience; kind: string; data: Record<string, unknown> }): Promise<Ctx | { skip: string }> {
+  const uid = row.user_id;
+  const [{ data: prof }, { data: lp }, { data: pc }, { data: au }, universes, { data: ledger }] = await Promise.all([
+    db.from('profiles').select('display_name, age').eq('id', uid).maybeSingle(),
+    db.from('learner_progress').select('xp, level, streak_count, streak_best, streak_goal, freezes, sparks, lessons, tz, active_days, frozen_days').eq('user_id', uid).maybeSingle(),
+    db.from('parent_consents').select('parent_name, parent_email, approved_at').eq('user_id', uid).maybeSingle(),
+    db.auth.admin.getUserById(uid),
+    loadCourse(db),
+    db.from('sparks_ledger').select('amount').eq('user_id', uid).gt('amount', 0).gt('created_at', new Date(Date.now() - 7 * 864e5).toISOString()),
+  ]);
+  if (!prof) return { skip: 'no profile' };
+  const minor = prof.age != null && prof.age < 18;
+  let to: string | undefined;
+  if (row.audience === 'parent') {
+    if (!minor) return { skip: 'parent email for an adult' };
+    if (!pc?.parent_email || (!pc.approved_at && row.kind !== 'parent_reminder')) return { skip: 'parent not approved' };
+    to = pc.parent_email;
+  } else {
+    if (minor) return { skip: 'learner email for an under-18' };
+    to = au?.user?.email;
+  }
+  if (!to) return { skip: 'no address' };
+
+  const tz = lp?.tz || 'Asia/Kolkata';
+  const lessons = (lp?.lessons ?? {}) as Done;
+  const today = localDay(new Date(), tz);
+  const dow = (new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7;          // Monday 0
+  const monday = addDays(today, -dow);
+  const active = new Set<string>(lp?.active_days ?? []), frozen = new Set<string>(lp?.frozen_days ?? []);
+  const week: Day[] = Array.from({ length: 7 }, (_, i) => {
+    const d = addDays(monday, i);
+    return active.has(d) ? 'on' : frozen.has(d) ? 'frz' : d === today ? 'today' : '';
+  });
+
+  const doneIn = (u: Universe) => u.stops.filter(s => lessons[s.id]).length;
+  const here = universes.find(u => u.stops.some(s => s.status === 'live' && !lessons[s.id])) ?? universes[universes.length - 1];
+  const next = here?.stops.find(s => s.status === 'live' && !lessons[s.id]);
+
+  // this week: lessons whose last finish is within 7 days, by day (Mon..Sun of the 7 days ending today)
+  const since = Date.now() - 7 * 864e5;
+  const recent = Object.entries(lessons).filter(([, v]) => v?.at && Date.parse(v.at) > since);
+  const title = (id: string) => universes.flatMap(u => u.stops).find(s => s.id === id)?.title ?? (id === 'first-circuit' ? 'Your first circuit' : id);
+  const perDay = Array(7).fill(0);
+  for (const [, v] of recent) { const d = localDay(new Date(v.at), tz); const i = (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7; perDay[i]++; }
+  const bestRun = [...recent].sort((a, b) => (b[1].accuracy ?? 0) - (a[1].accuracy ?? 0))[0];
+
+  const level = lp?.level ?? 0;
+  return {
+    uid, aud: row.audience, kind: row.kind, data: row.data ?? {}, to,
+    first: firstName(prof.display_name), parent: pc?.parent_name ? firstName(pc.parent_name) : undefined,
+    level, xpInto: Math.max(0, (lp?.xp ?? 0) - xpAt(Math.max(1, level))), xpNeed: xpToNext(level),
+    streak: lp?.streak_count ?? 0, best: lp?.streak_best ?? 0, freezes: lp?.freezes ?? 0, sparks: lp?.sparks ?? 0, goal: lp?.streak_goal ?? null,
+    lessons, tz, week, universes, here, next, doneIn,
+    weekly: {
+      lessons: recent.length, xp: recent.reduce((a, [, v]) => a + (v.xp ?? 0), 0),
+      sparks: (ledger ?? []).reduce((a, r) => a + r.amount, 0), perDay,
+      titles: recent.map(([id]) => title(id)),
+      best: bestRun ? { title: title(bestRun[0]), accuracy: bestRun[1].accuracy } : undefined,
+    },
+  };
+}

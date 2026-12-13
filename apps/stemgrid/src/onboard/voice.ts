@@ -1,63 +1,57 @@
-/* Max's voice, for now the browser's own speech (Web Speech API): an English voice, pitched up a little so he sounds
-   like a cartoon kid. It differs by device. A browser with no speech, or one that won't speak yet (no tap so far),
-   falls back to Say's typing blips. Only one line plays at a time; muting stops it. */
+/* Max's voice: ElevenLabs, through /api/voice (one voice that sounds the same on every device). The browser's own
+   speech is gone (owner, 10 Dec 2026). Until the ElevenLabs key is set the route answers 204: Max stays silent and
+   Say's typing blips stand in, and after that first 204 nothing more is asked for this visit.
+   To switch it on: set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID (and SUPABASE_SECRET_KEY to keep each line once).
+   Only one line plays at a time; muting stops it. */
 import { isMuted, onMute } from './sound';
 
-/** A line ready to speak. duration is an estimate in seconds (speech gives no length up front). */
-export type Line = { text: string; duration: number; pause(): void };
+/** A line ready to play. duration in seconds. */
+export type Line = { text: string; duration: number; pause(): void; audio: HTMLAudioElement };
 
-const PITCH = 1.35, RATE = 1.05;
-const synth = () => (typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null);
+let off = false;                                   // the route said there's no voice: don't ask again this visit
 let current: Line | null = null;
+const loading = new Map<string, Promise<HTMLAudioElement | null>>();
 
 onMute(() => stopVoice());
 
 /** Stops the line playing now (or only `l`, if it's still the one playing). */
 export function stopVoice(l?: Line) {
-  if (current && (!l || l === current)) { current = null; synth()?.cancel(); }
+  if (current && (!l || l === current)) { current.audio.pause(); current = null; }
 }
 
-// voices load late in Chrome: wait for them once, at most a second
-let voices: Promise<SpeechSynthesisVoice[]> | null = null;
-const loadVoices = () => voices ??= new Promise(ok => {
-  const s = synth(); if (!s) return ok([]);
-  const now = s.getVoices(); if (now.length) return ok(now);
-  const t = setTimeout(() => ok(s.getVoices()), 1000);
-  s.addEventListener('voiceschanged', () => { clearTimeout(t); ok(s.getVoices()); }, { once: true });
-});
-
-/** The friendliest English voice the device has. */
-function pick(all: SpeechSynthesisVoice[]) {
-  const en = all.filter(v => /^en(-|_|$)/i.test(v.lang));
-  const liked = [/samantha/i, /google us english/i, /aria|jenny|ana/i, /karen|moira|tessa/i];
-  for (const re of liked) { const v = en.find(v => re.test(v.name)); if (v) return v; }
-  return en.find(v => v.default) ?? en[0] ?? all[0] ?? null;
+function fetchLine(text: string) {
+  if (!loading.has(text)) loading.set(text, (async () => {
+    const r = await fetch(`/api/voice?text=${encodeURIComponent(text)}`);
+    if (r.status === 204) { off = true; return null; }
+    if (!r.ok) return null;
+    const a = new Audio(URL.createObjectURL(await r.blob())); a.preload = 'auto';
+    await new Promise<void>((ok, no) => {
+      if (a.readyState >= 3) return ok();
+      a.addEventListener('canplaythrough', () => ok(), { once: true });
+      a.addEventListener('error', () => no(a.error), { once: true });
+      a.load();
+    });
+    return a;
+  })().catch(() => { loading.delete(text); return null; }));
+  return loading.get(text)!;
 }
 
-/** A line, ready to speak, or null (muted, no speech, or nothing to say). */
-export async function loadVoice(text: string): Promise<Line | null> {
-  if (isMuted() || !synth() || !text.trim()) return null;
-  await loadVoices();
+/** A line, ready to play, or null (no voice yet, muted, or too slow: waits at most `wait` ms). */
+export async function loadVoice(text: string, wait = 3000): Promise<Line | null> {
   const words = text.trim().replace(/\s+/g, ' ');
-  const line: Line = { text: words, duration: (words.length * 0.068) / RATE, pause: () => stopVoice(line) };
+  if (off || isMuted() || typeof Audio === 'undefined' || !words) return null;
+  const late = new Promise<null>(ok => setTimeout(() => ok(null), wait));
+  const a = await Promise.race([fetchLine(words), late]);
+  if (!a) return null;
+  const line: Line = { text: words, audio: a, duration: Number.isFinite(a.duration) ? a.duration : words.length * 0.065, pause: () => stopVoice(line) };
   return line;
 }
 
-/** Speaks a line (stopping any other). False if the browser won't speak yet (no tap so far) or it's muted. */
+/** Plays a line (stopping any other). False if the browser won't play sound yet (no tap so far) or it's muted. */
 export async function playVoice(l: Line): Promise<boolean> {
-  const s = synth();
-  if (isMuted() || !s) return false;
-  stopVoice(); s.cancel(); current = l;
-  const u = new SpeechSynthesisUtterance(l.text);
-  const v = pick(await loadVoices()); if (v) { u.voice = v; u.lang = v.lang; }
-  u.pitch = PITCH; u.rate = RATE;
-  u.onend = () => { if (current === l) current = null; };
-  const started = await new Promise<boolean>(ok => {
-    const t = setTimeout(() => ok(false), 1200);   // never started (blocked before a tap): fall back to blips
-    u.onstart = () => { clearTimeout(t); ok(true); };
-    u.onerror = () => { clearTimeout(t); ok(false); };
-    s.speak(u);
-  });
-  if (!started && current === l) { current = null; s.cancel(); }
-  return started;
+  if (isMuted()) return false;
+  stopVoice(); current = l;
+  l.audio.currentTime = 0;
+  l.audio.onended = () => { if (current === l) current = null; };
+  try { await l.audio.play(); return true; } catch { if (current === l) current = null; return false; }
 }

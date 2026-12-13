@@ -14,14 +14,35 @@ export function setMuted(on: boolean) {
 /** Runs when the learner mutes (Max's voice stops mid-line). */
 export function onMute(f: () => void) { muteHooks.add(f); return () => { muteHooks.delete(f); }; }
 
+/* The browser only lets sound start after a tap or key press, and can pause it again later (Safari "interrupts" it
+   while speech plays or the tab is hidden). So: build the context on the first gesture anywhere on the page, resume it
+   on every gesture while it isn't running, and rebuild it if the browser closed it. A compressor lets the sounds sit
+   loud next to Max's voice without clipping. */
+function build() {
+  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AC) return null;
+  ctx = new AC();
+  const squash = ctx.createDynamicsCompressor();
+  squash.threshold.value = -14; squash.knee.value = 10; squash.ratio.value = 4; squash.attack.value = 0.003; squash.release.value = 0.15;
+  master = ctx.createGain(); master.gain.value = 0.7; master.connect(squash); squash.connect(ctx.destination);
+  return ctx;
+}
+
+function wake() {
+  if (muted || typeof window === 'undefined') return;
+  if (!ctx || ctx.state === 'closed') build();
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => { /* waits for the next gesture */ });
+}
+
+if (typeof window !== 'undefined') {
+  for (const ev of ['pointerdown', 'keydown', 'touchend'] as const) window.addEventListener(ev, wake, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); });
+}
+
 function audio() {
   if (muted || typeof window === 'undefined') return null;
-  if (!ctx) {
-    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return null;
-    ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.32; master.connect(ctx.destination);
-  }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (!ctx || ctx.state === 'closed') build();
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
   return ctx;
 }
 
@@ -64,10 +85,14 @@ export const sfx = {
   launch: () => { tone(110, 0, 0.5, { vol: 0.5, to: 45 }); noise(0, 0.3, 0.6, 300); sweep(0.02, 1.1, 0.6, 220, 3200, 0.9); tone(330, 0.05, 0.9, { type: 'triangle', vol: 0.12, to: 1320 }); },
   twinkle: () => { tone(2093, 0, 0.25, { vol: 0.22 }); tone(3136, 0.07, 0.35, { vol: 0.16 }); tone(4186, 0.14, 0.4, { vol: 0.08 }); },
 
-  tap: () => tone(620, 0, 0.06, { type: 'triangle', vol: 0.25 }),
-  pick: () => { tone(740, 0, 0.07, { type: 'triangle', vol: 0.3 }); tone(990, 0.04, 0.08, { type: 'triangle', vol: 0.2 }); },
-  right: () => { tone(880, 0, 0.14, { vol: 0.42 }); tone(1320, 0.09, 0.24, { vol: 0.38 }); },
-  wrong: () => { tone(220, 0, 0.18, { type: 'square', vol: 0.12, to: 180 }); tone(196, 0.13, 0.22, { type: 'square', vol: 0.1, to: 150 }); },
+  /** a button press: a short, soft pop */
+  tap: () => { tone(900, 0, 0.07, { type: 'sine', vol: 0.4, to: 520 }); noise(0, 0.025, 0.25, 3000); },
+  /** choosing an answer or grabbing a piece: a bubbly blip that rises */
+  pick: () => { tone(560, 0, 0.09, { type: 'sine', vol: 0.45, to: 1120 }); tone(1680, 0.035, 0.06, { type: 'triangle', vol: 0.12 }); },
+  /** a right answer: a bright two-note chime with a sparkle */
+  right: () => { tone(1047, 0, 0.16, { vol: 0.5 }); tone(1568, 0.1, 0.32, { vol: 0.48 }); tone(2093, 0.1, 0.3, { type: 'triangle', vol: 0.12 }); tone(3136, 0.16, 0.25, { vol: 0.06 }); },
+  /** a wrong answer: a soft, low double bonk (never harsh) */
+  wrong: () => { tone(330, 0, 0.16, { type: 'triangle', vol: 0.45, to: 260 }); tone(247, 0.14, 0.26, { type: 'triangle', vol: 0.45, to: 185 }); tone(124, 0.14, 0.26, { type: 'sine', vol: 0.3 }); },
   match: () => { tone(988, 0, 0.09, { vol: 0.35 }); tone(1480, 0.05, 0.12, { vol: 0.25 }); },
   snap: () => { noise(0, 0.05, 0.5, 2600); tone(320, 0, 0.08, { type: 'triangle', vol: 0.3, to: 180 }); },
   whoosh: () => noise(0, 0.28, 0.25, 900),
@@ -80,6 +105,8 @@ export const sfx = {
   count: () => tone(1180, 0, 0.05, { type: 'triangle', vol: 0.18 }),
   click: () => { noise(0, 0.03, 0.5, 3400); tone(1500, 0, 0.03, { type: 'square', vol: 0.06 }); },
   unclick: () => { noise(0, 0.025, 0.3, 2600); tone(1100, 0, 0.025, { type: 'square', vol: 0.04 }); },
+  /** a piece turning a quarter: a ratchet click */
+  turn: () => { noise(0, 0.04, 0.55, 2200); tone(700, 0, 0.05, { type: 'triangle', vol: 0.25, to: 900 }); },
   zap: () => tone(260, 0.02, 0.22, { type: 'sawtooth', vol: 0.06, to: 1200 }),
   /** a mystery-box tap: a thump and a zap that climb with each tap (n = 1, 2) */
   charge: (n = 1) => { noise(0, 0.14, 0.6, 500 + n * 400); tone(140, 0, 0.22, { vol: 0.4, to: 60 }); tone(330 + n * 220, 0.02, 0.3, { type: 'sawtooth', vol: 0.07, to: 900 + n * 500 }); tone(1200 + n * 400, 0.08, 0.18, { type: 'triangle', vol: 0.12 }); },

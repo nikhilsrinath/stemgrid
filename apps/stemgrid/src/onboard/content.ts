@@ -1,6 +1,6 @@
 /* Everything the onboarding says and asks. Max speaks every line in the first person; options carry an icon (icons.tsx) so
    they are recognised, not read. */
-import type { Age, Experience, Goal, Heard, PartName, Who } from '@/lib/learner';
+import type { Experience, Goal, Heard, PartName, Who } from '@/lib/learner';
 import type { IconName } from './icons';
 import type { Mood } from './stage';
 
@@ -16,17 +16,13 @@ export const GOALS: Option<Goal>[] = [
 ];
 
 export const WHO: Option<Who>[] = [
-  { id: 'student', icon: 'backpack', label: 'I’m a student' },
+  { id: 'school', icon: 'backpack', label: 'I’m in school' },
+  { id: 'college', icon: 'cap', label: 'I’m in college' },
+  { id: 'working', icon: 'briefcase', label: 'I’m working' },
+  { id: 'business', icon: 'shop', label: 'I run a business' },
   { id: 'parent', icon: 'family', label: 'I’m a parent' },
   { id: 'teacher', icon: 'board', label: 'I’m a teacher' },
   { id: 'hobbyist', icon: 'tools', label: 'I build for fun' },
-];
-
-export const AGES: Option<Age>[] = [
-  { id: '8-10', icon: 'seedling', label: '8 to 10' },
-  { id: '11-13', icon: 'sprout', label: '11 to 13' },
-  { id: '14-17', icon: 'tree', label: '14 to 17' },
-  { id: '18+', icon: 'cap', label: '18 or older' },
 ];
 
 export const HEARD: Option<Heard>[] = [
@@ -55,11 +51,6 @@ export const PLAN: Record<Experience, string> = {
   new: 'Since you’re new to electronics, we’ll start with the three parts every circuit needs. Then you’ll build one yourself!',
   some: 'You know a bit already! We’ll warm up with the three basic parts, then you’ll build a real circuit.',
   built: 'A builder! This first one is quick: three parts, then let’s see how fast you light up an LED.',
-};
-
-export const AGE_ASK: Partial<Record<Who, string>> = {
-  student: 'How old are you?',
-  parent: 'How old is your young builder?',
 };
 
 /* ---------------------------------------------------------------- the lesson */

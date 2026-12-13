@@ -72,4 +72,4 @@ const box: CSSProperties = {
   minHeight: '100svh', display: 'grid', placeContent: 'center', gap: 14, padding: 24, maxWidth: 560, margin: '0 auto',
   textAlign: 'center', font: '500 16px/1.5 "Plus Jakarta Sans", system-ui, sans-serif', color: '#18181b',
 };
-const btn: CSSProperties = { padding: '10px 18px', border: 0, borderRadius: 12, background: '#e3121b', color: '#fff', font: 'inherit', fontWeight: 700, cursor: 'pointer' };
+const btn: CSSProperties = { padding: '10px 18px', border: 0, borderRadius: 12, background: '#ff8303', color: '#fff', font: 'inherit', fontWeight: 700, cursor: 'pointer' };

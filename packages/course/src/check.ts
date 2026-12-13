@@ -21,7 +21,7 @@ export const GAP = '___';
 export const LIMITS = {
   title: 80, note: 160, ring: 300, say: 500, hint: 80, ask: 200, option: 80, why: 400, blank: 200, label: 60, bin: 30, end: 30,
   part: 30, world: 40, hook: 100, guideTitle: 50, guideNote: 200, myth: 240,
-  steps: 40, options: [2, 4], orderItems: [2, 6], sortItems: [2, 10], guide: 6,
+  steps: 40, beats: 8, options: [2, 4], orderItems: [2, 6], sortItems: [2, 10], guide: 6,
 } as const;
 
 type Rec = Record<string, unknown>;
@@ -94,7 +94,7 @@ function checkScene(r: Report, o: Rec, path: string, required: boolean): SceneId
 
 const COMMON = ['kind', 'phase', 'mood'];
 const FIELDS: Record<Step['kind'], readonly string[]> = {
-  teach: [...COMMON, 'say', 'scene', 'props', 'task', 'after', 'afterMood', 'hint'],
+  teach: [...COMMON, 'say', 'scene', 'props', 'beats', 'task', 'after', 'afterMood', 'hint'],
   do: [...COMMON, 'say', 'scene', 'props', 'after', 'hint'],
   check: [...COMMON, 'ask', 'options', 'answer', 'why', 'pics', 'scene', 'props', 'tapScene', 'blank', 'art'],
   order: [...COMMON, 'ask', 'items', 'show', 'low', 'high', 'why'],
@@ -116,7 +116,8 @@ function checkStep(r: Report, s: unknown, path: string) {
     case 'teach': {
       r.text(s, 'say', path, LIMITS.say, 'what Max says');
       r.optBool(s, 'task', path);
-      const scene = checkScene(r, s, path, s.task === true);
+      const scene = checkScene(r, s, path, s.task === true || s.beats !== undefined);
+      if (s.beats !== undefined) checkBeats(r, s.beats, join(path, 'beats'));
       if (s.task === true) {
         r.text(s, 'after', path, LIMITS.say, 'what Max says once the task is done');
         r.optText(s, 'hint', path, LIMITS.hint, 'the hint');
@@ -138,6 +139,19 @@ function checkStep(r: Report, s: unknown, path: string) {
     case 'order': checkOrder(r, s, path); break;
     case 'sort': checkSort(r, s, path); break;
   }
+}
+
+/** a told scene's beats: 1 to LIMITS.beats lines, each { say, mood? } */
+function checkBeats(r: Report, beats: unknown, path: string) {
+  if (!Array.isArray(beats) || !beats.length) { r.err(path, 'Beats must be a list of one or more lines.'); return; }
+  if (beats.length > LIMITS.beats) r.err(path, `A scene is told in at most ${LIMITS.beats} beats (this one has ${beats.length}).`);
+  beats.forEach((b, i) => {
+    const p = join(path, i);
+    if (!isRec(b)) { r.err(p, 'Each beat is { "say": …, "mood"?: … }.'); return; }
+    r.keys(b, p, ['say', 'mood']);
+    r.text(b, 'say', p, LIMITS.say, `what Max says in beat ${i + 1}`);
+    r.optOne(b, 'mood', p, MOODS, 'Max’s mood');
+  });
 }
 
 function checkCheck(r: Report, s: Rec, path: string) {

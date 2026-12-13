@@ -6,10 +6,12 @@ import Learn from '@/learn/Learn';
 export const metadata = { title: 'Learn preview · StemGrid (dev)' };
 
 /* /learn without signing in, to build and check its look. Development only. ?done=<n> marks the Prologue and the
-   first n lessons done (default 2); ?streak=<n> gives a streak of n days; nothing is saved. */
+   first n lessons done (default 2); ?streak=<n> gives a streak of n days; ?hearts=<n> leaves n hearts today (0 opens
+   the hearts sheet, as a lesson link with none left does); nothing is saved (Start and buying a heart call the real
+   actions, which fail without an account); ?buddy=<id> shows that character as the guide. */
 export default async function LearnPreview({ searchParams }: PageProps<'/dev/learn'>) {
   if (process.env.NODE_ENV === 'production') notFound();
-  const { done, streak } = await searchParams;
+  const { done, streak, hearts, buddy } = await searchParams;
   const course = await getCourse();
   const ids = course.order;
   const at = new Date().toISOString();
@@ -26,5 +28,8 @@ export default async function LearnPreview({ searchParams }: PageProps<'/dev/lea
   // Sparks as the rules would pay them: the 50 to start, 10 a lesson, 10 x L per level reached, streak milestones
   learner.sparks = 50 + 10 * (Object.keys(learner.lessons).length - 1) + Array.from({ length: Math.max(0, learner.level - 1) }, (_, i) => Math.min(10 * (i + 2), 100)).reduce((a, b) => a + b, 0) + streakSparks(days);
 
-  return <Learn learner={learner} name="Max" avatarUrl={null} course={course} />;
+  if (hearts !== undefined) learner.hearts = { count: Math.min(5, Math.max(0, Number(hearts) || 0)), day: dayOf(new Date()), bought: 0, paid: [] };
+
+  if (typeof buddy === 'string') learner.buddy = buddy;
+  return <Learn learner={learner} name="Max" avatarUrl={null} course={course} outOfHearts={hearts === '0'} />;
 }

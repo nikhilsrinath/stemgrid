@@ -1,10 +1,10 @@
-/* Sign in / sign up / password pages. Light split screen: a StemGrid-red panel on the left
+/* Sign in / sign up / password pages. Light split screen: a StemGrid-orange panel on the left
    (the plate's hole grid fading through it), the form on a white surface on the right.
-   Plus Jakarta Sans. Neutral, crisp controls; red only as an accent. */
+   Plus Jakarta Sans. Neutral, crisp controls; orange only as an accent. */
 .root {
   --bg: #fff; --soft: #F4F4F5; --line: #E4E4E7; --line-2: #D4D4D8;
   --text: #18181B; --label: #3F3F46; --dim: #71717A; --dim-2: #A1A1AA;
-  --red: #E4121B; --red-deep: #B30912; --ok: #16A34A;
+  --brand: #FF8303; --brand-deep: #B85A00; --ok: #16A34A;
   --font: 'Plus Jakarta Sans', system-ui, sans-serif;
   display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   min-height: 100vh; min-height: 100svh; padding: 10px;
@@ -12,17 +12,17 @@
   font: 400 14px/1.5 var(--font); -webkit-font-smoothing: antialiased;
 }
 .root *, .root *::before, .root *::after { box-sizing: border-box; }
-.root :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.root :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .root a { color: inherit; }
 
 /* ---------------------------------------------------------------- left panel */
 .panel {
   position: sticky; top: 10px; height: calc(100svh - 20px); min-height: 520px;
   display: flex; flex-direction: column; overflow: hidden; isolation: isolate;
-  padding: clamp(28px, 3vw, 44px); border-radius: 18px; color: #fff;
+  padding: clamp(28px, 3vw, 44px); border-radius: 18px; color: #fff; --logo-ink: #fff;
   background:
-    radial-gradient(80% 60% at 85% 0%, rgb(255 80 70 / .45), transparent 70%),
-    linear-gradient(165deg, #E4121B 0%, #C50D16 55%, #9E0710 100%);
+    radial-gradient(80% 60% at 85% 0%, rgb(255 190 90 / .45), transparent 70%),
+    linear-gradient(165deg, #FF8303 0%, #EE6F00 55%, #C25400 100%);
 }
 .panel::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -35,10 +35,10 @@
   display: inline-flex; align-items: center; gap: 10px; text-decoration: none; white-space: nowrap;
   font: 700 17px/1 var(--font); letter-spacing: -.02em;
 }
-.mark { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6px; width: 24px; height: 24px; padding: 5px; border-radius: 6.5px; background: var(--red); }
+.mark { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6px; width: 24px; height: 24px; padding: 5px; border-radius: 6.5px; background: var(--brand); }
 .mark i { border-radius: 50%; background: #fff; }
 .panel .mark { background: #fff; }
-.panel .mark i { background: var(--red); }
+.panel .mark i { background: var(--brand); }
 .panelBody { margin-top: auto; display: flex; flex-direction: column; gap: 28px; }
 .panelTitle { margin: 0; max-width: 13ch; font: 600 clamp(30px, 3vw, 42px)/1.08 var(--font); letter-spacing: -.035em; text-wrap: balance; }
 .stepCards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -55,7 +55,7 @@
 }
 .stepCard[data-on="true"] { background: #fff; color: var(--text); border-color: #fff; }
 .stepCard[data-on="true"] .stepNum { background: var(--text); color: #fff; }
-.stepCard[data-done="true"] .stepNum { background: #fff; color: var(--red); }
+.stepCard[data-done="true"] .stepNum { background: #fff; color: var(--brand); }
 
 /* ---------------------------------------------------------------- right side */
 .main { display: flex; flex-direction: column; min-width: 0; padding: 14px clamp(16px, 4vw, 56px) 40px; }
@@ -129,7 +129,7 @@
 }
 .chip:hover span { border-color: #A1A1AA; }
 .chip input:checked + span { background: var(--text); border-color: var(--text); color: #fff; }
-.chip input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 2px; }
+.chip input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--dim); line-height: 1.45; cursor: pointer; }
 .check input { flex: none; width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--text); cursor: pointer; }
@@ -170,7 +170,7 @@
 .pStep i { display: block; height: 3px; border-radius: 99px; background: var(--line); transition: background .25s; }
 .pStep[data-done="true"] i { background: var(--text); }
 .pStep[data-done="true"] { color: var(--dim); }
-.pStep[data-on="true"] i { background: var(--red); }
+.pStep[data-on="true"] i { background: var(--brand); }
 .pStep[data-on="true"] { color: var(--text); font-weight: 600; }
 .step { display: flex; flex-direction: column; gap: 18px; animation: in .25s ease-out; }
 .step[hidden] { display: none; }

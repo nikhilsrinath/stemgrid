@@ -17,8 +17,8 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { sfx } from '@/onboard/sound';
 import { Shades, press, reduced, type Task } from './kit';
 import { runFlow } from './safety';
-import { GlowDef } from './wire';
-import { COLS, E, LEVELS, MINUS, N, PLUS, ROWS, S, SHAPES, W, solve, type Cell, type State } from './canyon-logic';
+import { Cell as StandingCell, GlowDef } from './wire';
+import { COLS, E, LEVELS, MINUS, N, PLUS, ROWS, S, SHAPES, W, outOfPlace, rot, solve, type Cell, type State } from './canyon-logic';
 import p from './play.module.css';
 
 /* ---------------------------------------------------------------- the drawing */
@@ -92,17 +92,24 @@ export function Canyon({ level, beacon, onTask }: { level: number; beacon: boole
     });
   }, [d, state]);
   const onPath = useMemo(() => new Set(solved.path), [solved.path]);
+  // a beginner's level: the pieces still out of place glow, and the message counts them
+  const help = !!L.help && !beacon;
+  const out = useMemo(() => (help ? new Set(outOfPlace(cells, turns).map(([x, y]) => `${x},${y}`)) : new Set<string>()), [help, cells, turns]);
 
   const turn = (x: number, y: number) => {
     if (beacon || told.current) return;
-    sfx.tap();
+    sfx.turn();
+    const c = cells[y][x];
+    if (help && c.kind === 'wire' && rot(c.shape, turns[y][x] + 1) === c.shape && rot(c.shape, turns[y][x]) !== c.shape) setTimeout(() => sfx.match(), 90);
     setTurns(t => t.map((r, j) => r.map((v, i) => (i === x && j === y ? (v + 1) % 4 : v))));
     setSpin(t => t.map((r, j) => r.map((v, i) => (i === x && j === y ? v + 90 : v))));
   };
   const flip = () => { if (switched) return; setSwitched(true); sfx.click(); };
 
   const msg = bare ? '' : beacon ? (switched ? 'The beacon is shining!' : 'Flip the switch!')
-    : state === 'lit' ? 'The beacon is lit!' : state === 'short' ? 'Short circuit! The charges are skipping the beacon.' : 'Turn the pieces to make a whole loop';
+    : state === 'lit' ? 'The beacon is lit!' : state === 'short' ? 'Short circuit! The charges are skipping the beacon.'
+    : help && out.size ? `${out.size === 1 ? '1 piece' : `${out.size} pieces`} to fix. Tap the glowing ${out.size === 1 ? 'one' : 'ones'} to turn ${out.size === 1 ? 'it' : 'them'}`
+    : 'Turn the pieces to make a whole loop';
   const h = reduced() ? (state === 'short' ? 1 : 0) : heat;
   return (
     <div className={p.scene} style={{ ['--heat' as string]: h.toFixed(3) }}>
@@ -135,8 +142,8 @@ export function Canyon({ level, beacon, onTask }: { level: number; beacon: boole
           return (
             <g key={`${x},${y}`}>
               <rect x={X + 6} y={Y + 30} width={C - 12} height={236 - Y - 30} className={p.pillar} />
-              <g className={`${p.tile} ${bare || beacon ? '' : p.tappable}`} {...(bare || beacon ? {} : press(() => turn(x, y)))} aria-label={bare || beacon ? undefined : `Turn the piece in row ${y + 1}, column ${x + 1}`}>
-                <rect x={X + 2} y={Y + 2} width={C - 4} height={C - 4} rx="7" className={p.tileTop} />
+              <g className={`${p.tile} ${bare || beacon ? '' : p.tappable}`} {...(bare || beacon ? {} : press(() => turn(x, y)))} {...(state !== 'lit' && out.has(`${x},${y}`) ? { 'data-hint': '' } : {})} aria-label={bare || beacon ? undefined : `Turn the piece in row ${y + 1}, column ${x + 1}`}>
+                <rect x={X + 2} y={Y + 2} width={C - 4} height={C - 4} rx="7" className={`${p.tileTop} ${state !== 'lit' && out.has(`${x},${y}`) ? p.tileOut : ''}`} />
                 {!bare && (
                   <g style={{ transform: `rotate(${spin[y][x]}deg)`, transformOrigin: `${X + C / 2}px ${Y + C / 2}px` }} className={p.tileSpin}>
                     {[N, E, S, W].filter(dd => m & dd).map(dd => {
@@ -159,12 +166,12 @@ export function Canyon({ level, beacon, onTask }: { level: number; beacon: boole
         {/* the battery on the left cliff, its wires to rows 1 and 3, and the finale's switch */}
         <path d={`M${BAT} ${cy(PLUS) + 14}V${cy(PLUS)}H${X0}`} className={p.wire} />
         <path d={`M${BAT} ${cy(MINUS) - 14}V${cy(MINUS)}H${X0}`} className={p.wire} />
-        <rect x={BAT - 15} y={cy(PLUS) + 10} width="30" height={cy(MINUS) - cy(PLUS) - 20} rx="6" fill="#26357d" />
-        <rect x={BAT - 15} y={cy(PLUS) + 10} width="30" height="12" rx="5" fill="var(--tone)" />
-        <rect x={BAT - 15} y={cy(PLUS) + 10} width="30" height={cy(MINUS) - cy(PLUS) - 20} rx="6" fill={`url(#${id}sh)`} />
+        {/* a real D-size look: the shaded standing cell everyone met on Battery Planet, + at the top */}
         <rect x={BAT - 24} y={cy(PLUS) + 4} width="48" height={cy(MINUS) - cy(PLUS) - 8} rx="12" className={p.hotGlow} style={{ opacity: h * .55 }} />
-        <text x={BAT} y={cy(PLUS) + 40} textAnchor="middle" className={p.boxText}>+</text>
-        <text x={BAT} y={cy(MINUS) - 18} textAnchor="middle" className={p.boxText}>−</text>
+        <ellipse cx={BAT} cy={cy(MINUS) - 9} rx="17" ry="4" fill="#000" opacity=".22" />
+        <StandingCell id={id} x={BAT} y={cy(MINUS) - 10} k={.78} />
+        <text x={BAT + 21} y={cy(PLUS) + 14} textAnchor="middle" className={p.canyonSign}>+</text>
+        <text x={BAT + 21} y={cy(MINUS) - 10} textAnchor="middle" className={p.canyonSign}>−</text>
         {beacon && onTask && (
           <g className={`${p.tappable} ${switched ? '' : p.canyonSwitch}`} {...(switched ? {} : press(flip))} aria-label={switched ? undefined : 'Flip the big switch'}>
             <rect x={BAT + 2} y={cy(PLUS) - 22} width="28" height="30" fill="transparent" />

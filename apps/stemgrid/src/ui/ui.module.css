@@ -1,17 +1,18 @@
 /* Account pages (projects, profile) and the shared profile inputs. Same language as the sign-in and
    onboarding pages: Plus Jakarta Sans, white and zinc surfaces, hairline borders, soft shadows,
-   StemGrid red only as an accent. */
+   StemGrid orange only as an accent. */
 .root {
   --bg: #FAFAFA; --surface: #fff; --soft: #F4F4F5; --line: #E4E4E7; --line-2: #D4D4D8;
   --text: #18181B; --label: #3F3F46; --muted: #71717A; --dim: #A1A1AA;
-  --red: #E4121B; --red-deep: #B30912; --red-soft: #FEF2F2; --ok: #16A34A;
+  --red: #E4121B; --red-deep: #B30912; --red-soft: #FEF2F2;
+  --brand: #FF8303; --brand-deep: #B85A00; --brand-soft: #FFF4E8; --ok: #16A34A;
   --font: 'Plus Jakarta Sans', system-ui, sans-serif;
   --shadow: 0 1px 2px rgb(0 0 0 / .04);
   font: 400 14px/1.5 var(--font); color: var(--text); -webkit-font-smoothing: antialiased;
   min-height: 100vh; min-height: 100svh;
 }
 .root *, .root *::before, .root *::after { box-sizing: border-box; }
-.root :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.root :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .logo { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; white-space: nowrap; }
@@ -44,7 +45,7 @@
 .error { background: var(--red-soft); border: 1px solid #FECACA; color: #B91C1C; }
 .notice { background: var(--soft); border: 1px solid var(--line); color: var(--muted); }
 
-/* buttons: ink primary, white secondary, red-outlined danger */
+/* buttons: ink primary, white secondary, orange-outlined danger */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px;
   border: 1px solid var(--text); border-radius: 8px; background: var(--text); color: #fff;
@@ -56,10 +57,10 @@
 .btnLight, .btnDanger { background: var(--surface); color: var(--text); border-color: var(--line-2); box-shadow: var(--shadow); }
 .btnLight:hover { background: var(--soft); }
 .btnInk { background: var(--text); color: #fff; }
-.btnDanger { color: var(--red-deep); border-color: #FECACA; }
-.btnDanger:hover { background: var(--red-soft); }
-.btnRed { background: var(--red); border-color: var(--red); color: #fff; }
-.btnRed:hover { background: var(--red-deep); border-color: var(--red-deep); }
+.btnDanger { color: var(--brand-deep); border-color: #FFD3A6; }
+.btnDanger:hover { background: var(--brand-soft); }
+.btnRed { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btnRed:hover { background: var(--brand-deep); border-color: var(--brand-deep); }
 .btnSm { height: 34px; padding: 0 13px; font-size: 13px; }
 .btnBlock { width: 100%; }
 .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
@@ -76,7 +77,7 @@
   font: inherit; cursor: pointer; box-shadow: var(--shadow); transition: border-color .15s, box-shadow .15s, background .15s;
 }
 .role:hover { border-color: var(--dim); }
-.role[aria-checked="true"] { border-color: var(--red); background: #FFFAFA; box-shadow: 0 0 0 3px rgb(228 18 27 / .08); }
+.role[aria-checked="true"] { border-color: var(--brand); background: #FFF9F2; box-shadow: 0 0 0 3px rgb(255 131 3 / .1); }
 .role svg { width: 30px; height: 30px; }
 .role b { font-size: 14px; font-weight: 600; }
 .role small { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
@@ -86,7 +87,7 @@
 .avatar {
   position: relative; flex: none; display: grid; place-items: center; overflow: hidden;
   width: var(--s, 40px); height: var(--s, 40px); border-radius: 50%;
-  background: #FEE2E2; color: var(--red-deep); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .06);
+  background: #FFE6CC; color: var(--brand-deep); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .06);
   font: 700 calc(var(--s, 40px) * .38)/1 var(--font);
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -101,8 +102,8 @@
   border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s, border-color .15s;
 }
 .navLinks a:hover { color: var(--text); }
-.navSoon { margin-left: 6px; padding: 2px 6px; border-radius: 99px; background: var(--red-soft); border: 1px solid #FDE0E0; color: var(--red-deep); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-.navLinks a[aria-current="page"] { color: var(--text); font-weight: 600; border-bottom-color: var(--red); }
+.navSoon { margin-left: 6px; padding: 2px 6px; border-radius: 99px; background: var(--brand-soft); border: 1px solid #FFE2C2; color: var(--brand-deep); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.navLinks a[aria-current="page"] { color: var(--text); font-weight: 600; border-bottom-color: var(--brand); }
 .navRight { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .menuWrap { position: relative; }
 .avatarBtn { display: block; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
@@ -120,8 +121,8 @@
   background: none; border: 0; font: 500 13.5px var(--font); color: var(--label); text-decoration: none; cursor: pointer; text-align: left;
 }
 .menu a:hover, .menu button:hover { background: var(--soft); color: var(--text); }
-.menu .danger { color: var(--red-deep); }
-.menu .danger:hover { background: var(--red-soft); color: var(--red-deep); }
+.menu .danger { color: var(--brand-deep); }
+.menu .danger:hover { background: var(--brand-soft); color: var(--brand-deep); }
 
 .wrap { width: min(1120px, 100%); margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px) 72px; }
 .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 40px 0 24px; }
@@ -210,8 +211,8 @@
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
 }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.dangerPanel .panelBody { border-color: #FECACA; }
-.dangerPanel h3 { color: var(--red-deep); }
+.dangerPanel .panelBody { border-color: #FFD3A6; }
+.dangerPanel h3 { color: var(--brand-deep); }
 .saveRow { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin: 4px -22px -22px; padding: 12px 22px; border-top: 1px solid var(--line); background: var(--bg); border-radius: 0 0 12px 12px; }
 .saved { font-size: 13px; color: var(--ok); font-weight: 600; }
 

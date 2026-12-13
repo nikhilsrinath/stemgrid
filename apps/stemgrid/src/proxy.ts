@@ -2,12 +2,14 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { APP_HOST, APP_URL, HOME_HOST, HOME_URL } from '@/lib/hosts';
 import { isParked } from '@/lib/parked';
+import { hasDoneStart } from '@/lib/start-gate';
 
 /* Runs before every page request:
    - refreshes the Supabase session cookie (Server Components can't write cookies)
    - signed-out visitors to account pages go to /login?next=...
    - signed-in visitors to /login or /signup go to their home, /learn
-   - signed-in users who haven't finished onboarding go to /onboarding
+   - signed-in users who haven't finished onboarding go to /start (a new account that never played the guest
+     onboarding, e.g. Google from /login), then to /onboarding (the profile questions)
    - a signed-out "Get started" on a device that has had an account goes to /login (sg_member) */
 const PRIVATE = ['/learn', '/marketplace', '/projects', '/tinkerai', '/course', '/profile', '/onboarding'];
 const AUTH_ONLY_GUESTS = ['/login', '/signup', '/forgot-password'];
@@ -19,7 +21,13 @@ const MEMBER = 'sg_member';
 
 const under = (path: string, list: string[]) => list.some(p => p.endsWith('/') ? path.startsWith(p) : path === p || path.startsWith(p + '/'));
 
-/* stemgrid.in serves only the landing page and the legal pages; simulator.stemgrid.in serves everything else.
+/* The public, crawlable pages: the guides (static HTML in public/guides, see next.config.ts) and the files
+   crawlers read. They live on stemgrid.in, need no session and never redirect to a login. */
+const PUBLIC_DOCS = ['/robots.txt', '/sitemap.xml', '/llms.txt'];
+const isGuide = (path: string) => path === '/guides' || path.startsWith('/guides/');
+const isPublicDoc = (path: string) => isGuide(path) || PUBLIC_DOCS.includes(path);
+
+/* stemgrid.in serves the landing page, the legal pages and the guides; simulator.stemgrid.in serves everything else.
    Keeping logins on one host means one session cookie. Off in dev (no HOME_URL). */
 // Google's OAuth review checks the privacy policy on the homepage's own domain, so /privacy (and /terms beside it) live on stemgrid.in.
 const HOME_PAGES = ['/', '/privacy', '/terms'];
@@ -30,16 +38,20 @@ function splitHosts(request: NextRequest) {
   const { pathname: path, search, searchParams } = request.nextUrl;
   if (host === HOME_HOST || host === `www.${HOME_HOST}`) {
     // The landing's scroll demo embeds /simulator?demo and drives it through window.__sgDemo, so it must stay same-origin.
-    const keep = HOME_PAGES.includes(path) || path.startsWith('/api/') || (path === '/simulator' && searchParams.has('demo'));
+    const keep = HOME_PAGES.includes(path) || path.startsWith('/api/') || isPublicDoc(path) || (path === '/simulator' && searchParams.has('demo'));
     return keep ? null : NextResponse.redirect(`${APP_URL}${path}${search}`);
   }
   if (host === APP_HOST && HOME_PAGES.includes(path)) return NextResponse.redirect(`${HOME_URL}${path}${search}`);
+  // a guide has one address, on stemgrid.in: send any copy on the app host there for good
+  if (host === APP_HOST && isGuide(path)) return NextResponse.redirect(`${HOME_URL}${path}${search}`, 308);
   return null;
 }
 
 export async function proxy(request: NextRequest) {
   const moved = splitHosts(request);
   if (moved) return moved;
+  // guides and crawler files: served as they are, no session refresh, no login
+  if (isPublicDoc(request.nextUrl.pathname)) return NextResponse.next();
 
   let response = NextResponse.next({ request });
 
@@ -94,7 +106,10 @@ export async function proxy(request: NextRequest) {
   // profile lookup, a round trip to Supabase. It only gates the onboarding redirect, nothing private.
   if (uid && under(path, NEEDS_PROFILE) && request.cookies.get(ONBOARDED)?.value !== uid) {
     const { data: p } = await supabase.from('profiles').select('onboarded').eq('id', uid).single();
-    if (p && !p.onboarded) return redirect('/onboarding', { next: path + request.nextUrl.search });
+    if (p && !p.onboarded) {
+      if (!(await hasDoneStart(supabase, uid))) return redirect('/start');
+      return redirect('/onboarding', { next: path + request.nextUrl.search });
+    }
     if (p?.onboarded) response.cookies.set(ONBOARDED, uid, { path: '/', httpOnly: true, sameSite: 'lax', secure: request.nextUrl.protocol === 'https:', maxAge: 60 * 60 * 24 * 365 });
   }
   return response;

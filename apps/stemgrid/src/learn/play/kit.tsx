@@ -123,3 +123,36 @@ export function MiniLoop({ lit, gold, after, wire = true, children }: { lit?: bo
     </>
   );
 }
+
+/* ---------------------------------------------------------------- a dock button's icon */
+const ICONS = {
+  bolt: 'M13 3 6 13h5l-1 8 7-10h-5z',
+  back: 'M9 7 4 12l5 5M4 12h11a5 5 0 0 0 0-10h-2',
+  hand: 'M8 13V6a1.5 1.5 0 0 1 3 0v5m0-6.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.7-2.3L3 15.5a1.5 1.5 0 0 1 2.3-1.9L8 16',
+  check: 'M5 12.5 10 17l9-10',
+  ff: 'M4 6l7 6-7 6zM13 6l7 6-7 6z',
+} as const;
+/** The icon in a scene's dock button, drawn in the button's tone (stroke, so it works day and night). */
+export function DockIcon({ name }: { name: keyof typeof ICONS }) {
+  return (
+    <span className={p.dockIcon} aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d={ICONS[name]} strokeLinejoin="round" /></svg>
+    </span>
+  );
+}
+
+/** A told parts scene's caption: the part Max is showing, and a dot per part, lit up to it. `at` is the part's
+    index (-1 before the first, `names.length` once they've all been shown). */
+export function PartSteps({ names, at }: { names: string[]; at: number }) {
+  const now = names[at];
+  return (
+    <div className={p.steps} aria-live="polite">
+      <p key={at} className={p.stepsName}>
+        {now ?? (at < 0 ? `${names.length} parts to meet` : `All ${names.length} parts`)}
+      </p>
+      <span className={p.stepsDots} aria-label={`Part ${Math.min(at + 1, names.length)} of ${names.length}`}>
+        {names.map((n, i) => <i key={n} className={i === at ? p.stepsNow : i < at ? p.stepsMet : ''} />)}
+      </span>
+    </div>
+  );
+}

@@ -11,7 +11,17 @@
    turned around in 3D in the showroom; without one the picture is shown.
    To open a section: add items to it and drop `soon`. To add a new kind of thing: add a section.
    An item with `kind: 'freeze'` is a streak freeze: bought again and again (up to FREEZE_MAX held), never "owned";
-   its store_items row has kind 'freeze'. */
+   its store_items row has kind 'freeze'. An item with `kind: 'heart'` is a heart (one more new lesson today): bought
+   again and again, up to HEARTS_MAX held and HEARTS_BUY_DAY a day; its store_items row has kind 'heart'.
+   An item with `starter` is everyone's from the start and never sold (Max): its store_items row has active = false.
+   The learner picks one character (learner_progress.buddy, pick_character()); Max until they pick another.
+   `mascot` means its live 3D is the app's own Max (the onboard bundle, through MaxProvider), not a models.ts model.
+
+   A CHARACTER always has, so every one looks the same in the character select:
+   - `face`: its portrait, the headshot in a white sticker outline on a transparent square, framed like StemGrid's app
+     icon (public/market/characters/<id>-face.webp, made by `node make-portraits.mjs` in packages/characters);
+   - `stage`: its theme colour (and a deeper shade). The store paints the portrait's sunburst, the podium's glow and
+     the spotlight behind it in that colour, so a new character only needs its picture and its colour. */
 
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 
@@ -32,14 +42,17 @@ export type Item = {
   name: string;
   line: string;          // one short line about it
   art: string;           // picture under /public: square, transparent background
+  face?: string;         // a character's portrait: its headshot, transparent (the store draws the sunburst behind it)
   hero?: string;         // a livelier picture for the featured slot and the unlock moment (falls back to art)
   model?: string;        // a 3D model in models.ts, for the showroom
   price: number;         // in Sparks; 0 = free. Must match its row in the store_items table (the server charges that one)
   rarity: Rarity;
   tag?: 'new' | 'limited';
   featured?: boolean;
-  kind?: 'freeze';       // a streak freeze: bought many times, held up to FREEZE_MAX
+  kind?: 'freeze' | 'heart';   // a power-up bought many times: a streak freeze (up to FREEZE_MAX) or a heart
   stage?: { color: string; deep: string };  // colours its display (rays, glow, stand) instead of its rarity's
+  starter?: boolean;     // everyone's from the start, never sold (not on the shelves, first in its section)
+  mascot?: boolean;      // drawn live by the app's own Max
 };
 
 export const SECTIONS: Section[] = [
@@ -50,9 +63,19 @@ export const SECTIONS: Section[] = [
 
 export const ITEMS: Item[] = [
   {
+    id: 'max', section: 'characters', name: 'Max', line: 'Your guide through every universe.',
+    art: '/market/characters/max.webp', face: '/market/characters/max-face.webp', hero: '/market/characters/max-cheer.webp', price: 0, rarity: 'legendary',
+    starter: true, mascot: true, stage: { color: '#ff8a1f', deep: '#e2550b' },
+  },
+  {
     id: 'nikolas', section: 'characters', name: 'Nikolas', line: 'Builds anything with a battery.',
-    art: '/market/characters/nikolas.webp', hero: '/market/characters/nikolas-cheer.webp', model: 'nikolas',
-    price: 1500, rarity: 'epic', tag: 'new', featured: true,
+    art: '/market/characters/nikolas.webp', face: '/market/characters/nikolas-face.webp', hero: '/market/characters/nikolas-cheer.webp', model: 'nikolas',
+    price: 1500, rarity: 'epic', tag: 'new', featured: true, stage: { color: '#3b6df6', deep: '#1d3fb8' },
+  },
+  {
+    id: 'heart', section: 'power-ups', name: 'Heart', line: 'One more new lesson today.',
+    art: '/market/power-ups/heart.webp', model: 'heart', price: 100, rarity: 'common', kind: 'heart',
+    stage: { color: '#ff3b4e', deep: '#c3122a' },
   },
   {
     id: 'streak-freeze', section: 'power-ups', name: 'Streak freeze', line: 'Miss a day and your streak stays safe.',
@@ -69,5 +92,16 @@ export const RARITY: Record<Rarity, { label: string; color: string; deep: string
 };
 
 export const sectionItems = (id: SectionId) => ITEMS.filter(it => it.section === id);
-export const isOpen = (s: Section) => !s.soon && sectionItems(s.id).length > 0;
+/** what a section has on sale (its shelf): not the starters, which are everyone's already */
+export const shelfItems = (id: SectionId) => sectionItems(id).filter(it => !it.starter);
+export const isStarter = (id: string) => ITEMS.some(it => it.id === id && it.starter);
+export const BUDDY = 'max';   // the character everyone starts with
+export const isOpen = (s: Section) => !s.soon && shelfItems(s.id).length > 0;
 export const featuredItem = () => ITEMS.find(it => it.featured);
+
+/** A lesson as the learner's character tells it: every "Max" in its text becomes that character's name (Max, a
+    missing pick or an unknown one leave it as it is). The lesson is plain data, so this works on any of it. */
+export function toldBy<T>(lesson: T, buddy: string | undefined): T {
+  const it = buddy && buddy !== BUDDY ? ITEMS.find(i => i.id === buddy && i.section === 'characters') : null;
+  return it ? JSON.parse(JSON.stringify(lesson).replace(/\bMax\b/g, it.name)) as T : lesson;
+}

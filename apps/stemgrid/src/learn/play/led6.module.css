@@ -1,0 +1,83 @@
+/* LED Land's project, Glow Badge (led6.tsx). Colours from the lesson world's variables (play.module.css .world). */
+
+.big.big { max-width: 680px; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fadeIn { from { opacity: 0; } }
+
+/* ---------------------------------------------------------------- the felt star and the coin */
+.feltBody { fill: #ff4f8b; stroke: #c2185b; stroke-width: 3; stroke-linejoin: round; }
+.feltBack .feltBody { fill: #a3305e; stroke: #6e1a3d; }
+.stitch { fill: none; stroke: #ffd1e3; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-linejoin: round; opacity: .8; }
+.feltBack .stitch { stroke: #ff9cc2; opacity: .5; }
+.feltSheen { fill: rgba(255, 255, 255, .07); pointer-events: none; }
+.coinPlus { fill: #4c5263; font-size: 16px; font-weight: 900; }
+.coinTxt { fill: #4c5263; font-size: 11px; font-weight: 900; }
+.table { fill: rgba(var(--w), .05); }
+
+/* ---------------------------------------------------------------- the kit */
+.item { animation: rise .55s cubic-bezier(.2, .9, .3, 1.2) backwards; animation-delay: calc(.2s + var(--i) * .15s); transition: opacity .4s, filter .4s; }
+.kit:has(.itemOn) .item:not(.itemOn) { opacity: .35; }
+.itemOn { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tone) 55%, transparent)); }
+.kitAway { opacity: 0; transition: opacity .5s; }
+.tapeRoll { fill: #d6e6f2; fill-opacity: .55; stroke: #9fb6c9; stroke-width: 6; }
+.tapeHole { fill: var(--panel); stroke: #c9b48a; stroke-width: 3; }
+.tapeEnd { stroke: #d6e6f2; stroke-opacity: .7; stroke-width: 10; }
+.made { animation: rise .7s .3s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+.madeGlow { fill: var(--c, #ffc933); opacity: .25; filter: blur(30px); animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .4; } }
+
+/* ---------------------------------------------------------------- building it */
+.badge { transform-box: view-box; transform-origin: 200px 128px; animation: turnIn .6s cubic-bezier(.3, 1, .4, 1); }
+.badgeBack { animation: turnIn .6s cubic-bezier(.3, 1, .4, 1); }
+@keyframes turnIn { from { transform: scaleX(0); } }
+.hover { animation: hover 2.4s ease-in-out infinite; }
+@keyframes hover { 50% { translate: 0 -6px; } }
+.through { animation: pushIn .5s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes pushIn { from { translate: 0 -40px; opacity: 0; } }
+.pokeSpot { cursor: pointer; outline: none; }
+.pokeSpot circle { fill: rgba(255, 255, 255, .12); stroke: #fff; stroke-width: 2.4; stroke-dasharray: 6 5; animation: spin 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+.pokeSpot text { fill: #fff; font-size: 12px; font-weight: 900; }
+.pokeSpot:focus-visible circle { stroke: #9ad4ff; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.leg { fill: none; stroke: #e3e7ee; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 0 #697084); }
+.legTxt { fill: var(--muted); font-size: 11px; font-weight: 800; }
+.coinEdge { transition: transform .5s cubic-bezier(.3, 1.2, .5, 1); }
+.facePlus { fill: #ff5d6c; }
+.faceMinus { fill: #3d7bd9; }
+.plusTxt { fill: #ff7a7a; font-size: 18px; font-weight: 900; }
+.minusTxt { fill: #7cc4ff; font-size: 18px; font-weight: 900; }
+.tape { fill: #d6e6f2; fill-opacity: .55; stroke: #9fb6c9; stroke-width: 1; animation: tape .4s ease-out; transform-box: fill-box; transform-origin: left; }
+@keyframes tape { from { transform: scaleX(0); } }
+.leak { fill: var(--c); opacity: .3; filter: blur(18px); animation: fadeIn .5s; pointer-events: none; }
+.sparkle { fill: #fff; opacity: 0; animation: sparkle 1.6s ease-in-out infinite; animation-delay: calc(var(--i) * .25s); }
+@keyframes sparkle { 30% { opacity: 1; } 60% { opacity: 0; } }
+.picker { display: flex; gap: 10px; justify-content: center; }
+.pick {
+  width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(var(--w), .14); background: var(--panel); cursor: pointer; display: grid; place-items: center;
+  box-shadow: 0 3px 0 var(--rim);
+}
+.pick i { width: 22px; height: 22px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c); }
+.pick:hover { border-color: var(--c); }
+.pick:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 3px; }
+
+/* ---------------------------------------------------------------- the city's signs */
+.signs { display: flex; gap: 10px; justify-content: center; }
+.signBtn {
+  position: relative; width: 84px; height: 72px; padding: 8px; border-radius: 16px; border: 2px solid rgba(var(--w), .1); background: #0d0a1c; cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .4); transition: border-color .25s, transform .15s;
+}
+.signOn { border-color: var(--tone); transform: translateY(-2px); }
+.signDone { border-color: color-mix(in srgb, var(--ok-txt) 60%, transparent); }
+.signBtn b { position: absolute; right: -6px; top: -6px; width: 20px; height: 20px; border-radius: 50%; background: var(--ok-txt); color: #0d2414; font-size: 12px; display: grid; place-items: center; }
+.signBtn:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
+.sign { width: 100%; height: 100%; }
+.sign circle { fill: #3b2c4e; transition: fill .15s; transition-delay: calc(var(--j) * 40ms); }
+.signLit circle { fill: var(--c); filter: drop-shadow(0 0 3px var(--c)); }
+.resIcon { width: 14px; height: 36px; overflow: visible; }
+.ledIcon { width: 22px; height: 36px; overflow: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .item, .made, .madeGlow, .badge, .badgeBack, .hover, .through, .pokeSpot circle, .tape, .leak, .sparkle { animation: none; }
+  .coinEdge { transition: none; }
+  .sign circle { transition: none; }
+}

@@ -1,7 +1,8 @@
 'use client';
 
 /* An item on its display stand. It shows the item's picture straight away, and when the item has a 3D model
-   (models.ts) the live figure takes its place: it turns slowly, can be spun by dragging (or the arrow keys) and
+   (models.ts) the live figure takes its place: it faces you and stays still (no spinning on its own), can be turned
+   by dragging (or the arrow keys), easing back to the front when let go, and
    can strike a pose. The 3D is framed exactly like the pictures in public/market (same camera, same crop), so the
    swap from picture to model doesn't jump. It only draws while it is on screen. */
 
@@ -93,9 +94,14 @@ export default function Showroom({ item, pose = 'idle', picture, className = '',
         timer.update();
         if (!seen || document.hidden) return;
         const dt = Math.min(timer.getDelta(), 0.05);
+        // no turning on its own (owner's request): a drag or a flick turns it, then it eases back to face you
         if (!drag) {
           spin *= Math.exp(-dt * 2.5);
-          angle += (spin + (calm ? 0 : 0.35)) * dt;
+          angle += spin * dt;
+          if (Math.abs(spin) < 0.6) {
+            const front = Math.round(angle / (Math.PI * 2)) * Math.PI * 2;
+            angle += (front - angle) * (1 - Math.exp(-dt * 3));
+          }
         }
         fig.object.rotation.y = angle;
         fig.update(calm ? 0 : dt, renderer.getDrawingBufferSize(size));

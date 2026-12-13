@@ -9,6 +9,7 @@
   --w: 255, 255, 255; --chip: #17142b; --chip2: #262046; --chip-rim: #3a3466; --off: #2a2647; --ok-txt: #6fdc8c; --bad-txt: #ff8a8e;
   /* the scenes' devices: meter faces, rails, the ground, switched-off parts and tick marks */
   --face1: #262046; --face2: #141127; --rail: #2e2952; --ground: #1b1832; --ground-rim: #3a3466; --off2: #2b2840; --tick: #6f6990;
+  --bars: var(--space); /* the phone's status and nav bars take the world's colour (SystemBars) */
   --col: 760px;      /* top bar, step and footer all share this column, so their edges line up */
   position: relative; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; color: var(--text);
 }
@@ -57,24 +58,42 @@
 }
 .main::-webkit-scrollbar { display: none; }
 @keyframes stepIn { from { opacity: 0; transform: translateY(10px); } }
-/* Max and his words: on a wide screen a big Max stands in his own column on the left, his bubble above him, with the
-   step's scene and answers (.work) on the right. Narrower, he sits beside his bubble above the step, as a row
-   (the bubble comes first in the markup, so the row is reversed to keep Max on the left). */
+/* Max and his words sit beside each other in a row above the step (the bubble comes first in the markup, so the row
+   is reversed to keep Max on the left), with the scene and answers (.work) right under them: one column, read
+   straight down, on every screen size. Only the end screens (.ringMain) split into Max on the left, scene on the right. */
 .max { flex: none; display: flex; flex-direction: row-reverse; align-items: center; gap: 14px; }
 .maxSpot { flex: none; width: 120px !important; height: 120px !important; }
 .world .say { flex: 1; max-width: none; font-size: 19px; line-height: 1.45; }
 .work { display: contents; }
 @media (min-width: 960px) {
-  .world { --col: 1200px; }
-  .main { flex-direction: row; align-items: center; gap: 48px; padding-top: 12px; padding-bottom: 12px; }
-  .max { flex: 0 0 430px; flex-direction: column; align-items: center; gap: 16px; }
+  .world { --col: 1040px; }
+  .ringMain { flex-direction: row; align-items: center; gap: 48px; padding-top: 12px; padding-bottom: 12px; }
+  .ringMain .max { flex: 0 0 430px; flex-direction: column; align-items: center; gap: 16px; }
   /* as big as the screen's height allows, next to his words, without the step ever scrolling */
-  .maxSpot { --m: clamp(150px, calc(100dvh - 440px), 280px); width: var(--m) !important; height: var(--m) !important; }
-  .world .say { flex: none; width: 100%; padding: 20px 24px; border-radius: 26px; font-size: clamp(19px, 3.4dvh, 24px); line-height: 1.42; text-align: left; }
+  .ringMain .maxSpot { --m: clamp(150px, calc(100dvh - 440px), 280px); width: var(--m) !important; height: var(--m) !important; }
+  .ringMain .say { flex: none; width: 100%; padding: 20px 24px; border-radius: 26px; font-size: clamp(19px, 3.4dvh, 24px); line-height: 1.42; text-align: left; }
   /* the bubble's tail points down at Max */
-  .world .say::before { left: 50%; top: auto; bottom: -16px; margin-left: -12px; border-width: 16px 12px 0; border-color: var(--line) transparent transparent; }
-  .world .say::after { left: 50%; top: auto; bottom: -12px; margin-left: -10px; border-width: 13px 10px 0; border-color: #fff transparent transparent; }
-  .work { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+  .ringMain .say::before { left: 50%; top: auto; bottom: -16px; margin-left: -12px; border-width: 16px 12px 0; border-color: var(--line) transparent transparent; }
+  .ringMain .say::after { left: 50%; top: auto; bottom: -12px; margin-left: -10px; border-width: 13px 10px 0; border-color: #fff transparent transparent; }
+  .ringMain .work { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+  /* a lesson step: the explanation as a plain heading on top (a small Max beside it, no bubble), then the scene or
+     the answers, which get every pixel of height left, so diagrams stay big and the eye reads straight down
+     (owner's request, 10 Dec 2026) */
+  .main:not(.ringMain) { gap: 14px; padding-top: 6px; padding-bottom: 14px; }
+  .main:not(.ringMain) .max { gap: 14px; align-items: center; }
+  .main:not(.ringMain) .maxSpot { width: 64px !important; height: 64px !important; }
+  .main:not(.ringMain) .say {
+    padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text);
+    font-size: clamp(20px, 3.2dvh, 25px); font-weight: 700; line-height: 1.35; letter-spacing: -.005em; text-wrap: pretty;
+  }
+  .main:not(.ringMain) .say::before, .main:not(.ringMain) .say::after { display: none; }
+  .main:not(.ringMain) .scene { flex: 1 1 0; max-height: none; min-height: 0; }
+  /* the top: close, progress, phases and sound in one row, so the step gets the height */
+  .top { display: flex; align-items: center; gap: 14px; padding-top: 6px; padding-bottom: 6px; }
+  .topIn { display: contents; }
+  .topIn > :last-child { order: 2; }
+  .phases { order: 1; margin: 0; }
+  .footIn { min-height: 78px; padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 }
 .waiting { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; font-weight: 700; }
 .waiting::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--tone); box-shadow: 0 0 10px var(--tone); animation: blink 1.6s ease-in-out infinite; }
@@ -113,7 +132,7 @@
   background: linear-gradient(180deg, rgba(var(--w), .05), rgba(var(--w), .02)); border: 1.5px solid rgba(var(--w), .08);
   animation: stepIn .45s .08s cubic-bezier(.2, .8, .2, 1) both;
 }
-.svg { display: block; width: 100%; max-width: 520px; height: auto; overflow: visible; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.svg { display: block; width: 100%; max-width: 600px; height: auto; overflow: visible; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 /* a scene's picture fills the card's free height, drawn centred at the largest size that fits */
 .scene > .svg { flex: 1 1 0; min-height: 0; height: 100%; }
 .scene:has(> .bats) { flex-grow: 0; }     /* the battery cards hug their pictures */
@@ -187,6 +206,16 @@
 }
 .zoomOut:hover { color: var(--text); background: rgba(var(--w), .1); }
 .zoomOut::before { content: '⤢ '; }
+/* a told parts scene: the part's name, and a dot per part */
+.steps { display: grid; justify-items: center; gap: 8px; }
+.stepsName { margin: 0; font-size: 17px; font-weight: 900; letter-spacing: .01em; color: var(--tone-txt, var(--tone)); animation: stepIn .35s both; }
+.stepsDots { display: flex; gap: 7px; }
+.stepsDots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(var(--w), .16); transition: background .3s, transform .3s, width .3s; }
+.stepsDots i.stepsMet { background: color-mix(in srgb, var(--tone) 55%, transparent); }
+.stepsDots i.stepsNow { width: 22px; border-radius: 5px; background: var(--tone); box-shadow: 0 0 8px var(--tone); }
+/* the spot Max is talking about: a ring that pulses round it */
+.spot { fill: none; stroke: var(--tone); stroke-width: 2; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: spot 1.6s ease-out infinite; }
+@keyframes spot { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
 .factHint { margin: 0; font-size: 14px; font-weight: 700; color: var(--muted); animation: stepIn .4s 1.3s both; }
 
 /* the loop */
@@ -403,7 +432,7 @@
 .dockBtn:hover { background: var(--panel2); }
 .dockBtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rim); }
 .dockBtn:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 3px; }
-.dockBtn span { display: flex; flex-direction: column; color: var(--muted); font-size: 12.5px; }
+.dockBtn > span:not(.dockIcon) { display: flex; flex-direction: column; color: var(--muted); font-size: 12.5px; }
 .dockBtn b { color: var(--text); font-size: 17px; font-weight: 800; }
 .dockOn { border-color: var(--tone-txt, var(--tone)); background: color-mix(in srgb, var(--tone) 14%, var(--panel)); box-shadow: 0 4px 0 var(--tone-dk); }
 .dockOn b { color: var(--tone-txt, var(--tone)); }
@@ -557,7 +586,7 @@
 .sumTotal { display: inline-grid; place-items: center; height: 36px; padding: 0 12px; border-radius: 12px; background: var(--tone); color: var(--tone-ink); animation: wordIn .4s cubic-bezier(.3, 1.6, .5, 1); }
 .buildScene { max-height: 600px; }
 .dockIcon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; }
-.dockIcon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgba(var(--w), .06); font-size: 20px; font-weight: 800; color: var(--tone-txt, var(--tone)); }
+.dockIcon { flex: none; line-height: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgba(var(--w), .06); font-size: 20px; font-weight: 800; color: var(--tone-txt, var(--tone)); }
 .dockBtn:disabled { opacity: .45; cursor: default; box-shadow: 0 2px 0 var(--rim); transform: none; }
 .switchOn { border-color: var(--tone-txt, var(--tone)); }
 .switchOn .dockIcon { background: var(--tone); color: var(--tone-ink); }
@@ -745,7 +774,7 @@
   .binHead kbd { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cue, .pulse, .waiting::before, .miniGold, .miniArrow, .miniDrop, .miniRays, .miniPulse, .miniPuff, .endPick ellipse, .floaty, .ground, .sparks circle, .burst circle, .pumpOn path, .ringPlanet, .endBad, .ringKicker, .ringStage, .rays, .ringBloom, .ringTally, .ringNum, .pips .pipNew, .ringSay, .shooting i, .padPulse, .hop, .beam path, .beam circle, .smoke, .popBit, .bayEmpty, .slotIn, .machOn, .machWait, .sputter, .zapped, .sparks4 i, .speed path, .bob, .wheel, .blinkRed, .sweep, .waves path, .needPic, .okBadge, .gapWord, .gapWrong, .caret, .chip, .slotItem, .slotWrong, .blankCard,
+  .spot, .cue, .pulse, .waiting::before, .miniGold, .miniArrow, .miniDrop, .miniRays, .miniPulse, .miniPuff, .endPick ellipse, .floaty, .ground, .sparks circle, .burst circle, .pumpOn path, .ringPlanet, .endBad, .ringKicker, .ringStage, .rays, .ringBloom, .ringTally, .ringNum, .pips .pipNew, .ringSay, .shooting i, .padPulse, .hop, .beam path, .beam circle, .smoke, .popBit, .bayEmpty, .slotIn, .machOn, .machWait, .sputter, .zapped, .sparks4 i, .speed path, .bob, .wheel, .blinkRed, .sweep, .waves path, .needPic, .okBadge, .gapWord, .gapWrong, .caret, .chip, .slotItem, .slotWrong, .blankCard,
     .zoneOn, .pushBack, .dropIn, .floatUp, .switchOn, .flatOn, .flatSum, .gAlive, .gSputter, .gZap, .gSparks path, .robotDance, .armL, .armR, .robotBar,
     .lampCone, .dishWaves path, .beaconBeam, .beaconHalo, .cableLive, .looseEnd, .shimmer path, .hotText, .dangerBtn, .sneaky, .wireNo .boardWire,
     .bulbWake, .miniShimmer path, .card, .binCard, .binWrong, .sum, .sumCell, .sumBack, .sumTotal, .doneTitle { animation: none; }
@@ -802,7 +831,8 @@
 .day .scene {
   box-shadow: 0 10px 28px rgba(28, 64, 120, .1);
 }
-.day .scene { background: linear-gradient(180deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .78)); border-color: rgba(255, 255, 255, .9); backdrop-filter: blur(6px); }
+/* no backdrop-filter here: with the scenes' animated SVG inside it, Chrome can paint stray rectangles */
+.day .scene { background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .86)); border-color: rgba(255, 255, 255, .9); }
 .day .cue { background: #fff; color: var(--tone-txt); box-shadow: 0 3px 0 color-mix(in srgb, var(--tone) 45%, transparent); }
 .day .ground, .day .groundStill { opacity: .16; }
 .day .label rect { stroke: color-mix(in srgb, var(--tone-dk) 70%, transparent); }
@@ -857,7 +887,7 @@
     flex: 1 1 0; min-width: 0; max-width: 168px; height: 64px; flex-direction: column; justify-content: center; gap: 3px; padding: 6px 4px;
     border-radius: 14px; text-align: center;
   }
-  .dockBtn span { align-items: center; font-size: 0; }
+  .dockBtn > span:not(.dockIcon) { align-items: center; font-size: 0; }
   .dockBtn b { font-size: 13.5px; line-height: 1.1; }
   .dockIcon { width: 28px; height: 28px; border-radius: 9px; font-size: 15px; }
   .dockIcon svg { width: 16px; height: 16px; }
@@ -911,6 +941,9 @@
 .okPill { fill: rgba(33, 168, 74, .18); stroke: #21a84a; stroke-width: 1.5; }
 .noPill { fill: var(--chip); stroke: var(--chip-rim); stroke-width: 1.5; }
 .pillText { fill: var(--text); font-size: 12.5px; font-weight: 800; }
+.badge .pillText { fill: var(--text); }
+.badge .noPill + .pillText { fill: var(--bad-txt); }
+.badge .noPill { fill: color-mix(in srgb, #e5484d 14%, var(--chip)); stroke: #e5484d; }
 .slot { cursor: pointer; outline: none; }
 .slot rect { fill: rgba(var(--w), .05); stroke: rgba(var(--w), .12); stroke-width: 1.5; transition: fill .2s, stroke .2s; }
 .slot:hover rect, .slot:focus-visible rect { fill: rgba(var(--w), .1); stroke: color-mix(in srgb, var(--tone) 70%, transparent); }
@@ -968,7 +1001,11 @@
 .leadRed, .leadBlack { fill: none; stroke-width: 5; stroke-linecap: round; transition: d .45s cubic-bezier(.3, 1.2, .5, 1); }
 .leadRed { stroke: #e5484d; }
 .leadBlack { stroke: #26212e; }
-.leadHeld { filter: drop-shadow(0 0 6px var(--tone)); }
+.leadHeld { animation: leadUp .9s ease-in-out infinite alternate; }
+@keyframes leadUp { to { transform: translateY(-4px); } }
+.leadRed, .leadBlack { stroke-width: 6; }
+.leadShine { fill: none; stroke: #fff; stroke-opacity: .28; stroke-width: 1.6; stroke-linecap: round; transform: translate(-1px, -1.6px); pointer-events: none; transition: d .45s cubic-bezier(.3, 1.2, .5, 1); }
+.holderSign { fill: #fff; font-size: 20px; font-weight: 800; pointer-events: none; }
 
 /* the canyon */
 .canyonWall { fill: color-mix(in srgb, var(--tone-dk) 55%, #2a160a); opacity: .55; }
@@ -980,6 +1017,10 @@
 .tile { outline: none; }
 .tileTop { fill: #f3dcc0; stroke: color-mix(in srgb, var(--tone-dk) 70%, #5a2c0c); stroke-width: 2; transition: fill .2s; }
 .tile.tappable:hover .tileTop, .tile:focus-visible .tileTop { fill: #fff0dc; }
+.canyonSign { fill: #fff; font-size: 15px; font-weight: 800; paint-order: stroke; stroke: rgba(60, 25, 5, .55); stroke-width: 3px; }
+.tileOut { fill: #fff4e0; stroke: #ff8a1f; stroke-width: 3; animation: tileOut 1.2s ease-in-out infinite; }
+@keyframes tileOut { 50% { fill: #ffe2b8; stroke: #ffb347; } }
+@media (prefers-reduced-motion: reduce) { .tileOut { animation: none; } }
 .tileSpin { transition: transform .28s cubic-bezier(.3, 1.4, .5, 1); }
 .tileWire { fill: none; stroke: #c8773a; stroke-width: 7; stroke-linecap: round; }
 .tileLive { fill: none; stroke: #e9a066; stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 4px #ffd54a); }
@@ -998,3 +1039,32 @@
 .day .canyonWall { opacity: .35; }
 .day .ghostWire { stroke: rgba(28, 64, 120, .3); }
 .day .testBad { color: #c9353a; }
+
+/* ---------------------------------------------------------------- the tap hint (hint.tsx) */
+.hint { position: fixed; z-index: 60; width: 0; height: 0; pointer-events: none; animation: hintIn .35s ease-out both; }
+@keyframes hintIn { from { opacity: 0; } }
+.hintHand { position: absolute; left: -14px; top: -2px; width: 46px; height: 52px; filter: drop-shadow(0 6px 8px rgba(10, 20, 40, .35)); transform-origin: 20px 4px; animation: hintTap 1.5s ease-in-out infinite; }
+.hintRing { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(29, 36, 51, .35), 0 0 16px rgba(255, 255, 255, .7); opacity: 0; animation: hintRing 1.5s ease-out infinite; }
+@keyframes hintTap {
+  0%, 100% { transform: translate(14px, 22px) rotate(-8deg); }
+  40% { transform: translate(2px, 6px) rotate(-8deg); }
+  50% { transform: translate(2px, 9px) rotate(-8deg) scale(.92); }
+  62% { transform: translate(2px, 6px) rotate(-8deg); }
+}
+@keyframes hintRing { 0%, 45% { opacity: 0; transform: scale(.3); } 52% { opacity: 1; transform: scale(.5); } 100% { opacity: 0; transform: scale(1.5); } }
+/* drag: press on the first, carry it to the second, let go */
+.hintDrag .hintHand { animation: hintDrag 2.4s ease-in-out infinite; }
+.hintDrag .hintRing { animation: hintRingDrag 2.4s ease-out infinite; }
+@keyframes hintDrag {
+  0% { transform: translate(14px, 22px) rotate(-8deg); opacity: 0; }
+  12% { transform: translate(2px, 6px) rotate(-8deg); opacity: 1; }
+  20% { transform: translate(2px, 9px) rotate(-8deg) scale(.92); }
+  70% { transform: translate(calc(var(--dx) + 2px), calc(var(--dy) + 9px)) rotate(-8deg) scale(.92); opacity: 1; }
+  80% { transform: translate(calc(var(--dx) + 2px), calc(var(--dy) + 6px)) rotate(-8deg); opacity: 1; }
+  100% { transform: translate(calc(var(--dx) + 10px), calc(var(--dy) + 18px)) rotate(-8deg); opacity: 0; }
+}
+@keyframes hintRingDrag { 0%, 16% { opacity: 0; transform: scale(.3); } 20% { opacity: 1; transform: scale(.5); } 34% { opacity: 0; transform: scale(1.4); } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .hintHand, .hintDrag .hintHand { animation: none; transform: translate(2px, 6px) rotate(-8deg); }
+  .hintRing { display: none; }
+}

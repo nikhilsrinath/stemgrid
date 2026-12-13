@@ -153,6 +153,22 @@ const ICONS = {
       </g>
     </>
   ),
+  briefcase: (
+    <g className={s.hop}>
+      <path d="M18 15v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3" />
+      <rect x="6" y="15" width="36" height="25" rx="5" fill={CLAY} />
+      <path d="M6 25h36" />
+      <rect x="20" y="22" width="8" height="7" rx="2" fill={SUN} />
+    </g>
+  ),
+  shop: (
+    <g className={s.hop}>
+      <rect x="9" y="20" width="30" height="21" rx="2" fill={SKY} />
+      <rect x="14" y="28" width="8" height="13" fill={CLAY} />
+      <rect x="27" y="28" width="8" height="7" rx="1" fill={W} />
+      <path d="M8 8h32l3 10a4.5 4.5 0 0 1-9 1 5 5 0 0 1-10 0 5 5 0 0 1-10 0 4.5 4.5 0 0 1-9-1z" fill={RED} />
+    </g>
+  ),
   board: (
     <>
       <path d="M14 33l-3 8.5M34 33l3 8.5" strokeWidth="3" />

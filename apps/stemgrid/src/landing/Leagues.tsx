@@ -47,7 +47,7 @@ export default function Leagues() {
     <section ref={section} className={s.leagues} data-snap data-league={at} style={hue(at)} aria-labelledby="leagues-h">
       <canvas ref={canvas} className={s.canvas} role="img" aria-label="Max hops up a spiral tower of eight league platforms, from Copper to Legend, and wins a crown at the top" />
       <div ref={copy} className={s.copy}>
-        <p className={s.eyebrow}>Weekly leagues</p>
+        <p className={s.eyebrow}>Weekly leagues <span className={s.soonTag}>Coming soon</span></p>
         <h2 id="leagues-h">Climb from Copper to Legend</h2>
         <p className={s.text}>Every lesson earns you XP. Finish the week near the top of your league and you move up to the next one. Eight leagues stand between you and Legend. How high can you go?</p>
 
