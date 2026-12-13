@@ -1,0 +1,77 @@
+---
+title: "Everything you could ever want to know about wiring lights side by side at home"
+description: "Short and missing the topic."
+slug: Parallel_Circuits
+primaryKeyword: parallel circuit
+unit: Circuits
+order: 4
+updated: "2026-12-14"
+image:
+  src: /guides/assets/og-parallel.jpg
+  alt: photo
+quickAnswer: "A parallel circuit is a circuit with more than one path for current [[EM]] each branch gets the full battery voltage."
+faq:
+  - q: Does each branch get the full voltage?
+    a: Yes, every branch is joined straight across the battery.
+  - q: Is the current shared?
+    a: Yes, the battery current splits between the branches.
+  - q: What if one branch breaks?
+    a: The other branches keep working.
+  - q: Where is it used?
+    a: The sockets in a home are wired this way.
+quiz:
+  - question: How many paths does it have?
+    options:
+      - text: One
+      - text: More than one
+        correct: true
+  - question: What is shared between branches?
+    options:
+      - text: Current
+        correct: true
+      - text: Voltage
+  - question: One branch breaks. What happens to the others?
+    options:
+      - text: They keep working
+        correct: true
+      - text: They stop
+sources:
+  - title: Old notes
+    url: http://example.com/parallel
+---
+
+import { Hook, QuickAnswer, TryCircuit, AppPreview, Quiz, FAQ, UnitPath } from '@/components/learn';
+
+# Lights side by side
+
+# A second top heading
+
+<Hook>
+In today's world we delve into wiring. Lights sit side by side - each one on its own branch.
+</Hook>
+
+<QuickAnswer />
+
+Pages 10[[EN]]12 of the old book cover it. In conclusion, it is important to note that this will unlock the power of your projects and be a real game-changer.
+
+See [a missing page](/guides/no-such-page) and [this one](/guides/bad-style-seo).
+
+![image](/guides/assets/parallel.png)
+
+<img src="/guides/assets/branches.png" />
+
+<svg viewBox="0 0 10 10"><rect width="10" height="10" /></svg>
+
+```js
+const total = a + b; // add them [[EM]] simple
+```
+
+## What is a parallel circuit?
+
+## How does current split in a parallel circuit?
+
+<TryCircuit preset="parallel" />
+<AppPreview />
+<Quiz />
+<FAQ />
+<UnitPath />

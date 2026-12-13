@@ -1,0 +1,85 @@
+# The quality gate for /guides lessons (apps/stemgrid/content/learn).
+# On every pull request: install, typecheck, lint, validate:learn, the gate's own tests, build, check:ssr.
+# The "learn gate" job is the required status check for main (see docs/seo/github-setup.md).
+# After a merge to main: tell IndexNow about the lessons that merge added or changed.
+name: learn
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: learn-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: learn gate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/stemgrid
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # validate:learn --changed and check:ssr diff against the base branch
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Validate lessons
+        # every lesson, not only changed ones: a rename or delete can break links and keyword uniqueness elsewhere
+        run: pnpm validate:learn
+
+      - name: Test the validator
+        run: pnpm test:learn
+
+      - name: Build
+        run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Check lessons render on the server
+        run: pnpm check:ssr --changed --base origin/${{ github.base_ref }}
+
+  indexnow:
+    name: indexnow
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/stemgrid
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Ping IndexNow with the lessons this merge added or changed
+        # waits up to 10 minutes for the deploy to serve each URL, then sends them in one request
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.ts --from-git ${{ github.event.before }} ${{ github.event.after }}
