@@ -6,7 +6,7 @@ import { getCourse } from '@/learn/content';
 import Learn from '@/learn/Learn';
 import { needsParent, parentStatus, type ParentRow } from '@/lib/parent';
 
-export const metadata: Metadata = { title: 'Learn · StemGrid' };
+export const metadata: Metadata = { title: 'Learn' };
 
 /* The learner's home: where sign-up, login and the onboarding all land. The course map comes from the database
    (src/learn/content.ts), fetched alongside the learner's progress. */

@@ -8,7 +8,7 @@ import o from '@/onboard/onboard.module.css';
 import s from '@/ui/signin.module.css';
 import { changeMail } from './actions';
 
-export const metadata: Metadata = { title: 'Email settings · StemGrid', robots: { index: false } };
+export const metadata: Metadata = { title: 'Email settings', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 type Q = Promise<Record<string, string | string[] | undefined>>;
