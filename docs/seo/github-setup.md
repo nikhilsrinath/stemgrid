@@ -25,11 +25,12 @@ work, the steps below are for a ruleset):
 3. **Bypass list**: leave empty, so the rule holds for admins and agents alike. If you need an escape hatch, add
    **Repository admin** with **For pull requests only**.
 4. Tick **Restrict deletions** and **Block force pushes**.
-5. Tick **Require a pull request before merging**. Set **Required approvals** to **0** (the gate replaces the human
-   review for lessons; raise it if you want a person to approve code changes). Under **Allowed merge methods**,
-   leave only **Squash**.
+5. Leave **Require a pull request before merging** off: no human review is required (owner's decision, 14 Dec 2026);
+   the required check below already means every change to `main` must have passed the gate. Squash is the only
+   merge method, set in step 1.
 6. Tick **Require status checks to pass**:
-   - Tick **Require branches to be up to date before merging**.
+   - Leave **Require branches to be up to date before merging** off: auto-merge does not update a branch, so a
+     nightly pull request would wait forever whenever `main` moved after it was opened.
    - **Add checks**, type `learn gate`, pick the one from **GitHub Actions**.
 7. **Create**.
 
@@ -56,9 +57,9 @@ gh api -X PATCH repos/nikhilsrinath/stemgrid \
 
 gh api -X PUT repos/nikhilsrinath/stemgrid/branches/main/protection --input - <<'JSON'
 {
-  "required_status_checks": { "strict": true, "checks": [{ "context": "learn gate" }] },
+  "required_status_checks": { "strict": false, "checks": [{ "context": "learn gate" }] },
   "enforce_admins": true,
-  "required_pull_request_reviews": { "required_approving_review_count": 0 },
+  "required_pull_request_reviews": null,
   "restrictions": null,
   "allow_force_pushes": false,
   "allow_deletions": false
