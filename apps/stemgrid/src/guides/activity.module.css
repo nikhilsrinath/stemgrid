@@ -1,0 +1,14 @@
+/* A lesson scene from the app (src/learn/play) inside a guide's lab card. The scenes draw with the variables the lesson
+   player's world sets (play.module.css .world, and .day for a light page), so this sets the same ones, in the day
+   values to suit the white card, plus the unit's colours (--tone…) from the page. */
+.stage {
+  --space: #eaf6ff; --panel: #ffffff; --panel2: #f2f8fe; --rim: #cfe0f1; --text: #17253f; --muted: #52637f;
+  --w: 28, 64, 120; --chip: #ffffff; --chip2: #eef5fc; --chip-rim: #c3d4e8; --off: #dde6f1; --ok-txt: #17853a; --bad-txt: #c9353a;
+  --face1: #ffffff; --face2: #e6f0fa; --rail: #c3d2e4; --ground: #cfeac0; --ground-rim: #a6d394; --off2: #c9d4e2; --tick: #9aabc3;
+  --tone-txt: color-mix(in srgb, var(--tone-dk) 78%, #3a2400);
+  position: relative; display: flex; flex-direction: column; color: var(--text);
+  height: clamp(320px, 52vw, 440px); margin-top: 6px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.4;
+}
+.stage > * { flex: 1 1 auto; min-height: 0; max-height: none; }
+@media (max-width: 720px) { .stage { height: auto; min-height: 300px; } }

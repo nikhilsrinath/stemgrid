@@ -14,8 +14,9 @@ import Streak from '../landing/Streak';
 import TopBar from '../landing/TopBar';
 import Universes from '../landing/Universes';
 import type { Metadata } from 'next';
-import { SITE_URL as HOME } from '@/lib/hosts';
-import { SITE_DESCRIPTION, SITE_TITLE, SOCIAL_PROFILES } from '@/lib/seo';
+import { SITE_DESCRIPTION, SITE_TITLE } from '@/lib/seo';
+import { organizationJsonLd, websiteJsonLd } from '@/lib/structured-data';
+import { JsonLd } from '@/ui/JsonLd';
 import s from './landing.module.css';
 
 export const metadata: Metadata = {
@@ -25,23 +26,13 @@ export const metadata: Metadata = {
 
 /* Tells Google and AI assistants the site's name (shown above the result), its logo (Max's head), what StemGrid is
    and its own social profiles (sameAs, from the footer's env vars; none set means none listed). Linked by @id, so
-   the WebSite's publisher is this Organization. */
-const SITE = [
-  {
-    '@context': 'https://schema.org', '@type': 'Organization', '@id': `${HOME}/#organization`,
-    name: 'StemGrid', url: HOME, logo: `${HOME}/icons/icon-512.png`, description: SITE_DESCRIPTION,
-    ...(SOCIAL_PROFILES.length ? { sameAs: SOCIAL_PROFILES } : {}),
-  },
-  {
-    '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${HOME}/#website`,
-    name: 'StemGrid', url: HOME, inLanguage: 'en', publisher: { '@id': `${HOME}/#organization` },
-  },
-];
+   the WebSite's publisher is this Organization, as is every lesson's on /guides (src/lib/structured-data.ts). */
+const SITE = [organizationJsonLd(), websiteJsonLd()];
 
 export default function Home() {
   return (
     <main className={s.page} id="top">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE) }} />
+      <JsonLd data={SITE} />
       <SmoothScroll />
       <CanvasGuard />
       <TopBar />

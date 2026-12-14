@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { getGuide, isLive } from '@/content/guides';
 import { APP_HOST, APP_URL, HOME_HOST, HOME_URL } from '@/lib/hosts';
 import { isParked } from '@/lib/parked';
 import { hasDoneStart } from '@/lib/start-gate';
@@ -21,12 +22,22 @@ const MEMBER = 'sg_member';
 
 const under = (path: string, list: string[]) => list.some(p => p.endsWith('/') ? path.startsWith(p) : path === p || path.startsWith(p + '/'));
 
-/* The public, crawlable pages: the guides (static HTML in public/guides, see next.config.ts) and the files
-   crawlers read. They live on stemgrid.in, need no session and never redirect to a login. */
-const PUBLIC_DOCS = ['/robots.txt', '/sitemap.xml', '/llms.txt'];
+/* The public, crawlable pages: the lessons on /guides (src/app/guides) and the files crawlers read. They live on
+   stemgrid.in, need no session and never redirect to a login. */
+const PUBLIC_DOCS = ['/robots.txt', '/sitemap.xml', '/llms.txt', '/llms-full.txt'];
 // IndexNow's key file (public/<key>.txt, see scripts/indexnow.ts): Bing fetches it at the site's root to check the key
 const INDEXNOW_KEY = /^\/[a-f0-9]{32}\.txt$/;
 const isGuide = (path: string) => path === '/guides' || path.startsWith('/guides/');
+/** /guides/<slug> (or a file under it, like its share picture) where <slug> is not a live lesson. /guides/assets/ is
+    the lessons' static files. */
+function unknownGuide(path: string) {
+  const [, section, slug] = path.split('/');
+  if (section !== 'guides' || !slug || slug === 'assets') return false;
+  let name = slug;
+  try { name = decodeURIComponent(slug); } catch { return true; }
+  const g = getGuide(name);
+  return !g || !isLive(g);
+}
 const isPublicDoc = (path: string) => isGuide(path) || PUBLIC_DOCS.includes(path) || INDEXNOW_KEY.test(path);
 
 /* stemgrid.in serves the landing page, the legal pages and the guides; simulator.stemgrid.in serves everything else.
@@ -55,6 +66,9 @@ function splitHosts(request: NextRequest) {
 export async function proxy(request: NextRequest) {
   const moved = splitHosts(request);
   if (moved) return moved;
+  // a lesson address that names no live lesson (unknown, or scheduled for a later midnight) is a real 404, not a
+  // "soft 404" page with a 200: rewriting to a path with no route renders not-found.tsx with status 404
+  if (unknownGuide(request.nextUrl.pathname)) return NextResponse.rewrite(new URL('/__not-found', request.url));
   // guides and crawler files: served as they are, no session refresh, no login
   if (isPublicDoc(request.nextUrl.pathname)) return NextResponse.next();
 
