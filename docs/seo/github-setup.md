@@ -41,7 +41,9 @@ gh pr merge --auto --squash
 ```
 
 The pull request merges on its own once `learn gate` passes, and stays open with the failures listed if it does
-not. After the merge, the `indexnow` job pings IndexNow with the lessons the merge added or changed.
+not. After the merge, the `indexnow` job pings IndexNow with the lessons the merge changed that are already live;
+a lesson dated tomorrow is pinged at 00:05 IST, when it goes live, by `.github/workflows/guides-release.yml`. The
+daily run that does this is section 4 of `docs/guides/WRITING.md`.
 
 ## The same thing from the command line
 

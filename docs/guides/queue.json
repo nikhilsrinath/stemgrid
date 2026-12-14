@@ -1,0 +1,2365 @@
+{
+ "about": "Publishing queue for stemgrid.in/guides (131 topics in 19 units). Every evening the daily run (docs/guides/WRITING.md, section 4) writes the first 2 entries with status 'todo' (lowest day first, then file order; day null comes after every numbered day), dated the next day so they go live at 00:00 IST, and sets status to 'published' with the date. Days 1 to 50 are the first 100 lessons: topics whose activity is already built come first, then the rest text-only. 'n' is the topic's place in the teaching order, 'cluster' its unit (units.ts), 'lesson' its number in the unit, 'activity' the scene to use ('needs:...' or 'none' means publish without one). Keywords: primary first.",
+ "guides": [
+  {
+   "n": 16,
+   "day": 0,
+   "status": "published",
+   "slug": "what-is-a-resistor",
+   "title": "What is a resistor and what does it do?",
+   "keywords": [
+    "what is a resistor",
+    "what does a resistor do",
+    "resistor in a circuit",
+    "resistor meaning",
+    "ohm unit"
+   ],
+   "cluster": "resistors",
+   "lesson": 1,
+   "activity": "resistorHero",
+   "notes": "Activity: resistorHero. Questions: What does a resistor do in a circuit? / Why do we need resistors? / Does a resistor reduce voltage or current? / Does a resistor have a positive and negative side? Gap: Charges squeeze through a narrow pipe and the whole loop slows; text pages describe it, we show it. Ranking now: lenovo.com, techtarget.com, digikey.com, simple.wikipedia.org, build-electronic-circuits.com Intent: learn, difficulty: high.",
+   "published": "2026-12-10"
+  },
+  {
+   "n": 1,
+   "day": 1,
+   "status": "todo",
+   "slug": "what-is-electric-current",
+   "title": "What is electric current? Watch the charges move",
+   "keywords": [
+    "what is electric current",
+    "electric current class 6",
+    "flow of electric charge",
+    "unit of electric current",
+    "ampere meaning"
+   ],
+   "cluster": "electricity-basics",
+   "lesson": 1,
+   "activity": "loop{tracer=true}",
+   "notes": "Activity: loop{tracer=true}. Questions: What is electric current in simple words? / What is the SI unit of electric current? / Does current get used up in a bulb? / Which way does current flow in a circuit? Gap: Top pages are text and static pictures; we follow one charge all the way round and show none get used up. Ranking now: orchidsinternationalschool.com, pw.live, agnirva.com, vedantu.com, byjus.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 2,
+   "day": 1,
+   "status": "todo",
+   "slug": "what-is-voltage",
+   "title": "Voltage: the push behind every circuit",
+   "keywords": [
+    "what is voltage in simple terms",
+    "voltage definition",
+    "unit of voltage",
+    "potential difference",
+    "voltage of AA battery"
+   ],
+   "cluster": "electricity-basics",
+   "lesson": 2,
+   "activity": "volts{set=trio}",
+   "notes": "Activity: volts{set=trio}. Questions: What is voltage in simple words? / What does 9 V on a battery mean? / Is voltage the same as potential difference? / Why do bigger batteries not always have more volts? Gap: Learner tests real batteries on a push meter instead of reading a water analogy. Ranking now: learn.sparkfun.com, autodesk.com, instructables.com, oreilly.com, physicsbook.gatech.edu Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 3,
+   "day": 2,
+   "status": "todo",
+   "slug": "voltage-current-resistance",
+   "title": "Voltage, current and resistance, side by side",
+   "keywords": [
+    "voltage vs current vs resistance",
+    "difference between voltage and current",
+    "what is resistance",
+    "water analogy electricity",
+    "volts amps ohms"
+   ],
+   "cluster": "electricity-basics",
+   "lesson": 3,
+   "activity": "pushLab{nine=true}",
+   "notes": "Activity: pushLab{nine=true}. Questions: What is the difference between voltage and current? / Which is more dangerous, voltage or current? / What does resistance do in a circuit? / How are voltage, current and resistance related? Gap: SparkFun leads with a long article; we let the learner change the push and see the flow change in one view. Ranking now: learn.sparkfun.com, autodesk.com, instructables.com, oreilly.com, physicsbook.gatech.edu Intent: compare, difficulty: medium."
+  },
+  {
+   "n": 4,
+   "day": 2,
+   "status": "todo",
+   "slug": "conductors-and-insulators",
+   "title": "Conductors and insulators: test them yourself",
+   "keywords": [
+    "conductors and insulators examples",
+    "conductors and insulators class 6",
+    "good conductors of electricity",
+    "insulators list",
+    "is water a conductor"
+   ],
+   "cluster": "electricity-basics",
+   "lesson": 4,
+   "activity": "tester{mode=test}",
+   "notes": "Activity: tester{mode=test}. Questions: What are 5 examples of conductors? / Is the human body a conductor of electricity? / Is pure water a conductor? / Why are wires covered in plastic? / Is graphite a conductor? Gap: Some ranking pages list plastic or gold in the wrong group; our tester decides by experiment, with real physics. Ranking now: vedantu.com, teachoo.com, testbook.com, byjus.com, topperlearning.com Intent: homework, difficulty: high."
+  },
+  {
+   "n": 8,
+   "day": 3,
+   "status": "todo",
+   "slug": "what-is-an-electric-circuit",
+   "title": "What is an electric circuit?",
+   "keywords": [
+    "what is an electric circuit",
+    "electric circuit class 6",
+    "parts of a circuit",
+    "simple circuit diagram",
+    "closed loop"
+   ],
+   "cluster": "circuits",
+   "lesson": 1,
+   "activity": "oneWire",
+   "notes": "Activity: oneWire. Questions: What are the parts of a simple electric circuit? / Why does a bulb need two wires? / What makes a circuit complete? / What is a circuit in simple words? Gap: One wire does nothing, two light the bulb: the idea in one tap instead of a labelled diagram. Ranking now: orchidsinternationalschool.com, pw.live, agnirva.com, vedantu.com, byjus.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 9,
+   "day": 3,
+   "status": "todo",
+   "slug": "open-and-closed-circuit",
+   "title": "Open and closed circuits",
+   "keywords": [
+    "open circuit and closed circuit",
+    "open circuit definition",
+    "closed circuit example",
+    "broken circuit",
+    "switch open closed"
+   ],
+   "cluster": "circuits",
+   "lesson": 2,
+   "activity": "gaps{count=2}",
+   "notes": "Activity: gaps{count=2}. Questions: What is the difference between an open and a closed circuit? / Does current flow in an open circuit? / Is a switch off open or closed? / What causes an open circuit? Gap: Every charge starts at once when the last gap closes; static pages cannot show that. Intent: homework, difficulty: medium."
+  },
+  {
+   "n": 12,
+   "day": 4,
+   "status": "todo",
+   "slug": "short-circuit",
+   "title": "What is a short circuit?",
+   "keywords": [
+    "what is a short circuit",
+    "short circuit meaning",
+    "why is a short circuit dangerous",
+    "short circuit example",
+    "fuse"
+   ],
+   "cluster": "circuits",
+   "lesson": 5,
+   "activity": "paths",
+   "notes": "Activity: paths. Questions: What is a short circuit in simple words? / Why is a short circuit dangerous? / What happens when a short circuit occurs? / How does a fuse stop a short circuit? Gap: Charges take the easy path and the wire glows: a safe way to see the danger. Ranking now: wikipedia.org, se.com, engineering.mit.edu, toolsweek.com, hunker.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 15,
+   "day": 4,
+   "status": "todo",
+   "slug": "steady-hand-game-project",
+   "title": "Project: build a steady hand game",
+   "keywords": [
+    "steady hand game circuit",
+    "buzz wire game",
+    "wire loop game project",
+    "buzzer circuit project",
+    "simple circuit project"
+   ],
+   "cluster": "circuits",
+   "lesson": 8,
+   "activity": "canyon{level=3}",
+   "notes": "Activity: canyon{level=3}. Questions: How does a steady hand game work? / What do you need to make a buzz wire game? / Can I make a steady hand game without soldering? / How do you add a buzzer to a circuit? Gap: Project lesson: the whole unit (loop, switch by touch, short cut) in one build people search for. Intent: project, difficulty: low."
+  },
+  {
+   "n": 17,
+   "day": 5,
+   "status": "todo",
+   "slug": "resistor-color-code",
+   "title": "Read the resistor colour code",
+   "keywords": [
+    "resistor color code",
+    "resistor colour code chart",
+    "4 band resistor",
+    "how to read resistor bands",
+    "tolerance band"
+   ],
+   "cluster": "resistors",
+   "lesson": 2,
+   "activity": "readBands{example=r220}",
+   "notes": "Activity: readBands{example=r220}. Questions: How do you read a resistor colour code? / Which side do you start reading a resistor from? / What does the gold band mean? / What is the colour code for 220 ohm? Gap: Calculators give the answer; ours reads a real resistor band by band so the learner can do it alone next time. Ranking now: pearson.com, engineeringtoolbox.com, rs-online.com, digikey.com, jameco.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 18,
+   "day": 5,
+   "status": "todo",
+   "slug": "resistor-for-led",
+   "title": "What resistor do I need for an LED?",
+   "keywords": [
+    "what resistor do i need for an led",
+    "led resistor calculator",
+    "resistor for led 5v",
+    "resistor for led 9v",
+    "current limiting resistor"
+   ],
+   "cluster": "resistors",
+   "lesson": 3,
+   "activity": "safeLab",
+   "notes": "Activity: safeLab. Questions: What resistor do I need for an LED on 5 V? / What happens if you use an LED without a resistor? / Can I use a bigger resistor than needed? / Does the resistor go before or after the LED? Gap: Calculators skip the why; the lab shows pop, bright and safe, and too dim, and that either side of the LED works. Ranking now: forum.digikey.com, inchcalculator.com, miniwebtool.com, jameco.com, rs-online.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 20,
+   "day": 6,
+   "status": "todo",
+   "slug": "resistor-color-code-calculator",
+   "title": "Resistor colour code calculator that teaches",
+   "keywords": [
+    "resistor color code calculator",
+    "resistor value calculator",
+    "4 band resistor calculator",
+    "resistor colour code finder",
+    "colour to ohms"
+   ],
+   "cluster": "resistors",
+   "lesson": 5,
+   "activity": "ringBuilder",
+   "notes": "Activity: ringBuilder. Questions: How do I find the value of a resistor from its colours? / What is the value of brown black red? / What colour is a 10k resistor? / What colour is a 1k resistor? Gap: Top five are pure calculators; ours works both ways (colours to ohms and ohms to colours) with the reasoning shown. Ranking now: pearson.com, engineeringtoolbox.com, rs-online.com, digikey.com, jameco.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 23,
+   "day": 6,
+   "status": "todo",
+   "slug": "led-dimmer-potentiometer-project",
+   "title": "Project: LED dimmer with a potentiometer",
+   "keywords": [
+    "led dimmer circuit using potentiometer",
+    "potentiometer led circuit",
+    "dim an led",
+    "variable resistor led",
+    "lighthouse project"
+   ],
+   "cluster": "resistors",
+   "lesson": 8,
+   "activity": "lighthouseBuild{light=tower}",
+   "notes": "Activity: lighthouseBuild{light=tower}. Questions: How do you dim an LED with a potentiometer? / What value potentiometer for an LED? / Why does my LED not get fully dark? / Do I still need a fixed resistor with a potentiometer? Gap: Project lesson: pick the safe fixed resistor plus a pot, the Resistor Rock lighthouse in real parts. Intent: project, difficulty: medium."
+  },
+  {
+   "n": 24,
+   "day": 7,
+   "status": "todo",
+   "slug": "what-is-an-led",
+   "title": "What is an LED and how does it work?",
+   "keywords": [
+    "what is an led and how does it work",
+    "light emitting diode",
+    "led full form",
+    "how led produces light",
+    "led parts"
+   ],
+   "cluster": "leds",
+   "lesson": 1,
+   "activity": "ledHero",
+   "notes": "Activity: ledHero. Questions: What is the full form of LED? / How does an LED produce light? / Why is an LED a diode? / What is inside an LED? Gap: The LED opens up into chip, legs and dome one beat at a time. Ranking now: lenovo.com, electronics.howstuffworks.com, arrow.com, blog.susnano.wisc.edu, technav.ieee.org Intent: learn, difficulty: high."
+  },
+  {
+   "n": 25,
+   "day": 7,
+   "status": "todo",
+   "slug": "led-positive-and-negative",
+   "title": "LED positive and negative: find the + leg",
+   "keywords": [
+    "led positive and negative leg",
+    "led polarity",
+    "anode and cathode led",
+    "long leg short leg",
+    "flat edge led"
+   ],
+   "cluster": "leds",
+   "lesson": 2,
+   "activity": "ledClues",
+   "notes": "Activity: ledClues. Questions: Which leg of an LED is positive? / How do you tell LED polarity if the legs are cut? / What happens if an LED is connected backwards? / What does the flat side of an LED mean? Gap: Clues revealed in order (long leg, flat edge, big flag inside) with a cut-legs level; then flipLab. Ranking now: instructables.com, learn.sparkfun.com, sciencing.com, electronics2000.co.uk, jlcpcb.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 26,
+   "day": 8,
+   "status": "todo",
+   "slug": "led-forward-voltage",
+   "title": "How many volts does an LED need?",
+   "keywords": [
+    "led forward voltage chart",
+    "led voltage by colour",
+    "red led voltage",
+    "blue led voltage",
+    "white led voltage"
+   ],
+   "cluster": "leds",
+   "lesson": 3,
+   "activity": "colourLab",
+   "notes": "Activity: colourLab. Questions: How many volts does a red LED need? / Why do blue LEDs need more voltage? / Can I light an LED with one AA battery? / What is LED forward voltage? Gap: Ranking pages are datasheets and forums; the learner finds each colour's push on a dial and builds the chart. Ranking now: scribd.com, developer.wildernesslabs.co, circuitbread.com, vishay.com, docs.broadcom.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 27,
+   "day": 8,
+   "status": "todo",
+   "slug": "why-led-needs-resistor",
+   "title": "Why does an LED need a resistor?",
+   "keywords": [
+    "why does an led need a resistor",
+    "led without resistor",
+    "led burnt out",
+    "led on 9v battery",
+    "coin cell led no resistor"
+   ],
+   "cluster": "leds",
+   "lesson": 4,
+   "activity": "popLab",
+   "notes": "Activity: popLab. Questions: Why does an LED burn out without a resistor? / Can you connect an LED directly to a battery? / Why does an LED on a coin cell not need a resistor? / What happens to an LED on 9 V? Gap: All four results (too little, safe, pop, safe with resistor), including why a coin cell is fine. Ranking now: forum.digikey.com, inchcalculator.com, miniwebtool.com, jameco.com, rs-online.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 29,
+   "day": 9,
+   "status": "todo",
+   "slug": "how-does-rgb-led-work",
+   "title": "How does an RGB LED work?",
+   "keywords": [
+    "how does an rgb led work",
+    "rgb led colours",
+    "common cathode rgb led",
+    "rgb led pinout",
+    "mixing light"
+   ],
+   "cluster": "leds",
+   "lesson": 6,
+   "activity": "rgbMix",
+   "notes": "Activity: rgbMix. Questions: How does an RGB LED make different colours? / What is common anode vs common cathode? / How do you make yellow with an RGB LED? / How many pins does an RGB LED have? Gap: Mixing targets (yellow, purple, white) by switching chips: the light-mixing rule felt, not read. Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 30,
+   "day": 9,
+   "status": "todo",
+   "slug": "led-vs-incandescent-bulb",
+   "title": "LED vs old bulb: which is better?",
+   "keywords": [
+    "led vs incandescent bulb",
+    "led vs bulb efficiency",
+    "why leds last longer",
+    "led heat",
+    "energy saving bulbs"
+   ],
+   "cluster": "leds",
+   "lesson": 7,
+   "activity": "coolRace",
+   "notes": "Activity: coolRace. Questions: Why are LEDs more efficient than bulbs? / Do LEDs get hot? / How long does an LED last compared to a bulb? / Why did homes switch to LED bulbs? Gap: Twenty-five bulbs burn out while one LED keeps going: a time-lapse no text page has. Intent: compare, difficulty: high."
+  },
+  {
+   "n": 31,
+   "day": 10,
+   "status": "todo",
+   "slug": "coin-cell-led-project",
+   "title": "Project: a glow badge with a coin cell",
+   "keywords": [
+    "coin cell led project",
+    "led throwie",
+    "coin cell led",
+    "cr2032 led",
+    "simple led project"
+   ],
+   "cluster": "leds",
+   "lesson": 8,
+   "activity": "badgeBuild",
+   "notes": "Activity: badgeBuild. Questions: Can a CR2032 light an LED? / How long will a coin cell light an LED? / Which way does the coin cell go? / Do you need a resistor with a coin cell? Gap: Project lesson: the LED Land glow badge, built step by step with real mistakes allowed. Intent: project, difficulty: low."
+  },
+  {
+   "n": 32,
+   "day": 10,
+   "status": "todo",
+   "slug": "what-is-a-switch",
+   "title": "What does a switch do in a circuit?",
+   "keywords": [
+    "what is a switch in a circuit",
+    "switch function",
+    "switch on off circuit",
+    "switch symbol",
+    "toggle switch"
+   ],
+   "cluster": "switches-and-buttons",
+   "lesson": 1,
+   "activity": "loop{interactive=true}",
+   "notes": "Activity: loop{interactive=true}. Questions: What is the function of a switch in a circuit? / Where should a switch go in a circuit? / Does a switch break the circuit? / What is a switch made of? Gap: The learner opens and closes the loop and sees every charge stop at once. Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 38,
+   "day": 11,
+   "status": "todo",
+   "slug": "how-does-a-battery-work",
+   "title": "How does a battery work?",
+   "keywords": [
+    "how does a battery work",
+    "battery chemistry",
+    "inside a battery",
+    "cell vs battery",
+    "AA battery parts"
+   ],
+   "cluster": "batteries-and-power",
+   "lesson": 1,
+   "activity": "cutaway",
+   "notes": "Activity: cutaway. Questions: How does a battery make electricity? / What is inside an AA battery? / What is the difference between a cell and a battery? / Why does a battery go flat? Gap: Tap the AA open and tap each part; ties to the Battery Planet world. Ranking now: open.edu, scientificamerican.com, met.com, science.org.au, livescience.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 39,
+   "day": 11,
+   "status": "todo",
+   "slug": "battery-positive-and-negative",
+   "title": "Battery positive and negative terminals",
+   "keywords": [
+    "battery positive and negative terminal",
+    "battery polarity",
+    "which side is positive on a battery",
+    "battery symbol",
+    "red and black wires"
+   ],
+   "cluster": "batteries-and-power",
+   "lesson": 2,
+   "activity": "terminals",
+   "notes": "Activity: terminals. Questions: Which end of a battery is positive? / What happens if you put a battery in backwards? / Why is the positive wire red? / What does the flat end of a battery mean? Gap: Find-the-+ task across AA, coin cell and 9 V shapes. Intent: learn, difficulty: low."
+  },
+  {
+   "n": 40,
+   "day": 12,
+   "status": "todo",
+   "slug": "batteries-in-series-vs-parallel",
+   "title": "Batteries in series vs parallel",
+   "keywords": [
+    "batteries in series vs parallel",
+    "battery voltage in series",
+    "battery capacity parallel",
+    "connect two batteries",
+    "mixing old and new batteries"
+   ],
+   "cluster": "batteries-and-power",
+   "lesson": 3,
+   "activity": "stack{mode=add}",
+   "notes": "Activity: stack{mode=add}. Questions: Do batteries in series add voltage? / Do batteries in parallel last longer? / What happens if one battery is backwards? / Can I mix old and new batteries? Gap: Top pages are solar and RV sellers; a cell stack with a live meter fits learners (and stack{mode=flip} for the backwards cell). Ranking now: victronenergy.com, courses.ems.psu.edu, digikey.com, renogy.com, allaboutcircuits.com Intent: compare, difficulty: medium."
+  },
+  {
+   "n": 41,
+   "day": 12,
+   "status": "todo",
+   "slug": "inside-a-9v-battery",
+   "title": "What is inside a 9V battery?",
+   "keywords": [
+    "what is inside a 9v battery",
+    "9v battery cells",
+    "9v battery teardown",
+    "six cells",
+    "9 volt battery"
+   ],
+   "cluster": "batteries-and-power",
+   "lesson": 4,
+   "activity": "nineInside",
+   "notes": "Activity: nineInside. Questions: How many cells are inside a 9 V battery? / Why is a 9 V battery rectangular? / Is a 9 V battery made of AAA cells? / How long does a 9 V battery last? Gap: Six stacked cells revealed in motion; teardown videos exist but no interactive. Intent: learn, difficulty: low."
+  },
+  {
+   "n": 42,
+   "day": 13,
+   "status": "todo",
+   "slug": "what-is-mah",
+   "title": "What does mAh mean on a battery?",
+   "keywords": [
+    "what is mah in battery",
+    "battery capacity",
+    "milliamp hour",
+    "how long will a battery last",
+    "power bank mah"
+   ],
+   "cluster": "batteries-and-power",
+   "lesson": 5,
+   "activity": "drain",
+   "notes": "Activity: drain. Questions: What does mAh mean? / Is a higher mAh battery better? / How long will a 2000 mAh battery last? / Does mAh change voltage? Gap: Fast-forward a torch running down while the count of charges stays the same; separates capacity from push. Ranking now: lenovo.com, techtarget.com, honor.com, anker.com, makeuseof.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 43,
+   "day": 13,
+   "status": "todo",
+   "slug": "can-a-9v-battery-shock-you",
+   "title": "Can a 9V battery shock you?",
+   "keywords": [
+    "can a 9v battery shock you",
+    "9v battery tongue test",
+    "is 9v dangerous",
+    "battery short circuit",
+    "battery fire"
+   ],
+   "cluster": "batteries-and-power",
+   "lesson": 6,
+   "activity": "short",
+   "notes": "Activity: short. Questions: Can a 9 V battery hurt you? / Why does a 9 V battery tingle on your tongue? / Can a 9 V battery start a fire? / Why should you not carry batteries in a pocket with coins? Gap: Honest answer (tiny shock, real fire risk from a short) with the red-hot wire scene. Intent: learn, difficulty: low."
+  },
+  {
+   "n": 44,
+   "day": 14,
+   "status": "todo",
+   "slug": "battery-tester-project",
+   "title": "Project: power a gadget with exactly the right volts",
+   "keywords": [
+    "battery tester circuit",
+    "led battery tester",
+    "check battery with led",
+    "battery voltage checker",
+    "simple tester project"
+   ],
+   "cluster": "batteries-and-power",
+   "lesson": 7,
+   "activity": "stack{mode=build,target=lamp,live=true}",
+   "notes": "Activity: stack{mode=build,target=lamp,live=true}. Questions: How do you test a battery with an LED? / How can I check if a battery is dead without a multimeter? / What voltage is a dead AA battery? / How do you make a battery tester? Gap: Project lesson: build a stack to match a gadget, then a real LED tester. Intent: project, difficulty: low."
+  },
+  {
+   "n": 51,
+   "day": 14,
+   "status": "todo",
+   "slug": "what-is-a-diode",
+   "title": "What is a diode? The one-way door",
+   "keywords": [
+    "what is a diode",
+    "diode function",
+    "diode symbol",
+    "diode uses",
+    "pn junction"
+   ],
+   "cluster": "diodes",
+   "lesson": 1,
+   "activity": "ledFlip",
+   "notes": "Activity: ledFlip. Questions: What does a diode do in a circuit? / What is the symbol of a diode? / Why does current flow only one way in a diode? / Is an LED a diode? Gap: Reuses the one-way door the learner already knows from LEDs. Intent: learn, difficulty: high."
+  },
+  {
+   "n": 103,
+   "day": 15,
+   "status": "todo",
+   "slug": "electric-circuit-project-class-6",
+   "title": "Electric circuit project for class 6",
+   "keywords": [
+    "electric circuit project for class 6",
+    "class 6 science project electricity",
+    "simple circuit model",
+    "torch project",
+    "class 6 working model"
+   ],
+   "cluster": "projects-class-6-to-8",
+   "lesson": 1,
+   "activity": "canyon{level=1}",
+   "notes": "Activity: canyon{level=1}. Questions: What is a simple electricity project for class 6? / How do you make a simple torch? / Which materials are needed for a circuit project? / How do I explain my circuit project? Gap: Project hub for class 6 with a playable warm-up before the real build. Ranking now: flipkart.com, edurev.in, aistage.thestempedia.com, sciencebuddies.org, robocraze.com Intent: project, difficulty: medium."
+  },
+  {
+   "n": 127,
+   "day": 15,
+   "status": "todo",
+   "slug": "electrical-safety-rules-for-students",
+   "title": "Electrical safety rules for students",
+   "keywords": [
+    "electrical safety rules for students",
+    "electronics lab safety",
+    "lab rules electricity",
+    "safety while building circuits",
+    "school lab safety"
+   ],
+   "cluster": "safety",
+   "lesson": 1,
+   "activity": "shortFind",
+   "notes": "Activity: shortFind. Questions: What are the basic electrical safety rules? / Why should you not work with wet hands? / Is it safe for children to build circuits? / What should you do if something gets hot? Gap: University manuals rank; a short, illustrated set of rules for school and home builders. Ranking now: appstate.edu, ece.mst.edu, ece.ucf.edu, web.mit.edu, cde.ca.gov Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 130,
+   "day": 16,
+   "status": "todo",
+   "slug": "lithium-battery-safety",
+   "title": "Lithium battery safety: swelling, heat and fire",
+   "keywords": [
+    "lithium battery safety",
+    "swollen battery",
+    "li-ion battery fire",
+    "18650 safety",
+    "battery charging safety"
+   ],
+   "cluster": "safety",
+   "lesson": 4,
+   "activity": "short",
+   "notes": "Activity: short. Questions: What should I do with a swollen battery? / Why do lithium batteries catch fire? / Is it safe to charge batteries overnight? / How do I store lithium batteries? Gap: Links back to the short-circuit scene; plain do and do-not list. Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 131,
+   "day": 16,
+   "status": "todo",
+   "slug": "project-safety-checklist",
+   "title": "Project: the before-power-on checklist",
+   "keywords": [
+    "electronics project safety checklist",
+    "check circuit before power",
+    "polarity check",
+    "short circuit check",
+    "safe project build"
+   ],
+   "cluster": "safety",
+   "lesson": 5,
+   "activity": "popCheck",
+   "notes": "Activity: popCheck. Questions: What should I check before switching on a circuit? / How do I find a short before powering on? / How do I check LED and capacitor polarity? / How do I make my exhibition model safe? Gap: Project lesson: inspect a finished build and fix what would fail, before power-on. Intent: project, difficulty: low."
+  },
+  {
+   "n": 5,
+   "day": 17,
+   "status": "todo",
+   "slug": "ohms-law",
+   "title": "Ohm's law: turn the dials, see the flow",
+   "keywords": [
+    "ohms law formula",
+    "ohms law class 10",
+    "V = IR",
+    "ohms law triangle",
+    "ohms law numericals"
+   ],
+   "cluster": "electricity-basics",
+   "lesson": 5,
+   "activity": "needs:ohms-law-lab",
+   "notes": "Activity not built yet (needs:ohms-law-lab): publish text-only. Questions: What is Ohm's law in simple words? / What is the formula of Ohm's law? / How do you find resistance from voltage and current? / Does Ohm's law apply to an LED? Gap: Exam sites give formulas and numericals; a live V and R dial with a current meter shows why I = V/R. Ranking now: allen.in, vedantu.com, adda247.com, mtg.in, byjus.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 6,
+   "day": 17,
+   "status": "todo",
+   "slug": "ac-vs-dc",
+   "title": "AC vs DC: which way does it flow?",
+   "keywords": [
+    "ac vs dc current difference",
+    "alternating current",
+    "direct current",
+    "ac dc examples",
+    "why homes use ac"
+   ],
+   "cluster": "electricity-basics",
+   "lesson": 6,
+   "activity": "needs:ac-dc-wave",
+   "notes": "Activity not built yet (needs:ac-dc-wave): publish text-only. Questions: What is the difference between AC and DC? / Is a battery AC or DC? / Why is AC used in homes? / Which is more dangerous, AC or DC? Gap: Pages show sine-wave diagrams; we show charges sloshing back and forth next to a battery loop that flows one way. Ranking now: engineering.mit.edu, electronicsforu.com, jlcpcb.com, testbook.com, tutorialspoint.com Intent: compare, difficulty: high."
+  },
+  {
+   "n": 7,
+   "day": 18,
+   "status": "todo",
+   "slug": "lemon-battery-project",
+   "title": "Project: light an LED with lemons",
+   "keywords": [
+    "lemon battery project",
+    "fruit battery experiment",
+    "lemon battery led",
+    "potato battery",
+    "how many lemons to light an led"
+   ],
+   "cluster": "electricity-basics",
+   "lesson": 7,
+   "activity": "needs:fruit-cell",
+   "notes": "Activity not built yet (needs:fruit-cell): publish text-only. Questions: How many lemons does it take to light an LED? / Why does a lemon battery work? / Can a potato power a light bulb? / Which fruit makes the most electricity? Gap: Project lesson: predict how many cells in series the LED needs, then test; ties to the colour hill and battery stack. Intent: project, difficulty: medium."
+  },
+  {
+   "n": 10,
+   "day": 18,
+   "status": "todo",
+   "slug": "circuit-symbols",
+   "title": "Circuit symbols you need to know",
+   "keywords": [
+    "electric circuit symbols",
+    "circuit diagram symbols class 10",
+    "battery symbol",
+    "switch symbol",
+    "resistor symbol",
+    "led symbol"
+   ],
+   "cluster": "circuits",
+   "lesson": 3,
+   "activity": "needs:symbol-match",
+   "notes": "Activity not built yet (needs:symbol-match): publish text-only. Questions: What are the symbols used in an electric circuit? / What is the symbol of a cell and a battery? / What does the symbol of an LED look like? / How do you draw a circuit diagram? Gap: Real part morphs into its symbol (we already do this for LED and resistor); extend to battery, switch, bulb, wire. Ranking now: vedantu.com, allen.in, byjus.com, agnirva.com, testbook.com Intent: homework, difficulty: high."
+  },
+  {
+   "n": 11,
+   "day": 19,
+   "status": "todo",
+   "slug": "series-and-parallel-circuits",
+   "title": "Series vs parallel circuits",
+   "keywords": [
+    "series and parallel circuit difference",
+    "series circuit",
+    "parallel circuit",
+    "series vs parallel class 10",
+    "household wiring parallel"
+   ],
+   "cluster": "circuits",
+   "lesson": 4,
+   "activity": "needs:series-parallel-lab",
+   "notes": "Activity not built yet (needs:series-parallel-lab): publish text-only. Questions: What is the difference between series and parallel circuits? / Why are homes wired in parallel? / What happens if one bulb fuses in a series circuit? / Which circuit gives brighter bulbs? Gap: Top five are Indian exam sites with tables; we let the learner pull out a bulb in each and watch what happens. Ranking now: vedantu.com, byjus.com, aakash.ac.in, careers360.com, tutorialspoint.com Intent: compare, difficulty: high."
+  },
+  {
+   "n": 13,
+   "day": 19,
+   "status": "todo",
+   "slug": "how-to-use-a-breadboard",
+   "title": "How to use a breadboard",
+   "keywords": [
+    "how to use a breadboard",
+    "breadboard connections",
+    "breadboard rows and columns",
+    "power rails",
+    "breadboard for beginners"
+   ],
+   "cluster": "circuits",
+   "lesson": 6,
+   "activity": "needs:breadboard-builder",
+   "notes": "Activity not built yet (needs:breadboard-builder): publish text-only. Questions: Which holes on a breadboard are connected? / What are the red and blue lines on a breadboard? / Why is there a gap in the middle of a breadboard? / Do you need to solder on a breadboard? Gap: Sources disagree on what a row and a column are; we light up the connected holes when you tap one. Ranking now: sparkfun.com, sciencebuddies.org, learn.adafruit.com, rapidonline.com, losant.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 14,
+   "day": 20,
+   "status": "todo",
+   "slug": "how-to-use-a-multimeter",
+   "title": "How to use a multimeter",
+   "keywords": [
+    "how to use a multimeter",
+    "multimeter for beginners",
+    "measure voltage with multimeter",
+    "continuity test",
+    "measure resistance"
+   ],
+   "cluster": "circuits",
+   "lesson": 7,
+   "activity": "needs:multimeter",
+   "notes": "Activity not built yet (needs:multimeter): publish text-only. Questions: How do you measure voltage with a multimeter? / How do you check continuity? / Why does my multimeter show OL? / How do you measure current with a multimeter? Gap: A virtual meter where the wrong dial setting shows the real result (OL, a blown fuse) without breaking a real meter. Ranking now: sciencebuddies.org, ifixit.com, tomshardware.com, makeuseof.com, randomnerdtutorials.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 19,
+   "day": 20,
+   "status": "todo",
+   "slug": "resistors-in-series-and-parallel",
+   "title": "Resistors in series and parallel",
+   "keywords": [
+    "resistors in series and parallel",
+    "equivalent resistance",
+    "series resistance formula",
+    "parallel resistance formula",
+    "combining resistors"
+   ],
+   "cluster": "resistors",
+   "lesson": 4,
+   "activity": "needs:series-parallel-lab{mode=resistors}",
+   "notes": "Activity not built yet (needs:series-parallel-lab{mode=resistors}): publish text-only. Questions: How do you calculate resistors in series? / How do you calculate resistors in parallel? / Why is parallel resistance smaller than the smallest resistor? / How do I make 150 ohm from other resistors? Gap: Ranking pages are university textbooks; a hands-on combiner fits school learners and hobbyists. Ranking now: web.pa.msu.edu, pressbooks.uiowa.edu, pressbooks.online.ucf.edu, openbooks.lib.msu.edu Intent: homework, difficulty: medium."
+  },
+  {
+   "n": 21,
+   "day": 21,
+   "status": "todo",
+   "slug": "how-does-a-potentiometer-work",
+   "title": "How does a potentiometer work?",
+   "keywords": [
+    "how does a potentiometer work",
+    "potentiometer pin connection",
+    "variable resistor",
+    "potentiometer wiper",
+    "10k potentiometer"
+   ],
+   "cluster": "resistors",
+   "lesson": 6,
+   "activity": "needs:pot-dimmer",
+   "notes": "Activity not built yet (needs:pot-dimmer): publish text-only. Questions: How do you connect a potentiometer? / What is the middle pin of a potentiometer? / What is the difference between a potentiometer and a variable resistor? / How does a potentiometer change resistance? Gap: A cut-open pot whose wiper moves as you turn it, with an LED dimming live. Ranking now: wiki.cci.arts.ac.uk, rs-online.com, docs.arduino.cc, wevolver.com, build-electronic-circuits.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 22,
+   "day": 21,
+   "status": "todo",
+   "slug": "voltage-divider",
+   "title": "Voltage divider: split the push",
+   "keywords": [
+    "voltage divider formula",
+    "voltage divider circuit",
+    "voltage divider calculator",
+    "two resistors in series voltage",
+    "vout formula"
+   ],
+   "cluster": "resistors",
+   "lesson": 7,
+   "activity": "needs:voltage-divider",
+   "notes": "Activity not built yet (needs:voltage-divider): publish text-only. Questions: How does a voltage divider work? / What is the formula for a voltage divider? / Why use a voltage divider? / Can a voltage divider power a motor? Gap: Prepares for LDR and pot sensors; a push bar that splits as resistors change (extends holdBack). Ranking now: keysight.com, forum.digikey.com, learn.sparkfun.com, rs-online.com, wikipedia.org Intent: learn, difficulty: high."
+  },
+  {
+   "n": 28,
+   "day": 22,
+   "status": "todo",
+   "slug": "leds-in-series-and-parallel",
+   "title": "LEDs in series and parallel",
+   "keywords": [
+    "leds in series vs parallel",
+    "connect multiple leds",
+    "led strings",
+    "one resistor for many leds",
+    "leds in parallel resistor"
+   ],
+   "cluster": "leds",
+   "lesson": 5,
+   "activity": "needs:led-strings",
+   "notes": "Activity not built yet (needs:led-strings): publish text-only. Questions: Can I connect LEDs in parallel with one resistor? / How many LEDs can I put in series on 9 V? / Why do LEDs in parallel not share current evenly? / Series or parallel for LED strips? Gap: Shows the uneven-sharing problem with real forward voltages from outcome(); most pages just state a rule. Intent: compare, difficulty: medium."
+  },
+  {
+   "n": 33,
+   "day": 22,
+   "status": "todo",
+   "slug": "types-of-switches",
+   "title": "Types of switches: SPST, SPDT, DPDT",
+   "keywords": [
+    "spst spdt dpdt switch",
+    "types of switches",
+    "poles and throws",
+    "slide switch",
+    "toggle switch types"
+   ],
+   "cluster": "switches-and-buttons",
+   "lesson": 2,
+   "activity": "needs:switch-types",
+   "notes": "Activity not built yet (needs:switch-types): publish text-only. Questions: What do SPST, SPDT and DPDT mean? / What is a pole and a throw? / What is an SPDT switch used for? / Can a DPDT switch reverse a motor? Gap: Top results are distributor guides; an animated contact that moves between throws explains it in seconds. Ranking now: arrow.com, rs-online.com, te.com, digikey.com, wevolver.com Intent: compare, difficulty: medium."
+  },
+  {
+   "n": 34,
+   "day": 23,
+   "status": "todo",
+   "slug": "how-does-a-push-button-work",
+   "title": "How does a push button work? (the 4 legs)",
+   "keywords": [
+    "push button 4 pin connection",
+    "tactile switch",
+    "push button legs",
+    "momentary switch",
+    "push button breadboard"
+   ],
+   "cluster": "switches-and-buttons",
+   "lesson": 3,
+   "activity": "needs:button-legs",
+   "notes": "Activity not built yet (needs:button-legs): publish text-only. Questions: Why does a push button have 4 legs? / Which legs of a push button are connected? / How do you connect a push button on a breadboard? / What is a momentary switch? Gap: The @stemgrid/circuit catalog already models the button (legs 1-2 and 3-4 joined); show it see-through. Intent: learn, difficulty: low."
+  },
+  {
+   "n": 35,
+   "day": 23,
+   "status": "todo",
+   "slug": "pull-up-and-pull-down-resistor",
+   "title": "Pull-up vs pull-down resistors",
+   "keywords": [
+    "pull up vs pull down resistor",
+    "pull up resistor",
+    "floating input",
+    "input pullup arduino",
+    "10k pull down"
+   ],
+   "cluster": "switches-and-buttons",
+   "lesson": 4,
+   "activity": "needs:pullup-lab",
+   "notes": "Activity not built yet (needs:pullup-lab): publish text-only. Questions: Why do you need a pull-up resistor? / What is a floating pin? / What value pull-up resistor should I use? / Should I use pull-up or pull-down for a button? Gap: A floating pin flickers between 0 and 1 until a resistor holds it; forum threads cannot show that. Ranking now: freecodecamp.org, forum.arduino.cc, learn.sparkfun.com, learn.parallax.com, makeabilitylab.github.io Intent: compare, difficulty: high."
+  },
+  {
+   "n": 36,
+   "day": 24,
+   "status": "todo",
+   "slug": "two-way-switch-wiring",
+   "title": "Two-way switch: the staircase light",
+   "keywords": [
+    "two way switch connection",
+    "staircase wiring",
+    "two way switch circuit",
+    "spdt switch light",
+    "control light from two places"
+   ],
+   "cluster": "switches-and-buttons",
+   "lesson": 5,
+   "activity": "needs:switch-types{mode=staircase}",
+   "notes": "Activity not built yet (needs:switch-types{mode=staircase}): publish text-only. Questions: How does a staircase light switch work? / How do you connect a two-way switch? / Can you use one-way switches for a staircase? / What is a two-way switch? Gap: Two switches, one lamp, every combination playable; built at battery voltage, so safe to try. Ranking now: dev.to, electricaltechnology.org, circuitdigest.com, voltagelab.com, pa.uky.edu Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 37,
+   "day": 24,
+   "status": "todo",
+   "slug": "burglar-alarm-project",
+   "title": "Project: a simple burglar alarm",
+   "keywords": [
+    "burglar alarm project",
+    "door alarm circuit",
+    "simple alarm circuit",
+    "buzzer alarm project",
+    "security alarm school project"
+   ],
+   "cluster": "switches-and-buttons",
+   "lesson": 6,
+   "activity": "needs:quarkSim{modules=buttons+buzzer}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=buttons+buzzer}): publish text-only. Questions: How do you make a simple door alarm? / What components are needed for a burglar alarm? / How does a burglar alarm circuit work? / Can I make an alarm without Arduino? Gap: Project lesson: button as door sensor and buzzer, built on the Quark simulator, then on the real kit. Intent: project, difficulty: medium."
+  },
+  {
+   "n": 45,
+   "day": 25,
+   "status": "todo",
+   "slug": "what-is-a-capacitor",
+   "title": "What is a capacitor and how does it work?",
+   "keywords": [
+    "what is a capacitor",
+    "how does a capacitor work",
+    "capacitor uses",
+    "farad",
+    "capacitor vs battery"
+   ],
+   "cluster": "capacitors",
+   "lesson": 1,
+   "activity": "needs:cap-charge",
+   "notes": "Activity not built yet (needs:cap-charge): publish text-only. Questions: What does a capacitor do in a circuit? / How is a capacitor different from a battery? / What is a capacitor made of? / What is a farad? Gap: Charges pile up on plates and an LED glows on after the battery is removed; the bucket analogy made visible. Ranking now: howstuffworks.com, medium.com, se.com, howtomechatronics.com, explainthatstuff.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 46,
+   "day": 25,
+   "status": "todo",
+   "slug": "capacitor-polarity",
+   "title": "Electrolytic capacitor polarity",
+   "keywords": [
+    "electrolytic capacitor polarity",
+    "capacitor positive negative",
+    "capacitor stripe",
+    "capacitor long leg",
+    "capacitor voltage rating"
+   ],
+   "cluster": "capacitors",
+   "lesson": 2,
+   "activity": "needs:cap-charge{mode=polarity}",
+   "notes": "Activity not built yet (needs:cap-charge{mode=polarity}): publish text-only. Questions: Which side of a capacitor is negative? / What happens if you connect a capacitor backwards? / What does the voltage on a capacitor mean? / Do ceramic capacitors have polarity? Gap: The circuit catalog already models polarity and rated volts; show the stripe and the safe result of getting it wrong. Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 47,
+   "day": 26,
+   "status": "todo",
+   "slug": "capacitor-charging-and-discharging",
+   "title": "Capacitor charging and discharging",
+   "keywords": [
+    "capacitor charging and discharging",
+    "rc time constant",
+    "capacitor charging curve",
+    "capacitor discharge time",
+    "rc circuit"
+   ],
+   "cluster": "capacitors",
+   "lesson": 3,
+   "activity": "needs:cap-charge{mode=rc}",
+   "notes": "Activity not built yet (needs:cap-charge{mode=rc}): publish text-only. Questions: How long does a capacitor take to charge? / What is the RC time constant? / Why does a capacitor charge slower and slower? / How do you discharge a capacitor safely? Gap: Turn R and C and watch the curve and an LED fade at the same time (packages/circuit has a time solver). Intent: homework, difficulty: high."
+  },
+  {
+   "n": 48,
+   "day": 26,
+   "status": "todo",
+   "slug": "ceramic-capacitor-code",
+   "title": "Ceramic capacitor codes: what does 104 mean?",
+   "keywords": [
+    "104 capacitor value",
+    "ceramic capacitor code",
+    "capacitor code calculator",
+    "pf nf uf",
+    "103 capacitor"
+   ],
+   "cluster": "capacitors",
+   "lesson": 4,
+   "activity": "needs:cap-code",
+   "notes": "Activity not built yet (needs:cap-code): publish text-only. Questions: What is the value of a 104 capacitor? / How do you read a ceramic capacitor code? / What is 103 in microfarads? / What is the difference between pF, nF and uF? Gap: Same shape as the resistor stripe factory, so learners transfer the skill. Ranking now: jlcpcb.com, jameco.com, positioniseverything.net, docs.sunfounder.com, dummies.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 49,
+   "day": 27,
+   "status": "todo",
+   "slug": "capacitors-in-series-and-parallel",
+   "title": "Capacitors in series and parallel",
+   "keywords": [
+    "capacitors in series and parallel",
+    "equivalent capacitance",
+    "capacitor formula class 12",
+    "combining capacitors",
+    "capacitors vs resistors combination"
+   ],
+   "cluster": "capacitors",
+   "lesson": 5,
+   "activity": "needs:cap-charge{mode=combine}",
+   "notes": "Activity not built yet (needs:cap-charge{mode=combine}): publish text-only. Questions: How do capacitors add in parallel? / Why do capacitors in series give less capacitance? / How is this the opposite of resistors? / What is the formula for capacitors in series? Gap: Shows the rule is the mirror of resistors, using the same series-parallel lab. Intent: homework, difficulty: high."
+  },
+  {
+   "n": 50,
+   "day": 27,
+   "status": "todo",
+   "slug": "led-fade-capacitor-project",
+   "title": "Project: an LED that fades out slowly",
+   "keywords": [
+    "led fade out circuit with capacitor",
+    "capacitor led circuit",
+    "led delay off",
+    "slow fade led",
+    "capacitor timer"
+   ],
+   "cluster": "capacitors",
+   "lesson": 6,
+   "activity": "needs:cap-charge{mode=fade}",
+   "notes": "Activity not built yet (needs:cap-charge{mode=fade}): publish text-only. Questions: How do you make an LED fade out with a capacitor? / What size capacitor keeps an LED on longer? / Why does the LED dim instead of switching off? / Can a capacitor power an LED? Gap: Project lesson: choose C and R to hit a target fade time. Intent: project, difficulty: medium."
+  },
+  {
+   "n": 52,
+   "day": 28,
+   "status": "todo",
+   "slug": "forward-and-reverse-bias",
+   "title": "Forward bias and reverse bias",
+   "keywords": [
+    "forward bias and reverse bias",
+    "forward bias class 12",
+    "reverse bias diode",
+    "pn junction biasing",
+    "diode characteristics"
+   ],
+   "cluster": "diodes",
+   "lesson": 2,
+   "activity": "needs:diode-bias",
+   "notes": "Activity not built yet (needs:diode-bias): publish text-only. Questions: What is forward bias and reverse bias? / Why does a diode not conduct in reverse bias? / What is the voltage drop across a silicon diode? / What is reverse breakdown? Gap: Class 12 learners get the IV curve drawing itself as they turn the dial. Ranking now: docs.cirkitdesigner.com, conrad.com, electronics-notes.com, sciencing.com, forum.digikey.com Intent: homework, difficulty: high."
+  },
+  {
+   "n": 53,
+   "day": 28,
+   "status": "todo",
+   "slug": "1n4007-diode",
+   "title": "1N4007 diode: what it is used for",
+   "keywords": [
+    "1n4007 diode uses",
+    "1n4007 specifications",
+    "rectifier diode",
+    "1n4007 vs 1n4148",
+    "diode stripe"
+   ],
+   "cluster": "diodes",
+   "lesson": 3,
+   "activity": "needs:diode-bias{part=1n4007}",
+   "notes": "Activity not built yet (needs:diode-bias{part=1n4007}): publish text-only. Questions: What is the 1N4007 diode used for? / Which side of a diode is the stripe? / What is the maximum current of a 1N4007? / Can I use a 1N4007 for reverse polarity protection? Gap: Ranking pages are spec sheets; we show the stripe, the drop and a protection use in one scene. Ranking now: docs.cirkitdesigner.com, conrad.com, electronics-notes.com, sciencing.com, forum.digikey.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 54,
+   "day": 29,
+   "status": "todo",
+   "slug": "bridge-rectifier",
+   "title": "How does a bridge rectifier work?",
+   "keywords": [
+    "bridge rectifier working",
+    "full wave rectifier",
+    "half wave rectifier",
+    "ac to dc conversion",
+    "rectifier class 12"
+   ],
+   "cluster": "diodes",
+   "lesson": 4,
+   "activity": "needs:rectifier",
+   "notes": "Activity not built yet (needs:rectifier): publish text-only. Questions: How does a bridge rectifier convert AC to DC? / What is the difference between half wave and full wave rectifiers? / Why are four diodes used in a bridge rectifier? / Why add a capacitor after a rectifier? Gap: Animated charges taking the two routes through four diodes; a common class 12 sticking point. Ranking now: careers360.com, allen.in, collegedunia.com, shiksha.com, vedantu.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 55,
+   "day": 29,
+   "status": "todo",
+   "slug": "zener-diode",
+   "title": "Zener diode as a voltage regulator",
+   "keywords": [
+    "zener diode as voltage regulator",
+    "zener diode working",
+    "zener breakdown",
+    "zener vs normal diode",
+    "voltage regulator circuit"
+   ],
+   "cluster": "diodes",
+   "lesson": 5,
+   "activity": "needs:diode-bias{part=zener}",
+   "notes": "Activity not built yet (needs:diode-bias{part=zener}): publish text-only. Questions: How does a Zener diode regulate voltage? / What is the difference between a Zener and a normal diode? / Why is a Zener connected in reverse bias? / What resistor goes with a Zener? Gap: Turn the input up and watch the output hold steady; also a class 12 project topic. Intent: homework, difficulty: high."
+  },
+  {
+   "n": 56,
+   "day": 30,
+   "status": "todo",
+   "slug": "reverse-polarity-protection-project",
+   "title": "Project: protect a circuit from a backwards battery",
+   "keywords": [
+    "reverse polarity protection diode",
+    "diode protection circuit",
+    "battery reversed protection",
+    "series diode protection",
+    "polarity protection"
+   ],
+   "cluster": "diodes",
+   "lesson": 6,
+   "activity": "needs:diode-bias{mode=protect}",
+   "notes": "Activity not built yet (needs:diode-bias{mode=protect}): publish text-only. Questions: How does a diode protect against reverse polarity? / How much voltage does a protection diode waste? / Is a series or parallel diode better for protection? / Can a Schottky diode be used? Gap: Project lesson: put the battery in backwards on purpose and see the circuit survive. Intent: project, difficulty: medium."
+  },
+  {
+   "n": 57,
+   "day": 30,
+   "status": "todo",
+   "slug": "what-is-a-transistor",
+   "title": "What is a transistor?",
+   "keywords": [
+    "what is a transistor",
+    "transistor function",
+    "transistor uses",
+    "bjt",
+    "transistor symbol"
+   ],
+   "cluster": "transistors",
+   "lesson": 1,
+   "activity": "needs:transistor-switch",
+   "notes": "Activity not built yet (needs:transistor-switch): publish text-only. Questions: What does a transistor do? / Why are transistors important? / What are the three legs of a transistor? / How many transistors are in a phone? Gap: A small base flow opening a big collector flow, as a tap you turn. Ranking now: medium.com, explainthatstuff.com, techtarget.com, livescience.com, simple.wikipedia.org Intent: learn, difficulty: high."
+  },
+  {
+   "n": 58,
+   "day": 31,
+   "status": "todo",
+   "slug": "transistor-as-a-switch",
+   "title": "Transistor as a switch",
+   "keywords": [
+    "transistor as a switch",
+    "bc547 as a switch",
+    "base resistor",
+    "transistor led circuit",
+    "saturation and cut-off"
+   ],
+   "cluster": "transistors",
+   "lesson": 2,
+   "activity": "needs:transistor-switch{mode=led}",
+   "notes": "Activity not built yet (needs:transistor-switch{mode=led}): publish text-only. Questions: How does a transistor work as a switch? / What base resistor do I need? / Can a transistor switch a motor? / What are cut-off and saturation? Gap: A live loop where the learner sizes the base resistor; tutorials just give fixed values. Ranking now: instructables.com, soldered.com, conrad.com, rs-online.com, circuits-diy.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 59,
+   "day": 31,
+   "status": "todo",
+   "slug": "npn-vs-pnp",
+   "title": "NPN vs PNP transistor",
+   "keywords": [
+    "npn vs pnp transistor",
+    "npn transistor",
+    "pnp transistor",
+    "difference between npn and pnp",
+    "transistor arrow"
+   ],
+   "cluster": "transistors",
+   "lesson": 3,
+   "activity": "needs:transistor-switch{type=pnp}",
+   "notes": "Activity not built yet (needs:transistor-switch{type=pnp}): publish text-only. Questions: What is the difference between NPN and PNP? / How do I know if a transistor is NPN or PNP? / Which is more common, NPN or PNP? / Which way does the arrow point? Gap: Same scene both ways, flipping where the load and the flow sit. Ranking now: arrow.com, jlcpcb.com, electronics360.globalspec.com, tutorialspoint.com, electronicdesign.com Intent: compare, difficulty: high."
+  },
+  {
+   "n": 60,
+   "day": 32,
+   "status": "todo",
+   "slug": "bc547-pinout",
+   "title": "BC547 pinout: which leg is which?",
+   "keywords": [
+    "bc547 pinout",
+    "bc547 datasheet",
+    "bc547 collector base emitter",
+    "bc547 equivalent",
+    "to-92 pinout"
+   ],
+   "cluster": "transistors",
+   "lesson": 4,
+   "activity": "needs:transistor-pins",
+   "notes": "Activity not built yet (needs:transistor-pins): publish text-only. Questions: Which pin of the BC547 is the base? / What is the maximum current of a BC547? / What can replace a BC547? / How do you find the emitter of a transistor? Gap: Tap-the-leg task with the flat face toward you, like ledParts. Ranking now: instructables.com, soldered.com, conrad.com, rs-online.com, circuits-diy.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 61,
+   "day": 32,
+   "status": "todo",
+   "slug": "transistor-as-an-amplifier",
+   "title": "Transistor as an amplifier",
+   "keywords": [
+    "transistor as an amplifier",
+    "common emitter amplifier",
+    "current gain",
+    "transistor amplifier class 12",
+    "beta hfe"
+   ],
+   "cluster": "transistors",
+   "lesson": 5,
+   "activity": "needs:transistor-switch{mode=amp}",
+   "notes": "Activity not built yet (needs:transistor-switch{mode=amp}): publish text-only. Questions: How does a transistor amplify? / What is current gain? / What is a common emitter amplifier? / Why does an amplifier need a power supply? Gap: Small wiggle in, big wiggle out, shown on two meters; aims at class 12 learners. Intent: homework, difficulty: high."
+  },
+  {
+   "n": 62,
+   "day": 33,
+   "status": "todo",
+   "slug": "how-does-a-relay-work",
+   "title": "How does a relay work?",
+   "keywords": [
+    "how does a relay work",
+    "relay module",
+    "relay no nc com",
+    "5v relay",
+    "relay with transistor"
+   ],
+   "cluster": "transistors",
+   "lesson": 6,
+   "activity": "needs:relay",
+   "notes": "Activity not built yet (needs:relay): publish text-only. Questions: How does a relay switch a big load? / What do NO, NC and COM mean? / Why does a relay need a diode? / Can Arduino control a relay directly? Gap: The electromagnet pulls the contact on a battery-level load; mains stays out of the lesson. Ranking now: lab.arts.ac.uk, sunfounder-vincent-kit-for-arduino.readthedocs.io, linuxhint.com, docs.arduino.cc, randomnerdtutorials.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 63,
+   "day": 33,
+   "status": "todo",
+   "slug": "logic-gates-using-transistors",
+   "title": "Logic gates using transistors",
+   "keywords": [
+    "logic gates using transistors",
+    "and gate using transistor",
+    "or gate truth table",
+    "not gate transistor",
+    "logic gates class 12"
+   ],
+   "cluster": "transistors",
+   "lesson": 7,
+   "activity": "needs:logic-gates",
+   "notes": "Activity not built yet (needs:logic-gates): publish text-only. Questions: How do you make an AND gate with transistors? / What is the truth table of an OR gate? / How does a NOT gate work? / What are universal gates? Gap: Ranking pages are Scribd and SlideShare project files; a live gate with two buttons and an LED fills it. Ranking now: slideshare.net, scribd.com, academia.edu, instructables.com Intent: homework, difficulty: medium."
+  },
+  {
+   "n": 64,
+   "day": 34,
+   "status": "todo",
+   "slug": "touch-switch-project",
+   "title": "Project: a touch switch with a transistor",
+   "keywords": [
+    "touch sensor circuit using bc547",
+    "touch switch circuit",
+    "darlington pair",
+    "skin resistance",
+    "simple transistor project"
+   ],
+   "cluster": "transistors",
+   "lesson": 8,
+   "activity": "needs:transistor-switch{mode=touch}",
+   "notes": "Activity not built yet (needs:transistor-switch{mode=touch}): publish text-only. Questions: How does a touch switch circuit work? / Why does touching the plate turn the LED on? / What is a Darlington pair? / Is a touch switch circuit safe? Gap: Project lesson: the body as a tiny base current, safe at battery voltage. Intent: project, difficulty: medium."
+  },
+  {
+   "n": 65,
+   "day": 34,
+   "status": "todo",
+   "slug": "what-is-a-sensor",
+   "title": "What is a sensor? Types of sensors",
+   "keywords": [
+    "what is a sensor and types of sensors",
+    "types of sensors",
+    "sensor examples",
+    "sensors in daily life",
+    "input devices"
+   ],
+   "cluster": "sensors",
+   "lesson": 1,
+   "activity": "needs:quarkSim{modules=light+ultrasonic+dht11+oled}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=light+ultrasonic+dht11+oled}): publish text-only. Questions: What is a sensor in simple words? / What are the types of sensors? / Which sensors are in a smartphone? / Is a microphone a sensor? Gap: Three Quark sensors live on one table, each changing a reading as you move a slider. Ranking now: techtarget.com, technav.ieee.org, builtin.com, geeksforgeeks.org, analog.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 66,
+   "day": 35,
+   "status": "todo",
+   "slug": "ldr-sensor",
+   "title": "LDR: the light dependent resistor",
+   "keywords": [
+    "ldr working principle",
+    "light dependent resistor",
+    "ldr resistance in dark",
+    "photoresistor",
+    "ldr circuit"
+   ],
+   "cluster": "sensors",
+   "lesson": 2,
+   "activity": "needs:ldr-divider",
+   "notes": "Activity not built yet (needs:ldr-divider): publish text-only. Questions: How does an LDR work? / What is the resistance of an LDR in the dark? / Why does LDR resistance drop in light? / Where are LDRs used? Gap: Ranking pages are PDFs and SlideShares; a sun slider plus a live divider reading is the gap. Ranking now: academia.edu, scribd.com, slideshare.net, instructables.com, hackster.io Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 67,
+   "day": 35,
+   "status": "todo",
+   "slug": "ir-sensor",
+   "title": "How does an IR sensor work?",
+   "keywords": [
+    "ir sensor working principle",
+    "ir sensor module",
+    "obstacle detection sensor",
+    "ir led and photodiode",
+    "ir sensor range"
+   ],
+   "cluster": "sensors",
+   "lesson": 3,
+   "activity": "needs:ir-reflect",
+   "notes": "Activity not built yet (needs:ir-reflect): publish text-only. Questions: How does an IR sensor detect an obstacle? / Why does an IR sensor not detect black objects well? / What is the range of an IR sensor? / What does the potentiometer on an IR module do? Gap: Shows the invisible beam bouncing off white and soaking into black; text pages only state it. Ranking now: docs.sunfounder.com, hackaday.io, scribd.com, atl.aim.gov.in, medium.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 68,
+   "day": 36,
+   "status": "todo",
+   "slug": "pir-vs-ir-sensor",
+   "title": "PIR vs IR sensor",
+   "keywords": [
+    "pir sensor vs ir sensor",
+    "pir sensor working",
+    "passive infrared",
+    "motion sensor",
+    "hc-sr501"
+   ],
+   "cluster": "sensors",
+   "lesson": 4,
+   "activity": "needs:ir-reflect{mode=pir}",
+   "notes": "Activity not built yet (needs:ir-reflect{mode=pir}): publish text-only. Questions: What is the difference between PIR and IR sensors? / How does a PIR sensor detect motion? / Can a PIR sensor see through glass? / Does a PIR sensor work in the dark? Gap: Top pages are lighting and camera sellers; a side-by-side of active beam vs body heat fills it. Ranking now: rs-online.com, eufy.com, wikipedia.org, simplelighting.co.uk, benweilight.com Intent: compare, difficulty: medium."
+  },
+  {
+   "n": 69,
+   "day": 36,
+   "status": "todo",
+   "slug": "ultrasonic-sensor",
+   "title": "How does an ultrasonic sensor work?",
+   "keywords": [
+    "how does an ultrasonic sensor work",
+    "ultrasonic sensor working",
+    "hc-sr04",
+    "echo sensor",
+    "bat sonar"
+   ],
+   "cluster": "sensors",
+   "lesson": 5,
+   "activity": "needs:quarkSim{modules=ultrasonic+oled}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=ultrasonic+oled}): publish text-only. Questions: How does an ultrasonic sensor measure distance? / What is the range of an HC-SR04? / Why does the HC-SR04 have two round parts? / Can an ultrasonic sensor detect soft objects? Gap: The Quark ultrasonic module is live in the simulator; add a slow-motion echo view. Ranking now: hackster.io, jameco.com, web.iitd.ac.in, github.com, randomnerdtutorials.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 70,
+   "day": 37,
+   "status": "todo",
+   "slug": "hc-sr04-distance-formula",
+   "title": "HC-SR04 distance formula",
+   "keywords": [
+    "hc-sr04 distance formula",
+    "ultrasonic distance calculation",
+    "speed of sound 343",
+    "echo time",
+    "divide by 58"
+   ],
+   "cluster": "sensors",
+   "lesson": 6,
+   "activity": "needs:sonar-echo",
+   "notes": "Activity not built yet (needs:sonar-echo): publish text-only. Questions: Why do you divide by 2 in the ultrasonic formula? / Where does the number 58 come from? / Does temperature change the reading? / How accurate is the HC-SR04? Gap: Round trip made visible; also corrects the Doppler myth found on one ranking page. Ranking now: hackster.io, jameco.com, web.iitd.ac.in, github.com, randomnerdtutorials.com Intent: homework, difficulty: medium."
+  },
+  {
+   "n": 71,
+   "day": 37,
+   "status": "todo",
+   "slug": "dht11-vs-lm35",
+   "title": "DHT11 vs LM35: which temperature sensor?",
+   "keywords": [
+    "dht11 vs lm35",
+    "temperature sensor types",
+    "dht11 humidity",
+    "lm35 analog",
+    "dht22 vs dht11"
+   ],
+   "cluster": "sensors",
+   "lesson": 7,
+   "activity": "needs:quarkSim{modules=dht11+oled}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=dht11+oled}): publish text-only. Questions: What is the difference between DHT11 and LM35? / Which temperature sensor is most accurate? / Does DHT11 measure humidity? / Is LM35 analog or digital? Gap: The Quark kit ships a DHT11, so the comparison ends in a build the learner can do. Ranking now: randomnerdtutorials.com, instructables.com, electroniclinic.com, dev.to, dfrobot.com Intent: compare, difficulty: medium."
+  },
+  {
+   "n": 72,
+   "day": 38,
+   "status": "todo",
+   "slug": "soil-moisture-sensor",
+   "title": "How does a soil moisture sensor work?",
+   "keywords": [
+    "soil moisture sensor working",
+    "capacitive vs resistive soil sensor",
+    "soil moisture sensor module",
+    "soil sensor calibration",
+    "moisture threshold"
+   ],
+   "cluster": "sensors",
+   "lesson": 8,
+   "activity": "needs:soil-probe",
+   "notes": "Activity not built yet (needs:soil-probe): publish text-only. Questions: How does a soil moisture sensor work? / Capacitive or resistive soil sensor, which is better? / Why does my soil sensor corrode? / How do I calibrate a soil moisture sensor? Gap: Water the pot and watch the reading move; covers why resistive probes corrode. Ranking now: sciencebuddies.org, courses.grainger.illinois.edu, hackster.io, ece.ucf.edu, trace.tennessee.edu Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 73,
+   "day": 38,
+   "status": "todo",
+   "slug": "analog-vs-digital-sensor",
+   "title": "Analog vs digital sensors",
+   "keywords": [
+    "analog vs digital sensor",
+    "analog signal",
+    "digital signal",
+    "adc",
+    "sensor output types"
+   ],
+   "cluster": "sensors",
+   "lesson": 9,
+   "activity": "needs:quarkSim{modules=pot+buttons+oled}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=pot+buttons+oled}): publish text-only. Questions: What is the difference between analog and digital sensors? / Is an LDR analog or digital? / What does an ADC do? / Why do IR modules have a digital output? Gap: A pot (smooth number) and a button (0 or 1) read side by side on the OLED. Intent: compare, difficulty: medium."
+  },
+  {
+   "n": 74,
+   "day": 39,
+   "status": "todo",
+   "slug": "automatic-street-light-project",
+   "title": "Project: automatic street light using LDR",
+   "keywords": [
+    "automatic street light project using ldr",
+    "street light project",
+    "night lamp circuit",
+    "ldr led circuit",
+    "dark sensor project"
+   ],
+   "cluster": "sensors",
+   "lesson": 10,
+   "activity": "needs:quarkSim{example=night-light}",
+   "notes": "Activity not built yet (needs:quarkSim{example=night-light}): publish text-only. Questions: How does an automatic street light work? / What components are needed for an automatic street light? / Can I make it without Arduino? / How do I set the darkness level? Gap: Top results are uploaded PDFs; a working build with the threshold explained is the gap. Ranking now: academia.edu, scribd.com, slideshare.net, instructables.com, hackster.io Intent: project, difficulty: high."
+  },
+  {
+   "n": 75,
+   "day": 39,
+   "status": "todo",
+   "slug": "how-does-a-dc-motor-work",
+   "title": "How does a DC motor work?",
+   "keywords": [
+    "how does a dc motor work",
+    "dc motor working principle",
+    "electric motor class 10",
+    "commutator",
+    "motor parts"
+   ],
+   "cluster": "motors-and-servos",
+   "lesson": 1,
+   "activity": "needs:motor-spin",
+   "notes": "Activity not built yet (needs:motor-spin): publish text-only. Questions: How does a DC motor work? / What is the role of the commutator? / Why does a motor spin faster with more volts? / What are the parts of a DC motor? Gap: A slow-motion cut-away with the commutator flipping the flow each half turn. Ranking now: pw.live, topperlearning.com, zoro.com, allen.in, shaalaa.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 76,
+   "day": 40,
+   "status": "todo",
+   "slug": "dc-vs-servo-vs-stepper",
+   "title": "DC motor vs servo vs stepper",
+   "keywords": [
+    "dc motor vs servo motor vs stepper motor",
+    "servo motor vs dc motor",
+    "stepper motor",
+    "which motor for robot",
+    "motor types"
+   ],
+   "cluster": "motors-and-servos",
+   "lesson": 2,
+   "activity": "needs:motor-spin{mode=compare}",
+   "notes": "Activity not built yet (needs:motor-spin{mode=compare}): publish text-only. Questions: What is the difference between a DC motor and a servo? / When should I use a stepper motor? / Which motor is best for a robot car? / Can a servo rotate 360 degrees? Gap: Three motors given the same job side by side. Ranking now: community.robotshop.com, thepihut.com, digikey.com, sunfounder.com, hackster.io Intent: compare, difficulty: medium."
+  },
+  {
+   "n": 77,
+   "day": 40,
+   "status": "todo",
+   "slug": "how-does-a-servo-motor-work",
+   "title": "How does a servo motor work?",
+   "keywords": [
+    "how does a servo motor work",
+    "sg90 servo",
+    "servo angle control",
+    "servo pwm signal",
+    "servo wires"
+   ],
+   "cluster": "motors-and-servos",
+   "lesson": 3,
+   "activity": "needs:quarkSim{modules=servo+pot}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=servo+pot}): publish text-only. Questions: How does a servo know its position? / What do the three servo wires do? / How do you control a servo angle? / Why does my servo jitter? Gap: The Quark servo is live in the simulator: turn the pot, the arm follows. Ranking now: flaviocopes.com, docs.sunfounder.com, smarthon-docs-en.readthedocs.io, jameco.com, digikey.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 78,
+   "day": 41,
+   "status": "todo",
+   "slug": "why-use-a-motor-driver",
+   "title": "Why do you need a motor driver?",
+   "keywords": [
+    "why do you need a motor driver",
+    "motor driver",
+    "h bridge",
+    "arduino pin current limit",
+    "back emf"
+   ],
+   "cluster": "motors-and-servos",
+   "lesson": 4,
+   "activity": "needs:h-bridge",
+   "notes": "Activity not built yet (needs:h-bridge): publish text-only. Questions: Why can't I connect a motor directly to Arduino? / What does a motor driver do? / What is an H-bridge? / Why does a motor need a diode? Gap: Shows the 20 mA pin vs the motor's draw on a meter; then the H-bridge reversing it. Ranking now: hackster.io, instructables.com, slideshare.net, lastminuteengineers.com, learn.sparkfun.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 79,
+   "day": 41,
+   "status": "todo",
+   "slug": "l298n-motor-driver",
+   "title": "L298N motor driver explained",
+   "keywords": [
+    "l298n motor driver",
+    "l298n pinout",
+    "l298n arduino",
+    "l298n enable pin",
+    "dual motor driver"
+   ],
+   "cluster": "motors-and-servos",
+   "lesson": 5,
+   "activity": "needs:h-bridge{part=l298n}",
+   "notes": "Activity not built yet (needs:h-bridge{part=l298n}): publish text-only. Questions: How do you connect an L298N to Arduino? / What does the ENA jumper do? / How do you control motor speed with L298N? / What voltage can the L298N handle? Gap: Tap a pin on the module to see what it does; every ranking page is a wiring tutorial. Ranking now: hackster.io, instructables.com, slideshare.net, lastminuteengineers.com, learn.sparkfun.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 80,
+   "day": 42,
+   "status": "todo",
+   "slug": "reverse-dc-motor-direction",
+   "title": "How to reverse a DC motor",
+   "keywords": [
+    "how to reverse a dc motor direction",
+    "reverse motor polarity",
+    "dpdt motor reverse",
+    "motor direction control",
+    "h bridge switches"
+   ],
+   "cluster": "motors-and-servos",
+   "lesson": 6,
+   "activity": "needs:h-bridge{mode=switches}",
+   "notes": "Activity not built yet (needs:h-bridge{mode=switches}): publish text-only. Questions: How do you reverse the direction of a DC motor? / Can a DPDT switch reverse a motor? / Why does swapping the wires reverse it? / How do robots go backwards? Gap: Four switches as an H-bridge, with the forbidden short-cut combination shown safely. Ranking now: arrow.com, rs-online.com, te.com, digikey.com, wevolver.com Intent: learn, difficulty: low."
+  },
+  {
+   "n": 81,
+   "day": 42,
+   "status": "todo",
+   "slug": "obstacle-avoiding-robot-project",
+   "title": "Project: obstacle avoiding robot",
+   "keywords": [
+    "obstacle avoiding robot",
+    "obstacle avoiding robot using ultrasonic sensor",
+    "robot car project",
+    "arduino robot",
+    "autonomous robot school project"
+   ],
+   "cluster": "motors-and-servos",
+   "lesson": 7,
+   "activity": "needs:quarkSim{modules=ultrasonic+servo}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=ultrasonic+servo}): publish text-only. Questions: How does an obstacle avoiding robot work? / Which sensor is used in an obstacle avoiding robot? / What components are needed? / IR or ultrasonic for obstacle avoidance? Gap: Project lesson: the ultrasonic plus servo scanning head in the simulator first. Intent: project, difficulty: high."
+  },
+  {
+   "n": 82,
+   "day": 43,
+   "status": "todo",
+   "slug": "how-does-a-buzzer-work",
+   "title": "How does a buzzer work?",
+   "keywords": [
+    "how does a buzzer work",
+    "piezo buzzer",
+    "buzzer circuit",
+    "buzzer uses",
+    "buzzer polarity"
+   ],
+   "cluster": "buzzers-and-sound",
+   "lesson": 1,
+   "activity": "needs:quarkSim{modules=buzzer+buttons}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=buzzer+buttons}): publish text-only. Questions: How does a piezo buzzer make sound? / Does a buzzer have polarity? / What voltage does a buzzer need? / Where are buzzers used? Gap: A slow-motion piezo disc flexing, then a button that beeps it. Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 83,
+   "day": 43,
+   "status": "todo",
+   "slug": "active-vs-passive-buzzer",
+   "title": "Active vs passive buzzer",
+   "keywords": [
+    "active vs passive buzzer",
+    "active buzzer",
+    "passive buzzer",
+    "buzzer tone",
+    "identify buzzer type"
+   ],
+   "cluster": "buzzers-and-sound",
+   "lesson": 2,
+   "activity": "needs:buzzer-tone",
+   "notes": "Activity not built yet (needs:buzzer-tone): publish text-only. Questions: What is the difference between active and passive buzzers? / How can you tell an active buzzer from a passive one? / Can a passive buzzer play music? / Why does my buzzer only click? Gap: Hear both on plain DC and on a square wave; text cannot make the sound. Ranking now: flaviocopes.com, github.com, littlebirdelectronics.com.au, docs.sunfounder.com, deepbluembedded.com Intent: compare, difficulty: medium."
+  },
+  {
+   "n": 84,
+   "day": 44,
+   "status": "todo",
+   "slug": "555-timer-astable",
+   "title": "555 timer astable: make it blink",
+   "keywords": [
+    "555 timer astable",
+    "555 timer led flasher",
+    "555 pin diagram",
+    "555 frequency formula",
+    "ne555"
+   ],
+   "cluster": "buzzers-and-sound",
+   "lesson": 3,
+   "activity": "needs:555-timer",
+   "notes": "Activity not built yet (needs:555-timer): publish text-only. Questions: How does a 555 timer make an LED blink? / How do you change the blink speed? / What do pins 2 and 6 do? / What is the 555 frequency formula? Gap: Turn R1, R2 and C and watch the capacitor voltage bounce between 1/3 and 2/3. Ranking now: ypp.ucsd.edu, randomnerdtutorials.com, community.element14.com, hackster.io, hackaday.io Intent: learn, difficulty: high."
+  },
+  {
+   "n": 85,
+   "day": 44,
+   "status": "todo",
+   "slug": "play-music-with-a-buzzer",
+   "title": "Play a tune with a buzzer",
+   "keywords": [
+    "play music with a buzzer",
+    "buzzer melody code",
+    "tone frequency",
+    "buzzer notes",
+    "happy birthday buzzer"
+   ],
+   "cluster": "buzzers-and-sound",
+   "lesson": 4,
+   "activity": "needs:quarkSim{modules=buzzer}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=buzzer}): publish text-only. Questions: How do you play notes on a buzzer? / What frequency is middle C? / Why does a higher frequency sound higher? / Can an active buzzer play a melody? Gap: Code a tune in the simulator's Python and hear it straight away. Intent: learn, difficulty: low."
+  },
+  {
+   "n": 86,
+   "day": 45,
+   "status": "todo",
+   "slug": "parking-sensor-project",
+   "title": "Project: a car parking sensor",
+   "keywords": [
+    "parking sensor project",
+    "reverse parking sensor",
+    "ultrasonic buzzer project",
+    "distance alarm",
+    "parking assist"
+   ],
+   "cluster": "buzzers-and-sound",
+   "lesson": 5,
+   "activity": "needs:quarkSim{example=parking-sensor}",
+   "notes": "Activity not built yet (needs:quarkSim{example=parking-sensor}): publish text-only. Questions: How does a car parking sensor work? / How do you make the beeping faster as you get closer? / Which sensor is used in parking sensors? / Can I build a parking sensor without Arduino? Gap: Project lesson: the simulator already ships this build as an example. Ranking now: hackster.io, jameco.com, web.iitd.ac.in, github.com, randomnerdtutorials.com Intent: project, difficulty: medium."
+  },
+  {
+   "n": 87,
+   "day": 45,
+   "status": "todo",
+   "slug": "what-is-a-microcontroller",
+   "title": "What is a microcontroller?",
+   "keywords": [
+    "what is a microcontroller",
+    "microcontroller vs microprocessor",
+    "microcontroller examples",
+    "embedded system",
+    "mcu"
+   ],
+   "cluster": "microcontrollers",
+   "lesson": 1,
+   "activity": "needs:quarkSim{modules=quark}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=quark}): publish text-only. Questions: What is a microcontroller in simple words? / What is the difference between a microcontroller and a microprocessor? / Where are microcontrollers used? / Is Arduino a microcontroller? Gap: A tiny computer whose pins you can see go on and off; ties the earlier parts together. Ranking now: all3dp.com, autodesk.com, techtarget.com, ibm.com, simple.wikipedia.org Intent: learn, difficulty: high."
+  },
+  {
+   "n": 88,
+   "day": 46,
+   "status": "todo",
+   "slug": "what-is-arduino-uno",
+   "title": "What is Arduino Uno?",
+   "keywords": [
+    "what is arduino uno",
+    "arduino uno pins",
+    "arduino for beginners",
+    "arduino uses",
+    "atmega328p"
+   ],
+   "cluster": "microcontrollers",
+   "lesson": 2,
+   "activity": "needs:mcu-pins{board=uno}",
+   "notes": "Activity not built yet (needs:mcu-pins{board=uno}): publish text-only. Questions: What is an Arduino Uno used for? / Is Arduino hard to learn? / What language does Arduino use? / How much does an Arduino Uno cost in India? Gap: Tap-a-pin board map instead of a long article. Ranking now: geeksforgeeks.org, techrepublic.com, dev.to, hackr.io, simplilearn.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 89,
+   "day": 46,
+   "status": "todo",
+   "slug": "what-is-esp32",
+   "title": "What is ESP32?",
+   "keywords": [
+    "what is esp32",
+    "esp32 features",
+    "esp32 wifi",
+    "esp32-c3",
+    "esp32 uses"
+   ],
+   "cluster": "microcontrollers",
+   "lesson": 3,
+   "activity": "needs:quarkSim{modules=quark}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=quark}): publish text-only. Questions: What is ESP32 used for? / Does ESP32 have Wi-Fi and Bluetooth? / Can ESP32 run Python? / What is ESP32-C3? Gap: The Quark C3 controller is an ESP32-C3: a real board the learner can try in the simulator. Intent: learn, difficulty: high."
+  },
+  {
+   "n": 90,
+   "day": 47,
+   "status": "todo",
+   "slug": "esp32-vs-arduino",
+   "title": "ESP32 vs Arduino Uno",
+   "keywords": [
+    "esp32 vs arduino uno",
+    "arduino vs esp32 for beginners",
+    "3.3v vs 5v",
+    "esp32 wifi",
+    "which board to buy"
+   ],
+   "cluster": "microcontrollers",
+   "lesson": 4,
+   "activity": "needs:mcu-pins{board=compare}",
+   "notes": "Activity not built yet (needs:mcu-pins{board=compare}): publish text-only. Questions: Is ESP32 better than Arduino? / Can I use Arduino code on ESP32? / Which is better for beginners, ESP32 or Arduino? / Why is ESP32 3.3 V? Gap: Indian sellers rank (robocraze); a neutral side-by-side that ends in a pick for your project. Ranking now: hackster.io, all3dp.com, dev.to, robocraze.com, techedubyte.com Intent: compare, difficulty: medium."
+  },
+  {
+   "n": 91,
+   "day": 47,
+   "status": "todo",
+   "slug": "digital-vs-analog-pins",
+   "title": "Digital vs analog pins",
+   "keywords": [
+    "digital vs analog pins arduino",
+    "analogread",
+    "digitalwrite",
+    "adc resolution",
+    "input output pins"
+   ],
+   "cluster": "microcontrollers",
+   "lesson": 5,
+   "activity": "needs:mcu-pins",
+   "notes": "Activity not built yet (needs:mcu-pins): publish text-only. Questions: What is the difference between digital and analog pins? / Can analog pins be used as digital? / What does analogRead return? / What is ADC resolution? Gap: A pin that reads 0 or 1 next to one that reads 0 to 4095, live. Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 92,
+   "day": 48,
+   "status": "todo",
+   "slug": "what-is-pwm",
+   "title": "What is PWM? Dim an LED with pulses",
+   "keywords": [
+    "what is pwm",
+    "pulse width modulation",
+    "duty cycle",
+    "pwm led brightness",
+    "analogwrite"
+   ],
+   "cluster": "microcontrollers",
+   "lesson": 6,
+   "activity": "needs:pwm-wave",
+   "notes": "Activity not built yet (needs:pwm-wave): publish text-only. Questions: What is PWM in simple words? / What is duty cycle? / Why does PWM dim an LED? / Which pins support PWM? Gap: Slow the pulses down until the blink is visible, then speed up until it looks dim. Ranking now: rs-online.com, docs.arduino.cc, rd.springer.com, ece353.engr.wisc.edu, ti.com Intent: learn, difficulty: high."
+  },
+  {
+   "n": 93,
+   "day": 48,
+   "status": "todo",
+   "slug": "3v3-vs-5v-logic",
+   "title": "3.3V vs 5V logic levels",
+   "keywords": [
+    "3.3v vs 5v logic level",
+    "logic level shifter",
+    "esp32 5v tolerant",
+    "voltage level",
+    "connect 5v sensor to esp32"
+   ],
+   "cluster": "microcontrollers",
+   "lesson": 7,
+   "activity": "needs:mcu-pins{mode=levels}",
+   "notes": "Activity not built yet (needs:mcu-pins{mode=levels}): publish text-only. Questions: Can I connect a 5 V sensor to an ESP32? / What is a logic level shifter? / Is ESP32 5 V tolerant? / What voltage counts as HIGH? Gap: A voltage divider (from the Resistors unit) shown fixing a 5 V signal. Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 94,
+   "day": 49,
+   "status": "todo",
+   "slug": "traffic-light-project",
+   "title": "Project: a traffic light controller",
+   "keywords": [
+    "traffic light project",
+    "arduino traffic light",
+    "traffic light led code",
+    "traffic signal project for school",
+    "traffic light timing"
+   ],
+   "cluster": "microcontrollers",
+   "lesson": 8,
+   "activity": "needs:quarkSim{modules=rgb+buttons}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=rgb+buttons}): publish text-only. Questions: How do you make a traffic light with LEDs? / What is the timing of a traffic light? / How do you add a pedestrian button? / Can I make a traffic light without Arduino? Gap: Project lesson: timing and a pedestrian button, in the simulator then on the kit. Intent: project, difficulty: medium."
+  },
+  {
+   "n": 95,
+   "day": 49,
+   "status": "todo",
+   "slug": "what-is-micropython",
+   "title": "What is MicroPython?",
+   "keywords": [
+    "what is micropython",
+    "micropython vs python",
+    "micropython esp32",
+    "micropython vs arduino",
+    "micropython boards"
+   ],
+   "cluster": "coding-for-electronics",
+   "lesson": 1,
+   "activity": "needs:quarkSim{modules=quark}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=quark}): publish text-only. Questions: What is MicroPython used for? / Is MicroPython the same as Python? / Is MicroPython good for beginners? / Which boards run MicroPython? Gap: Type a line, see a pin change: the REPL idea without installing anything. Ranking now: github.com, docs.micropython.org, mouser.com, electronicdesign.com, core-electronics.com.au Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 96,
+   "day": 50,
+   "status": "todo",
+   "slug": "micropython-blink-led",
+   "title": "MicroPython: blink an LED",
+   "keywords": [
+    "micropython blink led",
+    "micropython led",
+    "machine pin",
+    "time sleep",
+    "thonny micropython"
+   ],
+   "cluster": "coding-for-electronics",
+   "lesson": 2,
+   "activity": "needs:quarkSim{modules=rgb}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=rgb}): publish text-only. Questions: How do you blink an LED in MicroPython? / What does Pin.OUT mean? / How do I make code run on boot? / Why does my LED not blink? Gap: Tutorials need a board and Thonny set up first; the simulator runs the code in the browser. Ranking now: learn.sparkfun.com, randomnerdtutorials.com, github.com, instructables.com, digikey.com Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 97,
+   "day": 50,
+   "status": "todo",
+   "slug": "micropython-button-input",
+   "title": "MicroPython: read a button",
+   "keywords": [
+    "micropython button input",
+    "micropython pin in",
+    "pull up micropython",
+    "button debounce",
+    "if else micropython"
+   ],
+   "cluster": "coding-for-electronics",
+   "lesson": 3,
+   "activity": "needs:quarkSim{example=button-colours}",
+   "notes": "Activity not built yet (needs:quarkSim{example=button-colours}): publish text-only. Questions: How do you read a button in MicroPython? / What is PULL_UP in MicroPython? / Why does my button press count twice? / How do I use if and else with a button? Gap: The simulator's Button colours example as a starting point. Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 98,
+   "day": null,
+   "status": "todo",
+   "slug": "micropython-read-sensor",
+   "title": "MicroPython: read a sensor value",
+   "keywords": [
+    "micropython adc read",
+    "micropython analog read",
+    "adc esp32 micropython",
+    "read potentiometer micropython",
+    "sensor values"
+   ],
+   "cluster": "coding-for-electronics",
+   "lesson": 4,
+   "activity": "needs:quarkSim{modules=pot+oled}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=pot+oled}): publish text-only. Questions: How do you read an analog value in MicroPython? / What range does ESP32 ADC return? / How do I convert ADC to volts? / How do I print sensor values? Gap: Turn the pot and watch the number in code and on the OLED together. Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 99,
+   "day": null,
+   "status": "todo",
+   "slug": "micropython-oled-display",
+   "title": "MicroPython: show text on an OLED",
+   "keywords": [
+    "micropython oled display",
+    "ssd1306 micropython",
+    "oled text",
+    "i2c display",
+    "oled graphics"
+   ],
+   "cluster": "coding-for-electronics",
+   "lesson": 5,
+   "activity": "needs:quarkSim{modules=oled+dht11}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=oled+dht11}): publish text-only. Questions: How do you use an OLED display with MicroPython? / What is I2C? / How do I show sensor readings on an OLED? / Why is my OLED blank? Gap: A 128x64 screen drawn live from the learner's code. Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 100,
+   "day": null,
+   "status": "todo",
+   "slug": "micropython-servo",
+   "title": "MicroPython: control a servo",
+   "keywords": [
+    "micropython servo control",
+    "micropython pwm servo",
+    "servo angle code",
+    "esp32 servo micropython",
+    "duty cycle servo"
+   ],
+   "cluster": "coding-for-electronics",
+   "lesson": 6,
+   "activity": "needs:quarkSim{modules=servo+pot}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=servo+pot}): publish text-only. Questions: How do you control a servo in MicroPython? / What PWM frequency does a servo use? / How do I convert angle to duty? / Why does my servo not move to 180 degrees? Gap: The pot-to-angle mapping coded and seen on the arm. Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 101,
+   "day": null,
+   "status": "todo",
+   "slug": "block-coding-vs-python",
+   "title": "Block coding vs Python",
+   "keywords": [
+    "block coding vs python",
+    "scratch vs python",
+    "visual programming",
+    "when to move from blocks to code",
+    "blocks to text"
+   ],
+   "cluster": "coding-for-electronics",
+   "lesson": 7,
+   "activity": "needs:blocks-to-python",
+   "notes": "Activity not built yet (needs:blocks-to-python): publish text-only. Questions: Is block coding real coding? / When should a learner move from blocks to Python? / Is Python harder than Scratch? / Can blocks show the Python they make? Gap: The same program as blocks and as Python side by side (NerdEditor offers both). Intent: compare, difficulty: medium."
+  },
+  {
+   "n": 102,
+   "day": null,
+   "status": "todo",
+   "slug": "temperature-monitor-project",
+   "title": "Project: a temperature and humidity monitor",
+   "keywords": [
+    "temperature and humidity monitor project",
+    "dht11 micropython project",
+    "weather station oled",
+    "room temperature display",
+    "iot temperature monitor"
+   ],
+   "cluster": "coding-for-electronics",
+   "lesson": 8,
+   "activity": "needs:quarkSim{modules=dht11+oled+buzzer}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=dht11+oled+buzzer}): publish text-only. Questions: How do you make a temperature monitor? / How do you show DHT11 readings on an OLED? / How often should I read a DHT11? / How do I add an alarm when it gets hot? Gap: Project lesson: read, display and alarm, all in MicroPython. Ranking now: randomnerdtutorials.com, instructables.com, electroniclinic.com, dev.to, dfrobot.com Intent: project, difficulty: medium."
+  },
+  {
+   "n": 104,
+   "day": null,
+   "status": "todo",
+   "slug": "electromagnet-project",
+   "title": "Make an electromagnet",
+   "keywords": [
+    "electromagnet project for class 7",
+    "how to make an electromagnet",
+    "electromagnet strength",
+    "nail and wire electromagnet",
+    "magnetic effect of current"
+   ],
+   "cluster": "projects-class-6-to-8",
+   "lesson": 2,
+   "activity": "needs:electromagnet",
+   "notes": "Activity not built yet (needs:electromagnet): publish text-only. Questions: How do you make an electromagnet at home? / How can you make an electromagnet stronger? / Why does the nail stop being a magnet when switched off? / Is an electromagnet safe with a battery? Gap: Turns and current as dials, with pins picked up; NCERT learners search this every year. Ranking now: sciencenotes.org, sfu.ca, pa.uky.edu, stem.org.uk, sciencebuddies.org Intent: project, difficulty: medium."
+  },
+  {
+   "n": 105,
+   "day": null,
+   "status": "todo",
+   "slug": "quiz-board-project",
+   "title": "Project: an electric quiz board",
+   "keywords": [
+    "electric quiz board project",
+    "quiz board circuit",
+    "question answer board project",
+    "continuity project",
+    "school circuit game"
+   ],
+   "cluster": "projects-class-6-to-8",
+   "lesson": 3,
+   "activity": "needs:quiz-board",
+   "notes": "Activity not built yet (needs:quiz-board): publish text-only. Questions: How does an electric quiz board work? / What do you need to make a quiz board? / How do you hide the wiring? / Can I add a buzzer for the right answer? Gap: Wire hidden pairs, then test them; a classic class 6 to 7 build. Intent: project, difficulty: low."
+  },
+  {
+   "n": 106,
+   "day": null,
+   "status": "todo",
+   "slug": "water-level-indicator-project",
+   "title": "Project: water level indicator",
+   "keywords": [
+    "water level indicator project",
+    "water tank alarm",
+    "water level indicator circuit",
+    "transistor water sensor",
+    "overflow alarm"
+   ],
+   "cluster": "projects-class-6-to-8",
+   "lesson": 4,
+   "activity": "needs:water-level",
+   "notes": "Activity not built yet (needs:water-level): publish text-only. Questions: How does a water level indicator work? / Which components are used in a water level indicator? / Why does water complete the circuit? / Can I make it with a buzzer? Gap: Animated tank filling with LEDs lighting per level; uses the transistor idea. Ranking now: subr.edu, digikey.com, electronicsforu.com, slideshare.net, scribd.com Intent: project, difficulty: medium."
+  },
+  {
+   "n": 107,
+   "day": null,
+   "status": "todo",
+   "slug": "rain-alarm-project",
+   "title": "Project: rain alarm",
+   "keywords": [
+    "rain alarm project",
+    "rain detector circuit",
+    "rain sensor module",
+    "rain alarm using transistor",
+    "rain alarm working model"
+   ],
+   "cluster": "projects-class-6-to-8",
+   "lesson": 5,
+   "activity": "needs:water-level{mode=rain}",
+   "notes": "Activity not built yet (needs:water-level{mode=rain}): publish text-only. Questions: How does a rain alarm work? / What sensor is used in a rain alarm? / Can I make a rain alarm without a sensor module? / How do I make it louder? Gap: Drops land on the sensor and the alarm rings; listed on class 8 to 9 project roundups. Ranking now: subr.edu, digikey.com, electronicsforu.com, slideshare.net, scribd.com Intent: project, difficulty: low."
+  },
+  {
+   "n": 108,
+   "day": null,
+   "status": "todo",
+   "slug": "electronics-projects-for-class-8",
+   "title": "Electronics projects for class 8",
+   "keywords": [
+    "electronics projects for class 8",
+    "science project class 8 working model",
+    "easy electronics projects",
+    "school electronics project",
+    "class 8 exhibition"
+   ],
+   "cluster": "projects-class-6-to-8",
+   "lesson": 6,
+   "activity": "needs:quarkSim{example=night-light}",
+   "notes": "Activity not built yet (needs:quarkSim{example=night-light}): publish text-only. Questions: What are easy electronics projects for class 8? / Which project wins at a school exhibition? / How many components should a class 8 project have? / How do I write a project report? Gap: Top pages are lists and shops; every idea here links to a lesson that teaches the part. Ranking now: flipkart.com, edurev.in, aistage.thestempedia.com, sciencebuddies.org, robocraze.com Intent: project, difficulty: high."
+  },
+  {
+   "n": 109,
+   "day": null,
+   "status": "todo",
+   "slug": "science-exhibition-model-class-9",
+   "title": "Working models for a class 9 science exhibition",
+   "keywords": [
+    "science exhibition working model class 9",
+    "class 9 working model electronics",
+    "science fair project class 9",
+    "arduino project class 9",
+    "exhibition ideas"
+   ],
+   "cluster": "projects-class-9-and-10",
+   "lesson": 1,
+   "activity": "needs:quarkSim{modules=ultrasonic+buzzer}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=ultrasonic+buzzer}): publish text-only. Questions: What is a good working model for class 9? / Which electronics projects suit class 9? / How do I make my model stand out? / What will judges ask? Gap: Lists dominate; we pair each idea with a buildable, explainable version. Ranking now: robocraze.com, vedantu.com, aistage.thestempedia.com, slideshare.net, byjus.com Intent: project, difficulty: high."
+  },
+  {
+   "n": 110,
+   "day": null,
+   "status": "todo",
+   "slug": "automatic-plant-watering-system",
+   "title": "Project: automatic plant watering system",
+   "keywords": [
+    "automatic plant watering system",
+    "soil moisture project",
+    "smart irrigation project",
+    "arduino plant watering",
+    "pump relay project"
+   ],
+   "cluster": "projects-class-9-and-10",
+   "lesson": 2,
+   "activity": "needs:soil-probe{mode=pump}",
+   "notes": "Activity not built yet (needs:soil-probe{mode=pump}): publish text-only. Questions: How does an automatic plant watering system work? / What components are needed? / How do I power the pump safely? / How do I set the dryness level? Gap: Calibration and the threshold shown live; top pages skip it or bury it. Ranking now: sciencebuddies.org, courses.grainger.illinois.edu, hackster.io, ece.ucf.edu, trace.tennessee.edu Intent: project, difficulty: high."
+  },
+  {
+   "n": 111,
+   "day": null,
+   "status": "todo",
+   "slug": "fire-alarm-project",
+   "title": "Project: a fire alarm",
+   "keywords": [
+    "fire alarm project",
+    "heat sensor alarm",
+    "temperature alarm project",
+    "fire alarm circuit",
+    "smoke vs heat detector"
+   ],
+   "cluster": "projects-class-9-and-10",
+   "lesson": 3,
+   "activity": "needs:quarkSim{modules=dht11+buzzer}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=dht11+buzzer}): publish text-only. Questions: How does a fire alarm circuit work? / Which sensor is used in a fire alarm project? / What is the difference between smoke and heat detectors? / How do I test it safely? Gap: Tested with a warm hand, never a flame; the lesson teaches safe testing. Intent: project, difficulty: medium."
+  },
+  {
+   "n": 112,
+   "day": null,
+   "status": "todo",
+   "slug": "smart-dustbin-project",
+   "title": "Project: smart dustbin",
+   "keywords": [
+    "smart dustbin project",
+    "automatic dustbin",
+    "ultrasonic servo dustbin",
+    "touchless dustbin",
+    "smart bin school project"
+   ],
+   "cluster": "projects-class-9-and-10",
+   "lesson": 4,
+   "activity": "needs:quarkSim{modules=ultrasonic+servo}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=ultrasonic+servo}): publish text-only. Questions: How does a smart dustbin work? / Which sensor opens the lid? / What motor lifts the lid? / How far away should it open? Gap: Ultrasonic plus servo, both live in the Quark simulator. Intent: project, difficulty: medium."
+  },
+  {
+   "n": 113,
+   "day": null,
+   "status": "todo",
+   "slug": "ohms-law-experiment-class-10",
+   "title": "Ohm's law experiment for class 10",
+   "keywords": [
+    "ohms law experiment class 10",
+    "verify ohms law",
+    "ohms law practical",
+    "v i graph",
+    "ohms law lab manual"
+   ],
+   "cluster": "projects-class-9-and-10",
+   "lesson": 5,
+   "activity": "needs:ohms-law-lab{mode=experiment}",
+   "notes": "Activity not built yet (needs:ohms-law-lab{mode=experiment}): publish text-only. Questions: How do you verify Ohm's law in the lab? / What does the V-I graph look like? / Why is the graph a straight line? / What are the precautions in the Ohm's law experiment? Gap: A virtual practical that plots the V-I graph as the learner takes readings. Ranking now: allen.in, vedantu.com, adda247.com, mtg.in, byjus.com Intent: homework, difficulty: high."
+  },
+  {
+   "n": 114,
+   "day": null,
+   "status": "todo",
+   "slug": "science-exhibition-model-class-10",
+   "title": "Working models for a class 10 science exhibition",
+   "keywords": [
+    "science exhibition working model class 10",
+    "class 10 working model electronics",
+    "science project class 10",
+    "electricity model class 10",
+    "exhibition project ideas"
+   ],
+   "cluster": "projects-class-9-and-10",
+   "lesson": 6,
+   "activity": "needs:quarkSim{modules=dht11+oled}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=dht11+oled}): publish text-only. Questions: What is the best working model for class 10? / Which electricity projects suit class 10? / How long should a model run? / How do I explain my model to judges? Gap: Ends the unit: pick one build from the unit and present it. Ranking now: robocraze.com, vedantu.com, aistage.thestempedia.com, slideshare.net, byjus.com Intent: project, difficulty: high."
+  },
+  {
+   "n": 115,
+   "day": null,
+   "status": "todo",
+   "slug": "physics-investigatory-project-class-12",
+   "title": "Physics investigatory projects for class 12 (electronics)",
+   "keywords": [
+    "physics investigatory project class 12",
+    "class 12 physics project topics",
+    "investigatory project electronics",
+    "cbse physics project",
+    "project file format"
+   ],
+   "cluster": "projects-class-11-and-12",
+   "lesson": 1,
+   "activity": "needs:ldr-divider{mode=experiment}",
+   "notes": "Activity not built yet (needs:ldr-divider{mode=experiment}): publish text-only. Questions: What are good physics investigatory project topics for class 12? / Which electronics topics are easy for a project? / What is the format of a project file? / How many readings should I take? Gap: Results are Scribd and SlideShare uploads; we give real, measurable experiments with live data. Ranking now: scribd.com, adda247.com, slideshare.net, embibe.com, careers360.com Intent: project, difficulty: high."
+  },
+  {
+   "n": 116,
+   "day": null,
+   "status": "todo",
+   "slug": "logic-gates-project-class-12",
+   "title": "Logic gates project for class 12",
+   "keywords": [
+    "logic gates project class 12",
+    "logic gates using diodes",
+    "and or not gate project",
+    "truth table project",
+    "digital electronics project"
+   ],
+   "cluster": "projects-class-11-and-12",
+   "lesson": 2,
+   "activity": "needs:logic-gates{mode=project}",
+   "notes": "Activity not built yet (needs:logic-gates{mode=project}): publish text-only. Questions: How do you make logic gates using diodes? / How do you verify a truth table? / What apparatus is needed? / What should the observation table show? Gap: Same gap: copied PDFs rank; a live, verifiable gate board does not exist. Ranking now: slideshare.net, scribd.com, academia.edu, instructables.com Intent: project, difficulty: medium."
+  },
+  {
+   "n": 117,
+   "day": null,
+   "status": "todo",
+   "slug": "full-wave-rectifier-project",
+   "title": "Full wave rectifier project",
+   "keywords": [
+    "full wave rectifier project class 12",
+    "rectifier project",
+    "ac to dc converter project",
+    "bridge rectifier with capacitor",
+    "ripple"
+   ],
+   "cluster": "projects-class-11-and-12",
+   "lesson": 3,
+   "activity": "needs:rectifier{mode=project}",
+   "notes": "Activity not built yet (needs:rectifier{mode=project}): publish text-only. Questions: How do you make a full wave rectifier? / What does the filter capacitor do? / What is ripple? / How do I show the output wave? Gap: Waveforms before and after each stage, the part learners cannot see without a scope. Ranking now: careers360.com, allen.in, collegedunia.com, shiksha.com, vedantu.com Intent: project, difficulty: high."
+  },
+  {
+   "n": 118,
+   "day": null,
+   "status": "todo",
+   "slug": "ldr-investigatory-project",
+   "title": "Investigatory project: how light changes an LDR",
+   "keywords": [
+    "ldr investigatory project",
+    "study of ldr",
+    "ldr resistance vs light intensity",
+    "ldr experiment",
+    "inverse square law ldr"
+   ],
+   "cluster": "projects-class-11-and-12",
+   "lesson": 4,
+   "activity": "needs:ldr-divider{mode=experiment}",
+   "notes": "Activity not built yet (needs:ldr-divider{mode=experiment}): publish text-only. Questions: How does the resistance of an LDR change with distance from a lamp? / What readings do I take? / What graph should I plot? / What are the sources of error? Gap: Recurs on class 12 topic lists; we give the method, the table and a virtual run. Ranking now: scribd.com, adda247.com, slideshare.net, embibe.com, careers360.com Intent: project, difficulty: medium."
+  },
+  {
+   "n": 119,
+   "day": null,
+   "status": "todo",
+   "slug": "home-automation-project-esp32",
+   "title": "Home automation project with ESP32",
+   "keywords": [
+    "home automation project using esp32",
+    "iot home automation",
+    "esp32 relay",
+    "smart switch project",
+    "wifi controlled light"
+   ],
+   "cluster": "projects-class-11-and-12",
+   "lesson": 5,
+   "activity": "needs:quarkSim{modules=quark+rgb}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=quark+rgb}): publish text-only. Questions: How do you make a home automation project with ESP32? / How do you control a light over Wi-Fi? / Is it safe to switch mains with a relay? / What app can control an ESP32? Gap: Low-voltage demo first; mains wiring is left to adults, as the safety unit teaches. Intent: project, difficulty: high."
+  },
+  {
+   "n": 120,
+   "day": null,
+   "status": "todo",
+   "slug": "iot-weather-station-project",
+   "title": "Project: IoT weather station",
+   "keywords": [
+    "iot weather station project",
+    "weather station esp32",
+    "dht11 iot",
+    "temperature humidity logger",
+    "data logging project"
+   ],
+   "cluster": "projects-class-11-and-12",
+   "lesson": 6,
+   "activity": "needs:quarkSim{modules=dht11+light+oled}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=dht11+light+oled}): publish text-only. Questions: How do you build an IoT weather station? / Which sensors does a weather station need? / How do I send readings to my phone? / How do I log data over time? Gap: Ends the unit with a build that combines sensors, code and display. Intent: project, difficulty: high."
+  },
+  {
+   "n": 121,
+   "day": null,
+   "status": "todo",
+   "slug": "atal-tinkering-lab-project-ideas",
+   "title": "Atal Tinkering Lab project ideas",
+   "keywords": [
+    "atal tinkering lab project ideas",
+    "atl project ideas",
+    "atl lab projects",
+    "tinkering lab ideas",
+    "atl projects for class 8"
+   ],
+   "cluster": "science-fair-and-atl",
+   "lesson": 1,
+   "activity": "needs:quarkSim{modules=ultrasonic+servo+buzzer}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=ultrasonic+servo+buzzer}): publish text-only. Questions: What projects can be made in an Atal Tinkering Lab? / What is a good beginner ATL project? / Which ATL projects win competitions? / What equipment do ATL projects use? Gap: Official AIM PDFs and seller blogs rank; ideas sorted by class with a lesson path to each. Ranking now: aim.gov.in, robocraze.com, cdnbbsr.s3waas.gov.in, dev.to, unicef.org Intent: project, difficulty: medium."
+  },
+  {
+   "n": 122,
+   "day": null,
+   "status": "todo",
+   "slug": "atl-marathon",
+   "title": "ATL Marathon: how to take part",
+   "keywords": [
+    "atl marathon",
+    "atl marathon registration",
+    "atl marathon winners",
+    "aim atl marathon",
+    "atl innovation challenge"
+   ],
+   "cluster": "science-fair-and-atl",
+   "lesson": 2,
+   "activity": "none",
+   "notes": "No activity: text-only. Questions: What is the ATL Marathon? / Who can take part in the ATL Marathon? / How are ATL Marathon projects judged? / What did past winners build? Gap: Plain-language guide for teachers and students; facts must be checked against aim.gov.in at write time. Ranking now: aim.gov.in, robocraze.com, cdnbbsr.s3waas.gov.in, dev.to, unicef.org Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 123,
+   "day": null,
+   "status": "todo",
+   "slug": "atal-tinkering-lab-equipment-list",
+   "title": "Atal Tinkering Lab equipment list explained",
+   "keywords": [
+    "atal tinkering lab equipment list",
+    "atl equipment",
+    "atl kit components",
+    "atl lab setup",
+    "atl equipment manual"
+   ],
+   "cluster": "science-fair-and-atl",
+   "lesson": 3,
+   "activity": "needs:parts-shelf",
+   "notes": "Activity not built yet (needs:parts-shelf): publish text-only. Questions: What equipment is in an Atal Tinkering Lab? / What can you build with ATL equipment? / Which sensors are in the ATL kit? / How do teachers start using the ATL kit? Gap: The official manual is a parts list (atl.aim.gov.in ranks for module pages); we link each part to its lesson. Ranking now: docs.sunfounder.com, hackaday.io, scribd.com, atl.aim.gov.in, medium.com Intent: learn, difficulty: low."
+  },
+  {
+   "n": 124,
+   "day": null,
+   "status": "todo",
+   "slug": "electronics-science-fair-project-ideas",
+   "title": "Electronics science fair project ideas",
+   "keywords": [
+    "electronics science fair project ideas",
+    "science fair ideas electronics",
+    "science fair project with arduino",
+    "easy science fair projects",
+    "science fair for high school"
+   ],
+   "cluster": "science-fair-and-atl",
+   "lesson": 4,
+   "activity": "needs:quarkSim{modules=light+oled}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=light+oled}): publish text-only. Questions: What is a good electronics science fair project? / How do I make a science fair project original? / Experiment or model, which is better for a science fair? / How do I test a hypothesis with electronics? Gap: Steers learners from copied models to small real experiments with measurements. Ranking now: robocraze.com, vedantu.com, aistage.thestempedia.com, slideshare.net, byjus.com Intent: project, difficulty: high."
+  },
+  {
+   "n": 125,
+   "day": null,
+   "status": "todo",
+   "slug": "explain-science-project-to-judges",
+   "title": "How to explain your project to judges",
+   "keywords": [
+    "how to explain a science project to judges",
+    "science fair presentation",
+    "science exhibition explanation",
+    "judges questions",
+    "project display board"
+   ],
+   "cluster": "science-fair-and-atl",
+   "lesson": 5,
+   "activity": "none",
+   "notes": "No activity: text-only. Questions: What do science fair judges look for? / What questions do judges ask? / How long should my explanation be? / What goes on a project display board? Gap: No widget needed; a speaking checklist tied to the parts the learner used. Ranking now: robocraze.com, vedantu.com, aistage.thestempedia.com, slideshare.net, byjus.com Intent: learn, difficulty: low."
+  },
+  {
+   "n": 126,
+   "day": null,
+   "status": "todo",
+   "slug": "rfid-attendance-system-project",
+   "title": "Project: RFID attendance system",
+   "keywords": [
+    "rfid attendance system project",
+    "rfid project",
+    "rfid reader esp32",
+    "student attendance system",
+    "rfid card reader"
+   ],
+   "cluster": "science-fair-and-atl",
+   "lesson": 6,
+   "activity": "needs:quarkSim{modules=rfid+oled}",
+   "notes": "Activity not built yet (needs:quarkSim{modules=rfid+oled}): publish text-only. Questions: How does an RFID attendance system work? / What is the range of an RFID reader? / How do I store attendance? / Can RFID cards be copied? Gap: Listed as an ATL beginner project; the Quark kit has an RFID module live in the simulator. Ranking now: aim.gov.in, robocraze.com, cdnbbsr.s3waas.gov.in, dev.to, unicef.org Intent: project, difficulty: medium."
+  },
+  {
+   "n": 128,
+   "day": null,
+   "status": "todo",
+   "slug": "how-much-voltage-is-dangerous",
+   "title": "How much voltage is dangerous?",
+   "keywords": [
+    "how much voltage is dangerous to humans",
+    "is 12v dangerous",
+    "current that kills",
+    "body resistance",
+    "safe low voltage"
+   ],
+   "cluster": "safety",
+   "lesson": 2,
+   "activity": "needs:body-current",
+   "notes": "Activity not built yet (needs:body-current): publish text-only. Questions: Is 12 V DC dangerous? / Is it voltage or current that kills? / Why are kit batteries safe to touch? / Why is mains electricity dangerous? Gap: Uses Ohm's law from unit 1 to show why 9 V is safe on skin and mains is not. Ranking now: appstate.edu, ece.mst.edu, ece.ucf.edu, web.mit.edu, cde.ca.gov Intent: learn, difficulty: medium."
+  },
+  {
+   "n": 129,
+   "day": null,
+   "status": "todo",
+   "slug": "soldering-safety-for-beginners",
+   "title": "Soldering safety for beginners",
+   "keywords": [
+    "soldering safety",
+    "how to solder safely",
+    "soldering iron temperature",
+    "solder fumes",
+    "lead free solder"
+   ],
+   "cluster": "safety",
+   "lesson": 3,
+   "activity": "needs:solder-steps",
+   "notes": "Activity not built yet (needs:solder-steps): publish text-only. Questions: Is soldering safe for students? / What temperature should a soldering iron be? / Are solder fumes harmful? / Should I use lead-free solder? Gap: A step-through with the hot zones marked; the Quark kit itself needs no soldering. Intent: learn, difficulty: medium."
+  }
+ ]
+}

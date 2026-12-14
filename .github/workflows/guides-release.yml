@@ -1,0 +1,31 @@
+# New /guides lessons go live at 00:00 India time on their datePublished (src/content/guides/index.ts): the pages
+# revalidate every minute, so no deploy is needed. At 00:05 IST this tells IndexNow (Bing, and the engines that share
+# it) about the lessons that just went live, plus /guides, the sitemap and llms.txt.
+# GitHub may start a scheduled job some minutes late; the script waits until each address answers 200.
+name: guides-release
+
+on:
+  schedule:
+    - cron: '35 18 * * *' # 18:35 UTC = 00:05 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    name: ping today's lessons
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/stemgrid
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Ping IndexNow with the lessons live today
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.ts --live-today

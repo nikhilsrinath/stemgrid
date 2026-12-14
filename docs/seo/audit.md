@@ -111,6 +111,8 @@ one section eyebrow). These are design and feature work, outside this change, an
 - **sitemap.xml**: built from the files that exist: `public/guides/*.html` (dated by each page's `dateModified`,
   left out if `noindex`) and `content/learn/*.mdx` (front matter `slug`, `updated`, `draft`), plus `/`, `/privacy`
   and `/terms`. The hand-kept list `src/lib/guides.ts` is removed.
+  (Later the same day the lessons became typed files in `src/content/guides/`; the sitemap now lists the live ones
+  from that registry. See `docs/guides/WRITING.md`.)
 - **llms.txt**: rewritten plainly: what StemGrid is, who it is for, the key pages, and that /guides holds free
   electronics lessons.
 - **Home JSON-LD**: Organization (with description, and `sameAs` from the social env vars when set) and WebSite,

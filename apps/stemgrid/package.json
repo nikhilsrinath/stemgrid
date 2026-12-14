@@ -4,14 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 3001",
-    "build": "next build",
+    "build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/validate-guides.ts && next build",
     "start": "next start --port 3001",
     "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "typecheck": "next typegen && tsc --noEmit",
-    "lint": "eslint scripts/learn scripts/validate-learn.ts scripts/check-ssr.ts scripts/indexnow.ts src/lib/learn-schema.ts",
-    "validate:learn": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/validate-learn.ts",
+    "lint": "eslint scripts/guides scripts/validate-guides.ts scripts/check-ssr.ts scripts/indexnow.ts src/content/guides src/guides src/app/guides src/lib/site.ts src/lib/structured-data.ts src/lib/llms.ts src/app/sitemap.ts src/app/robots.ts",
+    "validate:guides": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/validate-guides.ts",
     "check:ssr": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-ssr.ts",
-    "test:learn": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"scripts/**/*.test.ts\"",
+    "test:guides": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"scripts/**/*.test.ts\"",
     "indexnow": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.ts"
   },
   "dependencies": {
@@ -26,9 +26,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",
-    "three": "^0.187.0",
-    "yaml": "^2.9.1",
-    "zod": "^4.6.7"
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

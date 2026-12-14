@@ -2,8 +2,11 @@
    changed, so they are crawled again within hours instead of weeks. Bing's index also feeds Copilot and ChatGPT search.
 
    Run from apps/stemgrid:
-     node scripts/indexnow.ts --from-git <before> <after>   lessons (content/learn) added or changed between two commits
-                                                           (the post-merge job in .github/workflows/learn.yml)
+     node scripts/indexnow.ts --from-git <before> <after>   lessons (src/content/guides) changed between two commits that
+                                                           are already live (the post-merge job in .github/workflows/learn.yml);
+                                                           a lesson dated later is left for --live-today
+     node scripts/indexnow.ts --live-today                  lessons that went live today, India time, plus /guides and the
+                                                           sitemap (the 00:05 IST job in .github/workflows/guides-release.yml)
      node scripts/indexnow.ts --sitemap                      every address in the live sitemap.xml
      node scripts/indexnow.ts https://stemgrid.in/guides/x   these addresses
    Options: --dry-run prints what would be sent and sends nothing; --wait <seconds> (default 600) first waits for the
@@ -12,10 +15,11 @@
    The key is public by design: the file public/<32 hex>.txt holds its own name, and IndexNow fetches it at the site's
    root to check we own the host (the proxy lets it through on the home host). A root key covers every page.
    The host is the site's one public address, as in src/lib/hosts.ts: SITE_URL or NEXT_PUBLIC_HOME_URL, else
-   https://stemgrid.in. Only addresses on it are sent. Dependency free, so the post-merge job needs no install. */
+   https://stemgrid.in. Only addresses on it are sent. Needs no install: the lesson registry is plain TypeScript that Node runs directly. */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const APP_DIR = path.resolve(import.meta.dirname, '..');
 const KEY_DIR = path.join(APP_DIR, 'public');
@@ -23,6 +27,9 @@ const SITE = (process.env.SITE_URL || process.env.NEXT_PUBLIC_HOME_URL || 'https
 const HOST = new URL(SITE).host;
 
 const args = process.argv.slice(2);
+/** The lesson registry, loaded only by the modes that need it. */
+const guides = async () =>
+  (await import(pathToFileURL(path.join(APP_DIR, 'src/content/guides/index.ts')).href)) as typeof import('../src/content/guides/index.ts');
 const dryRun = args.includes('--dry-run');
 const waitArg = args.indexOf('--wait');
 const waitSeconds = waitArg === -1 ? 600 : Number(args[waitArg + 1]);
@@ -48,14 +55,22 @@ if (fromGit !== -1) {
   }
   // A brand new branch or a force push reports before as all zeros: fall back to the parent of after.
   const from = /^0+$/.test(before) ? `${after}^` : before;
-  const out = execFileSync('git', ['-C', APP_DIR, 'diff', '--name-only', '--relative', '--diff-filter=ACMR', from, after, '--', 'content/learn'], {
+  const out = execFileSync('git', ['-C', APP_DIR, 'diff', '--name-only', '--relative', '--diff-filter=ACMR', from, after, '--', 'src/content/guides'], {
     encoding: 'utf8',
   });
+  const { getGuide, isLive } = await guides();
   urls = out
     .split('\n')
     .map((s) => s.trim())
-    .filter((s) => /\.mdx?$/.test(s))
-    .map((s) => `${SITE}/guides/${path.basename(s).replace(/\.mdx?$/, '')}`);
+    .map((s) => getGuide(path.basename(s, '.ts')))
+    .filter((g) => g !== undefined && isLive(g))
+    .map((g) => `${SITE}/guides/${g!.slug}`);
+  if (urls.length) urls.push(`${SITE}/guides`);
+} else if (args.includes('--live-today')) {
+  const { allGuides, todayIST } = await guides();
+  const today = todayIST();
+  urls = allGuides.filter((g) => g.datePublished === today).map((g) => `${SITE}/guides/${g.slug}`);
+  if (urls.length) urls.push(`${SITE}/guides`, `${SITE}/sitemap.xml`, `${SITE}/llms.txt`);
 } else if (args.includes('--sitemap')) {
   const res = await fetch(`${SITE}/sitemap.xml`);
   if (!res.ok) {

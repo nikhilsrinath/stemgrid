@@ -1,14 +1,19 @@
 /* pnpm check:ssr                       after next build: every lesson changed against origin/main (or --base <ref>)
-   pnpm check:ssr --all                 every lesson in content/learn
-   pnpm check:ssr content/learn/x.mdx   only the files named
+   pnpm check:ssr --all                 every lesson in src/content/guides
+   pnpm check:ssr what-is-a-resistor    only the lessons named (slugs)
    Options: --url <origin> checks a server that is already running instead of starting one; --port <n> (3100).
 
-   Starts the production server, fetches each lesson at /guides/<slug> over plain HTTP (no browser, no JavaScript)
-   and fails unless the raw HTML holds the quickAnswer, every H2 and every FAQ question, and at least one JSON-LD
-   block that parses. This is what search and AI crawlers that do not run scripts will see. */
-import { type ChildProcess, spawn } from 'node:child_process';
+   Starts the production server with GUIDES_SHOW_SCHEDULED=1 (so a lesson dated tomorrow is served too), fetches each
+   lesson at /guides/<slug> over plain HTTP (no browser, no JavaScript) and fails unless the raw HTML holds the quick
+   answer, every section title, every FAQ question, the words of every activity, and JSON-LD blocks that parse and
+   include a TechArticle, an FAQPage and a BreadcrumbList. This is what search and AI crawlers that do not run scripts
+   will see. */
+import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import path from 'node:path';
-import { APP_DIR, CONTENT_DIR, changedLessonFiles, lessonFiles, plainText, readLesson, slugOf } from './learn/lesson.ts';
+import { pathToFileURL } from 'node:url';
+
+const APP_DIR = path.resolve(import.meta.dirname, '..');
+const { allGuides, plainText } = (await import(pathToFileURL(path.join(APP_DIR, 'src/content/guides/index.ts')).href)) as typeof import('../src/content/guides/index.ts');
 
 const args = process.argv.slice(2);
 const value = (name: string) => {
@@ -16,13 +21,28 @@ const value = (name: string) => {
   return i === -1 ? undefined : args[i + 1];
 };
 const takesValue = new Set(['--base', '--url', '--port']);
-const named = args.filter((a, i) => !a.startsWith('--') && !takesValue.has(args[i - 1])).map((a) => path.resolve(a));
+const named = args.filter((a, i) => !a.startsWith('--') && !takesValue.has(args[i - 1])).map((a) => path.basename(a).replace(/\.ts$/, ''));
 const base = value('--base') ?? (process.env.GITHUB_BASE_REF ? `origin/${process.env.GITHUB_BASE_REF}` : 'origin/main');
 
-const files = args.includes('--all') ? lessonFiles(CONTENT_DIR) : named.length ? named : await changedLessonFiles(base);
-if (!files.length) {
+function changedSlugs(): string[] {
+  const out = execFileSync('git', ['-C', APP_DIR, 'diff', '--name-only', '--relative', `${base}...HEAD`, '--', 'src/content/guides', 'src/guides', 'src/app/guides'], { encoding: 'utf8' })
+    .split('\n')
+    .filter(Boolean);
+  // anything but a lesson file (the registry, types, the page or its blocks) can change every lesson's HTML
+  const lessonFile = (f: string) => f.startsWith('src/content/guides/') && !/\/(index|types|units)\.ts$/.test(f);
+  if (out.some((f) => !lessonFile(f))) return allGuides.map((g) => g.slug);
+  return out.map((f) => path.basename(f, '.ts')).filter((s) => allGuides.some((g) => g.slug === s));
+}
+
+const slugs = args.includes('--all') ? allGuides.map((g) => g.slug) : named.length ? named : changedSlugs();
+if (!slugs.length) {
   console.log('check:ssr: no changed lessons to check.');
   process.exit(0);
+}
+const unknown = slugs.filter((s) => !allGuides.some((g) => g.slug === s));
+if (unknown.length) {
+  console.error(`check:ssr: not a lesson: ${unknown.join(', ')}`);
+  process.exit(1);
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”' };
@@ -30,8 +50,8 @@ const decode = (s: string) =>
   s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) =>
     e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : (ENTITIES[e.toLowerCase()] ?? m),
   );
-/** Text a crawler reads: scripts and styles dropped, tags removed, entities decoded, quotes and spaces made plain. */
-const visible = (html: string) => squash(decode(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '')));
+/** Text a crawler reads: scripts and styles dropped, block ends turned into spaces, tags removed, entities decoded, quotes and spaces made plain. */
+const visible = (html: string) => squash(decode(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, '').replace(/<\/(p|div|li|h[1-6]|td|th|dt|dd|summary|section)>|<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '')));
 const squash = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 
 let server: ChildProcess | undefined;
@@ -42,6 +62,7 @@ if (!origin) {
   server = spawn(path.join(APP_DIR, 'node_modules', '.bin', 'next'), ['start', '--port', port, '--hostname', '127.0.0.1'], {
     cwd: APP_DIR,
     stdio: ['ignore', 'inherit', 'inherit'],
+    env: { ...process.env, GUIDES_SHOW_SCHEDULED: '1' },
     detached: true,
   });
   const stop = () => {
@@ -73,9 +94,9 @@ if (!origin) {
 }
 
 let failures = 0;
-for (const file of files) {
-  const lesson = readLesson(file);
-  const url = `${origin}/guides/${slugOf(file)}`;
+for (const slug of slugs) {
+  const g = allGuides.find((x) => x.slug === slug)!;
+  const url = `${origin}/guides/${slug}`;
   const problems: string[] = [];
   let html = '';
   try {
@@ -88,16 +109,20 @@ for (const file of files) {
 
   if (html) {
     const text = visible(html);
-    const expect = (label: string, s: unknown) => {
-      if (typeof s !== 'string' || !s.trim()) return;
+    // <noscript> text is what a crawler without scripts reads for each activity
+    const noscript = squash(decode([...html.matchAll(/<noscript>([\s\S]*?)<\/noscript>/gi)].map((m) => m[1].replace(/<[^>]+>/g, '')).join(' ')));
+    const expect = (label: string, s: string | undefined, where = text) => {
+      if (!s?.trim()) return;
       const want = squash(plainText(s));
-      if (!text.includes(want)) problems.push(`${label} not in the HTML: "${want.length > 70 ? `${want.slice(0, 70)}...` : want}"`);
+      if (!where.includes(want)) problems.push(`${label} not in the HTML: "${want.length > 70 ? `${want.slice(0, 70)}...` : want}"`);
     };
-    expect('quickAnswer', lesson.data.quickAnswer);
-    for (const h of lesson.headings.filter((h) => h.depth === 2)) expect('H2', h.text);
-    const faq = Array.isArray(lesson.data.faq) ? (lesson.data.faq as { q?: unknown }[]) : [];
-    for (const item of faq) expect('FAQ question', item?.q);
+    expect('answer', g.answer);
+    for (const s of g.sections) expect('section title', s.title);
+    for (const f of g.faqs) expect('FAQ question', f.q);
+    for (const b of g.sections.flatMap((s) => s.blocks))
+      if (b.type === 'tryCircuit' || b.type === 'colourCode') expect(`${b.type} text`, b.text, `${text} ${noscript}`);
 
+    const types = new Set<string>();
     const blocks = [...html.matchAll(/<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
     if (!blocks.length) problems.push('no JSON-LD (<script type="application/ld+json">) in the HTML');
     blocks.forEach((b, i) => {
@@ -106,16 +131,17 @@ for (const file of files) {
         const items = Array.isArray(json) ? json : [json];
         for (const item of items) {
           const o = item as Record<string, unknown> | null;
-          if (!o || typeof o !== 'object' || !('@type' in o || '@graph' in o))
-            problems.push(`JSON-LD block ${i + 1} has no @type or @graph`);
+          if (!o || typeof o !== 'object' || !('@type' in o || '@graph' in o)) problems.push(`JSON-LD block ${i + 1} has no @type or @graph`);
+          else for (const x of (o['@graph'] as Record<string, unknown>[] | undefined) ?? [o]) types.add(String(x['@type']));
         }
       } catch (e) {
         problems.push(`JSON-LD block ${i + 1} is not valid JSON: ${(e as Error).message}`);
       }
     });
+    for (const t of ['TechArticle', 'FAQPage', 'BreadcrumbList']) if (blocks.length && !types.has(t)) problems.push(`no ${t} JSON-LD`);
   }
 
-  const rel = path.relative(APP_DIR, file);
+  const rel = `src/content/guides/${slug}.ts`;
   if (problems.length) {
     failures++;
     console.log(`\n${rel}  ${url}`);
@@ -124,8 +150,8 @@ for (const file of files) {
 }
 
 if (failures) {
-  console.log(`\ncheck:ssr: ${failures} of ${files.length} lesson(s) failed.`);
+  console.log(`\ncheck:ssr: ${failures} of ${slugs.length} lesson(s) failed.`);
   process.exit(1);
 }
-console.log(`check:ssr: ${files.length} lesson(s) passed.`);
+console.log(`check:ssr: ${slugs.length} lesson(s) passed.`);
 process.exit(0);
