@@ -44,7 +44,7 @@
       "universe": 3,
       "kind": "lesson",
       "title": "Meet the LED",
-      "note": "A cool little light that works one way",
+      "note": "A tiny light with a long leg and a short leg",
       "glyph": "led",
       "parts": [
         "led"
@@ -57,14 +57,14 @@
           "phase": "meet",
           "scene": "neonCity",
           "mood": "excited",
-          "say": "Welcome to LED Land! Look at all the glowing signs.",
+          "say": "Welcome to LED Land! See all the lights?",
           "beats": [
             {
-              "say": "Uh oh, the power’s gone out! Every sign is dark.",
+              "say": "Oh no! The lights went out.",
               "mood": "surprised"
             },
             {
-              "say": "Let’s look close at one sign. Every tiny dot is a light called an LED.",
+              "say": "Look close. Each tiny dot is a light called an LED.",
               "mood": "curious"
             }
           ]
@@ -72,98 +72,41 @@
         {
           "kind": "teach",
           "phase": "meet",
-          "scene": "ledHero",
-          "mood": "happy",
-          "say": "Meet the LED! It’s tiny, but lots of them can light a whole city.",
-          "beats": [
-            {
-              "say": "LED is short for Light Emitting Diode.",
-              "mood": "curious"
-            },
-            {
-              "say": "Emitting means giving out. So an LED gives out light!",
-              "mood": "excited"
-            },
-            {
-              "say": "A diode is a one-way door. Charges can go in, but they can’t come back.",
-              "mood": "thinking"
-            }
-          ]
+          "scene": "ledWake",
+          "task": true,
+          "mood": "curious",
+          "hint": "Tap the battery",
+          "say": "Here is one LED. Tap the battery to switch it on!",
+          "after": "It glows! An LED is a tiny light.",
+          "afterMood": "excited"
         },
         {
           "kind": "teach",
           "phase": "meet",
-          "scene": "ledParts",
+          "scene": "ledLegs",
           "mood": "curious",
-          "say": "This LED is see-through. Let’s meet its five parts.",
+          "say": "An LED has two legs. One is long and one is short.",
           "beats": [
             {
-              "say": "This is the dome. It keeps the chip safe and sends the light forward.",
+              "say": "The long leg is plus (+).",
               "mood": "present"
             },
             {
-              "say": "Inside is the chip, smaller than a grain of sand. This is the part that glows!",
-              "mood": "excited"
-            },
-            {
-              "say": "This is the long leg. It goes to the + side of the battery.",
+              "say": "The short leg is minus (−).",
               "mood": "present"
-            },
-            {
-              "say": "This is the short leg. It goes to the − side.",
-              "mood": "present"
-            },
-            {
-              "say": "See the flat spot on the rim? It’s on the short leg’s side.",
-              "mood": "thinking"
-            },
-            {
-              "say": "Dome, chip, long leg, short leg and flat edge. Now you know every part!",
-              "mood": "celebrating"
-            }
-          ]
-        },
-        {
-          "kind": "teach",
-          "phase": "meet",
-          "scene": "ledSymbol",
-          "mood": "curious",
-          "say": "On drawings, an LED has a quick symbol. Watch!",
-          "beats": [
-            {
-              "say": "Ta-da! A triangle, a bar and a wire on each side.",
-              "mood": "excited"
-            },
-            {
-              "say": "The triangle is an arrow. Charges go the way it points, and the bar stops them coming back.",
-              "mood": "thinking"
-            },
-            {
-              "say": "The two little arrows show light coming out. That makes it an LED!",
-              "mood": "happy"
             }
           ]
         },
         {
           "kind": "teach",
           "phase": "play",
-          "scene": "coolRace",
+          "scene": "coolTouch",
+          "task": true,
           "mood": "curious",
-          "say": "Why are LEDs everywhere? Let’s race one against an old bulb.",
-          "beats": [
-            {
-              "say": "Feel the heat! The old bulb gets hot, but the LED stays cool.",
-              "mood": "surprised"
-            },
-            {
-              "say": "Now let’s jump ahead many years. Watch the old bulbs break…",
-              "mood": "excited"
-            },
-            {
-              "say": "Twenty-five bulbs broke, but the LED still shines! LEDs last for years.",
-              "mood": "cool"
-            }
-          ]
+          "hint": "Touch both lights",
+          "say": "Tap each light to touch it. Which one is hot?",
+          "after": "The old bulb is hot. The LED stays cool!",
+          "afterMood": "cool"
         },
         {
           "kind": "teach",
@@ -172,27 +115,18 @@
           "task": true,
           "mood": "curious",
           "hint": "Switch on all five",
-          "say": "LEDs are all around you. Switch on each thing to find them!",
-          "after": "You found them all! A TV remote has one too, with light your eyes can’t see.",
+          "say": "LEDs are all around you. Tap each thing to switch it on!",
+          "after": "You found them all! LEDs are everywhere.",
           "afterMood": "winking"
         },
         {
           "kind": "do",
           "phase": "do",
-          "scene": "ledLabel",
-          "mood": "curious",
-          "hint": "Label the LED",
-          "say": "This LED is turned round. Drag each tag to the right spot.",
-          "after": "Perfect! Long leg is +, short leg is −."
-        },
-        {
-          "kind": "do",
-          "phase": "do",
-          "scene": "symbolBuild",
+          "scene": "ledPlug",
           "mood": "thinking",
-          "hint": "Build the symbol",
-          "say": "Now build the LED’s symbol. Careful, some pieces don’t belong!",
-          "after": "That’s the LED symbol! A triangle, a bar and two light arrows."
+          "hint": "Turn the LED",
+          "say": "Put the LED on the battery. The long leg goes in +!",
+          "after": "It glows! Long leg in +, short leg in −."
         },
         {
           "kind": "check",
@@ -200,24 +134,21 @@
           "ask": "Fill the gap!",
           "mood": "curious",
           "art": "ledPic",
-          "blank": "LED stands for Light Emitting ___.",
+          "blank": "An LED is a tiny ___.",
           "options": [
-            "Diode",
-            "Dynamo",
-            "Device"
+            "light",
+            "battery",
+            "wire"
           ],
           "answer": 0,
-          "why": "A diode is a one-way door, and an LED is one that gives out light."
+          "why": "An LED gives out light."
         },
         {
           "kind": "check",
           "phase": "check",
-          "ask": "This LED is turned round. Tap its + leg!",
+          "ask": "Which leg is plus (+)? Tap it!",
           "mood": "thinking",
           "scene": "ledParts",
-          "props": {
-            "flip": true
-          },
           "tapScene": true,
           "options": [
             "The long leg",
@@ -229,77 +160,33 @@
         {
           "kind": "check",
           "phase": "check",
-          "ask": "Which one is the symbol for an LED?",
-          "mood": "curious",
+          "ask": "Last one! Which light stays cool?",
+          "mood": "excited",
           "pics": [
-            "symDiode",
-            "symLed",
-            "symBulb"
+            "oldBulb",
+            "ledPic"
           ],
           "options": [
-            "Triangle and bar",
-            "Triangle, bar and two arrows",
-            "Circle with a cross"
-          ],
-          "answer": 1,
-          "why": "The two little arrows mean light comes out, so it’s an LED."
-        },
-        {
-          "kind": "sort",
-          "phase": "check",
-          "ask": "Old bulb or LED? Sort each card.",
-          "mood": "thinking",
-          "bins": [
             "Old bulb",
             "LED"
           ],
-          "items": [
-            {
-              "label": "Gets too hot to touch",
-              "bin": 0
-            },
-            {
-              "label": "Stays cool",
-              "bin": 1
-            },
-            {
-              "label": "A glowing wire inside",
-              "bin": 0
-            },
-            {
-              "label": "Lasts about 25 years",
-              "bin": 1
-            },
-            {
-              "label": "A tiny chip that glows",
-              "bin": 1
-            },
-            {
-              "label": "Burns out in about a year",
-              "bin": 0
-            }
-          ],
-          "why": "Old bulbs get hot and break soon, but LEDs stay cool and last for years."
-        },
-        {
-          "kind": "check",
-          "phase": "check",
-          "ask": "Last one! What if charges come to a diode from the wrong side?",
-          "mood": "excited",
-          "options": [
-            "The bar stops them",
-            "They flow through anyway",
-            "The LED glows brighter"
-          ],
-          "answer": 0,
-          "why": "A diode is a one-way door, so the bar stops them."
+          "answer": 1,
+          "why": "Old bulbs get hot, but LEDs stay cool."
         }
       ],
       "recap": [
-        { "say": "An LED is a tiny light that stays cool and lasts for years.", "pic": "ledPic" },
-        { "say": "A diode is a one-way door for charges.", "pic": "symDiode" },
-        { "say": "The long leg is + and the short leg is −.", "pic": "ledOn" },
-        { "say": "The LED symbol is a triangle, a bar and two light arrows.", "pic": "symLed" }
+        {
+          "say": "An LED is a tiny light.",
+          "pic": "ledPic"
+        },
+        {
+          "say": "The long leg is + and the short leg is −.",
+          "pic": "ledOn"
+        },
+        {
+          "say": "LEDs stay cool, and they are all around you.",
+          "pic": "oldBulb"
+        }
       ]
     },
     {
@@ -516,10 +403,22 @@
         }
       ],
       "recap": [
-        { "say": "An LED shines when its long leg is on +.", "pic": "ledOn" },
-        { "say": "Backwards, it stays dark, but it isn’t broken.", "pic": "ledBack" },
-        { "say": "On a drawing, the arrow points the way the charges go.", "pic": "mapOn" },
-        { "say": "The flat edge on the rim shows the − side.", "pic": "ledPic" }
+        {
+          "say": "An LED shines when its long leg is on +.",
+          "pic": "ledOn"
+        },
+        {
+          "say": "Backwards, it stays dark, but it isn’t broken.",
+          "pic": "ledBack"
+        },
+        {
+          "say": "On a drawing, the arrow points the way the charges go.",
+          "pic": "mapOn"
+        },
+        {
+          "say": "The flat edge on the rim shows the − side.",
+          "pic": "ledPic"
+        }
       ]
     },
     {
@@ -587,15 +486,6 @@
           "hint": "Make all three colours",
           "after": "You mixed light! Red and green make yellow, and all three make white.",
           "afterMood": "happy"
-        },
-        {
-          "kind": "do",
-          "phase": "do",
-          "scene": "colourLab",
-          "mood": "thinking",
-          "hint": "Find each colour’s push",
-          "say": "Pick each LED and turn up the push until it starts to glow.",
-          "after": "Your chart is done! Red and yellow need 2 V, and the rest need 3 V."
         },
         {
           "kind": "check",
@@ -716,9 +606,18 @@
         }
       ],
       "recap": [
-        { "say": "The chip inside an LED makes its colour.", "pic": "ledPic" },
-        { "say": "A coin cell can light every colour.", "pic": "safeCoin" },
-        { "say": "One AA is too weak to light any LED.", "pic": "aaCell" }
+        {
+          "say": "The chip inside an LED makes its colour.",
+          "pic": "ledPic"
+        },
+        {
+          "say": "A coin cell can light every colour.",
+          "pic": "safeCoin"
+        },
+        {
+          "say": "One AA is too weak to light any LED.",
+          "pic": "aaCell"
+        }
       ]
     },
     {
@@ -911,9 +810,18 @@
         }
       ],
       "recap": [
-        { "say": "An LED alone on 9 V pops and breaks for good.", "pic": "popNine" },
-        { "say": "A resistor slows the flow, so the LED is safe on 9 V.", "pic": "safeRes" },
-        { "say": "A coin cell is safe without a resistor.", "pic": "safeCoin" }
+        {
+          "say": "An LED alone on 9 V pops and breaks for good.",
+          "pic": "popNine"
+        },
+        {
+          "say": "A resistor slows the flow, so the LED is safe on 9 V.",
+          "pic": "safeRes"
+        },
+        {
+          "say": "A coin cell is safe without a resistor.",
+          "pic": "safeCoin"
+        }
       ]
     },
     {
@@ -1085,9 +993,18 @@
         }
       ],
       "recap": [
-        { "say": "A coin cell and an LED make a glow badge.", "pic": "safeCoin" },
-        { "say": "If it stays dark, turn the coin cell over.", "pic": "ledBack" },
-        { "say": "On 9 V, an LED always needs a resistor.", "pic": "popNine" }
+        {
+          "say": "A coin cell and an LED make a glow badge.",
+          "pic": "safeCoin"
+        },
+        {
+          "say": "If it stays dark, turn the coin cell over.",
+          "pic": "ledBack"
+        },
+        {
+          "say": "On 9 V, an LED always needs a resistor.",
+          "pic": "popNine"
+        }
       ]
     }
   ]

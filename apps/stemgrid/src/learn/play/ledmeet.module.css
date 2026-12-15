@@ -1,0 +1,81 @@
+/* LED Land lesson 1, Meet the LED (ledmeet.tsx): one idea per scene, drawn big. Motion is transform and opacity only;
+   loops stop with reduced motion (end of file). */
+
+.big.big { max-width: 640px; }
+.say { fill: var(--tone-txt, var(--tone)); font-size: 22px; font-weight: 900; animation: popIn .5s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes popIn { from { opacity: 0; transform: scale(.6); } }
+.say, .feel text { transform-box: fill-box; transform-origin: center; }
+.bob { animation: bob 3s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+
+/* ---------------------------------------------------------------- the coin cell */
+.coinEdge { fill: #7d8396; }
+.coinFace { fill: #dfe3ec; stroke: #a7adbd; stroke-width: 1.5; }
+.coinGlint { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: .8; }
+.coinPlus { fill: #d93a3a; font-size: 26px; font-weight: 900; }
+.coinV { fill: #4c5263; font-size: 11px; font-weight: 800; }
+.slide { transform: translate(var(--x), var(--y)); transition: transform .75s cubic-bezier(.3, 1.1, .4, 1); }
+.tapMe { cursor: pointer; outline: none; transform-box: fill-box; transform-origin: center; animation: nudge 1.8s ease-in-out infinite; }
+.tapMe:focus-visible { filter: drop-shadow(0 0 6px #9ad4ff); }
+@keyframes nudge { 50% { transform: scale(1.06); } }
+.ring { fill: none; stroke: var(--tone); stroke-width: 3; opacity: .7; transform-box: fill-box; transform-origin: center; animation: ring 1.8s ease-out infinite; }
+@keyframes ring { 0% { transform: scale(.85); opacity: .8; } 100% { transform: scale(1.25); opacity: 0; } }
+.frontLeg { animation: fadeIn .3s .5s both; }
+@keyframes fadeIn { from { opacity: 0; } }
+
+/* ---------------------------------------------------------------- two legs */
+.legMark { opacity: 0; transition: opacity .5s; }
+.markOn { opacity: 1; }
+.markRest { opacity: 1; }
+.plusMark { --m: #e5484d; }
+.minusMark { --m: #3f8cff; }
+.legGlow { fill: none; stroke: var(--m); stroke-width: 7; stroke-linecap: round; opacity: .85; }
+.ruler { fill: none; stroke: var(--m); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 4 4; }
+.badge { fill: var(--m); stroke: #fff; stroke-width: 3; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .18)); }
+.badgeSign { fill: #fff; font-size: 40px; font-weight: 900; }
+.badgeTxt { fill: var(--m); font-size: 15px; font-weight: 900; }
+.markOn:not(.markRest) .badge { transform-box: fill-box; transform-origin: center; animation: badgeIn .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes badgeIn { from { transform: scale(.3); } }
+
+/* ---------------------------------------------------------------- plug it in */
+.drop { transition: transform .45s cubic-bezier(.55, 0, .75, .4); }
+.turner { transition: transform .55s cubic-bezier(.4, 1.3, .5, 1); }
+.hit { fill: transparent; cursor: pointer; outline: none; }
+.hit:focus-visible { stroke: #9ad4ff; stroke-width: 3; }
+.boxBody { fill: #2b3048; }
+.boxTop { fill: var(--tone); }
+.boxV { fill: #fff; font-size: 18px; font-weight: 900; letter-spacing: .04em; }
+.hole rect { fill: #0e1020; stroke: #555c78; stroke-width: 1.5; }
+.hole text { font-size: 28px; font-weight: 900; }
+.holePlus text { fill: #e5484d; }
+.holeMinus text { fill: #3f8cff; }
+.wantPlus text { transform-box: fill-box; transform-origin: center; animation: nudge 1.4s ease-in-out infinite; }
+
+/* ---------------------------------------------------------------- hot or cool */
+.name { fill: var(--muted); font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.lamp { cursor: pointer; outline: none; }
+.lamp:focus-visible { filter: drop-shadow(0 0 6px #9ad4ff); }
+.hitBox { fill: transparent; }
+.bulb .warm { mix-blend-mode: var(--glow-blend, screen); pointer-events: none; }
+.glass { fill: #fff1bd; stroke: rgba(160, 130, 60, .6); stroke-width: 1.6; }
+.filament { fill: none; stroke: #ff8c1a; stroke-width: 1.8; stroke-linejoin: round; filter: drop-shadow(0 0 3px #ffb347); }
+.glint { fill: none; stroke: #fff; stroke-opacity: .6; stroke-width: 2.4; stroke-linecap: round; }
+.heat { fill: none; stroke: #ff6a2b; stroke-width: 2.6; stroke-linecap: round; opacity: 0; animation: heat 1.6s ease-in-out infinite; animation-delay: calc(var(--i) * .45s); }
+@keyframes heat { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: .95; } 100% { opacity: 0; transform: translateY(-10px); } }
+.shake { animation: shake .45s ease-in-out 2; }
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.flake { fill: none; stroke: #3f9cff; stroke-width: 2; stroke-linecap: round; opacity: 0; animation: flake 2.2s ease-in-out infinite; animation-delay: calc(var(--i) * .35s); }
+@keyframes flake { 0%, 100% { opacity: 0; } 40%, 70% { opacity: .9; } }
+.feel rect { fill: var(--chip, #f1f3f8); stroke: var(--rim, #d9dde8); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+.feel text { fill: var(--muted); font-size: 14px; font-weight: 800; }
+.feelOn text { font-size: 17px; font-weight: 900; animation: popIn .45s cubic-bezier(.3, 1.5, .5, 1) both; }
+.hotFeel.feelOn rect { fill: #ffe5dc; stroke: #ff6a2b; }
+.hotFeel.feelOn text { fill: #d2401a; }
+.coolFeel.feelOn rect { fill: #dfeeff; stroke: #3f8cff; }
+.coolFeel.feelOn text { fill: #1f63c9; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bob, .tapMe, .ring, .heat, .flake, .shake, .wantPlus text, .say, .feelOn text, .badge { animation: none !important; }
+  .heat, .flake { opacity: .8; }
+  .slide, .drop, .turner, .legMark { transition: none; }
+}
