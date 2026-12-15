@@ -23,10 +23,13 @@ export const getCourse = cache(async (): Promise<Course> => {
 
 /** A live lesson, or null when there is no such lesson (or it isn't live). A stored lesson that fails the format's
     checks is treated as missing (and logged), so a learner never opens a broken one. */
-export const getLesson = cache(async (id: string): Promise<Lesson | null> => {
-  const { data: stored, error } = await db().rpc('course_lesson', { p_id: id, p_recap: true });
+export const getLesson = cache(async (id: string, files = false): Promise<Lesson | null> => {
+  // `files` (development only, /dev/lesson/<id>?files=1): a content file's version of the lesson wins over the
+  // database's, to try a rewrite of a live lesson before its migration is pushed
+  const first = LOCAL && files ? localLesson(id) : null;
+  const { data: stored, error } = first ? { data: null, error: null } : await db().rpc('course_lesson', { p_id: id, p_recap: true });
   if (error) throw new Error(`Could not load the lesson: ${error.message}`);
-  const data = stored ?? localLesson(id);
+  const data = first ?? stored ?? localLesson(id);
   if (!data) return null;
   const { value, problems } = checkLesson(data);
   if (!value) console.error(`[course] lesson ${id} fails its checks: ${describe(problems)}`);

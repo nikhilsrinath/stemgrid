@@ -25,6 +25,7 @@ import { Colours, Paths, WIRE2_PICS, WireKit } from './wire2';
 import { Canyon } from './canyon';
 import { LED_PICS, LedHero, LedParts, LedSymbol, NeonCity } from './led';
 import { CoolRace, LedHunt, LedLabel, SymbolBuild } from './led2';
+import { CoolTouch, LEDMEET_PICS, LedLegs, LedPlug, LedWake } from './ledmeet';
 import { FlipLab, LED3_PICS, LedClues, LedFix, LedFlipStory } from './led3';
 import { ColourHill, ColourLab, LedRainbow, RgbMix } from './led4';
 import { HoldBack, LED5_PICS, LedPop, PopLab, Rescue } from './led5';
@@ -73,6 +74,10 @@ export function Scene({ id, props, onTask, answer, told }: { id: SceneId; props?
   if (id === 'ledParts') return <LedParts flip={!!props?.flip} onTask={onTask} answer={answer} told={told} />;
   if (id === 'coolRace') return <CoolRace beat={beat} />;
   if (id === 'ledHunt') return <LedHunt onTask={onTask} />;
+  if (id === 'ledWake') return <LedWake onTask={onTask} />;
+  if (id === 'ledLegs') return <LedLegs beat={beat} />;
+  if (id === 'ledPlug') return <LedPlug onTask={onTask} />;
+  if (id === 'coolTouch') return <CoolTouch onTask={onTask} />;
   if (id === 'ledSymbol') return <LedSymbol beat={beat} />;
   if (id === 'ledLabel') return <LedLabel onTask={onTask} />;
   if (id === 'symbolBuild') return <SymbolBuild onTask={onTask} />;
@@ -508,6 +513,7 @@ const PICS: Record<PicId, () => React.ReactNode> = {
   ...WIRE_PICS,
   ...WIRE2_PICS,
   ...LED_PICS,
+  ...LEDMEET_PICS,
   ...LED3_PICS,
   ...LED5_PICS,
   ...RES_PICS,

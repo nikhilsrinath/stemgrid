@@ -50,7 +50,7 @@ export const PICS = [
   'bigD', 'aaCell', 'coinCell', 'nineCell', 'blown', 'dim', 'justRight',
   'stack2', 'stack3', 'stackFlip', 'shorted', 'bulbLoop', 'openLoop', 'flatMeter',
   'coin', 'eraser', 'stick', 'wireCore', 'oneWire', 'shortBulb', 'redPlus', 'redMinus',
-  'ledPic', 'symLed', 'symDiode', 'symBulb',
+  'ledPic', 'symLed', 'symDiode', 'symBulb', 'oldBulb',
   'ledOn', 'ledBack', 'mapOn', 'mapBack', 'popNine', 'safeCoin', 'safeRes',
   'resPic', 'symRes', 'glowBright', 'glowFaint', 'popTiny', 'dimHuge', 'band220', 'band470', 'band1k', 'band10k',
 ] as const;
@@ -176,6 +176,13 @@ export const SCENES = {
     label: 'Old bulb vs LED', about: 'An old bulb and an LED on the same power. Told in beats: 0 both shine, 1 the bulb gets hot while the LED stays cool, 2 the years fast-forward: about 25 bulbs burn out while one LED keeps going.',
     props: {},
   },
+  ledWake: { label: 'Wake the LED', about: 'One dark LED and a coin cell: tap the cell, it slides between the legs and the LED lights. Done when it glows.', props: {} },
+  ledLegs: {
+    label: 'Two legs', about: 'A big LED. Told in beats: 0 its two legs, 1 the long leg lights up red with a big +, 2 the short leg blue with a big −.',
+    props: {},
+  },
+  ledPlug: { label: 'Plug in the LED', about: 'An LED over a battery box, long leg over −: tap it to turn it round; with the long leg over + it drops in and lights.', props: {} },
+  coolTouch: { label: 'Hot or cool?', about: 'An old bulb and an LED, both lit: tap each to touch it. The bulb is hot, the LED stays cool. Done when both are touched.', props: {} },
   ledHunt: { label: 'LEDs everywhere', about: 'Five everyday things (traffic light, torch, fairy lights, phone, TV remote): tap each to switch it on and find its LEDs. Done when all five are on.', props: {} },
   ledSymbol: {
     label: 'The LED’s symbol', about: 'Told in beats: 0 a real LED, 1 it turns into its circuit symbol, 2 the triangle is an arrow: charges flow its way and the bar stops them coming back, 3 two little arrows: light shining out.',
