@@ -1,0 +1,23 @@
+/* The planet and the part on /learn's scene (World.tsx). Only transform and opacity move. */
+.planet { display: block; overflow: visible; }
+.halo { animation: haloBreathe 6s ease-in-out infinite; }
+@keyframes haloBreathe { 50% { opacity: .7; } }
+.orbit { stroke: rgba(var(--w, 255, 255, 255), .16); stroke-width: .7; }
+.orbitOn { stroke: var(--c); stroke-width: 1.1; filter: drop-shadow(0 0 1.6px var(--c)); }
+/* the surface turns round the ball's centre (the viewBox's 0 0) */
+.spin { transform-box: view-box; transform-origin: 0 0; animation: spin 240s linear infinite; }
+@keyframes spin { to { transform: rotate(-360deg); } }
+
+.prop { display: block; overflow: visible; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .28)); }
+.aura { animation: haloBreathe 4s ease-in-out infinite; }
+.barOn { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px var(--c)); }
+.spark { transform-box: fill-box; transform-origin: center; animation: spark 1.6s ease-in-out infinite; }
+@keyframes spark { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: .55; scale: .7; } }
+.ledGlow { transform-box: fill-box; transform-origin: center; animation: ledGlow 3s ease-in-out infinite; }
+@keyframes ledGlow { 50% { scale: .92; opacity: .7; } }
+.rays { animation: haloBreathe 2.4s ease-in-out infinite; }
+.bandOn { filter: drop-shadow(0 0 3px var(--c)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .halo, .spin, .aura, .spark, .ledGlow, .rays { animation: none; }
+}

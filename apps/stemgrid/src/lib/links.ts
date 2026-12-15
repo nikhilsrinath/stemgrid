@@ -1,6 +1,7 @@
 /* Social, contact, app-store and legal links, from the environment (see apps/stemgrid/.env and .env.example).
    Anything left blank is simply not shown: the footer hides a link with no address, and a column with no links.
-   Each variable is written out in full so Next.js can inline it into the page. */
+   Each variable is written out in full so Next.js can inline it into the page. StemGrid's own social profiles have
+   their address built in (the env var still wins), so the footer and the Organization's sameAs never lose them. */
 const v = (x?: string) => (x ?? '').trim();
 
 export const LINKS = {
@@ -15,9 +16,9 @@ export const LINKS = {
   terms: v(process.env.NEXT_PUBLIC_TERMS_URL),
   privacy: v(process.env.NEXT_PUBLIC_PRIVACY_URL),
   blog: v(process.env.NEXT_PUBLIC_BLOG_URL),
-  instagram: v(process.env.NEXT_PUBLIC_INSTAGRAM_URL),
+  instagram: v(process.env.NEXT_PUBLIC_INSTAGRAM_URL) || 'https://www.instagram.com/stemgrid.in/',
   youtube: v(process.env.NEXT_PUBLIC_YOUTUBE_URL),
-  linkedin: v(process.env.NEXT_PUBLIC_LINKEDIN_URL),
-  x: v(process.env.NEXT_PUBLIC_X_URL),
+  linkedin: v(process.env.NEXT_PUBLIC_LINKEDIN_URL) || 'https://www.linkedin.com/company/stemgrideducation',
+  x: v(process.env.NEXT_PUBLIC_X_URL) || 'https://x.com/stemgrid',
   facebook: v(process.env.NEXT_PUBLIC_FACEBOOK_URL),
 };

@@ -55,6 +55,8 @@
 }
 .featured .rays { left: 25%; width: 110%; }
 .featStage { position: relative; padding: 10px 8% 34px; }
+/* the featured stand never grows taller than the window leaves room for (a short or zoomed-in laptop sees all of it) */
+@media (min-width: 861px) { .featStage { justify-self: center; width: min(100%, max(240px, calc(100svh - 290px))); } }
 .featText { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
 .featText h2 { margin: 4px 0 0; font-size: 56px; line-height: 1; font-weight: 800; letter-spacing: -.03em; }
 .featText p { margin: 10px 0 26px; color: var(--muted); font-size: 18px; font-weight: 600; }

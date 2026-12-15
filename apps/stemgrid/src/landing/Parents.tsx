@@ -41,7 +41,7 @@ export default function Parents() {
             {POINTS.map(([icon, title, text], i) => (
               <li key={title} style={{ '--i': i } as CSSProperties}>
                 <span className={s.icon} aria-hidden="true"><Icon name={icon} /></span>
-                <span><b>{title}</b>{text}</span>
+                <span><b>{title}</b><em>{text}</em></span>
               </li>
             ))}
           </ul>
