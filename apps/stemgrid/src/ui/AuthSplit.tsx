@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { isParked } from '@/lib/parked';
 import BrandLogo from '@/ui/BrandLogo';
 import type { ReactNode } from 'react';
 import a from './auth.module.css';
@@ -38,7 +39,7 @@ export default function AuthSplit({ aside, children, top, wide }: { aside: AuthA
           <Link href={HOME_HREF} className={`${a.logo} ${a.logoMobile}`}>
             <BrandLogo height={34} />
           </Link>
-          {top ?? <Link href="/simulator" className={a.topLink}>Try the simulator →</Link>}
+          {top ?? (isParked('/simulator') ? null : <Link href="/simulator" className={a.topLink}>Try the simulator →</Link>)}
         </div>
         <div className={`${a.formWrap} ${wide ? a.formWide : ''}`}>{children}</div>
       </main>

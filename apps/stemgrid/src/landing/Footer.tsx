@@ -47,7 +47,7 @@ export default function Footer() {
     { label: 'Contact us', href: `${L.site}/#contact` },
   ] };
   const products: Group = { title: 'Products', items: [
-    { label: 'StemGrid Simulator', href: appHref('/simulator') },
+    ...(isParked('/simulator') ? [] : [{ label: 'StemGrid Simulator', href: appHref('/simulator') }]),
     ...(isParked('/tinkerai') ? [] : [{ label: 'TinkerAI tutorials', href: appHref('/tinkerai') }]),
     { label: 'StemGrid for Schools', href: appHref('/signup?as=institution') },
   ] };

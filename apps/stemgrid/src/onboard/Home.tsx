@@ -7,6 +7,7 @@
    part opens a card with what it is and what to do next. */
 
 import Link from 'next/link';
+import { isParked } from '@/lib/parked';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { FIRST_LESSON, liveStreak, week, xpAt, xpToNext, type Learner } from '@/lib/learner';
 import type { Mood } from './stage';
@@ -119,7 +120,7 @@ export function Home({ learner, onCreate, onRedo }: { learner: Learner; onCreate
 
   return (
     <Frame top={<TopBar />} bottom={
-      <BottomBar left={<Link href="/simulator" className={`${o.linkBtn} ${h.simWide}`}>Or play in the free simulator</Link>}>
+      <BottomBar left={isParked('/simulator') ? undefined : <Link href="/simulator" className={`${o.linkBtn} ${h.simWide}`}>Or play in the free simulator</Link>}>
         <Button primary onClick={onCreate}>Save and continue</Button>
       </BottomBar>
     } wide>
@@ -265,7 +266,7 @@ export function Home({ learner, onCreate, onRedo }: { learner: Learner; onCreate
             </Pop>
           )}
         </div>
-        <Link href="/simulator" className={`${o.linkBtn} ${h.simNarrow}`}>Or play in the free simulator</Link>
+        {!isParked('/simulator') && <Link href="/simulator" className={`${o.linkBtn} ${h.simNarrow}`}>Or play in the free simulator</Link>}
       </div>
       </div>
     </Frame>

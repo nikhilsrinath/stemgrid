@@ -273,11 +273,11 @@ export function LedHero({ beat }: { beat: number }) {
 type PartId = 'dome' | 'chip' | 'long' | 'short' | 'flat';
 /** Each part: where it is on the LED (in its own drawing, long leg on the left) and where its tag sits. */
 const PARTS: { id: PartId; name: string; fact: string; at: [number, number]; tag: [number, number] }[] = [
-  { id: 'dome', name: 'Dome', fact: 'Clear plastic. It keeps the chip safe and shapes its light into a beam.', at: [-14, -52], tag: [-112, -78] },
-  { id: 'chip', name: 'Chip', fact: 'A speck of crystal smaller than a grain of sand. This is the part that glows!', at: [11, -29], tag: [118, -80] },
-  { id: 'flat', name: 'Flat edge', fact: 'A flat spot on the rim, on the short leg’s side. Handy when the legs have been cut!', at: [21, 0], tag: [128, -12] },
-  { id: 'long', name: 'Long leg (+)', fact: 'The anode. It goes to the + side of the battery.', at: [-9, 74], tag: [-116, 72] },
-  { id: 'short', name: 'Short leg (−)', fact: 'The cathode. It goes to the − side.', at: [9, 62], tag: [120, 62] },
+  { id: 'dome', name: 'Dome', fact: 'Clear plastic that keeps the chip safe.', at: [-14, -52], tag: [-112, -78] },
+  { id: 'chip', name: 'Chip', fact: 'Smaller than a grain of sand. This is the part that glows!', at: [11, -29], tag: [118, -80] },
+  { id: 'flat', name: 'Flat edge', fact: 'A flat spot on the short leg’s side. It helps when the legs are cut!', at: [21, 0], tag: [128, -12] },
+  { id: 'long', name: 'Long leg (+)', fact: 'It goes to the + side of the battery.', at: [-9, 74], tag: [-116, 72] },
+  { id: 'short', name: 'Short leg (−)', fact: 'It goes to the − side.', at: [9, 62], tag: [120, 62] },
 ];
 const PX = 200, PY = 100, PK = 1.5;
 

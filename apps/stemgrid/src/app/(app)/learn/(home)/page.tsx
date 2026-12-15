@@ -26,7 +26,9 @@ export default async function LearnPage({ searchParams }: PageProps<'/learn'>) {
   const parent = needsParent(profile?.age)
     ? parentStatus(profile?.age, (await supabase.from('parent_consents').select('parent_name, parent_email, parent_phone, sent_at, approved_at').eq('user_id', user.id).maybeSingle<ParentRow>()).data)
     : null;
-  const outOfHearts = (await searchParams).hearts === '0';   // sent back from a lesson with no hearts left
+  const sp = await searchParams;
+  const outOfHearts = sp.hearts === '0';   // sent back from a lesson with no hearts left
+  const look = Number(sp.u) || null;       // a universe tapped on the Universes map
   const name = profile?.display_name || profile?.username || user.email?.split('@')[0] || '';
-  return <Learn learner={fromRow(row)} name={name} avatarUrl={profile?.avatar_url ?? null} course={course} outOfHearts={outOfHearts} parent={parent} />;
+  return <Learn learner={fromRow(row)} name={name} avatarUrl={profile?.avatar_url ?? null} course={course} outOfHearts={outOfHearts} parent={parent} look={look} />;
 }

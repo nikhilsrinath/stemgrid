@@ -238,7 +238,7 @@ export function LedFix({ level, onTask }: { level: number; onTask?: Task }) {
     sfx.turn();
     if (lit[i]) {
       wrongs.current += 1; setTimeout(() => sfx.wrong(), 300);
-      setMsg(level === 2 ? 'That one was already lit: its flat edge was on the − side.' : 'That one was already lit: its long leg was on +.');
+      setMsg(level === 2 ? 'That one already shines. Its flat edge is on −.' : 'That one already shines. Its long leg is on +.');
     } else { setMsg(''); setTimeout(() => sfx.hum(), 650); }
     setLed(l => l.map((v, j) => (j === i ? !v : v)));
   };

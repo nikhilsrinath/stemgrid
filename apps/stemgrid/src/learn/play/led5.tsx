@@ -233,7 +233,7 @@ export function Rescue({ onTask }: { onTask?: Task }) {
     if (res[i]) { sfx.unclick(); setRes(r => r.map((v, j) => (j === i ? false : v))); setMsg(''); return; }
     if (RESCUE[i].cell === 'coin') {
       wrongs.current += 1; sfx.wrong(); setShake(s => ({ i, n: (s?.n ?? 0) + 1 }));
-      setMsg('A coin cell holds the flow back by itself. Save the resistor for a 9 V!'); return;
+      setMsg('A coin cell doesn’t need one. Save it for a 9 V!'); return;
     }
     if (!left) { sfx.wrong(); setMsg('No resistors left: take one out first.'); return; }
     sfx.snap(); setTimeout(() => sfx.match(), 80); setMsg('');
@@ -244,7 +244,7 @@ export function Rescue({ onTask }: { onTask?: Task }) {
     sfx.click();
     if (out.some(o => o === 'pop')) {
       wrongs.current += 1; setPower('popping'); sfx.charge(2);
-      setTimeout(() => { setPower('popped'); sfx.pop(); setMsg('Pop! A 9 V LED needs a resistor to hold the flow back.'); }, reduced() ? 200 : 800);
+      setTimeout(() => { setPower('popped'); sfx.pop(); setMsg('Pop! On 9 V, an LED needs a resistor.'); }, reduced() ? 200 : 800);
       setTimeout(() => { setPower('off'); sfx.snap(); }, reduced() ? 1200 : 2600);
       return;
     }

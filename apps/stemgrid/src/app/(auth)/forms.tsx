@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { isParked } from '@/lib/parked';
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 import { submitEnquiry, type EnquiryState } from './actions';
@@ -157,7 +158,7 @@ function InstitutionForm({ step, setStep }: { step: number; setStep: (n: number)
         <div className={a.tick}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg></div>
         <h1 className={a.h1}>Thank you{state?.name ? `, ${state.name}` : ''}</h1>
         <div className={a.refBox}><small>Your reference</small><b>{state?.ref}</b></div>
-        <Link href="/simulator" className={`${a.btn} ${a.block}`}>Try the simulator</Link>
+        {!isParked('/simulator') && <Link href="/simulator" className={`${a.btn} ${a.block}`}>Try the simulator</Link>}
         <p className={a.fine}>Call us: <a href="tel:+918925172636">+91 89251 72636</a></p>
       </div>
     );

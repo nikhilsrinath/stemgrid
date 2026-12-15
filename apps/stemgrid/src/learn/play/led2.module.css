@@ -4,7 +4,7 @@
 .race.race { max-width: 700px; }
 .divide { stroke: rgba(var(--w), .12); stroke-width: 1.5; stroke-dasharray: 4 6; }
 .title { fill: var(--muted); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.warm { opacity: 0; transition: opacity .12s; pointer-events: none; mix-blend-mode: screen; }
+.warm { opacity: 0; transition: opacity .12s; pointer-events: none; mix-blend-mode: var(--glow-blend, screen); }
 .glass { fill: var(--off); stroke: rgba(var(--w), .5); stroke-width: 1.6; transition: fill .12s; }
 .filament { fill: none; stroke: #8a8098; stroke-width: 1.8; stroke-linejoin: round; transition: stroke .12s; }
 .glint { fill: none; stroke: #fff; stroke-opacity: .5; stroke-width: 2.4; stroke-linecap: round; }

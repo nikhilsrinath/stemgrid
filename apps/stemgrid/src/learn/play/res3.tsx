@@ -202,7 +202,7 @@ export function PopCheck({ onTask }: { onTask?: Task }) {
     sfx.click();
     if (pops.some(Boolean)) {
       wrongs.current += 1; setPower('popping'); sfx.charge(2);
-      setTimeout(() => { setPower('popped'); sfx.pop(); setMsg('Pop! Too little holding back. Fix those ones first.'); }, reduced() ? 200 : 800);
+      setTimeout(() => { setPower('popped'); sfx.pop(); setMsg('Pop! Fix those ones first.'); }, reduced() ? 200 : 800);
       setTimeout(() => { setPower('off'); sfx.snap(); }, reduced() ? 1200 : 2800);
       return;
     }

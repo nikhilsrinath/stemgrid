@@ -8,7 +8,7 @@
 
 /* ---------------------------------------------------------------- the LED */
 .led { --c: var(--led, var(--tone)); }
-.halo { opacity: calc(var(--glow) * .95); transition: opacity .6s; pointer-events: none; mix-blend-mode: screen; }
+.halo { opacity: calc(var(--glow) * .95); transition: opacity .6s; pointer-events: none; mix-blend-mode: var(--glow-blend, screen); }
 .dome { fill: var(--c); fill-opacity: calc(.5 + var(--glow) * .38); filter: brightness(calc(.85 + var(--glow) * .45)); transition: fill-opacity .6s, filter .6s; }
 .domeSee { fill-opacity: calc(.2 + var(--glow) * .18); }
 .domeClear { fill: #e6ecf7; fill-opacity: calc(.14 + var(--glow) * .1); filter: none; }
@@ -19,7 +19,7 @@
 .metal { fill: #bfc5d2; stroke: #737a8d; stroke-width: .7; }
 .bond { fill: none; stroke: #eef1f7; stroke-width: .9; }
 .chip { fill: color-mix(in srgb, #fff calc(var(--glow) * 80%), var(--c)); stroke: #5a2a3c; stroke-width: .4; transition: fill .6s; }
-.chipGlow { opacity: var(--glow); transition: opacity .6s; pointer-events: none; mix-blend-mode: screen; }
+.chipGlow { opacity: var(--glow); transition: opacity .6s; pointer-events: none; mix-blend-mode: var(--glow-blend, screen); }
 .legEdge { fill: none; stroke: #697084; stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; }
 .legFace { fill: none; stroke: #e3e7ee; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .rays path { stroke: var(--c); stroke-width: 3.2; stroke-linecap: round; opacity: 0; animation: rayOut 1.5s ease-out infinite; animation-delay: calc(var(--i) * -.15s); }

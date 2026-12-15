@@ -12,9 +12,9 @@ import { hasDoneStart } from '@/lib/start-gate';
    - signed-in users who haven't finished onboarding go to /start (a new account that never played the guest
      onboarding, e.g. Google from /login), then to /onboarding (the profile questions)
    - a signed-out "Get started" on a device that has had an account goes to /login (sg_member) */
-const PRIVATE = ['/learn', '/marketplace', '/projects', '/tinkerai', '/course', '/profile', '/onboarding'];
+const PRIVATE = ['/learn', '/universes', '/marketplace', '/projects', '/tinkerai', '/course', '/profile', '/onboarding'];
 const AUTH_ONLY_GUESTS = ['/login', '/signup', '/forgot-password'];
-const NEEDS_PROFILE = ['/learn', '/marketplace', '/projects', '/tinkerai', '/course', '/profile', '/simulator/'];
+const NEEDS_PROFILE = ['/learn', '/universes', '/marketplace', '/projects', '/tinkerai', '/course', '/profile', '/simulator/'];
 
 const ONBOARDED = 'sg_onboarded';
 // set once someone has been signed in on this device: a signed-out "Get started" there goes to /login, not the guest onboarding

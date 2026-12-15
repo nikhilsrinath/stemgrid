@@ -145,8 +145,8 @@ export function StackBench({ mode, start = '', slots: want, target = 'robot', ni
   const reading = building && !live ? (test ? Math.max(0, v) : null) : (n || nine ? Math.max(0, v) : null);
   const name = GADGETS[target].name;
   const hint = !building || !test || done ? ''
-    : test.kind === 'low' ? `Not enough push: ${fmt(v)}. The ${name} needs ${volts(need)}.${cells.some(b => b) && !nine ? ' Is a cell backwards?' : ''}`
-    : `Too much push: ${fmt(v)}! The ${name} needs just ${volts(need)}.`;
+    : test.kind === 'low' ? `Not enough push! ${cells.some(b => b) && !nine ? 'Is a cell backwards?' : `The ${name} needs ${volts(need)}.`}`
+    : `Too much push! The ${name} needs just ${volts(need)}.`;
 
   return (
     <div className={`${p.scene} ${building ? p.buildScene : ''}`}>

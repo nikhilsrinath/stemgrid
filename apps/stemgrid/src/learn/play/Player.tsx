@@ -3,7 +3,7 @@
 /* The lesson player for universe lessons (/learn/<id>, a lesson in src/learn/lessons). It runs the lesson's steps in
    order, in the universe's world (dark space, its colours): Max explains over a live scene, the learner plays with it,
    does a small task, and only then answers questions on what was shown. The top shows the four phases (Meet, Play, Do,
-   Check). At the end, the lesson's ring lights up on the universe's planet, then the onboarding's rewards (Max flies in
+   Check). At the end, Max sums up what was learned (Recap, from the lesson's recap), then the lesson's ring lights up on the universe's planet, then the onboarding's rewards (Max flies in
    on the rainbow, the Maker level, the streak) and back to /learn. After the universe's ending project there's no ring:
    the universe is complete, and Max leaves it in a 3D show (Finale) before the rewards. Saved through record_lesson(). */
 
@@ -28,10 +28,13 @@ import { TapHint } from './hint';
 import { Pic, Scene } from './scenes';
 import p from './play.module.css';
 
-type Screen = 'steps' | 'ring' | 'universe' | 'complete' | 'levelup' | 'streak' | 'streakgoal';
+type Screen = 'steps' | 'recap' | 'ring' | 'universe' | 'complete' | 'levelup' | 'streak' | 'streakgoal';
 const PHASES: { id: Phase; label: string }[] = [
   { id: 'meet', label: 'Meet' }, { id: 'play', label: 'Play' }, { id: 'do', label: 'Do' }, { id: 'check', label: 'Check' },
 ];
+
+/* Every lesson is light, in every universe (owner's request, 15 Dec 2026: the same lesson look everywhere): the day
+   sky and white cards, in the universe's own colours. Night universes stay night on /learn and in their 3D shows. */
 
 /** `universe` is the lesson's universe and `next` the one after it (for the project's send-off). `start` opens the
     lesson at that step (the previews' ?at=). With `preview` (the console's preview, /preview/lesson) nothing is saved
@@ -43,7 +46,7 @@ export default function Player({ lesson, universe, next, member, start = 0, prev
   const [at, setAt] = useState(Math.min(Math.max(0, start), lesson.steps.length - 1));
   const vars = { '--tone': universe.theme.c, '--tone-dk': universe.theme.dk, '--tone-2': universe.theme.c2, '--tone-ink': universe.theme.ink } as CSSProperties;
   return (
-    <div className={`${o.page} ${universe.theme.day ? p.day : ''}`} style={vars}>
+    <div className={`${o.page} ${p.day}`} style={vars}>
       <MaxProvider party screen={`${screen}:${at}`} character={member.buddy}>
         <Run lesson={lesson} universe={universe} next={next} preview={preview} member={member} screen={screen} setScreen={setScreen} at={at} setAt={setAt} />
       </MaxProvider>
@@ -98,7 +101,7 @@ function Run({ lesson, universe, next, preview, member, screen, setScreen, at, s
       track('lesson_complete', { lesson_id: lesson.id, accuracy: r.accuracy });
       noted.current.then(() => recordLesson(lesson.id, ft, total, timeZone())).then(res => { if (res.ok) setLearner(fromRow(res.row)); }).catch(() => {});
     }
-    go(lesson.kind === 'project' ? 'universe' : 'ring');
+    go(lesson.recap?.length ? 'recap' : lesson.kind === 'project' ? 'universe' : 'ring');
   };
 
   let view: React.ReactNode = null;
@@ -111,6 +114,9 @@ function Run({ lesson, universe, next, preview, member, screen, setScreen, at, s
           const ft = firstTry + (clean ? 1 : 0); setFirstTry(ft);
           if (at + 1 >= lesson.steps.length) finish(ft); else { setAt(at + 1); window.scrollTo({ top: 0 }); }
         }} />;
+      break;
+    case 'recap':
+      view = <Recap lesson={lesson} onNext={() => go(lesson.kind === 'project' ? 'universe' : 'ring')} />;
       break;
     case 'ring': {
       const lessons = universe.stops.filter(s => s.kind === 'lesson');
@@ -175,6 +181,7 @@ function Steps({ lesson, at, onNext, onExit }: { lesson: Lesson; at: number; onN
   const [beat, setBeat] = useState(0);               // a told scene: how many of its beats have played
   const [spoke, setSpoke] = useState(beats.length === 0); // a told scene's Continue waits until Max has said the line
   const sceneBox = useRef<HTMLDivElement>(null);
+  const coach = useRef<HTMLDivElement>(null);
   useKeys();
   useEffect(() => {
     if (!beats.length) return;
@@ -203,35 +210,47 @@ function Steps({ lesson, at, onNext, onExit }: { lesson: Lesson; at: number; onN
     : done && step.kind === 'do' ? { text: step.after, mood: 'excited' as const }
     : { text: step.say, mood: step.mood };
 
-  // Continue (teach, do) or Check / Continue (check)
-  let bottom: React.ReactNode;
-  if (asks) {
-    bottom = status === 'answering'
-      ? <Foot><Button primary className={p.gold} disabled={!ready} onClick={check}>Check</Button></Foot>
-      : (
-        <Foot tone={status} left={
-          <div className={p.verdict}>
-            <span className={p.verdictIcon} aria-hidden="true">{status === 'right' ? '✓' : '✕'}</span>
-            <div>
-              <b>{status === 'right' ? PRAISE[at % PRAISE.length]
-                : step.kind === 'order' ? `Correct order: ${step.items.map(x => x.label).join(' → ')}`
-                : step.kind === 'sort' ? `${missed(step, seq)} in the wrong bin` : `Correct answer: ${step.options[step.answer]}`}</b>
-              <span>{step.why}</span>
-            </div>
-          </div>
-        }>
-          <Button primary kind={status === 'right' ? 'green' : 'wrong'} onClick={() => onNext(status === 'right')}>Continue</Button>
-        </Foot>
-      );
-  } else {
-    bottom = (
-      <Foot left={needsTask && !done ? <span className={p.waiting}>{step.hint ?? 'Try it in the picture'}</span> : undefined}>
-        <Button primary className={p.gold} disabled={(needsTask && !done) || !spoke}
-          onClick={() => (telling ? (sfx.tap(), setBeat(beat + 1)) : onNext(step.kind === 'do' ? clean : false))}>Continue</Button>
-      </Foot>
-    );
-  }
+  /* after Check, Max himself gives the verdict: the praise or the right answer, then why (a tag by the button says
+     right or wrong at a glance) */
+  const verdict = status === 'answering' || !asks ? null
+    : status === 'right' ? step.why
+    : `${step.kind === 'order' ? `The right order is ${step.items.map(x => x.label).join(', then ')}`
+      : step.kind === 'sort' ? `${missed(step, seq)} went in the wrong bin`
+      : `The answer is ${step.options[step.answer]}`}${/[.!?]$/.test(step.kind === 'check' ? step.options[step.answer] : '') ? '' : '.'} ${step.why}`;
+  const line = verdict != null ? { text: verdict, mood: undefined } : said;
 
+  /* Max is as big as his corner allows: its height less his words (measured, not left to CSS, which browsers size
+     differently), 96 to 300px, never wider than the corner. --fit is read by play.module.css, also for the bubble's tail. */
+  useEffect(() => {
+    const el = coach.current, talk = el?.querySelector<HTMLElement>('[role=status]');
+    if (!el) return;
+    const fit = () => {
+      const gap = parseFloat(getComputedStyle(el).rowGap) || 0;
+      const room = el.clientHeight - (talk?.offsetHeight ?? 0) - gap;
+      el.style.setProperty('--fit', `${Math.floor(Math.max(96, Math.min(300, room, el.clientWidth)))}px`);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el); if (talk) ro.observe(talk);
+    return () => ro.disconnect();
+  }, [line.text]);
+
+  // Continue (teach, do) or Check, then Continue (questions)
+  const action = asks
+    ? status === 'answering'
+      ? <Button primary className={p.gold} disabled={!ready} onClick={check}>Check</Button>
+      : <Button primary kind={status === 'right' ? 'green' : 'wrong'} onClick={() => onNext(status === 'right')}>Continue</Button>
+    : <Button primary className={p.gold} disabled={(needsTask && !done) || !spoke}
+        onClick={() => (telling ? (sfx.tap(), setBeat(beat + 1)) : onNext(step.kind === 'do' ? clean : false))}>Continue</Button>;
+  const note = status !== 'answering'
+    ? <span className={`${p.mark} ${status === 'right' ? p.markRight : p.markWrong}`}>
+        <i aria-hidden="true">{status === 'right' ? '✓' : '✕'}</i>{status === 'right' ? PRAISE[at % PRAISE.length] : 'Not quite'}
+      </span>
+    : needsTask && !done ? <span className={p.waiting}>{step.hint ?? 'Try it in the picture'}</span> : null;
+
+  /* The layout (owner's redesign, 15 Dec 2026), the same in every universe: Max stands big in the bottom-left corner
+     and talks from a bubble right above him (beside him on a phone); the scene and answers take the rest; the button
+     sits under them. The eye goes Max's words, then the picture, then the button. */
   return (
     <div className={p.world}>
       <div className={p.space} aria-hidden="true" />
@@ -248,16 +267,17 @@ function Steps({ lesson, at, onNext, onExit }: { lesson: Lesson; at: number; onN
         <Phases now={step.phase} />
       </header>
 
-      <main className={p.main}>
-        <div className={p.max}>
+      <main className={p.lesson}>
+        <div className={p.coach}><div ref={coach} className={p.coachIn}>
           {/* a check's question is also the page's heading */}
           {asks && <h1 className={o.sr}>{step.ask}</h1>}
-          <Say key={said.text} text={said.text} mood={status === 'answering' ? said.mood : undefined} className={p.say}
+          <Say key={line.text} text={line.text} mood={status === 'answering' ? line.mood : undefined} tail="none" instant
+            className={`${p.talk} ${status === 'right' ? p.talkRight : status === 'wrong' ? p.talkWrong : ''}`}
             onDone={beats.length ? () => setTimeout(() => setSpoke(true), 500) : undefined} />
-          <MaxSpot size={MAX_SIZE} className={p.maxSpot} />
-        </div>
+          <MaxSpot size={MAX_SIZE} className={p.coachMax} />
+        </div></div>
 
-        <div className={p.work}>
+        <div className={p.pane}>
           {'scene' in step && step.scene && (
             <div ref={sceneBox} style={{ display: 'contents' }}>
               <Scene key={`${at}`} id={step.scene} props={step.props} told={beats.length ? beat : undefined} onTask={needsTask ? onTask : undefined}
@@ -274,8 +294,12 @@ function Steps({ lesson, at, onNext, onExit }: { lesson: Lesson; at: number; onN
           {step.kind === 'order' && <Order step={step} seq={seq} status={status} onSeq={setSeq} />}
           {step.kind === 'sort' && <Sort step={step} seq={seq} status={status} onSeq={setSeq} />}
         </div>
+
+        <div className={p.act}>
+          <div className={p.actNote}>{note}</div>
+          {action}
+        </div>
       </main>
-      {bottom}
     </div>
   );
 }
@@ -343,7 +367,53 @@ function Options({ step, choice, status, onPick }: { step: Extract<Step, { kind:
   );
 }
 
+/* ---------------------------------------------------------------- what you learned */
+/** After the last step: the lesson's recap, two to four points, each a little picture and one plain sentence. Max says
+    one line, then the points come in one by one, slowly; Continue is there from the start, so nobody has to wait. */
+const RECAP_FIRST = 1.1, RECAP_GAP = 0.9;  // seconds: the first point, then one more each gap
+
+function Recap({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
+  useKeys();
+  const points = lesson.recap ?? [];
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ts = points.map((_, i) => setTimeout(() => sfx.blip(), (RECAP_FIRST + i * RECAP_GAP) * 1000));
+    return () => ts.forEach(clearTimeout);
+  }, [points.length]);
+  return (
+    <div className={p.world}>
+      <div className={p.space} aria-hidden="true" />
+      <main className={`${p.main} ${p.recapMain}`}>
+        <div className={p.max}>
+          <Say text="Look at everything you learned!" mood="happy" tail="left" className={p.say} />
+          <MaxSpot size={MAX_SIZE} className={p.maxSpot} />
+        </div>
+        <ol className={p.recapList} aria-label={`What you learned in ${lesson.title}`}>
+          {points.map((pt, i) => (
+            <li key={i} className={p.recapItem} style={{ ['--at' as string]: `${RECAP_FIRST + i * RECAP_GAP}s` }}>
+              <span className={p.recapPic}><Pic id={pt.pic} /></span>
+              <span className={p.recapSay}>{pt.say}</span>
+              <span className={p.recapTick} aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </main>
+      <Foot><Button primary className={p.gold} onClick={onNext}>Continue</Button></Foot>
+    </div>
+  );
+}
+
 /* ---------------------------------------------------------------- the ring lights up */
+/** The planet as big as the screen allows: beside Max on a wide screen (his column is 480px), above him on a phone. */
+function ringSize() {
+  if (typeof window === 'undefined') return 360;
+  const w = window.innerWidth, h = window.innerHeight;
+  return w >= 960
+    ? Math.round(Math.max(320, Math.min(600, Math.min(w, 1240) - 600, h - 300)))
+    : Math.round(Math.max(220, Math.min(460, w - 24, h - 360)));
+}
 function Ring({ universe, lit, fresh, text, onNext }: { universe: Universe; lit: number; fresh: number; text: string; onNext: () => void }) {
   useKeys();
   const reduced = typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -358,7 +428,7 @@ function Ring({ universe, lit, fresh, text, onNext }: { universe: Universe; lit:
     ];
     return () => ts.forEach(clearTimeout);
   }, [lit, reduced]);
-  const size = typeof window === 'undefined' ? 300 : Math.max(180, Math.min(340, window.innerWidth - 40, window.innerHeight - 420));
+  const size = ringSize();
   return (
     <div className={p.world}>
       <div className={p.space} aria-hidden="true" />

@@ -110,7 +110,7 @@ export function MaxProvider({ children, screen, party: withParty, character }: {
     let raf = 0, until = performance.now() + 900;
     const place = (instant = false) => {
       const spot = root.querySelector<HTMLElement>('[data-max-spot]');
-      if (!spot) {
+      if (!spot || !spot.offsetWidth) {   // none, or hidden by the layout (the lesson player on a phone): hide him and stop drawing
         el.style.opacity = '0'; el.style.pointerEvents = 'none'; shown.current = false; ctx.guide?.pause(true); return;
       }
       const r = spot.getBoundingClientRect(), R = root.getBoundingClientRect(), s = r.width / BASE;
@@ -170,9 +170,10 @@ export function MaxSpot({ size, rise, className }: { size: number; rise?: boolea
 const TYPE_MS = 14;
 
 /** A line from Max: typed out, with his mouth moving. tail: which way the bubble points (at Max). hold: keep its place
-    on the page but hidden, and start when it turns off. */
-export function Say({ text, mood, tail = 'left', delay = 0, hold = false, onDone, className, children }: {
-  text: string; mood?: Mood; tail?: 'left' | 'bottom' | 'none'; delay?: number; hold?: boolean; onDone?: () => void; className?: string; children?: ReactNode;
+    on the page but hidden, and start when it turns off. instant: the whole line shows at once (no typing; the lesson
+    player, owner's request 15 Dec 2026); Max still talks it, and onDone comes when he has. */
+export function Say({ text, mood, tail = 'left', delay = 0, hold = false, instant = false, onDone, className, children }: {
+  text: string; mood?: Mood; tail?: 'left' | 'bottom' | 'none'; delay?: number; hold?: boolean; instant?: boolean; onDone?: () => void; className?: string; children?: ReactNode;
 }) {
   const { guide } = useMax();
   const [n, setN] = useState(0);
@@ -185,7 +186,7 @@ export function Say({ text, mood, tail = 'left', delay = 0, hold = false, onDone
 
   useEffect(() => {
     if (hold) { setN(0); return; }
-    setN(reduced ? text.length : 0);
+    setN(reduced || instant ? text.length : 0);
     let i = 0, timer = 0, gone = false, audio: Line | null = null;
     const voice = loadVoice(text);                    // starts loading now, so the delay overlaps it
     // Max talks for `talk` ms; the words type out faster than that (TYPE_MS a letter) so nobody waits on them.
@@ -193,6 +194,7 @@ export function Say({ text, mood, tail = 'left', delay = 0, hold = false, onDone
     const type = (talk: number, blips: boolean) => {
       guide?.say(talk + 150);
       if (reduced) { done.current?.(); return; }
+      if (instant) { timer = window.setTimeout(() => done.current?.(), talk) as unknown as number; return; }
       const per = Math.min(TYPE_MS, talk / text.length);
       timer = window.setInterval(() => {
         i += 1; setN(i);
@@ -209,8 +211,8 @@ export function Say({ text, mood, tail = 'left', delay = 0, hold = false, onDone
         type(Math.max(400, a.duration * 1000 * 0.92), false);   // the words land just ahead of his voice
       } else type(text.length * TYPE_MS, true);
     }, delay);
-    return () => { gone = true; clearTimeout(start); clearInterval(timer); if (audio) { stopVoice(audio); audio.pause(); } guide?.hush(); };
-  }, [text, guide, delay, reduced, hold]);
+    return () => { gone = true; clearTimeout(start); clearInterval(timer); clearTimeout(timer); if (audio) { stopVoice(audio); audio.pause(); } guide?.hush(); };
+  }, [text, guide, delay, reduced, hold, instant]);
 
   return (
     <div className={`${o.bubble} ${o['tail_' + tail]} ${hold ? o.held : ''} ${className ?? ''}`} role="status" aria-live="polite">

@@ -1,6 +1,6 @@
 /* The onboarding's 3D: public/mascot/onboard.js, built from packages/mascot (pnpm --filter @stemgrid/mascot
    build:onboard). It carries its own three.js, so it is loaded at run time. Raise v after every rebuild. */
-export const ONBOARD = '/mascot/onboard.js?v=55';
+export const ONBOARD = '/mascot/onboard.js?v=57';
 
 export type Mood =
   | 'happy' | 'excited' | 'laughing' | 'winking' | 'cool' | 'thinking' | 'curious' | 'surprised' | 'sad' | 'love'
@@ -98,6 +98,18 @@ export type Ride = {
   destroy(): void;
 };
 
+export type EnterEvent = 'whoosh' | 'hop' | 'land' | 'launch' | 'twinkle';
+/** From the Universes map into a universe (about 2 s), on a transparent canvas over the whole window: the character's
+    board glides in, it hops on and rides one arc to the tapped planet and dives into it. where: the page's spot;
+    to: the tapped planet, asked every frame (the page moves it). swap: hide the page's figure now; enter: it is going
+    into the planet (fill the window with its light); done: over. */
+export type Enter = {
+  play(where: () => DOMRect | null | undefined, to: () => DOMRect | null | undefined, o: { color?: string; color2?: string; dark?: string; day?: boolean }, cb: { swap?: () => void; enter?: () => void; done?: () => void }): void;
+  skip(): void;
+  readonly busy: boolean;
+  destroy(): void;
+};
+
 export type Pictures = Partial<Record<'battery' | 'led' | 'resistor' | 'wire' | 'button', string>>;
 
 export type OnboardModule = {
@@ -109,6 +121,7 @@ export type OnboardModule = {
   depart(canvas: HTMLCanvasElement, o?: { onEvent?: (e: DepartEvent) => void; character?: string }): Depart;
   skate(canvas: HTMLCanvasElement, o?: { onEvent?: (e: SkateEvent) => void; character?: string }): Skate;
   ride(canvas: HTMLCanvasElement, o?: { onEvent?: (e: RideEvent) => void; character?: string }): Ride;
+  enter(canvas: HTMLCanvasElement, o?: { onEvent?: (e: EnterEvent) => void; character?: string }): Enter;
 };
 
 let loading: Promise<OnboardModule> | null = null;

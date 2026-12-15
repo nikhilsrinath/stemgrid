@@ -176,9 +176,9 @@ export function ResistorHero({ beat }: { beat: number }) {
 /* ---------------------------------------------------------------- 3. the resistor, up close */
 type PartId = 'legs' | 'body' | 'track' | 'caps' | 'bands';
 const PARTS: { id: PartId; name: string; fact: string; at: [number, number]; tag: [number, number] }[] = [
-  { id: 'legs', name: 'Two legs', fact: 'The same length: no long leg, no short leg, so no + or −.', at: [-96, 0], tag: [62, 186] },
-  { id: 'body', name: 'Ceramic body', fact: 'A tiny tube of hard clay. Charges can’t get through it.', at: [26, 14], tag: [262, 196] },
-  { id: 'track', name: 'Carbon spiral', fact: 'A thin carbon path wound round the body. Charges squeeze along it: that’s what holds them back.', at: [-6, -4], tag: [200, 30] },
+  { id: 'legs', name: 'Two legs', fact: 'The same length, so there’s no + or −.', at: [-96, 0], tag: [62, 186] },
+  { id: 'body', name: 'Ceramic body', fact: 'A tiny tube of hard clay. Charges can’t go through it.', at: [26, 14], tag: [262, 196] },
+  { id: 'track', name: 'Carbon spiral', fact: 'A thin carbon line around the body. Charges squeeze along it, and that slows them down.', at: [-6, -4], tag: [200, 30] },
   { id: 'caps', name: 'Metal caps', fact: 'One at each end. They join the legs to the carbon spiral.', at: [55, -10], tag: [338, 54] },
   { id: 'bands', name: 'Colour stripes', fact: 'A code that tells you how many ohms it has.', at: [-32, -14], tag: [74, 46] },
 ];

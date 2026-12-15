@@ -121,7 +121,7 @@ export function BadgeBuild({ onTask }: { onTask?: Task }) {
     if (phase !== 'cell' || inPlace) return;
     sfx.snap(); setIn(true);
     if (plusRight) { later(500, () => { sfx.hum(); setMsg(''); setPhase('tape'); }); }
-    else { wrongs.current += 1; later(600, () => { sfx.wrong(); setMsg('Dark! Not broken, just backwards: the + face goes on the long leg.'); setIn(false); }); }
+    else { wrongs.current += 1; later(600, () => { sfx.wrong(); setMsg('Dark! It’s backwards, so put the + side on the long leg.'); setIn(false); }); }
   };
   const turnCoin = () => { if (phase !== 'cell' || inPlace) return; sfx.turn(); setPlusRight(x => !x); setMsg(''); };
   const tape = () => {
@@ -269,7 +269,7 @@ export function CityFix({ onTask }: { onTask?: Task }) {
     if (wrong) {
       wrongs.current += 1; sfx.wrong();
       setMsg(f === 'turn' ? 'This LED is already the right way round.' : f === 'coin' ? 'It’s on a coin cell already.'
-        : f === 'res' ? (s.res ? 'It has a resistor already.' : 'This battery doesn’t need one: the flow is small.') : 'This LED isn’t burnt out.');
+        : f === 'res' ? (s.res ? 'It has a resistor already.' : 'This battery doesn’t need one.') : 'This LED isn’t burnt out.');
       return;
     }
     sfx.snap(); setMsg('');

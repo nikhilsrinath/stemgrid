@@ -115,3 +115,13 @@ test('a told scene: beats need a scene, and each beat its words', () => {
   l.steps[0] = { ...l.steps[0], beats: [] } as unknown as Lesson['steps'][0];
   assert.deepEqual(paths(l), ['steps[0].beats']);
 });
+
+test('a recap: two to four points, one short sentence and a picture each', () => {
+  const good = { ...lesson(), recap: [{ say: 'Volts are the push.', pic: 'pump' }, { say: '9 V pushes harder than 1.5 V.', pic: 'nineCell' }] };
+  assert.deepEqual(errors(good), []);
+  assert.deepEqual(errors({ ...lesson(), recap: [] }), []);
+  assert.deepEqual(paths({ ...lesson(), recap: [good.recap[0]] }), ['recap']);
+  assert.deepEqual(paths({ ...lesson(), recap: [good.recap[0], { say: 'One. Two. Three.', pic: 'pump' }] }), ['recap[1].say']);
+  assert.deepEqual(paths({ ...lesson(), recap: [good.recap[0], { say: 'Fine.', pic: 'nope' }] }), ['recap[1].pic']);
+  assert.deepEqual(paths({ ...lesson(), recap: [good.recap[0], { say: 'Fine.', pic: 'pump', extra: 1 }] }), ['recap[1].extra']);
+});

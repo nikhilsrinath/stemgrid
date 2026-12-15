@@ -107,6 +107,9 @@
 .beaconBar i { width: 22px; height: 6px; border-radius: 6px; background: rgba(var(--w), .14); }
 .beaconBar .beaconLit { background: var(--tone); box-shadow: 0 0 8px var(--tone); }
 
+/* a refresh that restores an earlier universe: hold the universe's part of the page back until it is in (VIEW_GATE in Learn.tsx) */
+:global(html[data-sg-view]) :is(.sky, .body, .pin, .beacon) { visibility: hidden; }
+
 /* ---------------------------------------------------------------- layout */
 .body { display: flex; justify-content: center; gap: 48px; margin-left: var(--side); padding: 0 28px; }
 .center { width: 100%; max-width: 560px; min-width: 0; padding: 22px 0 120px; }
@@ -164,6 +167,29 @@
   scroll-margin-top: calc(var(--stick) + 20px); margin: 4px 0 0; color: var(--tone-txt, var(--tone)); font-size: 44px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em;
   text-shadow: 0 0 28px color-mix(in srgb, var(--tone) 40%, transparent);
 }
+/* the universe's name pinned while scrolling (PinnedTitle): a zero-height sticky rail at the top of the middle column,
+   whose bar slides down once the big title has gone. It floats over the page and takes no room, so nothing moves. */
+.pin { position: sticky; top: var(--stick); z-index: 14; display: flex; justify-content: center; gap: 48px; height: 0; margin-left: var(--side); padding: 0 28px; }
+.pinCol { position: relative; width: 100%; max-width: 560px; min-width: 0; }
+.pinSpare { flex: none; width: 340px; }
+.pinBar {
+  position: absolute; left: 0; right: 0; top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; height: 50px; padding: 0 18px;
+  border: 1.5px solid color-mix(in srgb, var(--tone) 30%, transparent); border-radius: 18px; cursor: pointer;
+  background: color-mix(in srgb, var(--void, #08071a) 96%, transparent);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .28), 0 0 24px color-mix(in srgb, var(--tone) 14%, transparent);
+  color: var(--text); font: inherit; -webkit-tap-highlight-color: transparent;
+  opacity: 0; visibility: hidden; transform: translateY(-12px) scale(.98);
+  transition: opacity .18s ease, transform .22s ease, visibility 0s .22s;
+}
+.pinOn { opacity: 1; visibility: visible; transform: none; transition: opacity .22s ease, transform .32s cubic-bezier(.2, .9, .25, 1.1), visibility 0s; }
+.pinBar:hover { border-color: color-mix(in srgb, var(--tone) 55%, transparent); }
+.pinBar:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
+.pinPlanet { display: grid; place-items: center; width: 34px; height: 34px; margin-left: -6px; flex: none; }
+.pinPlanet svg { width: 34px; height: auto; }
+.pinBar small { color: var(--muted); font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.pinBar b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tone-txt, var(--tone)); font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.day .pinBar { box-shadow: 0 12px 30px rgba(28, 64, 120, .16); }
+@media (prefers-reduced-motion: reduce) { .pinBar, .pinOn { transform: none; transition: opacity .15s, visibility 0s; } }
 .focus {
   position: relative; display: flex; flex-direction: column; align-items: center; padding: 26px 28px 24px; border-radius: 32px;
   border: 1.5px solid color-mix(in srgb, var(--tone) 28%, transparent);
@@ -313,7 +339,7 @@
 .footer a:hover { color: var(--muted); }
 
 /* ---------------------------------------------------------------- field guide */
-.modalBack { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(5, 4, 15, .7); backdrop-filter: blur(4px); animation: fade .2s ease; }
+.modalBack { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(5, 4, 15, .76); animation: fade .2s ease; }
 @keyframes fade { from { opacity: 0; } }
 .modal {
   width: min(520px, 100%); max-height: calc(100dvh - 40px); overflow: auto; border-radius: 24px; color: #f3f0ff;
@@ -395,18 +421,22 @@
     radial-gradient(74px 28px at 600px 240px, #fff 60%, transparent 62%), radial-gradient(50px 36px at 642px 218px, #fff 60%, transparent 62%),
     radial-gradient(58px 24px at 694px 244px, #fff 60%, transparent 62%);
   background-size: 860px 420px; opacity: .9; animation: drift 100s linear infinite;
+  /* one tile wider on the left and slid by one tile: the GPU moves the layer, nothing is repainted (animating
+     background-position repainted the whole window every frame, which weaker devices couldn't keep up with) */
+  inset: 0 0 0 -860px; will-change: transform;
 }
-.day .sky::after { background-size: 1180px 560px; background-position: 300px 180px; opacity: .55; filter: blur(2px); animation: drift2 150s linear infinite; }
-@keyframes drift { to { background-position-x: 860px; } }
-@keyframes drift2 { from { background-position: 300px 180px; } to { background-position: 1480px 180px; } }
+.day .sky::after { inset: 0 0 0 -1180px; background-size: 1180px 560px; background-position: 300px 180px; opacity: .55; filter: blur(2px); animation: drift2 150s linear infinite; }
+@keyframes drift { to { transform: translate3d(860px, 0, 0); } }
+@keyframes drift2 { to { transform: translate3d(1180px, 0, 0); } }
 
 .day .side {
   --text: #17253f; --muted: #52637f; --rim: rgba(28, 64, 120, .1);
-  background: rgba(255, 255, 255, .82); box-shadow: 4px 0 30px rgba(28, 64, 120, .06);
+  background: rgba(255, 255, 255, .9); box-shadow: 4px 0 30px rgba(28, 64, 120, .06);
 }
-/* The frosted blur sits on a layer behind the nav, not on the nav itself: backdrop-filter on .side would make it the
-   containing block for the fixed More menu, which then opens inside the nav and is clipped by its overflow. */
-.day .side::before { content: ''; position: absolute; inset: 0; z-index: -1; backdrop-filter: blur(14px); pointer-events: none; }
+/* No frosted glass (backdrop-filter) over the day sky anywhere: the clouds move behind it, so the blur had to be redone
+   every frame, and on weaker devices that alone made every animation stutter. Surfaces are a little more solid white
+   instead. (If glass ever comes back on the nav, put it on a ::before layer, not on .side: backdrop-filter on .side
+   makes it the containing block for the fixed More menu, which then opens inside the nav, clipped.) */
 .day .sideStars { display: none; }
 .day .navItem:hover { color: var(--text); }
 .day .navItem > svg, .day .navAvatar { filter: drop-shadow(0 2px 0 rgba(28, 64, 120, .18)); }
@@ -427,15 +457,15 @@
 }
 .day .beaconText b, .day .uHead h1 { text-shadow: none; }
 .day .beaconBar .beaconLit { box-shadow: none; background: var(--tone-dk); }
-.day .mtop { background: rgba(255, 255, 255, .78); }
+.day .mtop { background: rgba(255, 255, 255, .93); }
 
 .day .uHead h1 { color: var(--tone-txt); }
 .day .focus {
   border-color: rgba(255, 255, 255, .95);
-  background: radial-gradient(70% 50% at 50% 30%, color-mix(in srgb, var(--tone) 26%, transparent), transparent 75%), linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .74));
-  box-shadow: 0 24px 50px rgba(28, 64, 120, .14), inset 0 1px 0 #fff; backdrop-filter: blur(8px);
+  background: radial-gradient(70% 50% at 50% 30%, color-mix(in srgb, var(--tone) 26%, transparent), transparent 75%), linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .85));
+  box-shadow: 0 24px 50px rgba(28, 64, 120, .14), inset 0 1px 0 #fff;
 }
-.day .card { box-shadow: 0 10px 28px rgba(28, 64, 120, .08); backdrop-filter: blur(8px); }
+.day .card { background: rgba(255, 255, 255, .88); box-shadow: 0 10px 28px rgba(28, 64, 120, .08); }
 .day .go { box-shadow: 0 6px 0 var(--tone-dk), 0 10px 24px color-mix(in srgb, var(--tone) 35%, transparent); }
 .day .goQuiet { background: #fff; box-shadow: 0 6px 0 #c8d6e8; }
 .day .goOff, .day .goOff:hover, .day .goOff:active { background: #e3eaf3; color: #8b9ab3; box-shadow: 0 6px 0 #c8d5e5; }
@@ -486,12 +516,14 @@
   .beaconBar i { width: 12px; }
   .body { gap: 32px; }
   .right { width: 320px; }
+  .pin { gap: 32px; }
+  .pinSpare { width: 320px; }
 }
 @media (max-width: 1080px) {
   .shell { --stick: 70px; }
   .mtop {
     position: sticky; z-index: 15; top: 0; display: block; margin-left: var(--side); padding: 8px 20px; height: 70px;
-    background: rgba(8, 7, 26, .82); backdrop-filter: blur(10px); border-bottom: 1.5px solid var(--rim);
+    background: rgba(8, 7, 26, .94); border-bottom: 1.5px solid var(--rim);
   }
   .mtopIn { display: flex; align-items: center; gap: 10px; max-width: 560px; margin: 0 auto; }
   .mtopIn .stats { flex: 1; }
@@ -499,6 +531,8 @@
   .right { position: static; width: 100%; max-width: 560px; padding: 0 0 120px; }
   .center { padding-bottom: 24px; }
   .statsWide { display: none; }
+  .pinSpare { display: none; }
+  .pinBar { top: 8px; }
 }
 @media (max-width: 720px) {
   .shell { --side: 0px; }
@@ -549,6 +583,11 @@
   .mtopIn .ring svg { width: 19px; height: 19px; }
 
   /* the page's heading stays for screen readers; the card shows the name */
+  .pin { padding: 0 12px; }
+  .pinBar { top: 6px; height: 44px; gap: 8px; border-radius: 15px; }
+  .pinBar small { font-size: 10.5px; letter-spacing: .1em; }
+  .pinBar b { font-size: 16px; }
+  .pinPlanet, .pinPlanet svg { width: 28px; height: 28px; }
   .uHead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .center { padding: 12px 0 18px; }
 

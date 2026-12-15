@@ -8,3 +8,4 @@ export { warp } from './warp-stage.js';
 export { depart } from './depart-stage.js';
 export { skate } from './skate-stage.js';
 export { ride } from './ride-stage.js';
+export { enter } from './enter-stage.js';

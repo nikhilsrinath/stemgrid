@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation';
 import {
   checkLesson, GAP, GLYPH_LABELS, GLYPHS, LIMITS, maxXp, exercises, MOODS, PARTS, PHASES, PIC_LABELS, PICS, SCENES, SCENE_IDS,
   STATUSES, STEP_KINDS, STEP_LABELS, type Glyph, type Lesson, type Mood, type Phase, type PicId, type PropSpec, type SceneId,
-  type Beat, type SceneProps, type Status, type StepKind, type Stop,
+  type Beat, type RecapPoint, type SceneProps, type Status, type StepKind, type Stop,
 } from '@stemgrid/course';
 import { deleteLesson, saveLesson } from '../../course-actions';
 import { lessonOf, STATUS_ABOUT, STATUS_LABEL, type LessonCard, type LessonRow, type Revision, type UniverseRow } from '@/lib/course';
@@ -50,7 +50,8 @@ function clean(d: Draft): Lesson {
     }
     return o;
   });
-  return { id: d.id, universe: d.universe, kind: d.kind, title: d.title, note: d.note, glyph: d.glyph, parts: d.parts, ring: d.ring, steps } as Lesson;
+  const recap = (d.recap ?? []).map(pt => ({ say: pt.say, pic: pt.pic }));
+  return { id: d.id, universe: d.universe, kind: d.kind, title: d.title, note: d.note, glyph: d.glyph, parts: d.parts, ring: d.ring, steps, ...(recap.length ? { recap } : {}) } as Lesson;
 }
 
 const NEW: Record<StepKind, () => Omit<DStep, '_k'>> = {
@@ -86,7 +87,7 @@ function shuffled(n: number) {
 }
 const slug = (t: string) => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 const stepOf = (path: string) => { const m = /^steps\[(\d+)\]/.exec(path); return m ? Number(m[1]) : null; };
-const TOP: Record<string, string> = { id: 'Address', universe: 'Universe', kind: 'Kind', title: 'Title', note: 'Note', glyph: 'Picture', parts: 'Parts', ring: 'Ring line', steps: 'Steps' };
+const TOP: Record<string, string> = { id: 'Address', universe: 'Universe', kind: 'Kind', title: 'Title', note: 'Note', glyph: 'Picture', parts: 'Parts', ring: 'Ring line', steps: 'Steps', recap: 'Recap' };
 const describePath = (p: string) => {
   const i = stepOf(p);
   if (i == null) return TOP[p.split(/[.[]/)[0]] ?? 'Lesson';
@@ -222,6 +223,7 @@ export default function LessonEditor({ row, universe, universes, cards, revision
                 </button>
               ))}
             </div>
+            <RecapFields d={d} set={set} problems={problems} />
           </>
         )}
       </div>
@@ -322,6 +324,43 @@ function Meta({ d, set, problems, universes, isNew, onId, onTitle }: {
         <F label={d.kind === 'project' ? 'What Max says when the universe is complete' : 'What Max says when the ring lights'} hint={<Count value={d.ring} max={LIMITS.ring} />}>
           <textarea className={s.textarea} style={{ minHeight: 60 }} value={d.ring} onChange={e => set({ ring: e.target.value })} {...invalid(problems, 'ring')} />
         </F>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- the recap */
+
+/** What the learner now knows, shown after the last step and before the ring: two to four points, each one short
+    sentence and a little picture. None at all is allowed too (the lesson then goes straight to its ring). */
+function RecapFields({ d, set, problems }: { d: Draft; set: (p: Partial<Draft>) => void; problems: Problems }) {
+  const recap = d.recap ?? [];
+  const put = (n: number, pt: Partial<RecapPoint>) => set({ recap: recap.map((x, j) => (j === n ? { ...x, ...pt } : x)) });
+  const [, hi] = LIMITS.recap;
+  const top = problems.find(x => x.level === 'error' && x.path === 'recap');
+  return (
+    <section className={s.card}>
+      <h2 className={s.h2}>Recap</h2>
+      <p className={s.hint} style={{ marginTop: 0 }}>
+        Shown after the last step, before the ring lights: what the learner now knows. {LIMITS.recap[0]} to {hi} points, one simple sentence each.
+      </p>
+      {top && <p className={s.badBox}>{top.message}</p>}
+      <div className={s.stack} style={{ gap: 8 }}>
+        {recap.map((pt, n) => (
+          <div key={n} className={s.formRow}>
+            <F label={`Point ${n + 1}`} hint={<Count value={pt.say} max={LIMITS.recapSay} />}>
+              <input className={s.input} value={pt.say} onChange={e => put(n, { say: e.target.value })} {...invalid(problems, `recap[${n}].say`)} />
+            </F>
+            <div className={s.stack} style={{ gap: 8 }}>
+              <PicSelect value={pt.pic} onChange={v => put(n, { pic: v as PicId })} invalidProps={invalid(problems, `recap[${n}].pic`)} />
+              <button type="button" className={`${s.btnGhost} ${s.btnSmall}`} onClick={() => set({ recap: recap.filter((_, j) => j !== n) })}>Remove point</button>
+            </div>
+          </div>
+        ))}
+        {recap.length < hi && (
+          <button type="button" className={`${s.btnGhost} ${s.btnSmall}`} style={{ alignSelf: 'flex-start' }}
+            onClick={() => set({ recap: [...recap, { say: '', pic: '' as PicId }] })}>+ Point</button>
+        )}
       </div>
     </section>
   );

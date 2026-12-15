@@ -26,7 +26,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB">
+    // suppressHydrationWarning: /learn's VIEW_GATE (src/learn/Learn.tsx) may set data-sg-view here before React loads; it covers this tag's own attributes only
+    <html lang="en-GB" suppressHydrationWarning>
       <head>
         {/* Loaded by name (not next/font) because the simulator also draws "Poppins" onto canvas textures. The landing page uses Plus Jakarta Sans; Big Shoulders Display + Lexend are still used by the account pages. */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

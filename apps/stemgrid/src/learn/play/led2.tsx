@@ -119,11 +119,11 @@ export function CoolRace({ beat }: { beat: number }) {
 /* ---------------------------------------------------------------- 6. LEDs everywhere */
 type HuntId = 'traffic' | 'torch' | 'fairy' | 'phone' | 'remote';
 const HUNT: { id: HuntId; name: string; fact: string }[] = [
-  { id: 'traffic', name: 'Traffic light', fact: 'Each lamp is a bunch of LEDs. They last for years, so nobody has to climb up and change a bulb.' },
-  { id: 'torch', name: 'Torch', fact: 'One bright white LED. It hardly gets warm, so the batteries last much longer.' },
+  { id: 'traffic', name: 'Traffic light', fact: 'Lots of LEDs that last for years. Nobody has to climb up to change them!' },
+  { id: 'torch', name: 'Torch', fact: 'One bright LED that stays cool. The batteries last much longer.' },
   { id: 'fairy', name: 'Fairy lights', fact: 'A string of tiny LEDs, in every colour.' },
-  { id: 'phone', name: 'Phone', fact: 'LEDs light up its screen, and the camera’s flash is an LED too.' },
-  { id: 'remote', name: 'TV remote', fact: 'Its LED gives out infrared light, invisible to your eyes! A phone camera can see it flash.' },
+  { id: 'phone', name: 'Phone', fact: 'LEDs light up the screen and the camera flash.' },
+  { id: 'remote', name: 'TV remote', fact: 'Its LED gives out light your eyes can’t see! A phone camera can see it flash.' },
 ];
 const FAIRY = ['#ff4f8b', '#ffd23f', '#39e6ff', '#7cff6b', '#a78bff', '#ff8a3d', '#ffffff'];
 
@@ -291,8 +291,8 @@ const SPOTS: Record<TagId, { box: [number, number]; at: [number, number] }> = {
 const LABEL_HINT: Record<string, string> = {
   'plus:minus': 'That’s the short leg. The + tag goes on the long one.',
   'minus:plus': 'That’s the long leg. The − tag goes on the short one.',
-  'chip:plus': 'The chip is up inside the dome, where the light comes from.',
-  'chip:minus': 'The chip is up inside the dome, where the light comes from.',
+  'chip:plus': 'The chip is up inside the dome.',
+  'chip:minus': 'The chip is up inside the dome.',
   'plus:chip': 'That’s the chip! The legs are down below.',
   'minus:chip': 'That’s the chip! The legs are down below.',
 };

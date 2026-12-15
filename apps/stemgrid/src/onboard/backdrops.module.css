@@ -59,10 +59,14 @@
 .embers {
   position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
   background: radial-gradient(130% 80% at 50% 108%, #ff7a1a 0%, #f24a10 16%, #b81d0a 36%, #5c0c06 62%, #240403 84%, #150202 100%);
-  animation: ignite 1.4s cubic-bezier(.3, .7, .2, 1) both;
 }
-/* it starts dark and catches as the flame lights */
-@keyframes ignite { from { filter: brightness(.25) saturate(.6); } 45% { filter: brightness(1.25) saturate(1.2); } }
+/* it starts dark and catches as the flame lights: a dark veil lifts and a warm flash passes, two layers over everything
+   that only fade (animating a filter on the whole screen repainted it every frame, too much for weaker devices) */
+.embers::before, .embers::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.embers::before { background: #0a0101; opacity: 0; animation: veil 1.4s cubic-bezier(.3, .7, .2, 1) both; }
+.embers::after { background: radial-gradient(130% 90% at 50% 100%, #ffb060, rgba(255, 120, 40, .4) 60%, transparent); mix-blend-mode: screen; opacity: 0; animation: flash 1.4s cubic-bezier(.3, .7, .2, 1) both; }
+@keyframes veil { from { opacity: .78; } 45% { opacity: 0; } }
+@keyframes flash { from { opacity: 0; } 45% { opacity: .3; } to { opacity: 0; } }
 
 /* rays of heat fanning up from below, swaying */
 .heatRays {
@@ -106,6 +110,6 @@
 @keyframes glow { 50% { opacity: .55; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sky *, .embers *, .sky, .embers { animation: none !important; transition: none !important; }
+  .sky *, .embers *, .sky, .embers, .embers::before, .embers::after { animation: none !important; transition: none !important; }
   .field, .twinkles { display: none; }
 }
