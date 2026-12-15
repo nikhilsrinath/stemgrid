@@ -23,8 +23,8 @@ const lines = [
   'on conflict (n) do update set part = excluded.part, world = excluded.world, hook = excluded.hook, theme = excluded.theme,',
   '  guide = excluded.guide, myth = excluded.myth, published = excluded.published;',
   '',
-  'insert into public.course_lessons (id, universe, position, kind, title, note, glyph, parts, ring, steps, status) values',
-  raw.lessons.map((l, i) => `  (${q(l.id)}, ${l.universe}, ${i}, ${q(l.kind)}, ${q(l.title)}, ${q(l.note)}, ${q(l.glyph)}, array[${l.parts.map(q).join(', ')}]::text[], ${q(l.ring)},\n   ${j(l.steps)}, ${q(l.status)})`).join(',\n'),
+  'insert into public.course_lessons (id, universe, position, kind, title, note, glyph, parts, ring, steps, recap, status) values',
+  raw.lessons.map((l, i) => `  (${q(l.id)}, ${l.universe}, ${i}, ${q(l.kind)}, ${q(l.title)}, ${q(l.note)}, ${q(l.glyph)}, array[${l.parts.map(q).join(', ')}]::text[], ${q(l.ring)},\n   ${j(l.steps)}, ${j(l.recap ?? [])}, ${q(l.status)})`).join(',\n'),
   'on conflict (id) do nothing;',
   '',
 ];

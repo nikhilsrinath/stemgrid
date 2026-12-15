@@ -5,7 +5,7 @@
 .ledSpot { transform-box: view-box; transform-origin: 0 0; transition: transform .8s cubic-bezier(.6, -.2, .3, 1.25); }
 .surging .ledSpot { animation: jitter .09s linear infinite; }
 @keyframes jitter { 25% { translate: .8px -.6px; } 50% { translate: -.7px .5px; } 75% { translate: .5px .8px; } }
-.flare { fill: #fff6e0; opacity: .5; mix-blend-mode: screen; filter: blur(14px); pointer-events: none; transform-box: fill-box; transform-origin: center; animation: flare .35s ease-in-out infinite alternate; }
+.flare { fill: #fff6e0; opacity: .5; mix-blend-mode: var(--glow-blend, screen); filter: blur(14px); pointer-events: none; transform-box: fill-box; transform-origin: center; animation: flare .35s ease-in-out infinite alternate; }
 @keyframes flare { from { opacity: .3; transform: scale(.85); } to { opacity: .75; transform: scale(1.1); } }
 .burnt path:first-child { fill: #120a10; opacity: .55; }
 .deadChip { fill: #1a1416; }

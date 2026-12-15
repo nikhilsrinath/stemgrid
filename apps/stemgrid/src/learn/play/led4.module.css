@@ -8,7 +8,8 @@
 /* ---------------------------------------------------------------- every colour */
 .slot { transition: opacity .6s; }
 .dimmed { opacity: .22; }
-.name { fill: var(--c); font-size: 12px; font-weight: 900; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c) 50%, transparent)); }
+.name { fill: var(--c); font-size: 12px; font-weight: 900; filter: var(--label-glow, drop-shadow(0 0 6px color-mix(in srgb, var(--c) 50%, transparent)));
+  paint-order: stroke; stroke: var(--label-edge, transparent); stroke-width: 2px; stroke-linejoin: round; }   /* the edge keeps white and yellow readable on a light card */
 .note { fill: var(--text); font-size: 15px; font-weight: 900; animation: fadeIn .5s 2.2s backwards; }
 .tile { animation: rise .5s cubic-bezier(.2, .9, .3, 1.2) backwards; animation-delay: calc(.3s + var(--i) * .16s); }
 .tileLead { stroke: rgba(var(--w), .35); stroke-width: 1.4; stroke-dasharray: 3 3; }
@@ -34,7 +35,7 @@
 .pushLine { stroke: #ffd54a; stroke-width: 2; stroke-dasharray: 7 6; opacity: .75; }
 .pushOver { stroke: var(--ok-txt); }
 .pushTxt { fill: #ffd54a; font-size: 11.5px; font-weight: 900; }
-.needTxt { fill: var(--c); font-size: 13px; font-weight: 900; }
+.needTxt { fill: var(--c); font-size: 13px; font-weight: 900; paint-order: stroke; stroke: var(--label-edge, transparent); stroke-width: 2px; stroke-linejoin: round; }
 .ball { fill: #ffd54a; filter: drop-shadow(0 0 5px #ffd54a); }
 .ballStuck { fill: #c9a648; }
 .cellIn { animation: rise .45s cubic-bezier(.3, 1.5, .5, 1) backwards; }

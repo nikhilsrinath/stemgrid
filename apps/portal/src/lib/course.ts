@@ -13,7 +13,7 @@ export type Revision = { id: number; at: string; action: 'update' | 'delete'; da
 
 export const UNIVERSE_COLUMNS = 'n, part, world, hook, theme, guide, myth, published, updated_by, created_at, updated_at';
 export const LESSON_CARD_COLUMNS = 'id, universe, position, kind, title, note, glyph, status, exercises, updated_at, updated_by';
-export const LESSON_COLUMNS = `${LESSON_CARD_COLUMNS}, parts, ring, steps, created_at`;
+export const LESSON_COLUMNS = `${LESSON_CARD_COLUMNS}, parts, ring, steps, recap, created_at`;
 
 export const STATUS_LABEL: Record<Status, string> = { draft: 'Draft', soon: 'Coming soon', live: 'Live' };
 export const STATUS_ABOUT: Record<Status, string> = {
@@ -25,7 +25,8 @@ export const STATUS_ABOUT: Record<Status, string> = {
 /** The parts of a stored row that make up the lesson itself. */
 export const lessonOf = (r: LessonRow | Record<string, unknown>): Lesson => {
   const x = r as LessonRow;
-  return { id: x.id, universe: x.universe, kind: x.kind, title: x.title, note: x.note, glyph: x.glyph, parts: x.parts ?? [], ring: x.ring, steps: x.steps ?? [] };
+  return { id: x.id, universe: x.universe, kind: x.kind, title: x.title, note: x.note, glyph: x.glyph, parts: x.parts ?? [], ring: x.ring, steps: x.steps ?? [],
+    ...(x.recap?.length ? { recap: x.recap } : {}) };
 };
 export const universeOf = (r: UniverseRow | Record<string, unknown>): UniverseInfo => {
   const x = r as UniverseRow;

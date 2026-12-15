@@ -136,10 +136,10 @@ function useTilt() {
 type PartId = 'minus' | 'chem1' | 'wall' | 'chem2' | 'plus';
 const PARTS: { id: PartId; name: string; fact: string; at: [number, number]; tag: [number, number] }[] = [
   { id: 'minus', name: '− end', fact: 'The flat end. A metal pin joins it to chemical 2.', at: [66, 120], tag: [70, 40] },
-  { id: 'chem1', name: 'Chemical 1', fact: 'Packed round the outside: one half of the energy store.', at: [200, 93], tag: [200, 40] },
+  { id: 'chem1', name: 'Chemical 1', fact: 'On the outside. It holds half of the power.', at: [200, 93], tag: [200, 40] },
   { id: 'plus', name: '+ end', fact: 'The end with the bump.', at: [328, 120], tag: [330, 40] },
-  { id: 'wall', name: 'Thin wall', fact: 'Keeps the two chemicals apart, so they only react when the loop is closed.', at: [136, 101], tag: [124, 204] },
-  { id: 'chem2', name: 'Chemical 2', fact: 'In the middle: the other half of the energy store.', at: [250, 131], tag: [268, 204] },
+  { id: 'wall', name: 'Thin wall', fact: 'It keeps the two chemicals apart.', at: [136, 101], tag: [124, 204] },
+  { id: 'chem2', name: 'Chemical 2', fact: 'In the middle. It holds the other half of the power.', at: [250, 131], tag: [268, 204] },
 ];
 const BURST = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return [Math.cos(a) * (70 + (i % 3) * 22), Math.sin(a) * (44 + (i % 2) * 18)]; });
 const SPARKS = [[110, 94], [160, 147], [222, 92], [276, 146], [130, 120], [178, 112], [214, 126], [258, 114], [292, 98]];
@@ -422,7 +422,7 @@ function ChargeLoop({ startClosed, interactive, tracer, onTask }: { startClosed:
 type BatId = 'aa' | 'up' | 'nine';
 const BATS: { id: BatId; name: string; hint: string }[] = [
   { id: 'aa', name: 'AA', hint: 'That’s the − end. On an AA, + is the end with the bump.' },
-  { id: 'up', name: 'AA, standing up', hint: 'That’s the − end. Look for the bump: it can be at the bottom.' },
+  { id: 'up', name: 'AA, standing up', hint: 'That’s the − end. The bump can be at the bottom!' },
   { id: 'nine', name: '9 V', hint: 'That’s the − snap. On a 9 V, + is the small round one.' },
 ];
 

@@ -14,10 +14,11 @@
    depends on today waits for the browser (the first render uses the saved values). */
 
 import Link from 'next/link';
+import { isParked } from '@/lib/parked';
 import type { ParentStatus } from '@/lib/parent';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type RefObject } from 'react';
 import { HEART_PRICE, HEARTS_BUY_DAY, HEARTS_DAY, HEARTS_MAX, heartDue, liveHearts, liveStreak, timeZone, today, week, xpAt, xpToNext, type Learner } from '@/lib/learner';
 import { startLesson, type StartResult } from '@/app/(app)/learn/actions';
 import { buyItem } from '@/app/(app)/marketplace/actions';
@@ -34,29 +35,21 @@ import { PROLOGUE, type AtlasEntry, type Course as CourseMap, type Glyph, type U
 import { Check, Flame, GlyphIcon, Lock, Medal } from './art';
 import Planet from './Planet';
 import Shell from './Shell';
+import { useStanding, type State } from './standing';
+import { covered, uncover } from './veil';
 import s from './learn.module.css';
 
-
-type State = 'done' | 'current' | 'locked';
 /** A stop as the card shows it: the Prologue, a lesson or the ending project. */
 type Step = { id: string; title: string; glyph: Glyph; kind: 'prologue' | 'lesson' | 'project'; n: number };
 
 const themeVars = (u: Universe) => ({ '--tone': u.theme.c, '--tone-dk': u.theme.dk, '--tone-2': u.theme.c2, '--tone-ink': u.theme.ink }) as CSSProperties;
 
-/** Shown only if no universe is published yet: the Prologue alone, under the first planned universe's name. */
-const placeholder = (course: CourseMap): Universe => ({
-  n: course.atlas[0]?.n ?? 1, part: course.atlas[0]?.part ?? '', world: course.atlas[0]?.world ?? 'StemGrid', hook: '',
-  theme: { c: course.atlas[0]?.c ?? '#f7c948', dk: '#9a6b00', c2: '#ff9f1c', ink: '#2b1d00' },
-  guide: [], myth: { wrong: '', right: '' }, stops: [],
-});
-
-/** `course` is the map from the database (src/learn/content.ts). */
-export default function Learn({ learner, name, avatarUrl, course, outOfHearts, parent = null }: {
-  learner: Learner; name: string; avatarUrl: string | null; course: CourseMap; outOfHearts?: boolean; parent?: ParentStatus;
+/** `course` is the map from the database (src/learn/content.ts). `look`: the universe to open on (?u=<n>, from the
+    Universes map), any published one, so a learner can look ahead at one they haven't reached (its lessons locked). */
+export default function Learn({ learner, name, avatarUrl, course, outOfHearts, parent = null, look = null }: {
+  learner: Learner; name: string; avatarUrl: string | null; course: CourseMap; outOfHearts?: boolean; parent?: ParentStatus; look?: number | null;
 }) {
   const { universes: UNIVERSES, atlas: ATLAS } = course;
-  const ORDER = course.order;
-  const LIVE = useMemo(() => new Set(course.live), [course.live]);
   const [day, setDay] = useState<string | null>(null);
   useEffect(() => setDay(today()), []);
 
@@ -71,39 +64,34 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
   const [sheet, setSheet] = useState(!!outOfHearts);
   const openHearts = () => { sfx.tap(); setSheet(true); };
 
-  // every stop's state: lessons done, the first playable one not done is "current", everything else locked
-  const states = useMemo(() => {
-    const m = new Map<string, State>();
-    let current: string | null = null;
-    for (const id of ORDER) {
-      if (learner.lessons[id]) m.set(id, 'done');
-      else if (!current && LIVE.has(id)) { current = id; m.set(id, 'current'); }
-      else m.set(id, 'locked');
+  // where the learner stands: every stop's state and the universe they are in (shared with the Universes map)
+  const { states, current, ahead, before, done, home, entered } = useStanding(course, learner.lessons);
+  const firstLoad = useFirstLoad();
+  // the learner can look at any published universe: back at the ones before theirs (arrows beside the planet; Max
+  // skates there and back), or ahead from the Universes map, its lessons locked ("Finish … first")
+  const [view, setView] = useState<number | null>(look != null && look !== home.n ? look : null);
+  const u = UNIVERSES.find(v => v.n === view) ?? home;
+  // the arrows go between the first universe and the furthest of their own and the one in view
+  const reached = UNIVERSES.slice(0, Math.max(UNIVERSES.indexOf(home), UNIVERSES.indexOf(u)) + 1);
+  // a refresh keeps the universe the learner went to; a new visit opens their own (see VIEW below)
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    if (look != null) {   // from the map: remember it like an arrow's, and tidy ?u= out of the address
+      if (look !== home.n && UNIVERSES.some(v => v.n === look)) keepView(look); else forgetView();
+      const url = new URL(location.href); url.searchParams.delete('u'); history.replaceState(history.state, '', url);
+    } else {
+      const n = readView();
+      if (n != null && n !== home.n && UNIVERSES.some(v => v.n === n)) setView(n); else forgetView();
     }
-    return m;
-  }, [learner.lessons, ORDER, LIVE]);
-  const current = ORDER.find(id => states.get(id) === 'current') ?? null;
-
-  // the universe with the current lesson, else the last one you've done anything in, else the first
-  const ahead = useMemo(() => UNIVERSES.find(v => v.stops.some(st => st.id === current))
-    ?? [...UNIVERSES].reverse().find(v => v.stops.some(st => states.get(st.id) === 'done')) ?? UNIVERSES[0] ?? placeholder(course), [UNIVERSES, course, current, states]);
-  const finished = (v: Universe) => v.stops.length > 0 && v.stops.every(st => states.get(st.id) === 'done');
-  // A finished universe stays on screen, complete, until the learner presses Next universe (and Max skates there):
-  // the one before `ahead` when nothing in `ahead` is done yet and it hasn't been entered on this device, or `ahead`
-  // itself when it is finished and there's nothing playable after it.
-  const entered = useEntered();
-  const before = UNIVERSES[UNIVERSES.indexOf(ahead) - 1];
-  const fresh = !ahead.stops.some(st => states.get(st.id) === 'done');
-  const done = before && fresh && finished(before) && entered.n < ahead.n ? before : finished(ahead) && !current ? ahead : null;
-  const home = done ?? ahead;
-  // the learner can look back at any universe before it (arrows beside the planet; Max skates there and back)
-  const reached = UNIVERSES.slice(0, UNIVERSES.indexOf(home) + 1);
-  const [view, setView] = useState<number | null>(null);
-  const u = reached.find(v => v.n === view) ?? home;
+    setRestored(true);
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps -- once, on load
+  useEffect(() => { if (restored) delete document.documentElement.dataset.sgView; }, [restored]);
   const away = u !== home;
   const here = away ? null : done;               // the universe complete card shows only on the learner's own universe
   const at = reached.indexOf(u);
   const back = at > 0 ? reached[at - 1] : null, forth = at >= 0 && at < reached.length - 1 ? reached[at + 1] : null;
+  // a universe past the learner's own: its lessons wait until the one before it is finished
+  const gate = UNIVERSES.indexOf(u) > UNIVERSES.indexOf(home) ? UNIVERSES[UNIVERSES.indexOf(u) - 1] ?? null : null;
   // where Next universe goes: the next one you can play in, else the next planned one (coming soon)
   const after = done && (done === before ? ahead : UNIVERSES.find(v => v.n > done.n && v.stops.some(st => st.live)) ?? null);
   const coming = done && !after ? ATLAS.find(a => a.n > done.n) ?? null : null;
@@ -126,29 +114,36 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
   const sel = selId === PROLOGUE.id ? prologue : steps.find(m => m.id === selId) ?? steps[0] ?? prologue;
   const pick = (id: string) => { sfx.pick(); setPicked(id === next || id === picked ? null : id); };
 
-  const mood: Mood = here || away ? 'win' : practisedToday ? 'love' : current ? 'excited' : 'wave';
+  const mood: Mood = gate ? 'curious' : here || away ? 'win' : practisedToday ? 'love' : current ? 'excited' : 'wave';
   const [arrived, setArrived] = useState(0);         // bumps when Max skates into a new universe: the page plays its arrival
   const skate = useRef<SkateTo | null>(null);
   const [guide, setGuide] = useState<Universe | null>(null);
+  const uHead = useRef<HTMLElement>(null), focusHead = useRef<HTMLParagraphElement>(null);
   const stats = <Stats streak={streak} on={practisedToday} hearts={hearts} sparks={sparks} xp={learner.xp} level={level} onHearts={openHearts} />;
 
-  return (
+  return (<>
+    {firstLoad && <script dangerouslySetInnerHTML={{ __html: VIEW_GATE }} />}
     <Shell name={name} avatarUrl={avatarUrl} active="/learn" space
       where={{ n: u.n, world: u.world, part: u.part, theme: u.theme, lit, total }}>
       <MaxProvider screen="learn" character={learner.buddy}>
         <MaxMood mood={mood} />
+        <Landing onLand={() => setArrived(a => a + 1)} />
         <SkateLayer bind={skate} onEnter={n => {
           if (n > entered.n) entered.set(n);
-          setView(n !== home.n && reached.some(v => v.n === n) ? n : null);
+          const went = n !== home.n && UNIVERSES.some(v => v.n === n) ? n : null;
+          setView(went);
+          if (went == null) forgetView(); else keepView(went);
           setPicked(null); setArrived(a => a + 1);
         }} />
         {/* narrower screens: a top bar with the stats (and, on a phone, the logo, as the side nav is a bottom bar there) */}
         <div className={s.mtop}>
           <div className={s.mtopIn}>
-            <Link href="/learn" className={s.mlogo} aria-label="StemGrid home"><BrandLogo height={26} /></Link>
+            <Link href="/universes" className={s.mlogo} aria-label="StemGrid: all universes"><BrandLogo height={26} /></Link>
             {stats}
           </div>
         </div>
+
+        <PinnedTitle universe={u} total={ATLAS.length} head={uHead} cardHead={focusHead} />
 
         <div className={s.body}>
           <main className={`${s.center} ${arrived ? s.arrive : ''}`} style={themeVars(u)}>
@@ -158,14 +153,14 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
                 <b aria-hidden="true">›</b>
               </Link>
             )}
-            <header className={s.uHead}>
+            <header className={s.uHead} ref={uHead}>
               <small>Universe {u.n} of {ATLAS.length}</small>
               <h1 id="universe">{u.world}</h1>
             </header>
 
             <section className={s.focus} aria-label="Your next step">
               {/* on a phone the universe's name heads the card (the page's own heading above is hidden there, but read out) */}
-              <p className={s.focusHead} aria-hidden="true"><small>Universe {u.n} of {ATLAS.length}</small><b>{u.world}</b></p>
+              <p className={s.focusHead} aria-hidden="true" ref={focusHead}><small>Universe {u.n} of {ATLAS.length}</small><b>{u.world}</b></p>
               <button type="button" className={s.guideBtn} aria-label={`${u.world} field guide`} title="Field guide" onClick={() => { sfx.tap(); setGuide(u); }}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M9 8h7M9 12h7M9 16h4M3 7h3M3 12h3M3 17h3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
               </button>
@@ -173,14 +168,14 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
               <div className={s.stage}>
                 <MaxSpot size={130} className={s.stageMax} />
                 <Planet theme={u.theme} size={230} lit={lit} className={s.stagePlanet} alive={!!here} />
-                {back && <Hop to={back} side="back" onGo={() => skate.current?.(u, back)} />}
+                {back && <Hop to={back} side="back" home={back === home} onGo={() => skate.current?.(u, back)} />}
                 {forth && <Hop to={forth} side="forth" home={forth === home} onGo={() => skate.current?.(u, forth)} />}
               </div>
 
               {here && !picked
                 ? <Complete universe={u} next={after} coming={coming} first={steps[0]?.id ?? PROLOGUE.id}
                     onNext={() => after && skate.current?.(u, after)} />
-                : <Next step={sel} state={states.get(sel.id)!} total={total} universe={u}
+                : <Next step={sel} state={states.get(sel.id)!} total={total} universe={u} gate={gate}
                     due={heartDue(learner, sel.id)} hearts={hearts} onNoHearts={() => setSheet(true)} />}
 
               <ol className={s.track} aria-label={`${u.world}: ${lit} of ${total} lessons done`} style={{ '--p': reach / Math.max(1, steps.length - 1) } as CSSProperties}>
@@ -211,6 +206,42 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
         {sheet && <HeartSheet hearts={hearts} bought={heartsBought} sparks={sparks} onBought={setWallet} onClose={() => setSheet(false)} />}
       </MaxProvider>
     </Shell>
+  </>);
+}
+
+/** The universe's name, kept on screen (owner's request, 15 Dec 2026). The big title stays where it is; once it has
+    scrolled out of sight (under the top bar, if there is one), a slim bar with the same name slides down and stays
+    pinned at the top of the middle column (under the stats bar on narrower screens). Tapping it goes back to the top.
+    It sits outside .body, in a row laid out like it, so it stays above Max's layer the way the stats bar does.
+    It stands in for `head`, the heading above the card, or on a phone `cardHead`, the name inside the card. */
+function PinnedTitle({ universe: u, total, head, cardHead }: { universe: Universe; total: number; head: RefObject<HTMLElement | null>; cardHead: RefObject<HTMLElement | null> }) {
+  const [pinned, setPinned] = useState(false);
+  useEffect(() => {
+    const phone = matchMedia('(max-width: 720px)');
+    let io: IntersectionObserver | null = null;
+    const watch = () => {
+      io?.disconnect();
+      const el = (phone.matches ? cardHead : head).current;
+      if (!el) return;
+      const stick = parseFloat(getComputedStyle(el).getPropertyValue('--stick')) || 0;
+      io = new IntersectionObserver(([e]) => setPinned(!e.isIntersecting && e.boundingClientRect.top < stick), { rootMargin: `-${stick}px 0px 0px 0px` });
+      io.observe(el);
+    };
+    watch();
+    phone.addEventListener('change', watch);
+    addEventListener('resize', watch);
+    return () => { io?.disconnect(); phone.removeEventListener('change', watch); removeEventListener('resize', watch); };
+  }, [head, cardHead]);
+  const top = () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  return (
+    <div className={s.pin} aria-hidden={!pinned} style={themeVars(u)}>
+      <div className={s.pinCol}><button type="button" className={`${s.pinBar} ${pinned ? s.pinOn : ''}`} tabIndex={pinned ? 0 : -1} onClick={top} aria-label={`${u.world}, universe ${u.n} of ${total}. Back to the top`}>
+        <span className={s.pinPlanet} aria-hidden="true"><Planet theme={u.theme} size={34} /></span>
+        <small>Universe {u.n} of {total}</small>
+        <b>{u.world}</b>
+      </button></div>
+      <div className={s.pinSpare} />
+    </div>
   );
 }
 
@@ -224,14 +255,15 @@ function MaxMood({ mood }: { mood: Mood }) {
 /* ---------------------------------------------------------------- the next step */
 /** `due`: this lesson costs a heart (new, not paid for yet). With none left, Start opens the hearts sheet; otherwise
     the heart is taken (startLesson) while Max flies in, and the lesson opens once it's paid. */
-function Next({ step: m, state, total, universe: u, due, hearts, onNoHearts }: {
-  step: Step; state: State; total: number; universe: Universe; due: boolean; hearts: number; onNoHearts: () => void;
+function Next({ step: m, state, total, universe: u, gate, due, hearts, onNoHearts }: {
+  step: Step; state: State; total: number; universe: Universe; gate: Universe | null; due: boolean; hearts: number; onNoHearts: () => void;
 }) {
+  const live = u.stops.find(st => st.id === m.id)?.live ?? false;
   const kicker = m.kind === 'prologue' ? 'Start here' : m.kind === 'project' ? 'Final project' : `Lesson ${m.n} of ${total}`;
   const launch = useWarpLaunch(u);
   const href = `/learn/${m.id}`;
   // the Prologue opens the onboarding's white lesson; every other lesson happens in the universe's sky (day or night)
-  const end = m.kind === 'prologue' ? '#ffffff' : u.theme.day ? '#d8efff' : '#0f0d1c';
+  const end = m.kind === 'prologue' ? '#ffffff' : '#d8efff';   // every lesson is light (Player)
   const start = (e: MouseEvent) => {
     if (!due) return launch.go(e, href, end);
     if (hearts < 1) { e.preventDefault(); sfx.tap(); onNoHearts(); return; }
@@ -245,7 +277,7 @@ function Next({ step: m, state, total, universe: u, due, hearts, onNoHearts }: {
         <h2>{m.title}</h2>
         {state === 'current' && <Link href={href} className={s.go} onClick={start}>Start</Link>}
         {state === 'done' && <Link href={href} className={`${s.go} ${s.goQuiet}`} onClick={e => launch.go(e, href, end)}>Practise again</Link>}
-        {state === 'locked' && <span className={`${s.go} ${s.goOff}`}><Lock size={16} /> {m.kind === 'project' ? 'Locked' : 'Coming soon'}</span>}
+        {state === 'locked' && <span className={`${s.go} ${s.goOff}`}><Lock size={16} /> {gate && live ? `Finish ${gate.world} first` : m.kind === 'project' ? 'Locked' : 'Coming soon'}</span>}
       </div>
       {launch.canvas}
     </>
@@ -253,10 +285,33 @@ function Next({ step: m, state, total, universe: u, due, hearts, onNoHearts }: {
 }
 
 /* ---------------------------------------------------------------- moving between universes */
+/** Coming in from the Universes map: its light (veil.ts) is still on the window. Once the character is drawn here (or
+    after a moment), the light fades away to show the universe, the planet comes in (`onLand`) and the character jumps
+    for joy on it. */
+function Landing({ onLand }: { onLand: () => void }) {
+  const { guide, failed } = useMax();
+  const [from] = useState(() => typeof window !== 'undefined' && covered());
+  const landed = useRef(false);
+  useEffect(() => {
+    if (!from || landed.current) return;
+    const land = () => {
+      if (landed.current) return;
+      landed.current = true; uncover(); onLand();
+      setTimeout(() => guide?.jump('celebrating'), 250);
+    };
+    if (failed || matchMedia('(prefers-reduced-motion: reduce)').matches) { land(); return; }
+    // the character's scene loads with the page: wait for it (at most a second), then a beat for its first frame
+    const late = setTimeout(land, 1000);
+    if (guide) { const t = setTimeout(land, 120); return () => { clearTimeout(t); clearTimeout(late); }; }
+    return () => clearTimeout(late);
+  }, [from, guide, failed]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 /** A round arrow beside the planet, in the colours of the universe it goes to, with its name under it: back to an
-    earlier universe, or forward again (towards the learner's own universe, "Back to …"). Max skates there. */
+    earlier universe, or forward (towards the learner's own universe, "Back to …"). Max skates there. */
 function Hop({ to, side, home, onGo }: { to: Universe; side: 'back' | 'forth'; home?: boolean; onGo: () => void }) {
-  const label = side === 'back' ? `Go back to ${to.world}` : home ? `Back to ${to.world}, where you are` : `Go to ${to.world}`;
+  const label = home ? `Back to ${to.world}, where you are` : side === 'back' ? `Go back to ${to.world}` : `Go to ${to.world}`;
   return (
     <button type="button" className={`${s.hop} ${side === 'back' ? s.hopBack : s.hopForth}`} style={themeVars(to)} onClick={onGo} aria-label={label} title={label}>
       <span className={s.hopBall}>
@@ -267,16 +322,30 @@ function Hop({ to, side, home, onGo }: { to: Universe; side: 'back' | 'forth'; h
   );
 }
 
-/* ---------------------------------------------------------------- a universe complete */
-const ENTERED = 'sg:entered';
-/** The furthest universe the learner has skated into on this device (Next universe), kept in localStorage. */
-function useEntered() {
-  const [n, setN] = useState(0);
-  useEffect(() => { setN(Number(localStorage.getItem(ENTERED)) || 0); }, []);
-  const set = (v: number) => { setN(v); try { localStorage.setItem(ENTERED, String(v)); } catch { /* private mode: this visit only */ } };
-  return { n, set };
+/* ---------------------------------------------------------------- the universe being looked at
+   When the learner goes back to an earlier universe, a refresh keeps it on screen (owner's request, 15 Dec 2026),
+   but a new visit always opens the universe they are playing. So it lives in sessionStorage, which a refresh keeps
+   and closing the tab or browser clears (a new tab starts without it), and it lapses after VIEW_FOR anyway (a tab
+   left open, or reopened from history). Going back to their own universe forgets it. */
+const VIEW = 'sg:view';
+const VIEW_FOR = 30 * 60 * 1000;
+function readView(): number | null {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(VIEW) ?? 'null') as { n: number; at: number } | null;
+    return v && typeof v.n === 'number' && Date.now() - v.at < VIEW_FOR ? v.n : null;
+  } catch { return null; }
 }
+function keepView(n: number) { try { sessionStorage.setItem(VIEW, JSON.stringify({ n, at: Date.now() })); } catch {} }
+function forgetView() { try { sessionStorage.removeItem(VIEW); } catch {} }
+/** True only while this page is the HTML the browser loaded (and its hydration); false when the app opens it by a
+    link (the map, the nav), where an inline script would never run and React warns about it. */
+const useFirstLoad = () => useSyncExternalStore(() => () => {}, () => false, () => true);
+/* Runs as the page's HTML arrives, before it is drawn: with a universe to restore, it hides the universe's part of the
+   page (html[data-sg-view], see learn.module.css) until React has put the right one in, so the learner's own universe
+   never flashes first. It shows again after 1.5 s whatever happens. */
+const VIEW_GATE = `try{var v=JSON.parse(sessionStorage.getItem(${JSON.stringify(VIEW)})||'null');if(v&&Date.now()-v.at<${VIEW_FOR}){var d=document.documentElement.dataset;d.sgView='';setTimeout(function(){delete d.sgView},1500)}}catch(e){}`;
 
+/* ---------------------------------------------------------------- a universe complete */
 /** The card once every stop in a universe is done: its planet fully lit, Practise again (from its first lesson) and
     Next universe, in the next universe's own colours (onNext sends Max skating there, SkateLayer). When the next one
     isn't open yet it says so. */
@@ -292,7 +361,7 @@ function Complete({ universe: u, next, coming, first, onNext }: {
         <small>Universe complete</small>
         <h2>All four rings lit!</h2>
         <div className={s.pair}>
-          <Link href={href} className={`${s.go} ${s.goQuiet}`} onClick={e => launch.go(e, href, u.theme.day ? '#d8efff' : '#0f0d1c')}>Practise again</Link>
+          <Link href={href} className={`${s.go} ${s.goQuiet}`} onClick={e => launch.go(e, href, '#d8efff')}>Practise again</Link>
           {next
             ? <button type="button" className={`${s.go} ${s.goNext}`} style={themeVars(next)} onClick={onNext}>Next universe<Arrow /></button>
             : <span className={`${s.go} ${s.goOff}`}><Lock size={16} /> Coming soon</span>}
@@ -579,7 +648,7 @@ function Footer() {
   const links = [
     { label: 'About', href: HOME_HREF },
     { label: 'Lab on Wheels', href: LINKS.site },
-    { label: 'Simulator', href: '/simulator' },
+    ...(isParked('/simulator') ? [] : [{ label: 'Simulator', href: '/simulator' }]),
     { label: 'Careers', href: LINKS.careers },
     { label: 'Terms', href: LINKS.terms },
     { label: 'Privacy', href: LINKS.privacy },

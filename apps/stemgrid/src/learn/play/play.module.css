@@ -67,27 +67,15 @@
 .work { display: contents; }
 @media (min-width: 960px) {
   .world { --col: 1040px; }
-  .ringMain { flex-direction: row; align-items: center; gap: 48px; padding-top: 12px; padding-bottom: 12px; }
-  .ringMain .max { flex: 0 0 430px; flex-direction: column; align-items: center; gap: 16px; }
+  .ringMain { flex-direction: row; align-items: center; gap: 48px; padding-top: 12px; padding-bottom: 12px; max-width: 1240px; }
+  .ringMain .max { flex: 0 0 480px; flex-direction: column; align-items: center; gap: 18px; }
   /* as big as the screen's height allows, next to his words, without the step ever scrolling */
-  .ringMain .maxSpot { --m: clamp(150px, calc(100dvh - 440px), 280px); width: var(--m) !important; height: var(--m) !important; }
-  .ringMain .say { flex: none; width: 100%; padding: 20px 24px; border-radius: 26px; font-size: clamp(19px, 3.4dvh, 24px); line-height: 1.42; text-align: left; }
+  .ringMain .maxSpot { --m: clamp(190px, calc(100dvh - 400px), 360px); width: var(--m) !important; height: var(--m) !important; }
+  .ringMain .say { flex: none; width: 100%; padding: 22px 28px; border-radius: 28px; font-size: clamp(22px, 3.8dvh, 30px); line-height: 1.38; text-align: left; }
   /* the bubble's tail points down at Max */
   .ringMain .say::before { left: 50%; top: auto; bottom: -16px; margin-left: -12px; border-width: 16px 12px 0; border-color: var(--line) transparent transparent; }
   .ringMain .say::after { left: 50%; top: auto; bottom: -12px; margin-left: -10px; border-width: 13px 10px 0; border-color: #fff transparent transparent; }
   .ringMain .work { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
-  /* a lesson step: the explanation as a plain heading on top (a small Max beside it, no bubble), then the scene or
-     the answers, which get every pixel of height left, so diagrams stay big and the eye reads straight down
-     (owner's request, 10 Dec 2026) */
-  .main:not(.ringMain) { gap: 14px; padding-top: 6px; padding-bottom: 14px; }
-  .main:not(.ringMain) .max { gap: 14px; align-items: center; }
-  .main:not(.ringMain) .maxSpot { width: 64px !important; height: 64px !important; }
-  .main:not(.ringMain) .say {
-    padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text);
-    font-size: clamp(20px, 3.2dvh, 25px); font-weight: 700; line-height: 1.35; letter-spacing: -.005em; text-wrap: pretty;
-  }
-  .main:not(.ringMain) .say::before, .main:not(.ringMain) .say::after { display: none; }
-  .main:not(.ringMain) .scene { flex: 1 1 0; max-height: none; min-height: 0; }
   /* the top: close, progress, phases and sound in one row, so the step gets the height */
   .top { display: flex; align-items: center; gap: 14px; padding-top: 6px; padding-bottom: 6px; }
   .topIn { display: contents; }
@@ -124,6 +112,128 @@
 .footRight .verdictIcon { background: #21a84a; color: #fff; }
 .footWrong .verdictIcon { background: #e5484d; color: #fff; }
 @keyframes pop { from { transform: scale(0); } 60% { transform: scale(1.15); } }
+
+/* ---------------------------------------------------------------- a lesson step
+   (owner's redesign, 15 Dec 2026; the same in every universe) Max stands big in the bottom-left corner and talks from
+   a speech bubble right above his head, so it feels like he is teaching. The scene and answers get the rest of the
+   screen, as big as it allows, and the button sits under them: the eye reads Max's words, then the picture, then the
+   button. On a phone: the scene on top at its natural size, then Max with his words in whatever height is left (his
+   bubble beside him when that's little, full width above him when there's room), then a full-width button in the
+   thumb's reach. */
+.lesson {
+  flex: 1; min-height: 0; width: 100%; max-width: var(--col); margin: 0 auto; padding: 4px 14px 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, auto) minmax(104px, 1fr) auto;
+  grid-template-areas: 'pane' 'coach' 'act'; row-gap: 8px;
+  animation: stepIn .38s cubic-bezier(.2, .8, .2, 1);
+}
+.pane {
+  grid-area: pane; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; gap: 12px;
+  overflow-y: auto; scrollbar-width: none;
+}
+.pane::-webkit-scrollbar { display: none; }
+/* a phone: the picture full width at its natural height, never squeezed (a short phone scrolls the step instead) */
+.pane .scene { flex: none; min-height: 0; max-height: none; }
+.pane .scene > .svg { flex: none; width: 100%; height: auto; max-height: 52dvh; }
+
+/* Max's corner. It's a container, so Max and his bubble can arrange themselves in the room they're given. */
+.coach { grid-area: coach; min-width: 0; min-height: 0; container: coach / size; }
+.coachIn { --m: clamp(80px, 92cqh, 124px); height: 100%; display: flex; align-items: flex-end; gap: 4px; }
+.coachMax { order: -1; flex: none; width: var(--m) !important; height: var(--m) !important; margin: 0 -2px 0 -8px; }
+/* the speech bubble: tinted with the universe's colour at night, white by day; green or red once a question is checked */
+.world .talk {
+  --bub: color-mix(in srgb, var(--tone) 10%, #1d1a35); --bub-line: color-mix(in srgb, var(--tone) 45%, #3a3466);
+  position: relative; display: block; flex: 1; min-width: 0; max-width: none; align-self: center; margin: 0; padding: 11px 15px; border-radius: 20px;
+  border: 2px solid var(--bub-line); background: var(--bub); color: var(--text);
+  font-size: 15.5px; font-weight: 700; line-height: 1.4; letter-spacing: -.003em; text-wrap: pretty;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
+}
+.world .talkRight { --bub: color-mix(in srgb, #21a84a 16%, #15241c); --bub-line: #2fbf5f; }
+.world .talkWrong { --bub: color-mix(in srgb, #e5484d 16%, #2a1519); --bub-line: #e5484d; }
+.day .world .talk { --bub: #fff; --bub-line: color-mix(in srgb, var(--tone) 40%, #c9d8ea); box-shadow: 0 10px 26px rgba(28, 64, 120, .14); }
+.day .world .talkRight { --bub: #effbf2; --bub-line: #3cc46c; }
+.day .world .talkWrong { --bub: #fff0f0; --bub-line: #ec6a6e; }
+/* its tail points at Max: left while he stands beside it */
+.world .talk::before, .world .talk::after { content: ''; position: absolute; width: 0; height: 0; border: solid transparent; }
+.world .talk::before { left: -15px; top: 50%; margin-top: -10px; border-width: 10px 15px 10px 0; border-right-color: var(--bub-line); }
+.world .talk::after { left: -11px; top: 50%; margin-top: -8px; border-width: 8px 12px 8px 0; border-right-color: var(--bub); }
+
+/* room enough: the bubble full width with Max big under it, its tail pointing down at his head (always so on a
+   tablet or computer, where his corner is a whole column) */
+@container coach (min-height: 250px) {
+  .coachIn { flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 16px; }
+  /* Max takes all the height his words leave (--fit, measured in Steps), up to 300px */
+  .coachMax { order: 0; width: var(--fit, 140px) !important; height: var(--fit, 140px) !important; margin: 0 0 0 -10px; }
+  .world .talk { flex: none; align-self: stretch; padding: 15px 19px; border-radius: 22px; font-size: 17.5px; }
+  .world .talk::before { left: calc(var(--fit, 140px) / 2 - 24px); top: auto; bottom: -17px; margin: 0; border-width: 17px 13px 0; border-color: var(--bub-line) transparent transparent; }
+  .world .talk::after { left: calc(var(--fit, 140px) / 2 - 21px); top: auto; bottom: -12px; margin: 0; border-width: 13px 10px 0; border-color: var(--bub) transparent transparent; }
+}
+
+.act { grid-area: act; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 2px 0 calc(12px + env(safe-area-inset-bottom)); }
+.act > button { width: 100%; min-width: 0; height: 52px; }
+.actNote { min-width: 0; display: flex; justify-content: center; }
+.actNote:empty, .actNote:has(> .waiting) { display: none; }
+/* right or wrong at a glance, by the button (Max's bubble says why) */
+.mark { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; animation: pop .4s cubic-bezier(.2, .8, .2, 1); }
+.mark i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-style: normal; font-size: 15px; font-weight: 900; }
+.markRight { color: var(--ok-txt); }
+.markRight i { background: #21a84a; }
+.markWrong { color: var(--bad-txt); }
+.markWrong i { background: #e5484d; }
+/* a phone (owner's request, 15 Dec 2026): no Max at all, so the activity gets the screen. Max's line is a plain,
+   large line at the top (the question to read first), then the scene fills every pixel down to the button, drawn as
+   big as it fits; a question's answers sit under it. After Check his line becomes the verdict, tinted green or red. */
+@media (max-width: 720px) {
+  .lesson { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: 'coach' 'pane' 'act'; row-gap: 10px; padding-top: 2px; }
+  .coach { container: none; }
+  .coachIn { display: block; height: auto; }
+  .coachMax { display: none; }
+  .world .talk {
+    padding: 2px 4px; border: 0; border-radius: 0; background: none; box-shadow: none;
+    font-size: clamp(21px, 6.1vw, 26px); font-weight: 800; line-height: 1.3; letter-spacing: -.012em; animation: none;
+  }
+  .world .talk::before, .world .talk::after { display: none; }
+  .world .talkRight, .world .talkWrong { padding: 12px 16px; border: 2px solid var(--bub-line); border-radius: 16px; background: var(--bub); font-size: clamp(18px, 5vw, 21px); font-weight: 700; }
+  .day .world .talk:not(.talkRight):not(.talkWrong) { background: none; box-shadow: none; }
+  /* the scene takes all the height: wide pictures fill the width, tall ones the height; it scrolls rather than squeeze
+     below 260px */
+  .pane { justify-content: flex-start; padding-top: 4px; }   /* answers right under the question they answer */
+  .pane .scene { flex: 1 1 0; min-height: 260px; }
+  .pane .scene > .svg { flex: 1 1 0; min-height: 0; height: 100%; max-width: 100%; max-height: none; }
+}
+@media (max-width: 720px) and (max-height: 640px) {
+  .act > button { height: 48px; }
+  .world .talk { font-size: 20px; }
+}
+/* an upright tablet: the phone's column, centred, with a button that isn't a whole screen wide */
+@media (min-width: 721px) and (max-aspect-ratio: 1/1) {
+  .lesson { padding: 12px 28px 0; row-gap: 14px; }
+  .pane .scene > .svg { max-width: 100%; max-height: 50dvh; }
+  .world .talk { font-size: 20px; }
+  .act > button { width: min(100%, 420px); margin: 0 auto; height: 56px; }
+}
+
+/* a computer or a tablet on its side: Max's corner is the left column, the scene and answers fill the right one in all
+   the height there is, drawn as big as it fits, and the button sits under them. (A tablet held upright keeps the phone's
+   column, bigger: two columns there would leave the scene narrow and the screen's height empty.) */
+@media (min-width: 721px) and (min-aspect-ratio: 1/1) {
+  .world { --col: 1240px; }
+  .lesson {
+    grid-template-columns: clamp(250px, 27vw, 350px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: 'coach pane' 'coach act'; column-gap: clamp(20px, 3vw, 40px); row-gap: 12px; padding: 6px 24px 0;
+  }
+  .pane .scene { flex: 1 1 0; min-height: 0; }
+  .pane .scene > .svg { flex: 1 1 0; min-height: 0; height: 100%; max-width: 100%; max-height: none; }
+  .coach { padding-bottom: 6px; }
+  .world .talk { font-size: clamp(18px, 3.1dvh, 24px); line-height: 1.38; padding: 18px 22px; border-radius: 24px; }
+  .act { flex-direction: row; align-items: center; gap: 16px; padding: 0 0 calc(16px + env(safe-area-inset-bottom)); }
+  .act > button { width: auto; min-width: 220px; height: 54px; margin-left: auto; }
+  .actNote { justify-content: flex-start; }
+  .actNote:has(> .waiting) { display: flex; }
+}
+@media (min-width: 721px) and (min-aspect-ratio: 1/1) and (max-height: 560px) {
+  .world .talk { padding: 12px 16px; font-size: 16px; }
+  .act > button { height: 48px; }
+}
 
 /* ---------------------------------------------------------------- scenes */
 .scene {
@@ -325,9 +435,35 @@
 .endPickOff { opacity: 0; pointer-events: none; }
 .endPickRight, .endPickWrong, .endPickOff { cursor: default; }
 
+/* ---------------------------------------------------------------- what you learned */
+/* Max and his line on top, then the points: one card each, a little picture and one sentence, coming in slowly one by
+   one (opacity and transform only), each ticked off as it lands. */
+.recapMain { gap: 22px; }
+.recapList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 760px; align-self: center; }
+.recapItem {
+  display: grid; grid-template-columns: 128px 1fr 34px; align-items: center; gap: 18px; padding: 12px 18px 12px 12px;
+  border-radius: 22px; background: rgba(var(--w), .07); border: 1.5px solid rgba(var(--w), .1);
+  animation: recapIn .8s cubic-bezier(.2, .8, .2, 1) var(--at) both;
+}
+@keyframes recapIn { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+.recapPic .mini { max-height: 96px; }
+.recapSay { font-size: 21px; font-weight: 700; line-height: 1.35; }
+.recapTick { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--tone); animation: recapTick .5s cubic-bezier(.3, 1.8, .4, 1) calc(var(--at) + .55s) both; }
+.recapTick svg { width: 20px; height: 20px; fill: none; stroke: var(--tone-ink, #fff); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes recapTick { from { opacity: 0; transform: scale(.3); } }
+.day .recapItem { background: #fff; border-color: rgba(255, 255, 255, .9); box-shadow: 0 8px 24px rgba(28, 64, 120, .1); }
+@media (max-width: 560px) {
+  .recapList { gap: 10px; }
+  .recapItem { grid-template-columns: 88px 1fr 28px; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 18px; }
+  .recapPic .mini { max-height: 70px; }
+  .recapSay { font-size: 17px; }
+  .recapTick { width: 28px; height: 28px; }
+  .recapTick svg { width: 16px; height: 16px; }
+}
+
 /* ---------------------------------------------------------------- the ring lights up */
 .ringMain { align-items: center; text-align: center; gap: 10px; }
-.ringKicker { color: var(--tone-txt, var(--tone)); font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; animation: rise .5s .1s both; }
+.ringKicker { color: var(--tone-txt, var(--tone)); font-size: 15px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; animation: rise .5s .1s both; }
 /* the planet comes out of warp: from a far point, blurred and stretched, into place */
 .ringStage { position: relative; display: grid; place-items: center; animation: warpIn .9s cubic-bezier(.2, 1.2, .3, 1) both; }
 @keyframes warpIn {
@@ -354,18 +490,26 @@
 }
 @keyframes bloom { 0% { opacity: .9; scale: .5; } 100% { opacity: 0; scale: 2.2; } }
 .ringTally { display: flex; flex-direction: column; align-items: center; gap: 8px; animation: rise .5s .5s both; }
-.ringCount { font-size: 22px; font-weight: 800; }
+.ringCount { font-size: 28px; font-weight: 800; }
 .ringNum { display: inline-block; color: var(--tone-txt, var(--tone)); animation: tick .6s cubic-bezier(.3, 1.8, .4, 1); }
 @keyframes tick { 0% { transform: translateY(14px) scale(.4); opacity: 0; } 60% { transform: scale(1.5); } 100% { transform: none; } }
 .pips { display: flex; gap: 8px; }
-.pips i { width: 30px; height: 6px; border-radius: 3px; background: rgba(var(--w), .14); transition: background .3s; }
+.pips i { width: 40px; height: 8px; border-radius: 4px; background: rgba(var(--w), .14); transition: background .3s; }
 .pips .pipOn { background: var(--tone); box-shadow: 0 0 8px var(--tone); }
 .pips .pipNew { animation: pip .7s cubic-bezier(.3, 1.8, .4, 1); }
 @keyframes pip { 0% { transform: scaleX(.2); background: #fff; } 60% { transform: scaleX(1.3) scaleY(1.6); } }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 .ringMax { order: 2; align-self: stretch; margin-top: 8px; text-align: left; }
+/* on a phone, Max and his words sit under the planet, a size up from a lesson step */
+@media (max-width: 959px) {
+  .ringMain .ringMax .maxSpot { width: 150px !important; height: 150px !important; }
+  .ringMain .ringMax .say { font-size: 22px; }
+}
 @media (min-width: 960px) {
   .ringMax { order: 0; align-self: center; margin-top: 0; }
+  .ringKicker { font-size: 17px; }
+  .ringCount { font-size: 34px; }
+  .pips i { width: 52px; height: 10px; border-radius: 5px; }
   .ringWork { align-items: center; gap: 10px; }
 }
 .ringSay { animation: rise .45s cubic-bezier(.3, 1.4, .5, 1) calc(var(--ignite) + .35s) both; }
@@ -777,7 +921,7 @@
   .spot, .cue, .pulse, .waiting::before, .miniGold, .miniArrow, .miniDrop, .miniRays, .miniPulse, .miniPuff, .endPick ellipse, .floaty, .ground, .sparks circle, .burst circle, .pumpOn path, .ringPlanet, .endBad, .ringKicker, .ringStage, .rays, .ringBloom, .ringTally, .ringNum, .pips .pipNew, .ringSay, .shooting i, .padPulse, .hop, .beam path, .beam circle, .smoke, .popBit, .bayEmpty, .slotIn, .machOn, .machWait, .sputter, .zapped, .sparks4 i, .speed path, .bob, .wheel, .blinkRed, .sweep, .waves path, .needPic, .okBadge, .gapWord, .gapWrong, .caret, .chip, .slotItem, .slotWrong, .blankCard,
     .zoneOn, .pushBack, .dropIn, .floatUp, .switchOn, .flatOn, .flatSum, .gAlive, .gSputter, .gZap, .gSparks path, .robotDance, .armL, .armR, .robotBar,
     .lampCone, .dishWaves path, .beaconBeam, .beaconHalo, .cableLive, .looseEnd, .shimmer path, .hotText, .dangerBtn, .sneaky, .wireNo .boardWire,
-    .bulbWake, .miniShimmer path, .card, .binCard, .binWrong, .sum, .sumCell, .sumBack, .sumTotal, .doneTitle { animation: none; }
+    .bulbWake, .miniShimmer path, .card, .binCard, .binWrong, .sum, .sumCell, .sumBack, .sumTotal, .doneTitle, .recapItem, .recapTick { animation: none; }
   .cellSpin, .nineCase, .leadWire, .clipMove, .leverArm, .stackShow { transition: none; }
   .wireOff { animation: none; opacity: 0; }
   .sneaky { stroke: #ff6a2a; }
@@ -796,8 +940,12 @@
   --face1: #ffffff; --face2: #e6f0fa; --rail: #c3d2e4; --ground: #cfeac0; --ground-rim: #a6d394; --off2: #c9d4e2; --tick: #9aabc3;
   /* the universe's colour, dark enough to read as text on white */
   --tone-txt: color-mix(in srgb, var(--tone-dk) 78%, #3a2400);
+  /* light on light: an edge round light-coloured labels (a white LED's name) instead of a glow, and LED light that
+     tints the white card (a 'screen' blend, made for night, would vanish on white) */
+  --label-edge: rgba(28, 64, 120, .3); --label-glow: none; --glow-blend: normal;
 }
 .day .space {
+  overflow: hidden;
   background:
     radial-gradient(34% 30% at 86% 6%, color-mix(in srgb, var(--tone) 55%, #fff) 0, color-mix(in srgb, var(--tone) 22%, transparent) 38%, transparent 70%),
     linear-gradient(180deg, #8fd0ff 0%, #bfe6ff 34%, #e6f5ff 70%, #f7fcff 100%);
@@ -812,11 +960,13 @@
     radial-gradient(70px 28px at 560px 200px, #fff 60%, transparent 62%), radial-gradient(48px 34px at 600px 180px, #fff 60%, transparent 62%),
     radial-gradient(56px 24px at 650px 204px, #fff 60%, transparent 62%);
   background-size: 820px 360px; opacity: .85; animation: drift 90s linear infinite;
+  /* one tile wider on the left and slid by one tile: the GPU moves the layer, nothing is repainted */
+  inset: 0 0 0 -820px; will-change: transform;
 }
-.day .space::after { background-size: 1100px 520px; background-position: 300px 160px; opacity: .55; filter: blur(2px); animation-duration: 140s; }
-@keyframes drift { to { background-position-x: 820px; } }
+.day .space::after { inset: 0 0 0 -1100px; background-size: 1100px 520px; background-position: 300px 160px; opacity: .55; filter: blur(2px); animation-duration: 140s; }
+@keyframes drift { to { transform: translate3d(820px, 0, 0); } }
 .day .space::after { animation-name: drift2; }
-@keyframes drift2 { from { background-position: 300px 160px; } to { background-position: 1400px 160px; } }
+@keyframes drift2 { to { transform: translate3d(1100px, 0, 0); } }
 .day .shooting { display: none; }
 
 .day .close:hover { color: var(--text); }
@@ -825,7 +975,7 @@
 .day .phases li { background: rgba(255, 255, 255, .7); box-shadow: 0 1px 0 rgba(28, 64, 120, .08); }
 .day .phaseNow { box-shadow: 0 4px 14px color-mix(in srgb, var(--tone) 45%, transparent); }
 .day .world .gold:disabled { --c: #e2eaf4; --d: #c8d5e5; --t: #8b9ab3; }
-.day .foot { border-top-color: rgba(28, 64, 120, .1); background: rgba(255, 255, 255, .72); backdrop-filter: blur(10px); }
+.day .foot { border-top-color: rgba(28, 64, 120, .1); background: rgba(255, 255, 255, .9); }   /* no glass over the moving clouds: see .day .side in learn.module.css */
 .day .footRight { background: #e4f8ea; border-color: #a7e3b8; }
 .day .footWrong { background: #fdeaea; border-color: #f2b8ba; }
 .day .scene {
@@ -844,6 +994,9 @@
 .day .rays { background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--tone) 30%, transparent) 0 5deg, transparent 5deg 15deg); }
 .day .pips i { background: rgba(28, 64, 120, .14); }
 .day .bin { background: rgba(255, 255, 255, .55); }
+/* answer areas stand solid on the sky, so the clouds never show through them */
+.day .blankCard { background: rgba(255, 255, 255, .94); border-color: rgba(28, 64, 120, .1); box-shadow: 0 10px 28px rgba(28, 64, 120, .1); }
+.day div.slot { background: rgba(255, 255, 255, .72); border-color: #b9cce3; }
 .day .hintText { color: #c9353a; }
 .day .dangerBtn { background: #fdeaea; box-shadow: 0 4px 0 #e5484d; }
 .day .dangerBtn span, .day .dangerBtn b { color: #a3242a; }
@@ -867,19 +1020,7 @@
   .phases li { padding: 4px 10px 4px 4px; font-size: 11px; }
   .phases li span { width: 18px; height: 18px; font-size: 10px; }
 
-  .main:not(.ringMain) { justify-content: flex-start; gap: 12px; padding: 10px 14px 14px; }
-  .main:not(.ringMain) .max { align-items: flex-start; gap: 8px; }
-  .main:not(.ringMain) .maxSpot { width: 64px !important; height: 64px !important; margin-top: -4px; }
-  .main:not(.ringMain) .say { padding: 10px 14px; border-radius: 16px; font-size: 15.5px; line-height: 1.4; }
-  .main:not(.ringMain) .say::before { top: 14px; }
-  .main:not(.ringMain) .say::after { top: 16px; }
-
-  /* the step's scene and answers sit centred in the height left under Max, so a tall phone isn't empty at the bottom */
-  .main:not(.ringMain) .work { display: flex; flex: 1 0 auto; flex-direction: column; justify-content: center; gap: 12px; }
-  /* the picture: full width, as tall as its drawing wants */
-  .scene { flex: none; max-height: none; min-height: 0; gap: 10px; padding: 10px; border-radius: 20px; }
-  .scene > .svg { flex: none; width: 100%; height: auto; max-height: 52dvh; }
-  .buildScene { max-height: none; }
+  .scene { gap: 10px; padding: 10px; border-radius: 20px; }
 
   /* a scene's controls: one row of equal buttons, icon over a short word */
   .dock { flex-wrap: nowrap; width: 100%; gap: 8px; }
@@ -908,21 +1049,13 @@
   .verdict { gap: 10px; align-items: flex-start; }
   .verdict b + span { font-size: 13.5px; }
 }
-/* a tall phone: room for a bigger coach, bigger words and roomier answers */
+/* a tall phone: roomier answers */
 @media (max-width: 720px) and (min-height: 760px) {
-  .main:not(.ringMain) .maxSpot { width: 78px !important; height: 78px !important; }
-  .main:not(.ringMain) .say { padding: 12px 16px; font-size: 16.5px; }
-  .main:not(.ringMain) { gap: 16px; padding-top: 14px; }
-  .opt { min-height: 60px; font-size: 16px; }
-  .scene { padding: 14px 12px; }
+  .opt { min-height: 58px; font-size: 16px; }
 }
-/* a short phone (an SE, or a phone in a browser with its bars showing): a smaller coach and text */
+/* a short phone (an SE, or a phone in a browser with its bars showing) */
 @media (max-width: 720px) and (max-height: 700px) {
-  .main:not(.ringMain) .maxSpot { width: 50px !important; height: 50px !important; }
-  .main:not(.ringMain) .say { padding: 8px 12px; font-size: 14.5px; }
-  .main:not(.ringMain) { gap: 10px; padding-top: 6px; }
   .opt { min-height: 48px; padding: 8px 12px; }
-  .footIn > button, .footIn .gold { height: 48px; }
 }
 
 /* ---------------------------------------------------------------- Universe 2, Wire World */

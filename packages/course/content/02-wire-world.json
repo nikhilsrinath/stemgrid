@@ -6,14 +6,14 @@
     "hook": "Charges only flow round a whole loop",
     "theme": { "c": "#e8833a", "dk": "#bb5b16", "c2": "#f3462f", "ink": "#201004", "day": true },
     "guide": [
-      { "icon": "search", "title": "Conductors and insulators", "note": "Metals like copper let charges flow through them. Plastic, rubber and wood don’t." },
-      { "icon": "board", "title": "Close the loop", "note": "Charges flow only round a whole loop, out of + and back into −. One gap anywhere stops them all." },
-      { "icon": "siren", "title": "No short cuts", "note": "Charges take the easiest path. A bare wire across the bulb or the battery skips the bulb and gets hot." },
-      { "icon": "tools", "title": "Real wires", "note": "Copper inside, plastic outside. Jumper wires and crocodile clips join things. Red for +, black for −." }
+      { "icon": "search", "title": "Conductors and insulators", "note": "Metals let charges flow, but plastic, rubber and wood don’t." },
+      { "icon": "board", "title": "Close the loop", "note": "Charges need a full loop, out of + and back into −. One gap stops them all." },
+      { "icon": "siren", "title": "No short cuts", "note": "Charges take the easy way. A bare wire across the bulb skips it and gets hot." },
+      { "icon": "tools", "title": "Real wires", "note": "Copper inside, plastic outside. Red wire for +, black for −." }
     ],
     "myth": {
       "wrong": "One wire from the battery is enough to light a bulb.",
-      "right": "It needs a whole loop: one wire out to the bulb, and one back to the battery."
+      "right": "It needs two wires: one out to the bulb, and one back."
     },
     "published": true
   },
@@ -23,29 +23,29 @@
       "universe": 2,
       "kind": "lesson",
       "title": "Conductors and insulators",
-      "note": "Copper lets charges flow. Plastic keeps them in",
+      "note": "Copper lets charges flow, plastic keeps them in",
       "glyph": "wire",
       "parts": ["wire"],
-      "ring": "Wire World’s first ring is lit! You can tell a conductor from an insulator now.",
+      "ring": "Wire World’s first ring is lit! Now you know conductors and insulators.",
       "status": "live",
       "steps": [
         { "kind": "teach", "phase": "meet", "scene": "wireCut", "mood": "curious",
-          "say": "Welcome to Wire World! Everything here is joined by wires. What’s inside one? Let’s slice it open and see.",
+          "say": "Welcome to Wire World! Let’s cut open a wire and look inside.",
           "beats": [
-            { "say": "Snip! A wire has two parts inside. Let’s look at each one.", "mood": "surprised" },
-            { "say": "In the middle is copper. It’s full of charges that are free to move, so charges can flow along it.", "mood": "present" },
-            { "say": "All round it is a plastic coat. Plastic holds its charges tight, so it keeps the flow in, and your fingers safe.", "mood": "present" },
-            { "say": "Copper inside to carry the charges, plastic outside to keep them in. That’s every wire!", "mood": "happy" }
+            { "say": "Snip! A wire has two parts inside.", "mood": "surprised" },
+            { "say": "Copper is in the middle. Charges can move along it easily.", "mood": "present" },
+            { "say": "A plastic coat goes all around it. It keeps the charges in and your fingers safe.", "mood": "present" },
+            { "say": "Copper inside, plastic outside. That’s every wire!", "mood": "happy" }
           ] },
         { "kind": "teach", "phase": "play", "scene": "tester", "props": { "mode": "test" }, "task": true, "mood": "curious", "hint": "Test all eight things",
-          "say": "This is a tester: a battery, a bulb, and a gap. Put each thing in the gap. If charges can flow through it, the loop is whole and the bulb lights!",
-          "after": "Metals light the bulb: the coin, the key and the foil. Pencil lead glows a little. Plastic, rubber and wood don’t. Things that let charges flow are conductors. The rest are insulators.", "afterMood": "excited" },
+          "say": "Put each thing in the gap. If the bulb lights, charges can flow through it!",
+          "after": "Metals light the bulb, but plastic, rubber and wood don’t. Things that let charges through are conductors, and the rest are insulators.", "afterMood": "excited" },
         { "kind": "do", "phase": "do", "scene": "tester", "props": { "mode": "fix" }, "mood": "surprised", "hint": "Light the bridge lamp",
-          "say": "Oh no, the bridge lamp’s wire has snapped! Pick something from the box to bridge the gap and light it again.",
-          "after": "The paper clip is steel, a conductor. The charges flow across it, and the lamp shines again." },
+          "say": "Oh no, the lamp’s wire broke! Pick something to fill the gap.",
+          "after": "The paper clip is metal, so charges flow across it. The lamp shines again!" },
         { "kind": "check", "phase": "check", "ask": "Quick one! Which of these lets charges flow?", "mood": "curious",
           "pics": ["coin", "eraser", "stick"], "options": ["A coin", "An eraser", "A lolly stick"], "answer": 0,
-          "why": "A coin is metal, and metals are conductors. Rubber and wood are insulators." },
+          "why": "A coin is metal, and metal lets charges flow." },
         { "kind": "sort", "phase": "check", "ask": "Conductor or insulator? Sort each card.", "mood": "thinking",
           "bins": ["Conductor", "Insulator"],
           "items": [
@@ -57,14 +57,19 @@
             { "label": "Wooden pencil case", "bin": 1 },
             { "label": "Glass marble", "bin": 1 }
           ],
-          "why": "Metals are conductors: copper, steel and foil. Plastic, rubber, wood and glass are insulators." },
+          "why": "Metals are conductors, and plastic, rubber, wood and glass are insulators." },
         { "kind": "check", "phase": "check", "ask": "Fill the gap!", "mood": "curious", "art": "wireCore",
-          "blank": "A wire has copper inside to carry the charges, and ___ outside to keep them in.",
+          "blank": "A wire has copper inside and ___ outside.",
           "options": ["plastic", "copper", "water"], "answer": 0,
-          "why": "The plastic coat is an insulator. It keeps the charges in the copper, and keeps your fingers safe." },
+          "why": "The plastic coat keeps the charges in and your fingers safe." },
         { "kind": "check", "phase": "check", "ask": "Last one! Why do electricians wear rubber gloves?", "mood": "excited",
           "options": ["Rubber is an insulator", "Rubber makes charges faster", "Rubber is a conductor"], "answer": 0,
-          "why": "Charges can’t flow through rubber, so the gloves keep the electricity away from their hands." }
+          "why": "Charges can’t go through rubber, so their hands stay safe." }
+      ],
+      "recap": [
+        { "say": "A wire has copper inside and plastic outside.", "pic": "wireCore" },
+        { "say": "Metals let charges flow, so they are conductors.", "pic": "coin" },
+        { "say": "Plastic, rubber and wood stop charges, so they are insulators.", "pic": "eraser" }
       ]
     },
     {
@@ -72,24 +77,24 @@
       "universe": 2,
       "kind": "lesson",
       "title": "Close the loop",
-      "note": "Charges flow only round a whole loop, from + back to −",
+      "note": "Charges only flow round a whole loop",
       "glyph": "loop",
       "parts": ["wire"],
-      "ring": "Two rings lit! No loop, no flow: that’s the golden rule of every circuit.",
+      "ring": "Two rings lit! No loop, no flow.",
       "status": "live",
       "steps": [
         { "kind": "teach", "phase": "meet", "scene": "oneWire", "task": true, "mood": "thinking", "hint": "Try it, then add a wire back",
-          "say": "Some people think one wire from the battery is enough to light a bulb. Let’s test it! Press Try it.",
-          "after": "One wire isn’t enough! The charges need a whole loop: out of +, through the bulb, and back into −. Then they all move together.", "afterMood": "excited" },
+          "say": "Can one wire light a bulb? Press Try it and see!",
+          "after": "One wire isn’t enough! Charges need a full loop, out of + and back into −.", "afterMood": "excited" },
         { "kind": "teach", "phase": "play", "scene": "gaps", "props": { "count": 3 }, "task": true, "mood": "curious", "hint": "Close all three gaps",
-          "say": "This loop has three gaps. Tap each gap to close it, and watch the charges.",
-          "after": "Nothing moved until the very last gap closed! A gap anywhere in the loop stops every charge in it.", "afterMood": "surprised" },
+          "say": "This loop has three gaps. Tap each gap to close it.",
+          "after": "Nothing moved until the last gap closed! One gap stops every charge.", "afterMood": "surprised" },
         { "kind": "do", "phase": "do", "scene": "canyon", "props": { "level": 1 }, "mood": "curious", "hint": "Light the beacon",
-          "say": "Max needs power across the canyon! Tap the wire pieces to turn them. Make a whole loop: out from +, through the beacon, and back to −.",
-          "after": "The beacon is lit! Out and back, round the rock, with no gaps." },
+          "say": "Tap the wire pieces to turn them. Make a path from +, through the beacon, and back to −.",
+          "after": "The beacon is lit! The path has no gaps." },
         { "kind": "check", "phase": "check", "ask": "Which bulb lights?", "mood": "thinking",
           "pics": ["oneWire", "openLoop", "bulbLoop"], "options": ["One wire to the bulb", "A loop with a gap", "A whole loop"], "answer": 2,
-          "why": "Only a whole loop works: out of +, through the bulb, and back into −." },
+          "why": "Only a whole loop works, out of + and back into −." },
         { "kind": "sort", "phase": "check", "ask": "Will the bulb light? Sort each card.", "mood": "curious",
           "bins": ["Lights", "Stays dark"],
           "items": [
@@ -100,11 +105,16 @@
             { "label": "A loop with a coin in the gap", "bin": 0 },
             { "label": "A loop with a rubber band in the gap", "bin": 1 }
           ],
-          "why": "It lights only when the loop is whole. A long wire is fine, and a coin is a conductor, so it closes the gap. Rubber doesn’t." },
+          "why": "It lights only when the loop has no gaps, and a coin fills a gap but rubber doesn’t." },
         { "kind": "check", "phase": "check", "ask": "Last one! Fill the gap.", "mood": "excited", "art": "openLoop",
           "blank": "If there’s a gap anywhere in the loop, ___ charges move.",
           "options": ["no", "some", "only the nearest"], "answer": 0,
-          "why": "One gap stops the whole loop. The charges all move together, or none of them do." }
+          "why": "One gap stops all the charges." }
+      ],
+      "recap": [
+        { "say": "One wire is not enough to light a bulb.", "pic": "oneWire" },
+        { "say": "Charges need a full loop, out of + and back into −.", "pic": "bulbLoop" },
+        { "say": "One gap anywhere stops every charge.", "pic": "openLoop" }
       ]
     },
     {
@@ -112,31 +122,36 @@
       "universe": 2,
       "kind": "lesson",
       "title": "The short cut",
-      "note": "Charges take the easiest path, even if it skips the bulb",
+      "note": "Charges take the easy way, even past the bulb",
       "glyph": "zap",
       "parts": ["wire"],
-      "ring": "Three rings lit! You can spot a sneaky short cut now. One more ring to go.",
+      "ring": "Three rings lit! You can spot a short cut now.",
       "status": "live",
       "steps": [
         { "kind": "teach", "phase": "meet", "scene": "paths", "task": true, "mood": "curious", "hint": "Clip it on, then take it off",
-          "say": "Charges always take the easiest way. Here’s a lit bulb. Clip the bare wire across it, and watch where the charges go.",
-          "after": "They all raced through the bare wire! It’s much easier than squeezing through the bulb, so the bulb went dark and the wire got hot. That’s a short circuit.", "afterMood": "surprised" },
+          "say": "Charges always take the easy way. Clip the bare wire across the bulb and watch!",
+          "after": "The charges skipped the bulb and went through the wire! That’s a short circuit, and the wire gets hot.", "afterMood": "surprised" },
         { "kind": "teach", "phase": "play", "scene": "short", "task": true, "mood": "thinking", "hint": "Touch + to −, then break the loop",
-          "say": "Remember this one from Battery Planet? A bare wire straight from + to −. Try it, then break the loop quick!",
-          "after": "No bulb at all, so a huge rush of charges, a red-hot wire and a battery going flat fast. Never join + straight to −.", "afterMood": "present" },
+          "say": "Remember this? Join + straight to −, then break it quick!",
+          "after": "No bulb, so the wire got red-hot! Never join + straight to −.", "afterMood": "present" },
         { "kind": "do", "phase": "do", "scene": "canyon", "props": { "level": 2 }, "mood": "surprised", "hint": "Get rid of the short cut",
-          "say": "Uh oh! Someone left a short cut in Max’s bridge, and the battery is heating up. Turn a piece so the charges have to go through the beacon.",
-          "after": "No more short cut! The charges go the long way, through the beacon, and it shines." },
+          "say": "Someone left a short cut on Max’s bridge! Turn a piece so the charges go through the beacon.",
+          "after": "No more short cut! The charges go through the beacon, and it shines." },
         { "kind": "check", "phase": "check", "ask": "Which bulb will light?", "mood": "thinking",
           "pics": ["bulbLoop", "shortBulb", "shorted"], "options": ["A bulb in a loop", "Bare wire across the bulb", "Bare wire across the battery"], "answer": 0,
-          "why": "A bare wire across the bulb or the battery is a short cut: the charges skip the bulb." },
-        { "kind": "check", "phase": "check", "ask": "A bare wire is clipped across a bulb. Why does the bulb go dark?", "mood": "curious",
-          "options": ["The charges take the easy way round it", "The wire uses up the charges", "The bulb is too far away"], "answer": 0,
-          "why": "The bare wire is far easier to flow through than the bulb, so the charges go that way instead." },
+          "why": "A bare wire across the bulb or battery lets charges skip the bulb." },
+        { "kind": "check", "phase": "check", "ask": "A bare wire goes across a bulb. Why does the bulb go dark?", "mood": "curious",
+          "options": ["Charges take the easy way round it", "The wire uses up the charges", "The bulb is too far away"], "answer": 0,
+          "why": "The bare wire is the easy way, so the charges go through it instead." },
         { "kind": "check", "phase": "check", "ask": "Last one! Fill the gap.", "mood": "excited", "art": "shorted",
           "blank": "A short circuit makes the wire and the battery get ___.",
           "options": ["hot", "cold", "heavy"], "answer": 0,
-          "why": "A huge current rushes round with nothing to slow it, so the wire and the battery heat up. That’s why it’s dangerous." }
+          "why": "Lots of charges rush round with nothing to slow them, so things get hot." }
+      ],
+      "recap": [
+        { "say": "Charges take the easy way, so a bare wire across a bulb makes it go dark.", "pic": "shortBulb" },
+        { "say": "A wire from + straight to − is a short circuit, and it gets very hot.", "pic": "shorted" },
+        { "say": "With no short cuts, the charges go through the bulb.", "pic": "bulbLoop" }
       ]
     },
     {
@@ -144,31 +159,35 @@
       "universe": 2,
       "kind": "lesson",
       "title": "Wires in real life",
-      "note": "Jumper wires, crocodile clips, and red for + and black for −",
+      "note": "Clips, jumper wires, red for + and black for −",
       "glyph": "clip",
       "parts": ["wire"],
-      "ring": "All four rings lit! You wire like a real maker now. Only the big project is left: bridge the canyon!",
+      "ring": "All four rings lit! Now let’s cross the canyon!",
       "status": "live",
       "steps": [
         { "kind": "teach", "phase": "meet", "scene": "wireKit", "task": true, "mood": "curious", "hint": "Try all three",
-          "say": "Real makers join wires with these. Tap each one to see what it does.",
-          "after": "Jumper wires push into holes, crocodile clips bite onto metal, and a stripper takes the plastic off, so copper can touch copper.", "afterMood": "present" },
+          "say": "Makers join wires with these. Tap each one to see how it works.",
+          "after": "Jumper wires push into holes, and clips bite onto metal. The stripper takes the plastic off, so copper touches copper.", "afterMood": "present" },
         { "kind": "teach", "phase": "play", "scene": "colours", "props": { "still": true }, "mood": "cool",
-          "say": "Makers have a colour code: red wire for +, black wire for −. The lamp lights either way round, but now anyone can see how the circuit goes." },
+          "say": "Makers use red wire for + and black wire for −. That way, anyone can see how it’s wired." },
         { "kind": "do", "phase": "do", "scene": "colours", "mood": "curious", "hint": "Wire up the lamp",
-          "say": "Your turn! Tap a wire’s loose end, then the terminal it goes on. Red for +, black for −.",
-          "after": "Red on +, black on −. Neat and clear, just like a real maker." },
+          "say": "Your turn! Tap a wire’s end, then where it goes: red to +, black to −.",
+          "after": "Red on +, black on −. Just like a real maker!" },
         { "kind": "check", "phase": "check", "ask": "Which one is wired the maker’s way?", "mood": "thinking",
           "pics": ["redPlus", "redMinus"], "options": ["Red on +, black on −", "Black on +, red on −"], "answer": 0,
-          "why": "Red is for +, black is for −. Both would light, but only one follows the code." },
+          "why": "Red goes on +, and black goes on −." },
         { "kind": "order", "phase": "check", "ask": "Put the steps in order to join a wire to a battery.", "mood": "curious",
           "items": [{ "label": "Strip the plastic off the end" }, { "label": "Twist the copper strands" }, { "label": "Clip it onto the terminal" }],
           "show": [2, 0, 1], "low": "First", "high": "Last",
-          "why": "Strip the end to bare the copper, twist the strands so they hold together, then clip them on." },
+          "why": "First take off the plastic, then twist the copper, then clip it on." },
         { "kind": "check", "phase": "check", "ask": "Last one! Fill the gap.", "mood": "excited", "art": "wireCore",
-          "blank": "Before joining a wire, you strip off the ___ so the copper can touch.",
+          "blank": "Before joining a wire, take off the ___ so the copper can touch.",
           "options": ["plastic coat", "copper", "charges"], "answer": 0,
-          "why": "The plastic coat is an insulator. Take it off the end, and copper touches copper." }
+          "why": "Plastic blocks charges, so take it off the end." }
+      ],
+      "recap": [
+        { "say": "Red wire goes on +, and black wire goes on −.", "pic": "redPlus" },
+        { "say": "Take the plastic off the end so copper can touch copper.", "pic": "wireCore" }
       ]
     },
     {
@@ -176,30 +195,35 @@
       "universe": 2,
       "kind": "project",
       "title": "Bridge the Canyon",
-      "note": "Light the beacon on the far cliff: wires round the rocks, with no gaps and no short cuts",
+      "note": "Wire up the beacon, with no gaps and no short cuts",
       "glyph": "bridge",
       "parts": ["wire"],
-      "ring": "The beacon is shining across the canyon! Wire World is complete. You know how charges flow round a loop now. Next stop: LED Land!",
+      "ring": "The beacon is shining! Next stop: LED Land!",
       "status": "live",
       "steps": [
         { "kind": "teach", "phase": "meet", "scene": "canyon", "props": { "beacon": true }, "mood": "excited",
-          "say": "Final project! The beacon on the far cliff has no power. Let’s lay wires across the canyon: out from +, through the beacon, and back to −." },
+          "say": "Final project! Let’s run wires across the canyon to light the beacon." },
         { "kind": "do", "phase": "do", "scene": "canyon", "props": { "level": 3 }, "mood": "curious", "hint": "Light the beacon",
-          "say": "First crossing! Turn the pieces to take both wires up and round the rocks.",
-          "after": "Lit! Both wires found their way round the rocks." },
+          "say": "First crossing! Turn the pieces so the wires go round the rocks.",
+          "after": "Lit! The wires found their way round." },
         { "kind": "do", "phase": "do", "scene": "canyon", "props": { "level": 4 }, "mood": "thinking", "hint": "Light the beacon, no short cuts",
-          "say": "The far crossing is trickier. Watch out: a sneaky short cut is hiding in the middle!",
+          "say": "This crossing is harder. Watch out for a sneaky short cut!",
           "after": "No gaps and no short cuts. The beacon is shining!" },
-        { "kind": "check", "phase": "check", "ask": "A wire joins the + line straight to the − line, before the beacon. What happens?", "mood": "thinking",
-          "options": ["A short circuit: the beacon stays dark", "The beacon shines brighter", "Nothing changes"], "answer": 0,
-          "why": "The charges take the easy way, straight from + to −, and skip the beacon. And the wires get hot." },
+        { "kind": "check", "phase": "check", "ask": "A wire joins + straight to −, before the beacon. What happens?", "mood": "thinking",
+          "options": ["Short circuit: the beacon stays dark", "The beacon shines brighter", "Nothing changes"], "answer": 0,
+          "why": "The charges skip the beacon, so it stays dark and the wires get hot." },
         { "kind": "check", "phase": "check", "ask": "Fill the gap!", "mood": "curious", "art": "bulbLoop",
           "blank": "Charges flow out of +, through the beacon, and back into ___.",
           "options": ["−", "+", "the river"], "answer": 0,
-          "why": "Out of +, round the loop, and back into −. Every time." },
+          "why": "Charges always go out of + and back into −." },
         { "kind": "teach", "phase": "check", "scene": "canyon", "props": { "beacon": true }, "task": true, "mood": "excited", "hint": "Flip the switch",
-          "say": "Every wire is in place. Time for the big moment: flip the switch and light the beacon!",
-          "after": "The beacon is shining across the whole canyon! You did it!", "afterMood": "celebrating" }
+          "say": "Every wire is in place. Flip the switch!",
+          "after": "The beacon is shining across the canyon! You did it!", "afterMood": "celebrating" }
+      ],
+      "recap": [
+        { "say": "The beacon needs a full loop, from + and back to −.", "pic": "bulbLoop" },
+        { "say": "A gap anywhere means nothing moves.", "pic": "openLoop" },
+        { "say": "A short cut keeps the beacon dark.", "pic": "shorted" }
       ]
     }
   ]

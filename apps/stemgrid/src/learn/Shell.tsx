@@ -6,8 +6,10 @@
    on lights up in the colours of the universe you're in. At the bottom a beacon says which universe that is and how
    many of its rings are lit (`where`, given by /learn), and under it your own row: your picture and name (Profile)
    with a ⋯ for More. `space` puts the page itself in deep space too (/learn); with `day` as well (or
-   a day universe in `where`) it is the bright day sky instead (/marketplace). Without `space` the content stays on the
-   onboarding's white page. Pages parked in src/lib/parked.ts are left out of the nav. */
+   a day universe in `where`) it is the bright day sky instead (/marketplace); `night` keeps it night whatever the
+   universe (the Universes map). Without `space` the content stays on the onboarding's white page. The logo and
+   Universes open the Universes map (/universes); Universes stays lit on /learn too, which is one universe of it.
+   Pages parked in src/lib/parked.ts are left out of the nav. */
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -24,11 +26,11 @@ import s from './learn.module.css';
 
 export type Where = { n: number; world: string; part: string; theme: Theme; lit: number; total: number };
 
-export default function Shell({ name, avatarUrl, active, where, space, day, children }: {
-  name: string; avatarUrl: string | null; active: string; where?: Where; space?: boolean; day?: boolean; children: ReactNode;
+export default function Shell({ name, avatarUrl, active, where, space, day, night, children }: {
+  name: string; avatarUrl: string | null; active: string; where?: Where; space?: boolean; day?: boolean; night?: boolean; children: ReactNode;
 }) {
   return (
-    <div className={`${o.page} ${s.shell} ${space ? s.space : ''} ${space && (day || where?.theme.day) ? s.day : ''}`}>
+    <div className={`${o.page} ${s.shell} ${space ? s.space : ''} ${space && !night && (day || where?.theme.day) ? s.day : ''}`}>
       {space && <div className={s.sky} aria-hidden="true" />}
       <SideNav name={name} avatarUrl={avatarUrl} active={active} where={where} />
       {children}
@@ -48,19 +50,20 @@ function SideNav({ name, avatarUrl, active, where }: { name: string; avatarUrl: 
   }, [more]);
 
   const items = ([
-    { href: '/learn', label: 'Universes', icon: 'learn' },
+    { href: '/universes', label: 'Universes', icon: 'learn' },
     { href: '/marketplace', label: 'Marketplace', icon: 'market' },
     { href: '/simulator', label: 'Simulator', icon: 'sim' },
     { href: '/projects', label: 'Projects', icon: 'projects' },
   ] as { href: string; label: string; icon: NavIcon }[]).filter(it => !isParked(it.href));
+  const on = (href: string) => href === active || (href === '/universes' && active === '/learn');
   return (
     <nav className={s.side} aria-label="Main"
       style={where ? { '--nav': where.theme.c, '--nav-dk': where.theme.dk, '--nav-2': where.theme.c2 } as CSSProperties : undefined}>
       <div className={s.sideStars} aria-hidden="true" />
-      <Link href="/learn" className={s.logo} aria-label="StemGrid home"><BrandLogo height={34} /></Link>
+      <Link href="/universes" className={s.logo} aria-label="StemGrid: all universes"><BrandLogo height={34} /></Link>
       <div className={s.navList}>
         {items.map(it => (
-          <Link key={it.href} href={it.href} className={`${s.navItem} ${it.href === active ? s.navOn : ''}`} aria-current={it.href === active ? 'page' : undefined}>
+          <Link key={it.href} href={it.href} className={`${s.navItem} ${on(it.href) ? s.navOn : ''}`} aria-current={it.href === active ? 'page' : undefined}>
             <Nav name={it.icon} /><span>{it.label}</span>
           </Link>
         ))}

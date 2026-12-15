@@ -69,8 +69,8 @@ export const chargeFill = (moving: boolean, before: boolean) => (!moving ? '#8f8
 /* ---------------------------------------------------------------- a wire, sliced open */
 type WirePart = 'copper' | 'coat';
 const WIRE_PARTS: { id: WirePart; name: string; fact: string; at: [number, number]; tag: [number, number] }[] = [
-  { id: 'copper', name: 'Copper core', fact: 'A conductor: its charges are free to flow along it.', at: [210, 112], tag: [210, 34] },
-  { id: 'coat', name: 'Plastic coat', fact: 'An insulator: it holds its charges in, and keeps your fingers safe.', at: [150, 140], tag: [150, 200] },
+  { id: 'copper', name: 'Copper core', fact: 'Charges can move along it easily.', at: [210, 112], tag: [210, 34] },
+  { id: 'coat', name: 'Plastic coat', fact: 'It keeps the charges in and your fingers safe.', at: [150, 140], tag: [150, 200] },
 ];
 const STRANDS = [-12, -8, -4, 0, 4, 8, 12];
 const FREE = Array.from({ length: 18 }, (_, i) => [96 + ((i * 53) % 228), 112 + ((i * 7) % 5 - 2) * 5.2]);
@@ -175,7 +175,7 @@ export const ITEMS: Record<ItemId, { name: string; flow: number; why: string }> 
   coin: { name: 'Coin', flow: 1, why: 'Metal: a conductor.' },
   key: { name: 'Key', flow: 1, why: 'Metal: a conductor.' },
   foil: { name: 'Foil', flow: 1, why: 'Aluminium foil is metal: a conductor.' },
-  lead: { name: 'Pencil lead', flow: .4, why: 'Pencil lead is graphite: it conducts, but only a little.' },
+  lead: { name: 'Pencil lead', flow: .4, why: 'Pencil lead lets a little through.' },
   clip: { name: 'Paper clip', flow: 1, why: 'Steel: a conductor.' },
   eraser: { name: 'Eraser', flow: 0, why: 'Rubber: an insulator.' },
   spoon: { name: 'Plastic spoon', flow: 0, why: 'Plastic: an insulator.' },

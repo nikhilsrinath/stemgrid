@@ -21,7 +21,7 @@ export const GAP = '___';
 export const LIMITS = {
   title: 80, note: 160, ring: 300, say: 500, hint: 80, ask: 200, option: 80, why: 400, blank: 200, label: 60, bin: 30, end: 30,
   part: 30, world: 40, hook: 100, guideTitle: 50, guideNote: 200, myth: 240,
-  steps: 40, beats: 8, options: [2, 4], orderItems: [2, 6], sortItems: [2, 10], guide: 6,
+  recapSay: 120, steps: 40, beats: 8, recap: [2, 4], options: [2, 4], orderItems: [2, 6], sortItems: [2, 10], guide: 6,
 } as const;
 
 type Rec = Record<string, unknown>;
@@ -260,7 +260,10 @@ function checkSort(r: Report, s: Rec, path: string) {
 
 /* ---------------------------------------------------------------- lessons */
 
-const LESSON_FIELDS = ['id', 'universe', 'kind', 'title', 'note', 'glyph', 'parts', 'ring', 'steps'] as const;
+const LESSON_FIELDS = ['id', 'universe', 'kind', 'title', 'note', 'glyph', 'parts', 'ring', 'steps', 'recap'] as const;
+
+/** Sentences in a line of text (a decimal point like 1.5 doesn't end one). */
+export const sentences = (s: string) => s.replace(/(\d)\.(\d)/g, '$1$2').trim().split(/(?<=[.!?…])\s+/).filter(Boolean).length;
 
 /** Checks a whole lesson. `value` is the lesson when there are no errors. */
 export function checkLesson(raw: unknown): Checked<Lesson> {
@@ -299,7 +302,24 @@ export function checkLesson(raw: unknown): Checked<Lesson> {
       if (list[0].kind !== 'teach') r.warn(join('steps', 0), 'Lessons start with Max teaching, before anything is asked.');
     }
   }
+  if (raw.recap !== undefined) checkRecap(r, raw.recap);
   return { value: r.ok ? (raw as unknown as Lesson) : null, problems: r.problems };
+}
+
+/** The recap: two to four points, each a short sentence (one is best, never more than two) and a picture. */
+function checkRecap(r: Report, recap: unknown) {
+  if (!Array.isArray(recap)) { r.err('recap', 'The recap must be a list of points.'); return; }
+  if (!recap.length) return;
+  const [lo, hi] = LIMITS.recap;
+  if (recap.length < lo || recap.length > hi) r.err('recap', `A recap has ${lo} to ${hi} points (this one has ${recap.length}).`);
+  recap.forEach((pt, i) => {
+    const path = join('recap', i);
+    if (!isRec(pt)) { r.err(path, 'A recap point must be an object { say, pic }.'); return; }
+    r.keys(pt, path, ['say', 'pic']);
+    r.text(pt, 'say', path, LIMITS.recapSay, 'the point');
+    if (typeof pt.say === 'string' && sentences(pt.say) > 2) r.err(join(path, 'say'), 'Keep a recap point to one sentence (two at most).');
+    if (!has(PICS, pt.pic)) r.err(join(path, 'pic'), 'Choose the point’s picture.');
+  });
 }
 
 /* ---------------------------------------------------------------- universes */

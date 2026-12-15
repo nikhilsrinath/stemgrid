@@ -311,6 +311,9 @@ export type Step =
 /** One more line of a told scene (a teach step's `beats`). */
 export type Beat = { say: string; mood?: Mood };
 
+/** One point of a lesson's recap: what the learner now knows, in one short sentence, beside one of the little pictures. */
+export type RecapPoint = { say: string; pic: PicId };
+
 export type StepKind = Step['kind'];
 export const STEP_KINDS = ['teach', 'do', 'check', 'order', 'sort'] as const satisfies readonly StepKind[];
 
@@ -331,6 +334,9 @@ export type Lesson = {
   /** what Max says when the lesson's ring lights on the planet (for the project: when the universe is complete) */
   ring: string;
   steps: Step[];
+  /** the recap after the last step, before the ring lights: two to four points, one sentence each. Without one the
+      lesson goes straight to its ring. */
+  recap?: RecapPoint[];
 };
 
 /** The exercises in a lesson: its Do and Check steps. XP is 10 plus one for each right first time (the server reads

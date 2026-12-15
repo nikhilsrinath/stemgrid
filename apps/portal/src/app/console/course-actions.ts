@@ -74,7 +74,8 @@ export async function saveLesson(input: { lesson: unknown; status: Status; base:
       const { data: last } = await db.from('course_lessons').select('position').eq('universe', l.universe).order('position', { ascending: false }).limit(1).maybeSingle();
       position = last ? last.position + 1 : 0;
     }
-    const row = { ...l, position, status: input.status, updated_by: staff.name };
+    // a lesson saved with no recap clears any it had
+    const row = { ...l, recap: l.recap ?? [], position, status: input.status, updated_by: staff.name };
 
     let saved: { updated_at: string } | null;
     if (isNew) {

@@ -3,7 +3,7 @@
   "n": 4,
   "part": "Resistor",
   "world": "Resistor Rock",
-  "hook": "Holding the flow back: ohms, brightness and the colour code",
+  "hook": "Slowing the flow: ohms, brightness and stripes",
   "theme": {
    "c": "#a77bf3",
    "dk": "#681dea",
@@ -14,27 +14,27 @@
    {
     "icon": "resistor",
     "title": "Meet the resistor",
-    "note": "It holds back the flow of charges, measured in ohms (Ω). It has no + or −: it works either way round."
+    "note": "It slows the flow of charges, and works either way round."
    },
    {
     "icon": "bulb",
     "title": "More ohms, dimmer light",
-    "note": "A bigger resistor lets less flow through, so an LED glows dimmer. k means a thousand: 1 kΩ is 1,000 Ω."
+    "note": "More ohms make an LED dimmer. 1 kΩ means 1,000 ohms."
    },
    {
     "icon": "siren",
     "title": "Bright but safe",
-    "note": "Too few ohms and an LED on 9 V pops; too many and it’s too dim. The resistor works on either side of the LED."
+    "note": "Too few ohms and the LED pops, too many and it’s dim."
    },
    {
     "icon": "search",
     "title": "Read the stripes",
-    "note": "First stripe, second stripe, then how many zeros. Red, red, brown is 220 Ω; brown, black, red is 1 kΩ."
+    "note": "First stripe, second stripe, then the number of zeros."
    }
   ],
   "myth": {
    "wrong": "The resistor only works if it comes before the LED.",
-   "right": "In one loop the flow is the same everywhere, so a resistor works on either side of the LED."
+   "right": "The flow is the same all round, so it works on either side."
   },
   "published": true
  },
@@ -44,12 +44,12 @@
    "universe": 4,
    "kind": "lesson",
    "title": "Meet the resistor",
-   "note": "The part that holds the flow back",
+   "note": "The part that slows the flow",
    "glyph": "resistor",
    "parts": [
     "resistor"
    ],
-   "ring": "Resistor Rock’s first ring is lit! You’ve met the resistor: it holds the flow back, works either way round, and is measured in ohms.",
+   "ring": "Resistor Rock’s first ring is lit! You’ve met the resistor.",
    "status": "live",
    "steps": [
     {
@@ -57,18 +57,18 @@
      "phase": "meet",
      "scene": "rockIntro",
      "mood": "excited",
-     "say": "Welcome to Resistor Rock! See its rings? They’re striped, just like a resistor.",
+     "say": "Welcome to Resistor Rock! Its rings have stripes, just like a resistor.",
      "beats": [
       {
-       "say": "Down on the rock there’s a lighthouse. But it’s dark, and the boats can’t find their way home!",
+       "say": "There’s a lighthouse here, but it’s dark. The boats can’t find their way home!",
        "mood": "sad"
       },
       {
-       "say": "The keeper’s battery is a big 9 V. Every new lamp he puts in flares up… and pops!",
+       "say": "The keeper uses a big 9 V battery. Every lamp he puts in pops!",
        "mood": "surprised"
       },
       {
-       "say": "He needs a holder-back. And that’s exactly what this little striped part is: a resistor!",
+       "say": "He needs something to slow the flow. That’s this little striped part, a resistor!",
        "mood": "excited"
       }
      ]
@@ -78,22 +78,22 @@
      "phase": "meet",
      "scene": "resistorHero",
      "mood": "happy",
-     "say": "Meet the resistor! Resist means hold back. It holds back the flow of charges.",
+     "say": "Meet the resistor! It slows down the flow of charges.",
      "beats": [
       {
-       "say": "Without one, a 9 V battery pushes the charges round in a rushing flood.",
+       "say": "Without one, a 9 V battery makes the charges rush round very fast.",
        "mood": "surprised"
       },
       {
-       "say": "A resistor is like a narrow squeeze in a pipe. The charges squish through, so the whole flow slows down.",
+       "say": "A resistor is like a narrow part of a pipe. The charges squeeze through, so they all slow down.",
        "mood": "thinking"
       },
       {
-       "say": "How much a resistor holds back is measured in ohms. This sign means ohms: Ω.",
+       "say": "We measure a resistor in ohms. This is the sign for ohms: Ω.",
        "mood": "present"
       },
       {
-       "say": "Some hold back a little, some a lot, but they look alike. Their stripes tell you the ohms!",
+       "say": "Some slow the flow a little, and some a lot. The stripes tell you which!",
        "mood": "curious"
       }
      ]
@@ -103,30 +103,30 @@
      "phase": "meet",
      "scene": "resistorParts",
      "mood": "curious",
-     "say": "This resistor’s coat can turn see-through. Let’s meet its five parts, one at a time.",
+     "say": "This resistor can turn see-through. Let’s meet its five parts.",
      "beats": [
       {
-       "say": "These are its two legs. Look: they’re the same length. No long leg, no short leg!",
+       "say": "These are its two legs. They’re the same length!",
        "mood": "present"
       },
       {
-       "say": "The body is a tiny tube of ceramic, a hard clay that charges can’t get through.",
+       "say": "The body is a tiny tube of hard clay. Charges can’t go through it.",
        "mood": "present"
       },
       {
-       "say": "Wound round it is a thin spiral of carbon. Charges must squeeze along this narrow path: that’s what holds them back!",
+       "say": "A thin carbon spiral wraps around it. The charges squeeze along it, and that slows them down.",
        "mood": "excited"
       },
       {
-       "say": "A metal cap at each end joins a leg to the carbon spiral.",
+       "say": "A metal cap at each end joins a leg to the spiral.",
        "mood": "present"
       },
       {
-       "say": "And the coloured stripes are a code. They tell you how many ohms it has.",
+       "say": "The coloured stripes are a code. They tell you the ohms.",
        "mood": "thinking"
       },
       {
-       "say": "Legs, body, spiral, caps and stripes. Now you know a resistor inside out!",
+       "say": "Legs, body, spiral, caps and stripes. Now you know every part!",
        "mood": "celebrating"
       }
      ]
@@ -136,18 +136,18 @@
      "phase": "meet",
      "scene": "resistorSymbol",
      "mood": "curious",
-     "say": "On circuit maps, the resistor has a symbol. Actually, it has two!",
+     "say": "On drawings, a resistor has two symbols!",
      "beats": [
       {
-       "say": "In some countries it’s a zigzag, like the bumpy path the charges squeeze along.",
+       "say": "In some countries it’s a zigzag, like a bumpy path.",
        "mood": "excited"
       },
       {
-       "say": "In others it’s a plain box. Both mean the same thing: a resistor.",
+       "say": "In others it’s a box. Both mean a resistor.",
        "mood": "present"
       },
       {
-       "say": "See? No arrow and no plus or minus. Charges can go through it either way.",
+       "say": "There’s no arrow and no + or −. Charges can go through either way.",
        "mood": "thinking"
       }
      ]
@@ -157,10 +157,10 @@
      "phase": "play",
      "scene": "flipTest",
      "mood": "curious",
-     "say": "Your turn! This 9 V loop has an LED and a resistor. Turn each one round. What happens?",
+     "say": "Here’s a 9 V loop with an LED and a resistor. Turn each one round and see what happens!",
      "task": true,
      "hint": "Turn each part round",
-     "after": "The resistor works either way round! Only the LED cares which way it goes.",
+     "after": "The resistor works both ways! Only the LED cares which way it goes.",
      "afterMood": "cool"
     },
     {
@@ -169,8 +169,8 @@
      "scene": "resistorHunt",
      "mood": "curious",
      "hint": "Tap every resistor",
-     "say": "Max’s parts box is a jumble. Can you find all three resistors?",
-     "after": "Three resistors found! Beige or blue, fat or thin, their stripes give them away."
+     "say": "Max’s parts box is a mess. Can you find the three resistors?",
+     "after": "You found all three! The stripes give them away."
     },
     {
      "kind": "check",
@@ -183,9 +183,9 @@
       "plus"
      ],
      "answer": 0,
-     "why": "Resist means hold back. A resistor holds back the flow of charges round the loop.",
+     "why": "Resist means hold back, so a resistor slows the flow.",
      "art": "resPic",
-     "blank": "A resistor holds back the ___ of charges."
+     "blank": "A resistor slows down the ___ of charges."
     },
     {
      "kind": "check",
@@ -198,7 +198,7 @@
       "Circle with a cross"
      ],
      "answer": 1,
-     "why": "The zigzag is a resistor (so is a plain box). The triangle with arrows is an LED, and the circle with a cross is a bulb.",
+     "why": "The zigzag means resistor, the arrows mean LED, and the circle with a cross means bulb.",
      "pics": [
       "symLed",
       "symRes",
@@ -216,7 +216,7 @@
       "Either one: it has no + or −"
      ],
      "answer": 2,
-     "why": "Both legs are the same. Turn a resistor round and it works just the same."
+     "why": "Both legs are the same, so it works either way."
     },
     {
      "kind": "sort",
@@ -245,7 +245,7 @@
        "bin": 1
       },
       {
-       "label": "Holds the flow back",
+       "label": "Slows the flow",
        "bin": 1
       },
       {
@@ -253,12 +253,12 @@
        "bin": 0
       }
      ],
-     "why": "An LED is a one-way light with a long + leg. A resistor has no + or −: it just holds the flow back, and its stripes give its ohms."
+     "why": "An LED gives light and has a long + leg, but a resistor has stripes and works both ways."
     },
     {
      "kind": "check",
      "phase": "check",
-     "ask": "Last one! What unit tells you how much a resistor holds back?",
+     "ask": "Last one! What do we measure a resistor in?",
      "mood": "excited",
      "options": [
       "Ohms (Ω)",
@@ -266,7 +266,25 @@
       "Metres (m)"
      ],
      "answer": 0,
-     "why": "Ohms, written Ω. Next lesson: what happens with more ohms, or fewer!"
+     "why": "We measure resistors in ohms, written Ω."
+    }
+   ],
+   "recap": [
+    {
+     "say": "A resistor slows down the flow of charges.",
+     "pic": "resPic"
+    },
+    {
+     "say": "Its symbol is a zigzag or a box.",
+     "pic": "symRes"
+    },
+    {
+     "say": "It works either way round, with no + or −.",
+     "pic": "safeRes"
+    },
+    {
+     "say": "We measure resistors in ohms, written Ω.",
+     "pic": "band220"
     }
    ]
   },
@@ -275,13 +293,13 @@
    "universe": 4,
    "kind": "lesson",
    "title": "More ohms, dimmer light",
-   "note": "Bigger resistors hold back more",
+   "note": "Bigger resistors slow the flow more",
    "glyph": "gauge",
    "parts": [
     "resistor",
     "led"
    ],
-   "ring": "Second ring lit! More ohms hold back more flow, so the LED glows dimmer. Fewer ohms, brighter!",
+   "ring": "Second ring lit! More ohms make the LED dimmer.",
    "status": "live",
    "steps": [
     {
@@ -289,7 +307,7 @@
      "phase": "meet",
      "scene": "dimmerTrio",
      "mood": "curious",
-     "say": "Here are three loops, all the same: a 9 V battery and a red LED. Only their resistors are different.",
+     "say": "Three loops, each with a 9 V battery and a red LED. Only the resistors are different.",
      "beats": [
       {
        "say": "This one has 470 ohms. Bright!",
@@ -304,7 +322,7 @@
        "mood": "surprised"
       },
       {
-       "say": "So more ohms means less flow, and less flow means a dimmer LED.",
+       "say": "More ohms means less flow, and a dimmer LED.",
        "mood": "present"
       }
      ]
@@ -314,10 +332,10 @@
      "phase": "meet",
      "scene": "kiloOhm",
      "mood": "curious",
-     "say": "Ohms can get big, with lots of zeros. Here’s one thousand ohms.",
+     "say": "Ohms can be big numbers with lots of zeros. Here’s one thousand ohms.",
      "beats": [
       {
-       "say": "Engineers have a short way to write it: the zeros turn into a k. k means a thousand, so this is 1 kΩ.",
+       "say": "We can write the three zeros as a k. So this is 1 kΩ!",
        "mood": "excited"
       },
       {
@@ -335,18 +353,18 @@
      "phase": "meet",
      "scene": "pipeModel",
      "mood": "curious",
-     "say": "But why does the LED get dimmer? Here’s the loop as a pipe full of charges. The resistor is the narrow part.",
+     "say": "Why does the LED get dimmer? Think of the loop as a pipe, and the resistor as a narrow part.",
      "beats": [
       {
-       "say": "A small resistor is only a little narrow. The charges zip round quickly.",
+       "say": "A small resistor is a little narrow. The charges move fast.",
        "mood": "happy"
       },
       {
-       "say": "A big resistor is very narrow. Now they crawl, everywhere in the loop, not just in the squeeze!",
+       "say": "A big resistor is very narrow. Now the charges move slowly, all round the loop!",
        "mood": "surprised"
       },
       {
-       "say": "No charges pile up and none get used up. The whole loop just flows slower, so the LED gets less.",
+       "say": "No charges get stuck or used up. They just move slower, so the LED is dimmer.",
        "mood": "thinking"
       }
      ]
@@ -356,10 +374,10 @@
      "phase": "play",
      "scene": "dimLab",
      "mood": "curious",
-     "say": "Your lab! Try each resistor in the loop and watch the LED and the chart.",
+     "say": "Try each resistor and watch the LED and the chart.",
      "task": true,
      "hint": "Try all four resistors",
-     "after": "You’ve got it: the more ohms, the dimmer the glow. 100 kΩ hardly lets any flow through!",
+     "after": "You got it: more ohms, dimmer glow! 100 kΩ lets almost nothing through.",
      "afterMood": "cool"
     },
     {
@@ -368,13 +386,13 @@
      "scene": "matchGlow",
      "mood": "thinking",
      "hint": "Match each glow",
-     "say": "These three lamps each want a different glow. Give each one the right resistor!",
-     "after": "Perfect match! Few ohms for bright, more for medium, lots for faint."
+     "say": "Each lamp wants a different glow. Give each one the right resistor!",
+     "after": "Perfect! Few ohms for bright, and lots of ohms for faint."
     },
     {
      "kind": "order",
      "phase": "check",
-     "ask": "Put these in order, from the brightest LED to the dimmest.",
+     "ask": "Put these in order, brightest LED first.",
      "mood": "thinking",
      "items": [
       {
@@ -398,7 +416,7 @@
      ],
      "low": "Brightest",
      "high": "Dimmest",
-     "why": "More ohms, less flow, dimmer light. 470 Ω is the fewest ohms, so it’s the brightest."
+     "why": "Fewer ohms means a brighter LED."
     },
     {
      "kind": "check",
@@ -411,7 +429,7 @@
       "the same"
      ],
      "answer": 0,
-     "why": "A bigger resistor holds back more, so less flow gets round the loop.",
+     "why": "A bigger resistor slows the flow more.",
      "art": "resPic",
      "blank": "More ohms means ___ flow."
     },
@@ -426,7 +444,7 @@
       "100"
      ],
      "answer": 0,
-     "why": "k means a thousand, so 1 kΩ is 1,000 ohms."
+     "why": "k means a thousand."
     },
     {
      "kind": "check",
@@ -438,7 +456,7 @@
       "The faint one"
      ],
      "answer": 1,
-     "why": "The bigger resistor holds back more flow, so its LED glows fainter.",
+     "why": "A bigger resistor slows the flow more, so the LED is fainter.",
      "pics": [
       "glowBright",
       "glowFaint"
@@ -479,7 +497,7 @@
        "bin": 1
       }
      ],
-     "why": "Swapping to fewer ohms lets more flow through: brighter. Swapping to more ohms holds more back: dimmer."
+     "why": "Fewer ohms make it brighter, and more ohms make it dimmer."
     },
     {
      "kind": "check",
@@ -492,7 +510,21 @@
       "No, it speeds up after it"
      ],
      "answer": 0,
-     "why": "The flow is the same all the way round a loop. Next lesson: picking a resistor that’s bright but safe!"
+     "why": "The flow slows down all the way round the loop."
+    }
+   ],
+   "recap": [
+    {
+     "say": "Fewer ohms make an LED brighter.",
+     "pic": "glowBright"
+    },
+    {
+     "say": "More ohms make an LED dimmer.",
+     "pic": "glowFaint"
+    },
+    {
+     "say": "k means a thousand, so 1 kΩ is 1,000 ohms.",
+     "pic": "band1k"
     }
    ]
   },
@@ -501,13 +533,13 @@
    "universe": 4,
    "kind": "lesson",
    "title": "Bright but safe",
-   "note": "Pick the ohms that save the LED",
+   "note": "Pick the right ohms to keep the LED safe",
    "glyph": "shield",
    "parts": [
     "resistor",
     "led"
    ],
-   "ring": "Third ring lit! Too few ohms and the LED pops; too many and it’s too dim. And a resistor works on either side of the LED.",
+   "ring": "Third ring lit! Too few ohms pop the LED, and too many make it dim.",
    "status": "live",
    "steps": [
     {
@@ -515,18 +547,18 @@
      "phase": "meet",
      "scene": "goldilocks",
      "mood": "curious",
-     "say": "A bare LED on 9 V pops. But will any resistor save it? Let’s test three!",
+     "say": "An LED alone pops on 9 V. Let’s see which resistor saves it!",
      "beats": [
       {
-       "say": "A tiny 10 ohm resistor. Uh oh, the flow floods… pop! Too few ohms.",
+       "say": "A tiny 10 ohm resistor. Pop, too few ohms!",
        "mood": "surprised"
       },
       {
-       "say": "A huge 100 kΩ resistor. Safe, but so dim you can hardly see it. Too many ohms!",
+       "say": "A huge 100 kΩ resistor. Safe, but much too dim!",
        "mood": "thinking"
       },
       {
-       "say": "470 ohms. Bright, and the flow meter stays green. Just right!",
+       "say": "470 ohms is bright and safe. Just right!",
        "mood": "excited"
       }
      ]
@@ -536,18 +568,18 @@
      "phase": "meet",
      "scene": "anywhere",
      "mood": "curious",
-     "say": "Big question: does the resistor have to come before the LED? Here it’s after it, on the − side.",
+     "say": "Does the resistor have to go before the LED? Here it’s after it.",
      "beats": [
       {
-       "say": "Two flow meters, one on each side of the loop. They read the same!",
+       "say": "Two flow meters, one on each side. They show the same!",
        "mood": "present"
       },
       {
-       "say": "Now let’s move the resistor round to the + side, before the LED…",
+       "say": "Now let’s move the resistor before the LED…",
        "mood": "thinking"
       },
       {
-       "say": "Same glow, same flow! In one loop the flow is the same everywhere, so the resistor can go on either side.",
+       "say": "Same glow, same flow! The resistor works on either side.",
        "mood": "excited"
       }
      ]
@@ -557,10 +589,10 @@
      "phase": "play",
      "scene": "safeLab",
      "mood": "curious",
-     "say": "Your lab! Try each resistor on the 9 V loop. Find the pop, the safe glow and the too-dim one.",
+     "say": "Try each resistor on 9 V. Find the pop, the safe glow and the too-dim one!",
      "task": true,
      "hint": "Find all three results",
-     "after": "Pop, safe and too dim! The right resistor makes an LED bright and safe.",
+     "after": "The right resistor keeps an LED bright and safe!",
      "afterMood": "cool"
     },
     {
@@ -569,8 +601,8 @@
      "scene": "popCheck",
      "mood": "thinking",
      "hint": "Fix the lamps that would pop",
-     "say": "Four lamps are ready to switch on, but some will pop! Fix the ones that need it, then power on.",
-     "after": "All four bright and safe! No resistor, or too few ohms: those were the dangers."
+     "say": "Some of these lamps will pop! Fix them, then switch on.",
+     "after": "All four are bright and safe! No resistor or too few ohms makes an LED pop."
     },
     {
      "kind": "check",
@@ -583,7 +615,7 @@
       "100 kΩ resistor"
      ],
      "answer": 0,
-     "why": "10 Ω holds back far too little, so the flow floods and the LED burns out. 100 kΩ is safe, but very dim.",
+     "why": "10 Ω slows the flow too little, so the LED breaks.",
      "pics": [
       "popTiny",
       "safeRes",
@@ -601,14 +633,14 @@
       "strongest by the battery"
      ],
      "answer": 0,
-     "why": "The flow is the same everywhere round a loop. That’s why a resistor works on either side of the LED.",
+     "why": "The flow is the same everywhere, so the resistor can go on either side.",
      "art": "safeRes",
      "blank": "The flow is the ___ all the way round a loop."
     },
     {
      "kind": "check",
      "phase": "check",
-     "ask": "Your LED on 9 V is safe, but far too dim. What do you do?",
+     "ask": "Your LED on 9 V is safe but too dim. What do you do?",
      "mood": "curious",
      "options": [
       "Use a smaller resistor",
@@ -616,7 +648,7 @@
       "Take the resistor out"
      ],
      "answer": 0,
-     "why": "Fewer ohms let more flow through, so it glows brighter. But taking the resistor out would pop it!"
+     "why": "A smaller resistor lets more flow through, so it gets brighter."
     },
     {
      "kind": "sort",
@@ -653,12 +685,12 @@
        "bin": 1
       }
      ],
-     "why": "A few hundred to a few thousand ohms keeps a red LED bright and safe on 9 V, on either side. Too few, or none, and it pops."
+     "why": "A few hundred or a few thousand ohms keeps it safe, but too few makes it pop."
     },
     {
      "kind": "check",
      "phase": "check",
-     "ask": "Last one! Max says: “The resistor must come first, before the LED.” Is he right?",
+     "ask": "Last one! Does the resistor have to go before the LED?",
      "mood": "winking",
      "options": [
       "No, either side works",
@@ -666,7 +698,25 @@
       "Only on a 9 V battery"
      ],
      "answer": 0,
-     "why": "Trick question! The flow is the same all round the loop, so either side works. Next lesson: reading the stripes!"
+     "why": "The flow is the same all round, so either side works."
+    }
+   ],
+   "recap": [
+    {
+     "say": "Too few ohms, and the LED pops.",
+     "pic": "popTiny"
+    },
+    {
+     "say": "Too many ohms, and it’s too dim.",
+     "pic": "dimHuge"
+    },
+    {
+     "say": "About 470 ohms keeps a red LED bright and safe.",
+     "pic": "glowBright"
+    },
+    {
+     "say": "The resistor works on either side of the LED.",
+     "pic": "safeRes"
     }
    ]
   },
@@ -680,7 +730,7 @@
    "parts": [
     "resistor"
    ],
-   "ring": "All four rings lit! You can read a resistor’s stripes: first digit, second digit, then how many zeros.",
+   "ring": "All four rings lit! Now you can read a resistor’s stripes.",
    "status": "live",
    "steps": [
     {
@@ -688,10 +738,10 @@
      "phase": "meet",
      "scene": "colourLadder",
      "mood": "excited",
-     "say": "Resistors are too tiny to print numbers on. So they wear colour stripes instead!",
+     "say": "Resistors are too small for numbers. So they wear colour stripes instead!",
      "beats": [
       {
-       "say": "Every colour is a number. Black is 0, brown 1, red 2, orange 3, yellow 4…",
+       "say": "Every colour is a number. Black 0, brown 1, red 2, orange 3, yellow 4…",
        "mood": "curious"
       },
       {
@@ -699,7 +749,7 @@
        "mood": "excited"
       },
       {
-       "say": "Here’s the trick: black and brown, then the rainbow from red to violet, then grey and white!",
+       "say": "The trick: black, brown, then the rainbow, then grey and white!",
        "mood": "winking"
       }
      ]
@@ -709,25 +759,25 @@
      "phase": "meet",
      "scene": "readBands",
      "mood": "curious",
-     "say": "Let’s read one! Always start at the end away from the gold stripe.",
+     "say": "Let’s read one! Start at the end away from the gold stripe.",
      "props": {
       "example": "r220"
      },
      "beats": [
       {
-       "say": "First stripe: red. That’s the first digit, 2.",
+       "say": "First stripe: red. That’s 2.",
        "mood": "present"
       },
       {
-       "say": "Second stripe: red again. The second digit, 2. So far, 22.",
+       "say": "Second stripe: red again, another 2. So far, 22.",
        "mood": "thinking"
       },
       {
-       "say": "Third stripe: brown, which is 1. It says how many zeros to add: one zero. 220 ohms!",
+       "say": "Third stripe: brown, which is 1. Add one zero to get 220 ohms!",
        "mood": "excited"
       },
       {
-       "say": "And the gold stripe? It means the resistor is within 5% of that. Close enough!",
+       "say": "The gold stripe means it’s very close to that number. Close enough!",
        "mood": "happy"
       }
      ]
@@ -761,10 +811,10 @@
      "phase": "play",
      "scene": "ringBuilder",
      "mood": "excited",
-     "say": "Now you run the stripe factory! Tap a stripe, then a colour, to make each resistor on the order.",
+     "say": "Now you make resistors! Tap a stripe, then pick a colour.",
      "task": true,
      "hint": "Make all three resistors",
-     "after": "Three perfect resistors! You can write the colour code yourself.",
+     "after": "Three perfect resistors! You know the colour code.",
      "afterMood": "cool"
     },
     {
@@ -773,8 +823,8 @@
      "scene": "drawerSort",
      "mood": "thinking",
      "hint": "Sort the resistors",
-     "say": "Oops, the resistor drawer has spilled! Read each one and put it in the right box.",
-     "after": "All put away! First digit, second digit, then the zeros."
+     "say": "Oops, the drawer spilled! Read each resistor and put it in the right box.",
+     "after": "All put away! First number, second number, then the zeros."
     },
     {
      "kind": "check",
@@ -787,7 +837,7 @@
       "2,200 Ω"
      ],
      "answer": 0,
-     "why": "Red 2, red 2, then brown: one zero. 220 Ω.",
+     "why": "Red 2, red 2, and brown adds one zero: 220 Ω.",
      "art": "band220",
      "blank": "Red, red, brown means ___."
     },
@@ -802,7 +852,7 @@
       "Yellow, violet, brown"
      ],
      "answer": 1,
-     "why": "Brown 1, black 0, then orange: three zeros. 10,000 Ω, which is 10 kΩ.",
+     "why": "Brown 1, black 0, and orange adds three zeros: 10,000 Ω.",
      "pics": [
       "band1k",
       "band10k",
@@ -840,7 +890,7 @@
      ],
      "low": "0",
      "high": "4",
-     "why": "Black 0, brown 1, then the rainbow begins: red 2, orange 3, yellow 4."
+     "why": "Black 0, brown 1, red 2, orange 3, yellow 4."
     },
     {
      "kind": "check",
@@ -853,7 +903,7 @@
       "The middle stripe"
      ],
      "answer": 0,
-     "why": "The gold stripe goes last, so start from the other end."
+     "why": "The gold stripe is always last, so start at the other end."
     },
     {
      "kind": "check",
@@ -871,7 +921,7 @@
     {
      "kind": "check",
      "phase": "check",
-     "ask": "Last one! Brown, black, yellow. How many ohms?",
+     "ask": "Last one! How many ohms is brown, black, yellow?",
      "mood": "excited",
      "options": [
       "100 kΩ",
@@ -879,7 +929,21 @@
       "1 kΩ"
      ],
      "answer": 0,
-     "why": "Brown 1, black 0, yellow: four zeros. 100,000 Ω is 100 kΩ. Now let’s light that lighthouse!"
+     "why": "Brown 1, black 0, and yellow adds four zeros: 100 kΩ."
+    }
+   ],
+   "recap": [
+    {
+     "say": "The first two stripes are numbers, and the third says how many zeros.",
+     "pic": "band220"
+    },
+    {
+     "say": "Brown, black, red is 1 kΩ.",
+     "pic": "band1k"
+    },
+    {
+     "say": "Start reading at the end away from the gold stripe.",
+     "pic": "band470"
     }
    ]
   },
@@ -888,14 +952,14 @@
    "universe": 4,
    "kind": "project",
    "title": "Light the Lighthouse",
-   "note": "A bright, safe beam on 9 V",
+   "note": "A bright, safe light on 9 V",
    "glyph": "lighthouse",
    "parts": [
     "resistor",
     "led",
     "battery"
    ],
-   "ring": "Resistor Rock’s lighthouse is shining and the boats are home! You’ve mastered the resistor, Maker.",
+   "ring": "The lighthouse shines and the boats are home! You’ve mastered resistors, Maker.",
    "status": "live",
    "steps": [
     {
@@ -903,22 +967,22 @@
      "phase": "meet",
      "scene": "lighthouse",
      "mood": "excited",
-     "say": "The boats are still lost in the fog! Let’s fix the lighthouse. Here’s the keeper’s kit.",
+     "say": "The boats are still lost! Let’s fix the lighthouse.",
      "beats": [
       {
-       "say": "A 9 V battery. Lots of push, so each light needs a resistor.",
+       "say": "A 9 V battery. It has lots of push, so every light needs a resistor.",
        "mood": "present"
       },
       {
-       "say": "A super-bright white LED for the beam. White needs about 3 volts.",
+       "say": "A very bright white LED for the beam. White needs about 3 V.",
        "mood": "present"
       },
       {
-       "say": "The keeper’s drawer of resistors. No labels, only stripes!",
+       "say": "A drawer of resistors with only stripes, no labels!",
        "mood": "winking"
       },
       {
-       "say": "And a red LED for the harbour light, which should only glow gently.",
+       "say": "And a red LED for the harbour, with a soft glow.",
        "mood": "happy"
       }
      ]
@@ -929,8 +993,8 @@
      "scene": "lighthouseBuild",
      "mood": "curious",
      "hint": "Build the beam",
-     "say": "First the beam! Put the white LED in the right way round, pick a resistor by its stripes, then switch on.",
-     "after": "A bright, safe beam! Yellow, violet, brown: 470 Ω was just right.",
+     "say": "First the beam! Put the white LED in the right way, pick a resistor, then switch on.",
+     "after": "Bright and safe! Yellow, violet, brown is 470 Ω, just right.",
      "props": {
       "light": "tower"
      }
@@ -940,9 +1004,9 @@
      "phase": "do",
      "scene": "lighthouseBuild",
      "mood": "thinking",
-     "hint": "Make a gentle glow",
-     "say": "Now the harbour light. It should glow gently, dimmer than the beam, so boats can tell them apart.",
-     "after": "A soft red glow! Yellow, violet, red: 4.7 kΩ, gentle and safe.",
+     "hint": "Make a soft glow",
+     "say": "Now the harbour light. It should glow softly, dimmer than the beam.",
+     "after": "A soft red glow! Yellow, violet, red is 4.7 kΩ.",
      "props": {
       "light": "harbour"
      }
@@ -952,13 +1016,13 @@
      "phase": "do",
      "scene": "lighthouse",
      "mood": "happy",
-     "say": "Beam on, harbour light glowing… look!",
+     "say": "The beam is on and the harbour light glows. Look!",
      "props": {
       "relit": true
      },
      "beats": [
       {
-       "say": "The boats can see the way home! Resistor Rock is shining again, thanks to you!",
+       "say": "The boats can find their way home! Resistor Rock shines again, thanks to you!",
        "mood": "celebrating"
       }
      ]
@@ -966,7 +1030,7 @@
     {
      "kind": "check",
      "phase": "check",
-     "ask": "Your lighthouse LED pops the moment you switch on. What went wrong?",
+     "ask": "Your LED pops when you switch on. What went wrong?",
      "mood": "thinking",
      "options": [
       "Too few ohms",
@@ -974,7 +1038,7 @@
       "The LED was backwards"
      ],
      "answer": 0,
-     "why": "Too few ohms hold back too little, so the flow floods and pops it. Backwards just stays dark."
+     "why": "Too few ohms slow the flow too little, so it pops."
     },
     {
      "kind": "check",
@@ -987,14 +1051,14 @@
       "4,700 Ω"
      ],
      "answer": 0,
-     "why": "Yellow 4, violet 7, brown: one zero. 470 Ω.",
+     "why": "Yellow 4, violet 7, and brown adds one zero: 470 Ω.",
      "art": "band470",
      "blank": "Yellow, violet, brown means ___."
     },
     {
      "kind": "check",
      "phase": "check",
-     "ask": "The harbour light is too bright. Which swap makes it gentler?",
+     "ask": "The harbour light is too bright. Which swap makes it softer?",
      "mood": "curious",
      "options": [
       "470 Ω → 4.7 kΩ",
@@ -1002,12 +1066,12 @@
       "Take the resistor out"
      ],
      "answer": 0,
-     "why": "More ohms hold back more flow, so the light glows more gently."
+     "why": "More ohms slow the flow more, so the light is softer."
     },
     {
      "kind": "sort",
      "phase": "check",
-     "ask": "A white LED on 9 V. Safe or pop? Sort each resistor.",
+     "ask": "A white LED on 9 V: safe or pop? Sort each resistor.",
      "mood": "thinking",
      "bins": [
       "Safe",
@@ -1039,7 +1103,7 @@
        "bin": 0
       }
      ],
-     "why": "Hundreds or thousands of ohms keep it safe, whichever way round the resistor goes. Too few, or none, and it pops."
+     "why": "Hundreds or thousands of ohms keep it safe, either way round."
     },
     {
      "kind": "check",
@@ -1047,12 +1111,26 @@
      "ask": "Last one! What does a resistor do?",
      "mood": "excited",
      "options": [
-      "Holds back the flow",
+      "Slows down the flow",
       "Adds more push",
       "Makes light"
      ],
      "answer": 0,
-     "why": "It holds back the flow, so LEDs stay bright and safe. You’ve mastered Resistor Rock!"
+     "why": "It slows down the flow, so LEDs stay safe."
+    }
+   ],
+   "recap": [
+    {
+     "say": "Yellow, violet, brown is 470 Ω, bright and safe.",
+     "pic": "band470"
+    },
+    {
+     "say": "More ohms give a softer glow.",
+     "pic": "glowFaint"
+    },
+    {
+     "say": "Too few ohms make the LED pop.",
+     "pic": "popTiny"
     }
    ]
   }

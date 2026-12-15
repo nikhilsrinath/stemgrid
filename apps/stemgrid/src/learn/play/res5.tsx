@@ -83,9 +83,9 @@ function why(light: Light, ohms: number, v: Verdict): string {
   const said = `${readOut(ohms)}: ${fmtOhms(ohms)}.`;
   if (v === 'blocked') return 'Dark! The LED’s in backwards. Long leg to +!';
   if (v === 'pop') return `${said} Far too few ohms: pop!`;
-  if (v === 'dark') return `${said} Hardly any flow, so it stays dark.`;
-  if (light === 'tower') return `${said} Safe, but far too dim for the boats to see!`;
-  return v === 'bright' ? `${said} Too bright: the boats would think it’s another lighthouse!` : `${said} Too dim: the boats can’t see it.`;
+  if (v === 'dark') return `${said} Too many ohms, so it stays dark.`;
+  if (light === 'tower') return `${said} Safe, but too dim for the boats!`;
+  return v === 'bright' ? `${said} Too bright for a harbour light!` : `${said} Too dim: the boats can’t see it.`;
 }
 
 /** A 9 V loop for one of the harbour's lights, with an empty resistor spot and a drawer of four resistors that show
