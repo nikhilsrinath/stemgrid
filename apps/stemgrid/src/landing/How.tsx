@@ -1,18 +1,19 @@
 'use client';
 
-/* How a lesson works: Watch, Try, Build, each with a real moment from a lesson (screens from the lesson player,
-   public/landing/lesson-*.jpg: LED Land's see-through LED, Wire World's canyon puzzle, Resistor Rock's lighthouse).
+/* How a lesson works: Watch, Try, Build, each with a 3D picture of the idea (public/landing/how-*.webp, rendered from
+   packages/mascot/source/how.js by scripts/how-art.mjs): Max showing the inside of a see-through LED; your hand dropping
+   the battery into a circuit; a finished lighthouse project, lit, with Max cheering.
    The cards rise in one after another when the section comes into view. */
 
 import { useEffect, useRef, useState } from 'react';
 import s from './how.module.css';
 
 const STEPS = [
-  { n: 1, verb: 'Watch', pic: '/landing/lesson-watch.jpg', alt: 'A see-through LED in a lesson, showing its parts inside',
+  { n: 1, verb: 'Watch', pic: '/landing/how-watch.webp', alt: 'Max points at a giant see-through LED, its chip, anvil and legs labelled',
     text: 'Max shows you how a part really works, with animations that open it up so you can see inside.' },
-  { n: 2, verb: 'Try', pic: '/landing/lesson-try.jpg', alt: 'A wire puzzle in a lesson: turn the pieces to carry power across a canyon',
+  { n: 2, verb: 'Try', pic: '/landing/how-try.webp', alt: 'A hand drags a battery into the empty holder of a circuit with an LED on a peg board',
     text: 'Your turn. Tap, drag and flip real circuits until they work. Everything behaves like the real thing.' },
-  { n: 3, verb: 'Build', pic: '/landing/lesson-build.jpg', alt: 'A lighthouse and harbour lit up at the end of a project',
+  { n: 3, verb: 'Build', pic: '/landing/how-build.webp', alt: 'A lighthouse built on a peg board, lit and beaming, with Max cheering beside it',
     text: 'Finish each universe with a project, like lighting up a whole lighthouse with the parts you learned.' },
 ];
 

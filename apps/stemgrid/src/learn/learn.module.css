@@ -111,11 +111,45 @@
 :global(html[data-sg-view]) :is(.sky, .body, .pin, .beacon) { visibility: hidden; }
 
 /* ---------------------------------------------------------------- layout */
-.body { display: flex; justify-content: center; gap: 48px; margin-left: var(--side); padding: 0 28px; }
+.body { --gap: 48px; display: flex; justify-content: center; gap: var(--gap); margin-left: var(--side); padding: 0 28px; }
 .center { width: 100%; max-width: 560px; min-width: 0; padding: 22px 0 120px; }
 .right { position: sticky; top: 0; align-self: flex-start; flex: none; width: 340px; display: flex; flex-direction: column; gap: 18px; padding: 22px 0 40px; }
+/* the right column sits on its own dock: a panel from the seam to the window's right edge, mirroring the side nav,
+   lit faintly by the universe's colour, with a glowing seam on its left edge and a soft light drifting down the seam
+   (transform/opacity only, no glass). Side-by-side layouts only; .body clips the panel at the window's edge. */
+.right::before, .right::after { content: ''; position: absolute; left: calc(var(--gap) / -2); pointer-events: none; }
+.right::before {
+  z-index: -1; top: 0; width: 100vw; height: 100svh;
+  background:
+    linear-gradient(180deg, transparent, color-mix(in srgb, var(--tone, #8b7bff) 70%, transparent) 20%, rgba(var(--w), .35) 50%,
+      color-mix(in srgb, var(--tone, #8b7bff) 70%, transparent) 80%, transparent) left / 1.5px 100% no-repeat,
+    radial-gradient(55% 45% at 0% 50%, color-mix(in srgb, var(--tone, #8b7bff) 16%, transparent), transparent 70%),
+    radial-gradient(90% 28% at 40% 0%, color-mix(in srgb, var(--tone, #8b7bff) 12%, transparent), transparent 75%),
+    linear-gradient(180deg, rgba(18, 15, 41, .86), rgba(11, 10, 28, .92) 60%, rgba(14, 11, 31, .88));
+  box-shadow: -24px 0 48px -28px color-mix(in srgb, var(--tone, #8b7bff) 70%, transparent);
+}
+.day .right::before {
+  background:
+    linear-gradient(180deg, transparent, color-mix(in srgb, var(--tone, #ffc83d) 80%, transparent) 20%, #fff 50%,
+      color-mix(in srgb, var(--tone, #ffc83d) 80%, transparent) 80%, transparent) left / 2px 100% no-repeat,
+    radial-gradient(55% 45% at 0% 50%, color-mix(in srgb, var(--tone, #ffc83d) 18%, transparent), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(240, 248, 255, .78));
+  box-shadow: -24px 0 48px -28px color-mix(in srgb, var(--tone, #ffc83d) 60%, transparent);
+}
+.right::after {
+  top: 0; width: 5px; height: 90px; border-radius: 5px; opacity: 0;
+  background: linear-gradient(180deg, transparent, #fff 50%, transparent);
+  box-shadow: 0 0 14px 2px var(--tone, #8b7bff), 0 0 34px color-mix(in srgb, var(--tone, #8b7bff) 60%, transparent);
+  transform: translate(-50%, 8svh); animation: seam 8s ease-in-out infinite;
+}
+@keyframes seam {
+  0% { opacity: 0; transform: translate(-50%, 8svh); }
+  20%, 70% { opacity: .9; }
+  100% { opacity: 0; transform: translate(-50%, calc(92svh - 90px)); }
+}
+@media (prefers-reduced-motion: reduce) { .right::after { display: none; } }
 .mtop { display: none; }
-.mlogo, .focusHead { display: none; }
+.mlogo { display: none; }
 
 /* ---------------------------------------------------------------- stats */
 /* one solid bar (no glass): four equal slots, each just its icon and number in its own colour; a soft highlight on hover */
@@ -155,135 +189,9 @@
 .ring svg { position: relative; margin-top: -2px; }
 
 /* ---------------------------------------------------------------- the universe and its next step */
-.parentNote {
-  display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto 10px; padding: 8px 16px; width: fit-content; max-width: 100%;
-  border-radius: 999px; background: var(--w, rgba(255,255,255,.08)); color: inherit; font-size: 13.5px; font-weight: 700; text-decoration: none;
-}
-.parentNote:hover { text-decoration: underline; }
-.parentNote b { color: var(--tone, #ff8303); font-size: 18px; line-height: 1; }
-.uHead { margin: 6px 0 18px; text-align: center; }
-.uHead small { color: var(--muted); font-size: 12.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-.uHead h1 {
-  scroll-margin-top: calc(var(--stick) + 20px); margin: 4px 0 0; color: var(--tone-txt, var(--tone)); font-size: 44px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em;
-  text-shadow: 0 0 28px color-mix(in srgb, var(--tone) 40%, transparent);
-}
-/* the universe's name pinned while scrolling (PinnedTitle): a zero-height sticky rail at the top of the middle column,
-   whose bar slides down once the big title has gone. It floats over the page and takes no room, so nothing moves. */
-.pin { position: sticky; top: var(--stick); z-index: 14; display: flex; justify-content: center; gap: 48px; height: 0; margin-left: var(--side); padding: 0 28px; }
-.pinCol { position: relative; width: 100%; max-width: 560px; min-width: 0; }
-.pinSpare { flex: none; width: 340px; }
-.pinBar {
-  position: absolute; left: 0; right: 0; top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; height: 50px; padding: 0 18px;
-  border: 1.5px solid color-mix(in srgb, var(--tone) 30%, transparent); border-radius: 18px; cursor: pointer;
-  background: color-mix(in srgb, var(--void, #08071a) 96%, transparent);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .28), 0 0 24px color-mix(in srgb, var(--tone) 14%, transparent);
-  color: var(--text); font: inherit; -webkit-tap-highlight-color: transparent;
-  opacity: 0; visibility: hidden; transform: translateY(-12px) scale(.98);
-  transition: opacity .18s ease, transform .22s ease, visibility 0s .22s;
-}
-.pinOn { opacity: 1; visibility: visible; transform: none; transition: opacity .22s ease, transform .32s cubic-bezier(.2, .9, .25, 1.1), visibility 0s; }
-.pinBar:hover { border-color: color-mix(in srgb, var(--tone) 55%, transparent); }
-.pinBar:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
-.pinPlanet { display: grid; place-items: center; width: 34px; height: 34px; margin-left: -6px; flex: none; }
-.pinPlanet svg { width: 34px; height: auto; }
-.pinBar small { color: var(--muted); font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
-.pinBar b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tone-txt, var(--tone)); font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
-.day .pinBar { box-shadow: 0 12px 30px rgba(28, 64, 120, .16); }
-@media (prefers-reduced-motion: reduce) { .pinBar, .pinOn { transform: none; transition: opacity .15s, visibility 0s; } }
-.focus {
-  position: relative; display: flex; flex-direction: column; align-items: center; padding: 26px 28px 24px; border-radius: 32px;
-  border: 1.5px solid color-mix(in srgb, var(--tone) 28%, transparent);
-  background: radial-gradient(70% 50% at 50% 28%, color-mix(in srgb, var(--tone) 16%, transparent), transparent 75%), linear-gradient(180deg, #16132e, #0d0b20);
-  box-shadow: 0 30px 60px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(var(--w), .06);
-}
-.guideBtn {
-  position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 44px; height: 44px; border: 1.5px solid var(--rim); border-radius: 14px;
-  background: var(--glass); color: var(--muted); cursor: pointer; transition: color .15s, background .15s, border-color .15s;
-}
-.guideBtn:hover { color: var(--tone-txt, var(--tone)); border-color: color-mix(in srgb, var(--tone) 45%, transparent); background: color-mix(in srgb, var(--tone) 10%, transparent); }
-.guideBtn:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
-.guideBtn svg { width: 22px; height: 22px; }
-
-/* Max stands on top of the universe's planet */
-.stage { display: flex; flex-direction: column; align-items: center; }
-.stageMax { position: relative; z-index: 1; }
-.stagePlanet { margin-top: -74px; }
-.stage { position: relative; align-self: stretch; width: 100%; }
-/* the arrows beside the planet to earlier universes and back */
-.hop { position: absolute; bottom: 70px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 92px; padding: 0; border: 0; background: none; color: var(--text, #fff); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.hopBack { left: max(0px, calc(50% - 230px)); }
-.hopForth { right: max(0px, calc(50% - 230px)); }
-.hopBall { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: var(--tone-ink); background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--tone) 55%, #fff), var(--tone) 55%, var(--tone-dk)); box-shadow: 0 5px 0 color-mix(in srgb, var(--tone-dk) 80%, #000), 0 0 22px color-mix(in srgb, var(--tone) 45%, transparent); transition: transform .18s cubic-bezier(.3, 1.5, .5, 1), box-shadow .18s; }
-.hopBall svg { width: 24px; height: 24px; }
-.hop small { max-width: 100%; font-size: 12px; font-weight: 800; line-height: 1.15; text-align: center; opacity: .8; }
-.hop:hover .hopBall, .hop:focus-visible .hopBall { transform: translateY(-3px) scale(1.06); }
-.hop:active .hopBall { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--tone-dk) 80%, #000), 0 0 18px color-mix(in srgb, var(--tone) 45%, transparent); }
-.hop:focus-visible { outline: none; }
-.hop:focus-visible .hopBall { outline: 3px solid #9ad4ff; outline-offset: 3px; }
-.hopForth .hopBall { animation: hopNudge 2.4s ease-in-out infinite; }
-@keyframes hopNudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateX(4px); } 90% { transform: translateX(0); } }
-@media (max-width: 720px) { .hop { width: 64px; bottom: 56px; } .hopBall { width: 42px; height: 42px; } .hop small { font-size: 10.5px; } }
-@media (prefers-reduced-motion: reduce) { .hopForth .hopBall { animation: none; } }
-
-.next { display: flex; flex-direction: column; align-items: center; width: 100%; margin-top: 10px; text-align: center; animation: nextIn .25s var(--ease); }
-@keyframes nextIn { from { opacity: 0; transform: translateY(6px); } }
-.next small { color: var(--tone-txt, var(--tone)); font-size: 12.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-.next h2 { margin: 6px 0 20px; font-size: 28px; line-height: 1.15; font-weight: 800; }
-.go {
-  display: flex; align-items: center; justify-content: center; gap: 8px; width: min(320px, 100%); height: 58px; border-radius: 16px;
-  background: var(--tone); color: var(--tone-ink); box-shadow: 0 6px 0 var(--tone-dk), 0 0 34px color-mix(in srgb, var(--tone) 30%, transparent); text-decoration: none;
-  font-size: 17px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; transition: transform .08s, box-shadow .08s, filter .15s;
-}
-.go:hover { filter: brightness(1.06); }
-.go:active { transform: translateY(6px); box-shadow: none; }
-.go:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 3px; }
-.goQuiet { background: rgba(var(--w), .08); color: var(--text); border: 1.5px solid var(--rim); box-shadow: 0 6px 0 rgba(0, 0, 0, .35); }
-.goOff, .goOff:hover, .goOff:active { background: #2a2552; color: #8f88bd; box-shadow: 0 6px 0 #15122a; transform: none; filter: none; cursor: default; }
-
-/* a finished universe: Practise again beside Next universe (in the next universe's colours), and its name below */
-.pair { display: flex; gap: 14px; width: min(560px, 100%); justify-content: center; }
-.pair .go { flex: 1 1 0; width: auto; min-width: 0; padding: 0 14px; font-size: 15.5px; letter-spacing: .08em; }
-.goNext { border: 0; font-family: inherit; cursor: pointer; animation: goNext 2.2s ease-in-out infinite; }
-.goNext svg { flex: none; transition: transform .2s; }
-.goNext:hover svg { transform: translateX(3px); }
-@keyframes goNext { 0%, 100% { box-shadow: 0 6px 0 var(--tone-dk), 0 0 0 0 color-mix(in srgb, var(--tone) 45%, transparent); } 50% { box-shadow: 0 6px 0 var(--tone-dk), 0 0 0 10px color-mix(in srgb, var(--tone) 0%, transparent); } }
-.goNext:active { animation: none; }
-.nextName { margin: 16px 0 0; color: var(--muted); font-size: 14px; font-weight: 700; }
-.nextName b { font-weight: 800; }
-/* arriving in a new universe: the planet and the card settle in as the skate show's light fades */
-.arrive .stagePlanet { animation: arrivePlanet .9s cubic-bezier(.2, .9, .3, 1.3) both; }
-.arrive .next, .arrive .track, .arrive .uHead { animation: arriveUp .6s .15s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes arrivePlanet { from { transform: scale(.6) rotate(-12deg); opacity: 0; } }
-@keyframes arriveUp { from { transform: translateY(14px); opacity: 0; } }
-@media (max-width: 720px) { .pair { flex-direction: column-reverse; gap: 12px; } .pair .go { flex: none; width: 100%; } }
-@media (prefers-reduced-motion: reduce) { .goNext, .arrive .stagePlanet, .arrive .next, .arrive .track, .arrive .uHead { animation: none; } }
-
 /* the flight into the universe when a lesson starts: one canvas over the whole window */
 .warp { position: fixed; inset: 0; z-index: 60; width: 100vw; height: 100dvh; pointer-events: none; }
 .warpOn { pointer-events: auto; cursor: pointer; }
-
-/* the universe's stops on one straight line, lit up to where you are */
-.track {
-  --line: 10%;
-  position: relative; display: grid; grid-template-columns: repeat(5, 1fr); width: 100%; max-width: 400px; margin: 28px 0 0; padding: 22px 0 0;
-  border-top: 1.5px solid var(--rim); list-style: none;
-}
-.track::before, .track::after { content: ''; position: absolute; left: var(--line); top: 42px; height: 4px; border-radius: 4px; }
-.track::before { right: var(--line); background: rgba(var(--w), .12); }
-.track::after { width: calc((100% - 2 * var(--line)) * var(--p, 0)); background: var(--tone); box-shadow: 0 0 10px var(--tone); }
-.track li { position: relative; z-index: 1; display: flex; justify-content: center; }
-.track button {
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
-  transition: transform .12s var(--ease), filter .15s; -webkit-tap-highlight-color: transparent;
-}
-.track button:hover { transform: translateY(-2px); filter: brightness(1.1); }
-.track button:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 3px; }
-.tDone button { background: var(--tone); color: var(--tone-ink); box-shadow: 0 3px 0 var(--tone-dk); }
-.tNow button { background: radial-gradient(circle at 34% 28%, #fff8d8, var(--tone) 55%, var(--tone-2)); color: var(--tone-ink); box-shadow: 0 3px 0 var(--tone-dk); animation: nowGlow 2.2s ease-in-out infinite; }
-@keyframes nowGlow { 50% { box-shadow: 0 3px 0 var(--tone-dk), 0 0 0 6px color-mix(in srgb, var(--tone) 22%, transparent), 0 0 24px var(--tone); } }
-.tLocked button { background: #241f47; color: #8079b6; box-shadow: 0 3px 0 #120f26, inset 0 0 0 1.5px rgba(var(--w), .08); }
-.tProject button { border-radius: 14px; }
-.track .tSel { outline: 2.5px solid #fff; outline-offset: 4px; }
 
 /* ---------------------------------------------------------------- cards on the right */
 .card { padding: 20px; border: 1.5px solid var(--rim); border-radius: 20px; background: var(--glass); }
@@ -398,6 +306,44 @@
 .day .heartBuyOff, .day .heartBuyOff:hover { background: #e3eaf3; color: #8b9ab3; box-shadow: 0 6px 0 #c8d5e5; }
 .day .heartNeed, .day .heartSoon b { color: #d6213a; }
 @media (prefers-reduced-motion: reduce) { .heartRow li, .heartPop li { animation: none; } }
+/* the streak, Sparks and level sheets: the hearts sheet's frame in each stat's own colour (--c, --c-dk, --c-ink) */
+.statModal { position: relative; width: min(420px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; padding: 30px 26px 20px; text-align: center;
+  border-color: color-mix(in srgb, var(--c) 40%, transparent); box-shadow: 0 24px 60px rgba(0, 0, 0, .5), 0 0 70px color-mix(in srgb, var(--c) 18%, transparent); }
+.toneStreak { --c: #ff9600; --c-dk: #b85a00; --c-ink: #fff; }
+.toneSparks { --c: #ffc21a; --c-dk: #b9860a; --c-ink: #3a2600; }
+.toneLevel { --c: #8b5cf6; --c-dk: #5b34b8; --c-ink: #fff; }
+.statHero { display: grid; place-items: center; margin: 0 0 10px; filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--c) 40%, transparent)); animation: heartIn .45s cubic-bezier(.2, .9, .3, 1.4) both; }
+.statHero svg { width: 86px; height: 86px; }
+.statGo {
+  display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 58px; margin-top: 4px; border: 0; border-radius: 16px;
+  background: var(--c); color: var(--c-ink); box-shadow: 0 6px 0 var(--c-dk); font-family: inherit; font-size: 17px; font-weight: 800; letter-spacing: .08em;
+  text-transform: uppercase; text-decoration: none; cursor: pointer; transition: transform .08s, box-shadow .08s, filter .15s;
+}
+.statGo span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 6px; border-radius: 999px; background: rgba(0, 0, 0, .18); letter-spacing: 0; }
+.statGo:hover { filter: brightness(1.06); }
+.statGo:active { transform: translateY(6px); box-shadow: none; }
+.statGo:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 3px; }
+a.heartLater { text-decoration: none; box-sizing: border-box; }
+.sheetWeek { margin: 14px 0 0; padding: 12px 10px 14px; border-radius: 18px; background: rgba(var(--w), .05); }
+.sheetWeek .week { margin: 0; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.facts li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; background: rgba(var(--w), .05); }
+.facts b { display: inline-flex; align-items: center; gap: 4px; color: var(--c); font-size: 20px; font-weight: 800; }
+.facts b.factFreeze { color: #5cc8ff; }
+.facts span { color: var(--muted, #aaa3d2); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.earn { display: grid; gap: 6px; margin: 16px 0 18px; padding: 0; list-style: none; text-align: left; }
+.earn li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; border-radius: 14px; background: rgba(var(--w), .05); font-size: 15px; font-weight: 700; }
+.earn b { flex: none; color: var(--c); font-weight: 800; }
+.sheetBar { display: flex; align-items: center; gap: 10px; margin: 16px 0 6px; }
+.sheetBar .bar { flex: 1; }
+.sheetBar small { flex: none; color: var(--muted, #aaa3d2); font-size: 13px; font-weight: 800; }
+.prize { display: inline-flex; align-items: center; gap: 3px; color: #ffc21a; vertical-align: -2px; }
+.statModal .heartSoon { margin: 12px 0 18px; }
+.day .statModal { box-shadow: 0 24px 60px rgba(28, 64, 120, .25); }
+.day .sheetWeek, .day .facts li, .day .earn li { background: #f1f5fb; }
+.day .toneSparks .earn b, .day .toneSparks .facts b, .day .statModal .heartSoon .prize { color: #b07a00; }
+@media (prefers-reduced-motion: reduce) { .statHero { animation: none; } }
+
 
 /* ---------------------------------------------------------------- a day universe (Theme.day)
    The universe you're in can live under a bright daytime sky instead of night space: white-blue, with clouds drifting
@@ -455,23 +401,11 @@
   background: linear-gradient(140deg, color-mix(in srgb, var(--tone) 22%, #fff), #fff 75%);
   border-color: color-mix(in srgb, var(--tone) 55%, transparent); box-shadow: 0 8px 24px color-mix(in srgb, var(--tone) 18%, transparent);
 }
-.day .beaconText b, .day .uHead h1 { text-shadow: none; }
+.day .beaconText b { text-shadow: none; }
 .day .beaconBar .beaconLit { box-shadow: none; background: var(--tone-dk); }
 .day .mtop { background: rgba(255, 255, 255, .93); }
 
-.day .uHead h1 { color: var(--tone-txt); }
-.day .focus {
-  border-color: rgba(255, 255, 255, .95);
-  background: radial-gradient(70% 50% at 50% 30%, color-mix(in srgb, var(--tone) 26%, transparent), transparent 75%), linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .85));
-  box-shadow: 0 24px 50px rgba(28, 64, 120, .14), inset 0 1px 0 #fff;
-}
 .day .card { background: rgba(255, 255, 255, .88); box-shadow: 0 10px 28px rgba(28, 64, 120, .08); }
-.day .go { box-shadow: 0 6px 0 var(--tone-dk), 0 10px 24px color-mix(in srgb, var(--tone) 35%, transparent); }
-.day .goQuiet { background: #fff; box-shadow: 0 6px 0 #c8d6e8; }
-.day .goOff, .day .goOff:hover, .day .goOff:active { background: #e3eaf3; color: #8b9ab3; box-shadow: 0 6px 0 #c8d5e5; }
-.day .track::after { box-shadow: none; }
-.day .tLocked button { background: #fff; color: #9aa8bd; box-shadow: 0 3px 0 #c8d6e8, inset 0 0 0 1.5px rgba(28, 64, 120, .1); }
-.day .track .tSel { outline-color: var(--tone-dk); }
 .day .statStreak { --c: #e07800; }
 .day .statHearts { --c: #d6213a; }
 .day .statSparks { --c: #d9610b; }
@@ -500,7 +434,6 @@
   .shell { --side: 96px; }
   .side { align-items: center; padding: 20px 12px 16px; }
   .logo { align-self: center; margin: 0 0 18px; }
-  .logo svg { height: 26px; width: auto; }
   .navList { align-items: center; }
   .navItem { justify-content: center; width: 62px; padding: 0; }
   .navItem > span:not(.navAvatar), .navSoon i { display: none; }
@@ -514,10 +447,54 @@
   .beaconText small, .beaconText > span:not(.beaconBar) { display: none; }
   .beaconText b { font-size: 13px; }
   .beaconBar i { width: 12px; }
-  .body { gap: 32px; }
+  .body { --gap: 40px; }
   .right { width: 320px; }
   .pin { gap: 32px; }
   .pinSpare { width: 320px; }
+}
+/* Computers and tablets at any size or zoom (owner's request, 16 Dec 2026: 110% zoom on a laptop cut the card off):
+   the stage, the title, Start and the stops scale with the window's height (less the sticky bar, --stick), so the
+   whole next-step card fits on one screen down to ~560px tall, and stays its full size on a tall one. */
+@media (min-width: 721px) {
+  .shell { --vh: calc(100svh - var(--stick)); }
+  .right { padding-top: clamp(10px, calc(var(--vh) * .028), 22px); gap: clamp(12px, calc(var(--vh) * .022), 18px); }
+}
+/* side by side (wide enough for both columns): both columns start at the top (owner's request, 16 Dec 2026: not
+   centred; the free space stays below Level); the card's column widens a touch with the height */
+@media (min-width: 1081px) {
+  .body { min-height: 100svh; align-items: flex-start; overflow-x: clip; }
+  /* the scene takes only what the nav and the dock leave: it starts from nothing and grows, and nothing inside it (the
+     planet, Max, a long lesson title) can widen it and push the dock off the window's edge */
+  .center { max-width: none; flex: 1 1 0; width: 0; min-width: 0; contain: inline-size; padding-bottom: 0; }
+  .right { flex: 0 0 auto; }
+  .pinCol { max-width: 640px; }
+  .right { align-self: flex-start; }
+  /* Even margins (owner's request, 16 Dec 2026): the right column is a dock of fixed width at the window's right edge,
+     its cards with the same space on both sides inside it (--dp); the card is centred in the space between the side
+     nav and the dock's seam, never closer than --dp to either. The pinned title bar lines up the same way. */
+  .body, .pin { --dp: 32px; --rw: 340px; justify-content: flex-start; gap: 0; padding: 0 0 0 var(--dp); }
+  .center, .pinCol { margin-inline: auto; }
+  .right { width: calc(var(--rw) + 2 * var(--dp)); margin-left: var(--dp); padding-inline: var(--dp); box-sizing: border-box; }
+  .pinSpare { width: calc(var(--rw) + 2 * var(--dp)); margin-left: var(--dp); }
+  .right::before, .right::after { left: 0; }
+}
+@media (min-width: 1081px) and (max-width: 1280px) {
+  .body, .pin { --dp: 26px; --rw: 320px; }
+}
+/* a very short window (a small laptop zoomed in): the nav's items and the beacon pack tighter so it never scrolls */
+@media (min-width: 721px) and (max-height: 620px) {
+  .side { gap: 4px; padding-top: 14px; padding-bottom: 12px; }
+  .logo { margin-bottom: 10px; }
+  .navList { gap: 4px; }
+  .navItem { height: 46px; }
+  .beacon { padding-top: 4px; padding-bottom: 6px; }
+  .beaconPlanet { transform: scale(.8); margin: -10px 0 -12px; }
+  .account { margin-top: 8px; padding-top: 8px; }
+}
+/* the collapsed nav (icons only) shows just Max's head, never a cut-off word */
+@media (min-width: 721px) and (max-width: 1280px) {
+  .logo > span { gap: 0 !important; font-size: 0 !important; }
+  .logo svg { width: 40px; height: auto; }
 }
 @media (max-width: 1080px) {
   .shell { --stick: 70px; }
@@ -529,7 +506,8 @@
   .mtopIn .stats { flex: 1; }
   .body { flex-direction: column; align-items: center; gap: 0; }
   .right { position: static; width: 100%; max-width: 560px; padding: 0 0 120px; }
-  .center { padding-bottom: 24px; }
+  .right::before, .right::after { display: none; }
+  .center { padding-bottom: 0; }
   .statsWide { display: none; }
   .pinSpare { display: none; }
   .pinBar { top: 8px; }
@@ -550,12 +528,7 @@
   .navOn::before { left: 12px; right: 12px; top: auto; bottom: -7px; width: auto; height: 4px; border-radius: 4px 4px 0 0; }
   .moreMenu { left: auto; right: 10px; bottom: calc(80px + env(safe-area-inset-bottom)); }
   .body { padding: 0 12px; }
-  .center { padding-top: 14px; }
   .mtop { padding: 8px 10px; }
-  .uHead h1 { font-size: 36px; }
-  .focus { padding: 20px 16px 20px; border-radius: 26px; }
-  .guideBtn { top: 12px; right: 12px; }
-  .next h2 { font-size: 23px; }
   .right { padding-bottom: 100px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -588,27 +561,7 @@
   .pinBar small { font-size: 10.5px; letter-spacing: .1em; }
   .pinBar b { font-size: 16px; }
   .pinPlanet, .pinPlanet svg { width: 28px; height: 28px; }
-  .uHead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .center { padding: 12px 0 18px; }
 
-  .focus { padding: 16px 16px 18px; border-radius: 28px; }
-  .focusHead { display: flex; flex-direction: column; align-self: stretch; gap: 2px; margin: 0; padding-right: 52px; text-align: left; }
-  .focusHead small { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-  .focusHead b { color: var(--tone-txt, var(--tone)); font-size: 25px; line-height: 1.1; font-weight: 800; letter-spacing: -.01em; }
-  .guideBtn { top: 16px; right: 16px; width: 42px; height: 42px; border-radius: 13px; }
-
-  .stage { margin-top: 2px; }
-  .stageMax { width: 104px !important; height: 104px !important; }
-  .stagePlanet { width: 178px; height: auto; margin-top: -58px; }
-
-  .next { margin-top: 6px; }
-  .next small { font-size: 11.5px; }
-  .next h2 { margin: 4px 0 16px; font-size: 22px; }
-  .go { width: 100%; height: 56px; font-size: 16px; }
-
-  .track { max-width: none; margin-top: 20px; padding-top: 16px; }
-  .track::before, .track::after { top: 36px; }
-  .track button { width: 40px; height: 40px; }
 
   .right { gap: 14px; padding-top: 4px; }
   .card { padding: 16px; border-radius: 22px; }
@@ -616,15 +569,315 @@
   .streakTop h3 b { font-size: 22px; }
   .week span { width: 30px; height: 30px; }
 }
-/* a short phone: the stage shrinks so Start still sits above the tab bar */
-@media (max-width: 720px) and (max-height: 700px) {
-  .stageMax { width: 88px !important; height: 88px !important; }
-  .stagePlanet { width: 150px; margin-top: -50px; }
-  .focusHead b { font-size: 22px; }
-  .next h2 { margin-bottom: 12px; font-size: 20px; }
-  .go { height: 52px; }
-}
 
 /* The logo's word (BrandLogo) is white on the dark nav and bar, and back to StemGrid orange on the day theme's white ones. */
 .side, .mtop { --logo-ink: #fff; }
 .day .side, .day .mtop { --logo-ink: #FF8303; }
+
+/* the universe's name pinned while scrolling (PinnedTitle): a zero-height sticky rail at the top of the middle column,
+   whose bar slides down once the big title has gone. It floats over the page and takes no room, so nothing moves. */
+.pin { position: sticky; top: var(--stick); z-index: 14; display: flex; justify-content: center; gap: 48px; height: 0; margin-left: var(--side); padding: 0 28px; }
+.pinCol { position: relative; width: 100%; max-width: 560px; min-width: 0; }
+.pinSpare { flex: none; width: 340px; }
+.pinBar {
+  position: absolute; left: 0; right: 0; top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; height: 50px; padding: 0 18px;
+  border: 1.5px solid color-mix(in srgb, var(--tone) 30%, transparent); border-radius: 18px; cursor: pointer;
+  background: color-mix(in srgb, var(--void, #08071a) 96%, transparent);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .28), 0 0 24px color-mix(in srgb, var(--tone) 14%, transparent);
+  color: var(--text); font: inherit; -webkit-tap-highlight-color: transparent;
+  opacity: 0; visibility: hidden; transform: translateY(-12px) scale(.98);
+  transition: opacity .18s ease, transform .22s ease, visibility 0s .22s;
+}
+.pinOn { opacity: 1; visibility: visible; transform: none; transition: opacity .22s ease, transform .32s cubic-bezier(.2, .9, .25, 1.1), visibility 0s; }
+.pinBar:hover { border-color: color-mix(in srgb, var(--tone) 55%, transparent); }
+.pinBar:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
+.pinPlanet { display: grid; place-items: center; width: 34px; height: 34px; margin-left: -6px; flex: none; }
+.pinPlanet svg { width: 34px; height: auto; }
+.pinBar small { color: var(--muted); font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.pinBar b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tone-txt, var(--tone)); font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.day .pinBar { box-shadow: 0 12px 30px rgba(28, 64, 120, .16); }
+@media (prefers-reduced-motion: reduce) { .pinBar, .pinOn { transform: none; transition: opacity .15s, visibility 0s; } }
+
+/* ---------------------------------------------------------------- the scene (owner's redesign, 16 Dec 2026)
+   No card: the middle of the page is one game screen, modelled on a game's character select. The universe's world is
+   a huge planet at the bottom of the window with only its top third showing (BigPlanet in World.tsx), running on
+   behind the side nav and the dock, so they sit over it. Max stands on top of it beside the universe's part
+   (PartProp), the universe's name and its stops are over the sky above him, and the next lesson and a chunky Start
+   button are on the planet's face below him. Pointing at Max, his part or the planet (a tap on a phone) brings up
+   what the planet is about (About in Learn.tsx).
+   Everything is sized from the scene's own height and width (container units), so the whole screen fits any window,
+   zoom or phone with nothing below the fold:
+   --cap  how much of the planet shows (its diameter --D is cap / .35, so 35% of the ball is on screen)
+   --mx   Max's size; his part stands at three quarters of his height */
+.body { overflow-x: clip; }
+.center { position: relative; max-width: none; padding: 0; }
+.scene {
+  --H: calc(100svh - var(--stick));
+  container: scene / size;
+  position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; height: max(var(--H), 380px);
+}
+.scene > * {
+  --cap: clamp(176px, 31cqh, 400px); --D: max(calc(var(--cap) / .35), 108cqw);
+  --mx: min(clamp(120px, 48cqh, 540px), 60cqw);
+}
+.parentNote {
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px auto 0; padding: 8px 16px; width: fit-content; max-width: 100%;
+  border-radius: 999px; background: rgba(var(--w), .08); color: inherit; font-size: 13.5px; font-weight: 700; text-decoration: none;
+}
+.parentNote:hover { text-decoration: underline; }
+.parentNote b { color: var(--tone, #ff8303); font-size: 18px; line-height: 1; }
+.parentNote + .scene { height: max(calc(var(--H) - 50px), 380px); }
+
+/* the world: centred under Max, its top --cap above the scene's bottom */
+.ground { position: absolute; z-index: 0; left: 50%; bottom: calc(var(--cap) - var(--D)); width: var(--D); height: var(--D); translate: -50% 0; pointer-events: none; }
+
+/* over the sky: "Universe N of 30", the name, the field guide, the stops */
+.top { position: relative; z-index: 2; flex: none; display: flex; flex-direction: column; align-items: center; width: 100%; padding: clamp(10px, 3.2cqh, 36px) 60px 0; }
+.uHead { text-align: center; }
+.uHead small { color: var(--muted); font-size: clamp(11px, 1.5cqh, 14px); font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+.uHead h1 {
+  scroll-margin-top: calc(var(--stick) + 20px); margin: 2px 0 0; color: var(--tone-txt, var(--tone)); font-size: clamp(28px, 6.6cqh, 72px); line-height: 1.02; font-weight: 800; letter-spacing: -.025em;
+  text-shadow: 0 0 34px color-mix(in srgb, var(--tone) 45%, transparent), 0 4px 0 color-mix(in srgb, var(--tone-dk) 55%, transparent);
+}
+.day .uHead h1 { color: var(--tone-txt); text-shadow: 0 3px 0 rgba(255, 255, 255, .8), 0 10px 30px color-mix(in srgb, var(--tone) 35%, transparent); }
+.guideBtn {
+  position: absolute; top: clamp(10px, 3.2cqh, 36px); right: 6px; display: grid; place-items: center; width: 46px; height: 46px; border: 1.5px solid var(--rim); border-radius: 15px;
+  background: var(--glass2); color: var(--muted); cursor: pointer; transition: color .15s, background .15s, border-color .15s, transform .15s;
+}
+.guideBtn:hover { color: var(--tone-txt, var(--tone)); border-color: color-mix(in srgb, var(--tone) 45%, transparent); background: color-mix(in srgb, var(--tone) 12%, transparent); transform: translateY(-2px); }
+.guideBtn:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
+.guideBtn svg { width: 22px; height: 22px; }
+
+/* the universe's stops on one line, lit up to where you are */
+.track {
+  --b: clamp(34px, 5.4cqh, 46px); --line: 10%;
+  position: relative; display: grid; grid-template-columns: repeat(5, 1fr); width: min(420px, 100%); margin: clamp(8px, 2.4cqh, 24px) 0 0; padding: 0; list-style: none;
+}
+.track::before, .track::after { content: ''; position: absolute; left: var(--line); top: calc(var(--b) / 2 - 2px); height: 4px; border-radius: 4px; }
+.track::before { right: var(--line); background: rgba(var(--w), .14); }
+.track::after { width: calc((100% - 2 * var(--line)) * var(--p, 0)); background: var(--tone); box-shadow: 0 0 10px var(--tone); }
+.track li { position: relative; z-index: 1; display: flex; justify-content: center; }
+.track button {
+  display: grid; place-items: center; width: var(--b); height: var(--b); padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  transition: transform .12s var(--ease), filter .15s; -webkit-tap-highlight-color: transparent;
+}
+.track button:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.track button:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 3px; }
+.tDone button { background: var(--tone); color: var(--tone-ink); box-shadow: 0 3px 0 var(--tone-dk); }
+.tNow button { background: radial-gradient(circle at 34% 28%, #fff8d8, var(--tone) 55%, var(--tone-2)); color: var(--tone-ink); box-shadow: 0 3px 0 var(--tone-dk); animation: nowGlow 2.2s ease-in-out infinite; }
+@keyframes nowGlow { 50% { box-shadow: 0 3px 0 var(--tone-dk), 0 0 0 6px color-mix(in srgb, var(--tone) 22%, transparent), 0 0 24px var(--tone); } }
+.tLocked button { background: #241f47; color: #8079b6; box-shadow: 0 3px 0 #120f26, inset 0 0 0 1.5px rgba(var(--w), .08); }
+.tProject button { border-radius: 30%; }
+.track .tSel { outline: 2.5px solid #fff; outline-offset: 4px; }
+.day .track::after { box-shadow: none; }
+.day .tLocked button { background: #fff; color: #9aa8bd; box-shadow: 0 3px 0 #c8d6e8, inset 0 0 0 1.5px rgba(28, 64, 120, .1); }
+.day .track .tSel { outline-color: var(--tone-dk); }
+
+/* Max and his part, feet on the horizon (the top of .face) */
+.stand { position: relative; z-index: 3; flex: 1 1 auto; min-height: 0; width: 100%; container: stand / size; }
+/* Max as big as the sky between the stops and the horizon allows (owner's request, 16 Dec 2026: "much more"): his
+   square a little taller than the stand, its empty top (room for hops) reaching up behind the stops, never wider than
+   70% of the scene. His 3D layer lets taps through here (MaxTaps in Learn.tsx), so the stops under it still work. */
+.stand > * { --mx: min(calc(100cqh / .89 * 1.12), 70cqw); }
+/* his shadow on the planet, under his feet (the 3D layer has none of its own here) */
+.shadow {
+  position: absolute; left: 50%; bottom: calc(var(--mx) * .012); width: calc(var(--mx) * .6); height: calc(var(--mx) * .11); translate: -50% 0;
+  border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .62) 40%, rgba(0, 0, 0, .4) 65%, transparent);
+  pointer-events: none;
+}
+.day .shadow { background: radial-gradient(closest-side, rgba(90, 45, 0, .5) 40%, rgba(90, 45, 0, .3) 65%, transparent); }
+.hero { position: absolute; left: 50%; bottom: calc(var(--mx) * -.11); width: var(--mx); height: var(--mx); translate: -50% 0; pointer-events: none; }
+.stageMax { position: absolute; inset: 0; width: var(--mx) !important; height: var(--mx) !important; }
+.prop { position: absolute; left: 80%; bottom: calc(var(--mx) * .015); width: auto; height: calc(var(--mx) * .52); pointer-events: auto; cursor: pointer; }
+
+/* the arrows to earlier universes and back, either side of Max */
+.hop { position: absolute; z-index: 2; bottom: calc(var(--mx) * .3); display: flex; flex-direction: column; align-items: center; gap: 6px; width: 96px; padding: 0; border: 0; background: none; color: var(--text, #fff); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hopBack { left: max(0px, calc(50% - var(--mx) * 1.05 - 120px)); }
+.hopForth { right: max(0px, calc(50% - var(--mx) * 1.05 - 120px)); }
+.hopBall { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; color: var(--tone-ink); background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--tone) 55%, #fff), var(--tone) 55%, var(--tone-dk)); box-shadow: 0 5px 0 color-mix(in srgb, var(--tone-dk) 80%, #000), 0 0 22px color-mix(in srgb, var(--tone) 45%, transparent); transition: transform .18s cubic-bezier(.3, 1.5, .5, 1), box-shadow .18s; }
+.hopBall svg { width: 24px; height: 24px; }
+.hop small { max-width: 100%; font-size: 12.5px; font-weight: 800; line-height: 1.15; text-align: center; opacity: .85; }
+.hop:hover .hopBall, .hop:focus-visible .hopBall { transform: translateY(-3px) scale(1.06); }
+.hop:active .hopBall { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--tone-dk) 80%, #000), 0 0 18px color-mix(in srgb, var(--tone) 45%, transparent); }
+.hop:focus-visible { outline: none; }
+.hop:focus-visible .hopBall { outline: 3px solid #9ad4ff; outline-offset: 3px; }
+.hopForth .hopBall { animation: hopNudge 2.4s ease-in-out infinite; }
+@keyframes hopNudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateX(4px); } 90% { transform: translateX(0); } }
+
+/* what the planet is about. Placed by About in Learn.tsx from the real sizes: beside the part when the scene has room
+   to its right (tail pointing left at it), else just above it (tail down), always inside the scene; when even that
+   doesn't fit, it drops the list of ideas (data-compact). */
+.about {
+  position: fixed; z-index: 8; left: 0; top: 0; width: 300px;
+  padding: 16px 18px 14px; border-radius: 22px; color: var(--text); text-align: left;
+  background: color-mix(in srgb, #15122b 94%, var(--tone)); border: 2px solid color-mix(in srgb, var(--tone) 50%, transparent);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .4), 0 0 40px color-mix(in srgb, var(--tone) 16%, transparent);
+  opacity: 0; visibility: hidden; transform: translateY(8px) scale(.96); transform-origin: 0 50%;
+  transition: opacity .16s ease, transform .2s ease, visibility 0s .2s;
+}
+.about[data-side='up'] { transform-origin: var(--t, 50%) 100%; }
+.about::after {
+  content: ''; position: absolute; left: -9px; top: calc(var(--t, 40px) - 8px); width: 16px; height: 16px; rotate: -135deg;
+  background: inherit; border: inherit; border-left: 0; border-bottom: 0; border-radius: 0 4px 0 0;
+}
+.about[data-side='up']::after { left: calc(var(--t, 50%) - 8px); top: auto; bottom: -9px; rotate: 135deg; }
+.about[data-compact] ul { display: none; }
+.aboutOn { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .3s cubic-bezier(.2, .9, .25, 1.15), visibility 0s; }
+.about small { display: block; color: var(--tone-txt, var(--tone)); font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.about > b { display: block; margin-top: 4px; font-size: 18px; font-weight: 800; line-height: 1.25; }
+.about ul { display: grid; gap: 4px; margin: 12px 0 0; padding: 0; list-style: none; }
+.about li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; line-height: 1.25; color: var(--muted); }
+.about li svg { flex: none; }
+.about button {
+  width: 100%; margin-top: 12px; padding: 10px; border: 0; border-radius: 12px; cursor: pointer; font: 800 13px/1 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase;
+  background: color-mix(in srgb, var(--tone) 18%, transparent); color: var(--tone-txt, var(--tone));
+}
+.about button:hover { background: color-mix(in srgb, var(--tone) 28%, transparent); }
+.about button:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
+.day .about { background: #fff; box-shadow: 0 18px 40px rgba(28, 64, 120, .2); }
+
+
+/* on the planet's face: the next lesson and Start */
+.face {
+  position: relative; z-index: 2; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%; height: var(--cap); padding: clamp(10px, 2.4cqh, 30px) 16px clamp(10px, 3cqh, 30px);
+}
+.next { display: flex; flex-direction: column; align-items: center; width: 100%; text-align: center; animation: nextIn .25s var(--ease); }
+@keyframes nextIn { from { opacity: 0; transform: translateY(6px); } }
+.next small {
+  padding: 5px 12px; border-radius: 999px; background: color-mix(in srgb, var(--tone-ink) 72%, transparent); color: #fff;
+  font-size: clamp(10.5px, 1.4cqh, 13px); font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+}
+.next h2 {
+  max-width: 22ch; margin: clamp(4px, 1cqh, 10px) 0 clamp(10px, 2.4cqh, 24px); color: #fff; font-size: clamp(20px, 3.8cqh, 38px); line-height: 1.12; font-weight: 800; letter-spacing: -.01em;
+  -webkit-text-stroke: .2em var(--tone-ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--tone-ink);
+}
+/* the game button: the universe's colour in a dark outline, a solid ledge under it and a shine on top */
+.go {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; width: min(380px, 88%); height: clamp(48px, 7.6cqh, 70px);
+  border: 3px solid var(--tone-ink); border-radius: 20px; overflow: hidden; color: var(--tone-ink); text-decoration: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 55%, #fff), var(--tone) 48%, color-mix(in srgb, var(--tone) 80%, var(--tone-dk)));
+  box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--tone-dk) 70%, transparent), 0 6px 0 var(--tone-ink), 0 14px 34px rgba(0, 0, 0, .35), 0 0 40px color-mix(in srgb, var(--tone) 40%, transparent);
+  font: 800 clamp(17px, 2.7cqh, 24px)/1 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+  transition: transform .08s, box-shadow .08s, filter .15s; -webkit-tap-highlight-color: transparent;
+}
+.go::before { content: ''; position: absolute; left: 10px; right: 10px; top: 5px; height: 32%; border-radius: 12px; background: rgba(255, 255, 255, .38); pointer-events: none; }
+.go:hover { filter: brightness(1.07); }
+.go:active { transform: translateY(6px); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--tone-dk) 70%, transparent), 0 0 0 var(--tone-ink), 0 6px 18px rgba(0, 0, 0, .3); }
+.go:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 4px; }
+.goQuiet { background: linear-gradient(180deg, #fff, #e9e6f7); }
+.goQuiet { box-shadow: inset 0 -5px 0 #cfc9e6, 0 6px 0 var(--tone-ink), 0 14px 34px rgba(0, 0, 0, .35); }
+.goOff, .goOff:hover, .goOff:active { background: #2a2552; color: #a69fd6; border-color: #120f26; box-shadow: 0 6px 0 #120f26; transform: none; filter: none; cursor: default; font-size: clamp(13px, 2cqh, 17px); letter-spacing: .08em; }
+.goOff::before { display: none; }
+.day .goOff, .day .goOff:hover, .day .goOff:active { background: #eef2f8; color: #6b7a93; border-color: #8fa0bb; box-shadow: 0 6px 0 #8fa0bb; }
+
+/* a finished universe: Practise again beside Next universe (in the next universe's colours), and its name below */
+.pair { display: flex; gap: 14px; width: min(560px, 100%); justify-content: center; }
+.pair .go { flex: 1 1 0; width: auto; min-width: 0; padding: 0 14px; font-size: clamp(14px, 2.2cqh, 18px); letter-spacing: .08em; }
+.goNext { font-family: inherit; cursor: pointer; animation: goNext 2.2s ease-in-out infinite; }
+.goNext svg { flex: none; transition: transform .2s; }
+.goNext:hover svg { transform: translateX(3px); }
+@keyframes goNext { 50% { filter: brightness(1.12); } }
+.goNext:active { animation: none; }
+.nextName { margin: 12px 0 0; padding: 4px 12px; border-radius: 999px; background: rgba(0, 0, 0, .3); color: #fff; font-size: 14px; font-weight: 700; }
+.nextName b { font-weight: 800; filter: brightness(1.6); }
+
+/* arriving in a new universe: the world rises in and the rest settles as the skate show's light fades */
+.arrive .ground { animation: arriveGround 1s cubic-bezier(.2, .9, .3, 1.1) both; }
+.arrive .face, .arrive .top, .arrive .prop { animation: arriveUp .6s .15s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes arriveGround { from { transform: translateY(18%); opacity: 0; } }
+@keyframes arriveUp { from { transform: translateY(14px); opacity: 0; } }
+
+/* the flight into the universe when a lesson starts: one canvas over the whole window */
+.warp { position: fixed; inset: 0; z-index: 60; width: 100vw; height: 100dvh; pointer-events: none; }
+.warpOn { pointer-events: auto; cursor: pointer; }
+
+/* narrower containers: the arrows tuck in, the part comes in closer */
+@container scene (max-width: 560px) {
+  .hop { width: 64px; bottom: calc(var(--mx) * .55); }
+  .hopBack { left: 0; } .hopForth { right: 0; }
+  .hopBall { width: 44px; height: 44px; }
+  .hop small { font-size: 10.5px; }
+  .pair { flex-direction: column-reverse; gap: 12px; }
+  .pair .go { flex: none; width: 100%; height: clamp(44px, 6.4cqh, 56px); }
+}
+/* a short scene (a laptop zoomed in, a phone on its side): Max gives up a little height so the stops keep theirs */
+
+@media (max-width: 720px) {
+  .center { padding: 0; }
+  .scene { --H: calc(100svh - var(--stick) - 68px - env(safe-area-inset-bottom)); height: max(var(--H), 470px); }
+  .top { padding-inline: 52px; }
+  .guideBtn { right: 0; width: 42px; height: 42px; border-radius: 13px; }
+  .go { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tNow button, .hopForth .hopBall, .goNext, .arrive .ground, .arrive .face, .arrive .top, .arrive .prop, .next { animation: none; }
+}
+
+/* ---------------------------------------------------------------- phones: the tab dock (owner's redesign, 16 Dec 2026)
+   The side nav becomes a floating dock at the bottom: a solid rounded bar lifted off the edge (no glass: things move
+   behind it), five equal tabs, each an icon over a short label: Universes, Market, Leagues (soon, with a lock), Me
+   and More. The page you're on sits in a raised pill in the universe's colours with its label lit; a press squashes
+   the tab a little. --tabbar is the room the page keeps for it. */
+.tabLabel { display: none; }
+@media (max-width: 720px) {
+  .shell { --tabbar: calc(78px + env(safe-area-inset-bottom)); }
+  .side {
+    left: 10px; right: 10px; top: auto; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; height: 64px;
+    display: grid; grid-template-columns: 1fr; align-items: stretch; gap: 0; padding: 6px; overflow: visible;
+    border: 1.5px solid rgba(255, 255, 255, .09); border-radius: 24px;
+    background: linear-gradient(180deg, #1d1940, #131029);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .5), 0 0 0 1px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+  .navList, .account { display: contents; }
+  .side { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; }
+  .logo, .beacon, .sideStars { display: none; }
+  .navItem, .navSoon, .accountMe, .accountMore {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    width: auto; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 18px; background: none;
+    color: #8f88bd; -webkit-tap-highlight-color: transparent; transition: transform .15s var(--ease), background .2s, color .2s;
+  }
+  .navSoon { display: flex; }
+  .navItem > svg { width: 28px; height: 28px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .35)) saturate(.8); }
+  .navItem:hover { background: rgba(255, 255, 255, .05); color: #d9d4ff; }
+  .navItem:active { transform: scale(.92); }
+  .tabLabel { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; line-height: 1; }
+  .navItem > span:not(.navAvatar) { display: none; }
+  .navAvatar { width: 30px; height: 30px; }
+  .navAvatar > * { width: 30px !important; height: 30px !important; }
+  .accountMore svg { width: 20px; height: 20px; padding: 4px; border-radius: 50%; background: rgba(255, 255, 255, .08); box-sizing: content-box; }
+  /* where you are: a raised pill in the universe's colours, its icon popped up a touch */
+  .navOn, .navOn:hover {
+    color: #fff; border: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 4px 0 color-mix(in srgb, var(--nav-dk) 85%, #000), 0 8px 18px color-mix(in srgb, var(--nav) 35%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--nav) 92%, #fff), var(--nav) 55%, color-mix(in srgb, var(--nav) 80%, var(--nav-dk)));
+    transform: translateY(-3px);
+  }
+  .navOn:active { transform: translateY(-1px) scale(.95); }
+  .navOn::before { display: none; }
+  .navOn > svg { filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .3)); transform: scale(1.06); }
+  .navOn .tabLabel { color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+  .navOn .navAvatar { box-shadow: 0 0 0 2px #fff; }
+  /* Leagues: not yet, a small lock on its corner */
+  .navSoon { color: #625c8f; cursor: default; }
+  .navSoon > svg { filter: grayscale(1) brightness(.75); opacity: .65; }
+  .navSoon i { display: grid; place-items: center; position: absolute; top: 6px; left: calc(50% + 6px); width: 16px; height: 16px; margin: 0; padding: 0; border-radius: 50%; font-size: 0; background: #2a2552; box-shadow: 0 0 0 2px #17142f; }
+  .navSoon i::before { content: ''; width: 6px; height: 5px; margin-top: 3px; border-radius: 1px; background: #a69fd6; box-shadow: 0 -3px 0 -1px transparent; }
+  .navSoon i::after { content: ''; position: absolute; top: 3px; width: 4px; height: 4px; border: 1.5px solid #a69fd6; border-bottom: 0; border-radius: 3px 3px 0 0; }
+  .accountMore[aria-expanded='true'] { background: rgba(255, 255, 255, .08); color: #fff; }
+  .moreMenu { left: auto; right: 10px; bottom: calc(var(--tabbar) + 4px); }
+  .scene { --H: calc(100svh - var(--stick) - var(--tabbar)); }
+  .right { padding-bottom: calc(var(--tabbar) + 20px); }
+
+  /* the day sky: a white dock */
+  .day .side { border-color: rgba(28, 64, 120, .08); background: linear-gradient(180deg, #fff, #f3f7fc); box-shadow: 0 14px 34px rgba(28, 64, 120, .2), inset 0 1px 0 #fff; }
+  .day .navItem, .day .accountMore { color: #7d8ca5; }
+  .day .navItem:hover { background: rgba(28, 64, 120, .05); color: #17253f; }
+  .day .navItem > svg { filter: drop-shadow(0 2px 0 rgba(28, 64, 120, .16)); }
+  .day .navOn, .day .navOn:hover { color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--nav) 70%, #fff), var(--nav) 55%, color-mix(in srgb, var(--nav) 85%, var(--nav-dk))); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 4px 0 var(--nav-dk), 0 8px 18px color-mix(in srgb, var(--nav) 30%, transparent); }
+  .day .navOn .tabLabel { color: color-mix(in srgb, var(--nav-dk) 55%, #000); text-shadow: 0 1px 0 rgba(255, 255, 255, .4); }
+  .day .navSoon { color: #a8b3c5; }
+  .day .navSoon i { background: #e3eaf3; box-shadow: 0 0 0 2px #fff; }
+  .day .navSoon i::before { background: #7d8ca5; }
+  .day .navSoon i::after { border-color: #7d8ca5; }
+  .day .accountMore svg { background: rgba(28, 64, 120, .07); }
+}

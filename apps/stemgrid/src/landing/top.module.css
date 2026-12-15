@@ -1,0 +1,15 @@
+/* Back to top (BackToTop.tsx): the brand's chunky orange button, round, bottom right; it pops up when shown. */
+.top {
+  position: fixed; z-index: 49; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
+  width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: #FF8303; color: #fff; box-shadow: 0 4px 0 #C25E00, 0 12px 24px -8px rgb(36 21 12 / .45);
+  opacity: 0; transform: translateY(24px) scale(.8); pointer-events: none;
+  transition: opacity .3s ease, transform .4s cubic-bezier(.3, 1.4, .5, 1), filter .15s;
+}
+.top[data-show] { opacity: 1; transform: none; pointer-events: auto; }
+.top[data-show]:hover { filter: brightness(1.06); transform: translateY(-2px); }
+.top[data-show]:active { transform: translateY(4px); box-shadow: 0 0 0 #C25E00, 0 6px 14px -8px rgb(36 21 12 / .45); }
+.top:focus-visible { outline: 3px solid #24150C; outline-offset: 4px; }
+.top svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 860px) { .top { width: 46px; height: 46px; } .top svg { width: 22px; height: 22px; } }
+@media (prefers-reduced-motion: reduce) { .top { transition: opacity .2s; transform: none; } }

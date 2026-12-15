@@ -1,3 +1,4 @@
+import BackToTop from '../landing/BackToTop';
 import CanvasGuard from '../landing/CanvasGuard';
 import Faq from '../landing/Faq';
 import Finale from '../landing/Finale';
@@ -48,6 +49,7 @@ export default function Home() {
       <Faq />
       <Finale />
       <Footer />
+      <BackToTop />
     </main>
   );
 }

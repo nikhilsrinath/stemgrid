@@ -10,7 +10,8 @@ import { actor } from './actor.js';
 import { figure } from './buddy.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const REACT = ['laughing', 'love', 'surprised', 'winking'];
+// a tap on him plays one of these at random (never the same twice running), then he goes back to how he was
+const REACT = ['laughing', 'love', 'surprised', 'winking', 'cool', 'excited', 'celebrating', 'charging', 'thinking'];
 
 /** Points the guide's camera (fov 22, aspect already set) at Max. The party stage uses it too, to stand its own Max
     exactly where this one is drawn. */
@@ -49,11 +50,14 @@ export function guide(canvas, { theme = 'orange', still = false, onTap, characte
     me.pointer(clamp((e.clientX - (r.left + r.width / 2)) / 600, -1, 1), clamp((e.clientY - (r.top + r.height * 0.35)) / 500, -1, 1));
   };
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-  let reacts = 0;
+  let react = -1, back = 0;
   const tap = e => {
     const r = canvas.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
     ray.setFromCamera(ptr, camera); if (!ray.intersectObjects(mascot.pickables, true).length) return;
-    const was = mascot.emotion; me.poke(); me.hop(0.35, REACT[reacts++ % REACT.length]); setTimeout(() => { if (mascot.emotion !== was) me.mood(was); }, 1600);
+    let i = Math.floor(Math.random() * (react < 0 ? REACT.length : REACT.length - 1)); if (react >= 0 && i >= react) i++; react = i;
+    const was = back ? back.was : mascot.emotion; clearTimeout(back?.t);
+    me.poke(); me.hop(0.35, REACT[i]);
+    back = { was, t: setTimeout(() => { back = 0; if (mascot.emotion !== was) me.mood(was); }, 2200) };
     onTap?.();
   };
   addEventListener('pointermove', move); canvas.addEventListener('click', tap);

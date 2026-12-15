@@ -1,8 +1,11 @@
 /* Top bar and first screen. White page with the StemGrid plate's hole grid, brand orange FF8303, dark brown ink,
    one typeface (Bricolage Grotesque, narrow and heavy for the title). The colour comes from the 3D scene. */
 .bar, .hero { --brand: #FF8303; --ink: #24150C; --hole: #FFDDB8; font-family: 'Bricolage Grotesque', system-ui, sans-serif; color: var(--ink); }
-/* the top bar stays put over every screen: white, a hairline underneath, logo left and one chunky button right */
-.bar { position: fixed; z-index: 50; top: 0; left: 0; right: 0; height: var(--bar, 64px); background: #fff; border-bottom: 2px solid #EFE7E0; }
+/* the top bar over every screen: white, a hairline underneath, logo left and one chunky button right; it slides away
+   while you scroll down and back when you scroll up (TopBar.tsx) */
+.bar { position: fixed; z-index: 50; top: 0; left: 0; right: 0; height: var(--bar, 64px); background: #fff; border-bottom: 2px solid #EFE7E0; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.bar[data-away] { transform: translateY(calc(-100% - 2px)); }
+@media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
 .barIn { display: flex; align-items: center; justify-content: space-between; height: 100%; max-width: 1000px; margin: 0 auto; padding: 0 20px; }
 .logo { display: inline-flex; align-items: center; gap: 8px; color: var(--brand); text-decoration: none; font-weight: 800; font-size: 26px; line-height: 1; letter-spacing: -.035em; }
 .logo svg { width: 40px; height: 35px; }

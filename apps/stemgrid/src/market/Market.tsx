@@ -54,6 +54,13 @@ export default function Market({ wallet: initial, live = true }: { wallet: Walle
   const section = SECTIONS.find(s => s.id === tab);
 
   const go = (t: Tab) => { if (t !== tab) { sfx.pick(); setTab(t); scrollTo({ top: 0, behavior: 'smooth' }); } };
+  // ?tab=<section id> opens that tab (the Sparks and streak sheets on /learn link straight to it); tidied out of the address
+  useEffect(() => {
+    const url = new URL(location.href), t = url.searchParams.get('tab');
+    if (!t) return;
+    if (SECTIONS.some(x => x.id === t)) setTab(t as Tab);
+    url.searchParams.delete('tab'); history.replaceState(history.state, '', url);
+  }, []);
   // a character opens in the Characters tab; anything else in its sheet
   const show = (it: Item) => {
     if (it.section === 'characters') { setLook(it.id); go('characters'); if (phone) setCharSheet(true); return; }

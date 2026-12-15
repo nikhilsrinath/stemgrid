@@ -1,4 +1,4 @@
-/* Questions people ask before they start. Plain <details>, so it works without JavaScript; the same words go out
+/* Questions people ask before they start. The section is one screen: opening one answer closes the others (name=). Plain <details>, so it works without JavaScript; the same words go out
    as FAQPage structured data for search and AI answers (keep the two in step: they come from one list). */
 
 import s from './faq.module.css';
@@ -27,7 +27,7 @@ export default function Faq() {
         </div>
         <div className={s.list}>
           {FAQ.map(([q, a]) => (
-            <details key={q} className={s.item}>
+            <details key={q} className={s.item} name="faq">
               <summary>{q}<i aria-hidden="true" /></summary>
               <p>{a}</p>
             </details>

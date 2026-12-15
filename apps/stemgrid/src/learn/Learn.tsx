@@ -18,11 +18,10 @@ import { isParked } from '@/lib/parked';
 import type { ParentStatus } from '@/lib/parent';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type RefObject } from 'react';
-import { HEART_PRICE, HEARTS_BUY_DAY, HEARTS_DAY, HEARTS_MAX, heartDue, liveHearts, liveStreak, timeZone, today, week, xpAt, xpToNext, type Learner } from '@/lib/learner';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react';
+import { FREEZE_PRICE, HEART_PRICE, HEARTS_BUY_DAY, HEARTS_DAY, HEARTS_MAX, LESSON_SPARKS, PERFECT_SPARKS, heartDue, liveHearts, liveStreak, timeZone, today, week, xpAt, xpToNext, type Learner } from '@/lib/learner';
 import { startLesson, type StartResult } from '@/app/(app)/learn/actions';
 import { buyItem } from '@/app/(app)/marketplace/actions';
-import { HOME_HREF } from '@/lib/hosts';
 import { LINKS } from '@/lib/links';
 import { MaxProvider, MaxSpot, useMax } from '@/onboard/Max';
 import { sfx } from '@/onboard/sound';
@@ -34,6 +33,7 @@ import o from '@/onboard/onboard.module.css';
 import { PROLOGUE, type AtlasEntry, type Course as CourseMap, type Glyph, type Universe } from './course';
 import { Check, Flame, GlyphIcon, Lock, Medal } from './art';
 import Planet from './Planet';
+import { BigPlanet, PartProp } from './World';
 import Shell from './Shell';
 import { useStanding, type State } from './standing';
 import { covered, uncover } from './veil';
@@ -61,8 +61,17 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
   const [wallet, setWallet] = useState<{ hearts: number; bought: number; sparks: number } | null>(null);
   const live = day ? liveHearts(learner, day) : learner.hearts;
   const hearts = wallet?.hearts ?? live.count, heartsBought = wallet?.bought ?? live.bought, sparks = wallet?.sparks ?? learner.sparks;
-  const [sheet, setSheet] = useState(!!outOfHearts);
-  const openHearts = () => { sfx.tap(); setSheet(true); };
+  // the sheet each stat opens (hearts also opens when Start finds none left)
+  const [sheet, setSheet] = useState<Sheet | null>(outOfHearts ? 'hearts' : null);
+  const openSheet = (k: Sheet) => { sfx.tap(); setSheet(k); };
+  // a sheet's "play a lesson": close it and bring Start into view, focused
+  const playNow = () => {
+    setSheet(null); setPicked(null);
+    setTimeout(() => {                                // after the card has re-rendered with the next lesson
+      const go = document.querySelector<HTMLElement>('[data-start]');
+      go?.scrollIntoView({ behavior: 'smooth', block: 'center' }); go?.focus({ preventScroll: true });
+    }, 60);
+  };
 
   // where the learner stands: every stop's state and the universe they are in (shared with the Universes map)
   const { states, current, ahead, before, done, home, entered } = useStanding(course, learner.lessons);
@@ -114,12 +123,19 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
   const sel = selId === PROLOGUE.id ? prologue : steps.find(m => m.id === selId) ?? steps[0] ?? prologue;
   const pick = (id: string) => { sfx.pick(); setPicked(id === next || id === picked ? null : id); };
 
-  const mood: Mood = gate ? 'curious' : here || away ? 'win' : practisedToday ? 'love' : current ? 'excited' : 'wave';
+  // he stands still here (owner's request, 16 Dec 2026: no looping hops); a tap on him plays a random emote (guide-stage.js)
+  const mood: Mood = gate ? 'curious' : 'happy';
   const [arrived, setArrived] = useState(0);         // bumps when Max skates into a new universe: the page plays its arrival
   const skate = useRef<SkateTo | null>(null);
   const [guide, setGuide] = useState<Universe | null>(null);
-  const uHead = useRef<HTMLElement>(null), focusHead = useRef<HTMLParagraphElement>(null);
-  const stats = <Stats streak={streak} on={practisedToday} hearts={hearts} sparks={sparks} xp={learner.xp} level={level} onHearts={openHearts} />;
+  const uHead = useRef<HTMLElement>(null);
+  // what the planet is about: shows while the pointer is over Max, his part or the planet; a tap toggles it on a phone
+  const aboutCard = useRef<HTMLDivElement>(null);
+  const [about, setAbout] = useAbout(aboutCard);
+  useEffect(() => setAbout(false), [u, setAbout]);
+  // a lesson is waiting on the learner's own universe, so a sheet can send them to Start
+  const canPlay = !away && !here && !!current;
+  const stats = <Stats streak={streak} on={practisedToday} hearts={hearts} sparks={sparks} xp={learner.xp} level={level} onOpen={openSheet} />;
 
   return (<>
     {firstLoad && <script dangerouslySetInnerHTML={{ __html: VIEW_GATE }} />}
@@ -127,6 +143,7 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
       where={{ n: u.n, world: u.world, part: u.part, theme: u.theme, lit, total }}>
       <MaxProvider screen="learn" character={learner.buddy}>
         <MaxMood mood={mood} />
+        <MaxTaps />
         <Landing onLand={() => setArrived(a => a + 1)} />
         <SkateLayer bind={skate} onEnter={n => {
           if (n > entered.n) entered.set(n);
@@ -143,7 +160,7 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
           </div>
         </div>
 
-        <PinnedTitle universe={u} total={ATLAS.length} head={uHead} cardHead={focusHead} />
+        <PinnedTitle universe={u} total={ATLAS.length} head={uHead} cardHead={uHead} />
 
         <div className={s.body}>
           <main className={`${s.center} ${arrived ? s.arrive : ''}`} style={themeVars(u)}>
@@ -153,48 +170,56 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
                 <b aria-hidden="true">›</b>
               </Link>
             )}
-            <header className={s.uHead} ref={uHead}>
-              <small>Universe {u.n} of {ATLAS.length}</small>
-              <h1 id="universe">{u.world}</h1>
-            </header>
-
-            <section className={s.focus} aria-label="Your next step">
-              {/* on a phone the universe's name heads the card (the page's own heading above is hidden there, but read out) */}
-              <p className={s.focusHead} aria-hidden="true" ref={focusHead}><small>Universe {u.n} of {ATLAS.length}</small><b>{u.world}</b></p>
-              <button type="button" className={s.guideBtn} aria-label={`${u.world} field guide`} title="Field guide" onClick={() => { sfx.tap(); setGuide(u); }}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M9 8h7M9 12h7M9 16h4M3 7h3M3 12h3M3 17h3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
-              </button>
-
-              <div className={s.stage}>
-                <MaxSpot size={130} className={s.stageMax} />
-                <Planet theme={u.theme} size={230} lit={lit} className={s.stagePlanet} alive={!!here} />
-                {back && <Hop to={back} side="back" home={back === home} onGo={() => skate.current?.(u, back)} />}
-                {forth && <Hop to={forth} side="forth" home={forth === home} onGo={() => skate.current?.(u, forth)} />}
+            <section className={s.scene} aria-label="Your next step">
+              {/* the universe's world fills the bottom of the window, behind the side nav and the dock */}
+              <BigPlanet theme={u.theme} lit={lit} className={s.ground} />
+              <div className={s.top}>
+                <header className={s.uHead} ref={uHead}>
+                  <small>Universe {u.n} of {ATLAS.length}</small>
+                  <h1 id="universe">{u.world}</h1>
+                </header>
+                <button type="button" className={s.guideBtn} aria-label={`${u.world} field guide`} title="Field guide" onClick={() => { sfx.tap(); setGuide(u); }}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M9 8h7M9 12h7M9 16h4M3 7h3M3 12h3M3 17h3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+                </button>
+                {/* the universe's stops: the lessons to light, tap one to bring it onto the planet */}
+                <ol className={s.track} aria-label={`${u.world}: ${lit} of ${total} lessons done`} style={{ '--p': reach / Math.max(1, steps.length - 1) } as CSSProperties}>
+                  {steps.map(m => {
+                    const st = states.get(m.id)!;
+                    const name = `${m.kind === 'project' ? 'Project' : `Lesson ${m.n}`}: ${m.title}`;
+                    return (
+                      <li key={m.id} className={`${st === 'done' ? s.tDone : st === 'current' ? s.tNow : s.tLocked} ${m.kind === 'project' ? s.tProject : ''}`}>
+                        <button type="button" onClick={() => pick(m.id)} aria-pressed={sel.id === m.id} className={sel.id === m.id ? s.tSel : ''} title={name}
+                          aria-label={`${name}${st === 'done' ? ', done' : st === 'locked' ? ', locked' : ''}`}>
+                          {st === 'done' ? <Check size={20} /> : st === 'locked' ? <Lock size={16} /> : <GlyphIcon glyph={m.glyph} size={22} />}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
               </div>
 
-              {here && !picked
-                ? <Complete universe={u} next={after} coming={coming} first={steps[0]?.id ?? PROLOGUE.id}
-                    onNext={() => after && skate.current?.(u, after)} />
-                : <Next step={sel} state={states.get(sel.id)!} total={total} universe={u} gate={gate}
-                    due={heartDue(learner, sel.id)} hearts={hearts} onNoHearts={() => setSheet(true)} />}
+              <div className={s.stand}>
+                {back && <Hop to={back} side="back" home={back === home} onGo={() => skate.current?.(u, back)} />}
+                {forth && <Hop to={forth} side="forth" home={forth === home} onGo={() => skate.current?.(u, forth)} />}
+                <div className={s.hero}>
+                  <span className={s.shadow} aria-hidden="true" />
+                  <MaxSpot size={200} className={s.stageMax} />
+                  <PartProp part={u.part} theme={u.theme} lit={lit} className={s.prop} />
+                </div>
+                <About universe={u} open={about} card={aboutCard} onGuide={() => { sfx.tap(); setAbout(false); setGuide(u); }} />
+              </div>
 
-              <ol className={s.track} aria-label={`${u.world}: ${lit} of ${total} lessons done`} style={{ '--p': reach / Math.max(1, steps.length - 1) } as CSSProperties}>
-                {steps.map(m => {
-                  const st = states.get(m.id)!;
-                  return (
-                    <li key={m.id} className={`${st === 'done' ? s.tDone : st === 'current' ? s.tNow : s.tLocked} ${m.kind === 'project' ? s.tProject : ''}`}>
-                      <button type="button" onClick={() => pick(m.id)} aria-pressed={sel.id === m.id} className={sel.id === m.id ? s.tSel : ''}
-                        aria-label={`${m.kind === 'project' ? 'Project' : `Lesson ${m.n}`}: ${m.title}${st === 'done' ? ', done' : st === 'locked' ? ', locked' : ''}`}>
-                        {st === 'done' ? <Check size={20} /> : st === 'locked' ? <Lock size={16} /> : <GlyphIcon glyph={m.glyph} size={22} />}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
+              <div className={s.face}>
+                {here && !picked
+                  ? <Complete universe={u} next={after} coming={coming} first={steps[0]?.id ?? PROLOGUE.id}
+                      onNext={() => after && skate.current?.(u, after)} />
+                  : <Next step={sel} state={states.get(sel.id)!} total={total} universe={u} gate={gate}
+                      due={heartDue(learner, sel.id)} hearts={hearts} onNoHearts={() => setSheet('hearts')} />}
+              </div>
             </section>
           </main>
 
-          <aside className={s.right}>
+          <aside className={s.right} style={themeVars(u)}>
             <div className={s.statsWide}>{stats}</div>
             <StreakCard learner={learner} day={day} streak={streak} on={practisedToday} />
             <LevelCard xp={learner.xp} level={level} />
@@ -203,7 +228,10 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
         </div>
 
         {guide && <FieldGuide universe={guide} onClose={() => setGuide(null)} />}
-        {sheet && <HeartSheet hearts={hearts} bought={heartsBought} sparks={sparks} onBought={setWallet} onClose={() => setSheet(false)} />}
+        {sheet === 'hearts' && <HeartSheet hearts={hearts} bought={heartsBought} sparks={sparks} onBought={setWallet} onClose={() => setSheet(null)} />}
+        {sheet === 'streak' && <StreakSheet learner={learner} day={day} streak={streak} on={practisedToday} canPlay={canPlay} onPlay={playNow} onClose={() => setSheet(null)} />}
+        {sheet === 'sparks' && <SparksSheet sparks={sparks} onClose={() => setSheet(null)} />}
+        {sheet === 'level' && <LevelSheet xp={learner.xp} level={level} canPlay={canPlay} onPlay={playNow} onClose={() => setSheet(null)} />}
       </MaxProvider>
     </Shell>
   </>);
@@ -245,11 +273,131 @@ function PinnedTitle({ universe: u, total, head, cardHead }: { universe: Univers
   );
 }
 
+/** Max is drawn very big here, so the empty top of his 3D layer reaches over the stops. The layer lets every tap
+    through to the page, and a tap that lands on him (not on a button or link) is handed to his canvas, which checks
+    it really hit him and plays an emote (guide-stage.js). */
+function MaxTaps() {
+  useEffect(() => {
+    const tap = (e: globalThis.MouseEvent) => {
+      if (!e.isTrusted || (e.target instanceof Element && e.target.closest('a, button, [role="dialog"]'))) return;
+      const c = document.querySelector<HTMLCanvasElement>(`.${o.maxHost}:not([data-away]) canvas`), r = c?.getBoundingClientRect();
+      if (!c || !r || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      c.dispatchEvent(new MouseEvent('click', { clientX: e.clientX, clientY: e.clientY }));
+    };
+    addEventListener('click', tap);
+    return () => removeEventListener('click', tap);
+  }, []);
+  return <style>{`.${o.maxHost} { pointer-events: none !important; }`}</style>;
+}
+
+/** Whether the "about this planet" card is open. With a mouse, it shows while the pointer is over the universe's part
+    (PartProp, the battery, LED… beside Max) or the card itself; on a touch screen a tap on the part toggles it and a
+    tap anywhere else closes it (a tap on Max is his own: he plays an emote). Watched on the window, because Max's 3D
+    sits on its own layer above the page and overlaps the part. */
+function useAbout(card: RefObject<HTMLElement | null>) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const inside = (x: number, y: number, t: EventTarget | null) => {
+      if (t instanceof Element && t.closest('a, button, [role="dialog"]') && !card.current?.contains(t)) return false;
+      // only over the scene itself (or Max's own layer), never the nav, the dock or a bar laid over the planet
+      if (t instanceof Element && !t.closest(`.${s.scene}`) && t.tagName !== 'CANVAS' && !card.current?.contains(t)) return false;
+      const box = (el: Element | null | undefined) => { const r = el?.getBoundingClientRect(); return !!r && r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+      // the card while it's open, with a margin so the pointer can cross the gap from the part to it
+      const c = card.current?.dataset.open != null ? card.current.getBoundingClientRect() : null;
+      if (c && x >= c.left - 18 && x <= c.right + 18 && y >= c.top - 18 && y <= c.bottom + 18) return true;
+      // the part itself: the middle of its picture (its glow and shadow reach wider), from its top to its foot
+      const p = document.querySelector(`.${s.prop}`)?.getBoundingClientRect();
+      if (!p || !p.width) return false;
+      return x >= p.left + p.width * .15 && x <= p.right - p.width * .1 && y >= p.top && y <= p.bottom;
+    };
+    // a mouse hovers; a finger (or pen) taps, whatever the screen says it can do
+    const move = (e: PointerEvent) => { if (e.pointerType === 'mouse') setOpen(inside(e.clientX, e.clientY, e.target)); };
+    const tap = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' || card.current?.contains(e.target as Node)) return;
+      const on = inside(e.clientX, e.clientY, e.target);
+      setOpen(o => (on ? !o : false));
+    };
+    const away = () => setOpen(false);
+    addEventListener('pointermove', move, { passive: true });
+    addEventListener('pointerup', tap);
+    document.documentElement.addEventListener('mouseleave', away);
+    return () => { removeEventListener('pointermove', move); removeEventListener('pointerup', tap); document.documentElement.removeEventListener('mouseleave', away); };
+  }, [card]);
+  return [open, setOpen] as const;
+}
+
+/** What the planet is about: its part, its one-line hook and the four ideas its lessons teach, with the way into the
+    field guide. Floats beside Max (above him on a narrow screen). */
+function About({ universe: u, open, card, onGuide }: { universe: Universe; open: boolean; card: RefObject<HTMLDivElement | null>; onGuide: () => void }) {
+  // it lives beside Max's 3D layer (which is drawn over the page), above it, so his head never covers it
+  const [layer, setLayer] = useState<HTMLElement | null>(null);
+  useEffect(() => setLayer(document.querySelector<HTMLElement>(`.${o.maxHost}`)?.parentElement ?? null), []);
+  // placed from the real sizes each time it opens (and on resize): Max is drawn as big as the scene allows, so a fixed
+  // formula pushed it off the top of the window
+  useLayoutEffect(() => {
+    if (!open) return;
+    const fit = () => {
+      const el = card.current, scene = document.querySelector(`.${s.scene}`), prop = document.querySelector(`.${s.prop}`);
+      if (!el || !scene || !prop) return;
+      const C = scene.getBoundingClientRect(), P = prop.getBoundingClientRect();
+      const pad = 10, gap = 12, cx = P.left + P.width * .5, top = P.top + P.height * .06;
+      const measure = (w: number, compact: boolean) => {
+        el.style.width = `${w}px`;
+        if (compact) el.dataset.compact = ''; else delete el.dataset.compact;
+        return el.offsetHeight;
+      };
+      let x: number, y: number, t: number, side: 'right' | 'up';
+      const left = P.right - P.width * .12 + gap, room = C.right - pad - left;
+      const tall = C.height - 2 * pad;
+      if (room >= 250) {
+        // beside the part, level with its upper half
+        const w = Math.min(300, room);
+        let h = measure(w, false); if (h > tall) h = measure(w, true);
+        const aim = P.top + P.height * .32;
+        side = 'right'; x = left; y = Math.min(Math.max(aim - h / 2, C.top + pad), C.bottom - pad - h);
+        t = Math.min(Math.max(aim - y, 24), h - 24);
+      } else {
+        // above the part, inside the scene; without the list if the full card won't fit over it
+        const w = Math.min(320, C.width - 2 * pad), sky = top - gap - (C.top + pad);
+        let h = measure(w, false); if (h > sky) h = measure(w, true);
+        side = 'up'; x = Math.min(Math.max(cx - w / 2, C.left + pad), C.right - pad - w); y = Math.max(C.top + pad, top - gap - h);
+        t = Math.min(Math.max(cx - x, 24), w - 24);
+      }
+      el.dataset.side = side;
+      el.style.left = `${x}px`; el.style.top = `${y}px`; el.style.setProperty('--t', `${t}px`);
+    };
+    fit();
+    addEventListener('resize', fit);
+    addEventListener('scroll', fit, { passive: true });
+    return () => { removeEventListener('resize', fit); removeEventListener('scroll', fit); };
+  }, [open, u, card, layer]);
+  if (!layer) return null;
+  return createPortal(
+    <div ref={card} className={`${s.about} ${open ? s.aboutOn : ''}`} style={themeVars(u)} data-open={open ? '' : undefined} role="note" aria-hidden={!open}>
+      <small>The {u.part.toLowerCase()} planet</small>
+      <b>{u.hook || `All about the ${u.part.toLowerCase()}`}</b>
+      {u.guide.length > 0 && (
+        <ul>{u.guide.map(it => <li key={it.title}><Icon name={it.icon} size={30} /><span>{it.title}</span></li>)}</ul>
+      )}
+      <button type="button" onClick={onGuide} tabIndex={open ? 0 : -1}>Field guide</button>
+    </div>, layer);
+}
+
 /** Max's face follows how the day is going (he says nothing here: the card does the talking). */
 function MaxMood({ mood }: { mood: Mood }) {
   const { guide } = useMax();
-  useEffect(() => { guide?.mood(mood); }, [guide, mood]);
+  useEffect(() => { rest.mood = mood; guide?.mood(mood); }, [guide, mood]);
   return null;
+}
+
+/** Arriving in a universe (from the map or another planet): one cool jump, shades on, then back to standing still in
+    his usual mood (owner's request, 16 Dec 2026: no party hat and confetti that keep going). */
+const rest: { mood: Mood; t?: ReturnType<typeof setTimeout> } = { mood: 'happy' };
+function cheerOnce(guide: ReturnType<typeof useMax>['guide']) {
+  if (!guide) return;
+  guide.jump('cool');
+  clearTimeout(rest.t);
+  rest.t = setTimeout(() => guide.mood(rest.mood), 2400);
 }
 
 /* ---------------------------------------------------------------- the next step */
@@ -275,7 +423,7 @@ function Next({ step: m, state, total, universe: u, gate, due, hearts, onNoHeart
       <div key={m.id} className={s.next}>
         <small>{kicker}</small>
         <h2>{m.title}</h2>
-        {state === 'current' && <Link href={href} className={s.go} onClick={start}>Start</Link>}
+        {state === 'current' && <Link href={href} className={s.go} onClick={start} data-start="">Start</Link>}
         {state === 'done' && <Link href={href} className={`${s.go} ${s.goQuiet}`} onClick={e => launch.go(e, href, end)}>Practise again</Link>}
         {state === 'locked' && <span className={`${s.go} ${s.goOff}`}><Lock size={16} /> {gate && live ? `Finish ${gate.world} first` : m.kind === 'project' ? 'Locked' : 'Coming soon'}</span>}
       </div>
@@ -297,7 +445,7 @@ function Landing({ onLand }: { onLand: () => void }) {
     const land = () => {
       if (landed.current) return;
       landed.current = true; uncover(); onLand();
-      setTimeout(() => guide?.jump('celebrating'), 250);
+      setTimeout(() => cheerOnce(guide), 250);
     };
     if (failed || matchMedia('(prefers-reduced-motion: reduce)').matches) { land(); return; }
     // the character's scene loads with the page: wait for it (at most a second), then a beat for its first frame
@@ -418,11 +566,10 @@ function SkateLayer({ bind, onEnter }: { bind: { current: SkateTo | null }; onEn
     const look = (t: Universe['theme']) => ({ color: t.c, color2: t.c2, dark: t.dk, day: t.day });
     sk.play(() => document.querySelector('[data-max-spot]')?.getBoundingClientRect(), {
       from: look(from.theme), to: look(to.theme),
-      planet: () => document.querySelector(`.${s.stagePlanet}`)?.getBoundingClientRect() ?? null,
     }, {
       swap: () => hide(true),
       turn: () => onEnter(to.n),
-      done: () => { setOn(false); hide(false); guide?.jump('celebrating'); },
+      done: () => { setOn(false); hide(false); cheerOnce(guide); },
     });
   };
 
@@ -491,29 +638,30 @@ function useWarpLaunch(u: Universe) {
 }
 
 /* ---------------------------------------------------------------- right column
-   Four stats, each its own coloured pill and each something to tap: the streak (it scrolls to the streak card, and
-   pulses gently while today's lesson is still to do), hearts (the hearts sheet), Sparks (the store) and the level,
+   Four stats, each its own coloured pill and each opening its own sheet (owner's request, 16 Dec 2026): the streak
+   (it pulses gently while today's lesson is still to do), hearts, Sparks (with the way to the store) and the level,
    whose badge sits in a ring that fills with XP towards the next level, so the next one always looks close. */
-function Stats({ streak, on, hearts, sparks, xp, level, onHearts }: {
-  streak: number; on: boolean; hearts: number; sparks: number; xp: number; level: number; onHearts: () => void;
+type Sheet = 'streak' | 'hearts' | 'sparks' | 'level';
+function Stats({ streak, on, hearts, sparks, xp, level, onOpen }: {
+  streak: number; on: boolean; hearts: number; sparks: number; xp: number; level: number; onOpen: (k: Sheet) => void;
 }) {
   const p = Math.min(1, Math.max(0, (xp - xpAt(level)) / xpToNext(level)));
   const risk = streak > 0 && !on;
-  const toStreak = () => { sfx.tap(); document.getElementById('streak')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   return (
     <div className={s.stats}>
-      <button type="button" className={`${s.stat} ${s.statStreak} ${on ? '' : s.statOff} ${risk ? s.statRisk : ''}`} onClick={toStreak}
-        title={risk ? `${streak} day streak: play a lesson today to keep it` : `${streak} day streak`} aria-label={`${streak} day streak`}>
+      <button type="button" className={`${s.stat} ${s.statStreak} ${on ? '' : s.statOff} ${risk ? s.statRisk : ''}`} onClick={() => onOpen('streak')}
+        title={risk ? `${streak} day streak: play a lesson today to keep it` : `${streak} day streak`} aria-label={`${streak} day streak, more about your streak`} aria-haspopup="dialog">
         <Flame on={on} size={26} /><b>{streak}</b>
       </button>
-      <button type="button" className={`${s.stat} ${s.statHearts} ${hearts ? '' : s.statOff}`} onClick={onHearts}
+      <button type="button" className={`${s.stat} ${s.statHearts} ${hearts ? '' : s.statOff}`} onClick={() => onOpen('hearts')} aria-haspopup="dialog"
         title={`${hearts} heart${hearts === 1 ? '' : 's'}`} aria-label={`${hearts} heart${hearts === 1 ? '' : 's'} left, more about hearts`}>
         <Heart size={25} off={!hearts} /><b>{hearts}</b>
       </button>
-      <Link href="/marketplace" className={`${s.stat} ${s.statSparks}`} title={`${sparks} Sparks`} aria-label={`${sparks} Sparks, open the marketplace`}>
+      <button type="button" className={`${s.stat} ${s.statSparks}`} onClick={() => onOpen('sparks')} aria-haspopup="dialog"
+        title={`${sparks} Sparks`} aria-label={`${sparks} Sparks, more about Sparks`}>
         <Spark size={25} /><b>{sparks.toLocaleString()}</b>
-      </Link>
-      <button type="button" className={`${s.stat} ${s.statLevel}`} onClick={() => { sfx.tap(); document.getElementById('level')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}
+      </button>
+      <button type="button" className={`${s.stat} ${s.statLevel}`} onClick={() => onOpen('level')} aria-haspopup="dialog"
         title={`Level ${level}: ${xpAt(level + 1) - xp} XP to level ${level + 1}`} aria-label={`Level ${level}, ${Math.round(p * 100)}% of the way to level ${level + 1}`}>
         <span className={s.ring} style={{ '--p': p } as CSSProperties}><Medal level={level} size={24} /></span><b>{level}</b>
       </button>
@@ -546,14 +694,7 @@ function StreakCard({ learner, day, streak, on }: { learner: Learner; day: strin
         </div>
         <Flame on={on || streak > 0} size={54} />
       </div>
-      <ol className={s.week} aria-label="This week">
-        {days.map(d => (
-          <li key={d.date} className={`${d.done ? s.dayDone : ''} ${d.frozen ? s.dayFrozen : ''} ${d.today ? s.dayToday : ''} ${d.future ? s.dayFuture : ''}`}>
-            <small>{d.letter}</small>
-            <span aria-label={`${d.date}${d.done ? ', practised' : d.frozen ? ', frozen' : ''}`}>{d.done ? <Check size={16} /> : d.frozen ? '❄' : null}</span>
-          </li>
-        ))}
-      </ol>
+      <Week days={days} />
       {(goal || learner.streak.freezes > 0) && (
         <div className={s.streakFoot}>
           {goal && (
@@ -588,6 +729,112 @@ function LevelCard({ xp, level }: { xp: number; level: number }) {
         </div>
       </div>
     </section>
+  );
+}
+
+
+/** This week's seven days: practised, frozen, today, still to come. */
+function Week({ days }: { days: ReturnType<typeof week> }) {
+  return (
+    <ol className={s.week} aria-label="This week">
+      {days.map(d => (
+        <li key={d.date} className={`${d.done ? s.dayDone : ''} ${d.frozen ? s.dayFrozen : ''} ${d.today ? s.dayToday : ''} ${d.future ? s.dayFuture : ''}`}>
+          <small>{d.letter}</small>
+          <span aria-label={`${d.date}${d.done ? ', practised' : d.frozen ? ', frozen' : ''}`}>{d.done ? <Check size={16} /> : d.frozen ? '❄' : null}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/* ---------------------------------------------------------------- the stats' sheets
+   Streak, Sparks and level each open a sheet like the hearts one: the thing big, what it means in a line or two, and
+   one clear button (play today's lesson, go to the store, get a freeze), then a quiet way out. */
+function useEscape(onClose: () => void) {
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', key); return () => removeEventListener('keydown', key);
+  }, [onClose]);
+}
+function StatSheet({ tone, id, hero, title, children, onClose }: {
+  tone: string; id: string; hero: ReactNode; title: string; children: ReactNode; onClose: () => void;
+}) {
+  useEscape(onClose);
+  return (
+    <div className={s.modalBack} onClick={onClose}>
+      <div className={`${s.modal} ${s.statModal} ${s[tone]}`} role="dialog" aria-modal="true" aria-labelledby={id} onClick={e => e.stopPropagation()}>
+        <button type="button" className={`${s.modalX} ${s.heartX}`} aria-label="Close" onClick={onClose}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
+        </button>
+        <div className={s.statHero}>{hero}</div>
+        <h2 id={id} className={s.heartTitle}>{title}</h2>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function StreakSheet({ learner, day, streak, on, canPlay, onPlay, onClose }: {
+  learner: Learner; day: string | null; streak: number; on: boolean; canPlay: boolean; onPlay: () => void; onClose: () => void;
+}) {
+  const days = day ? week(learner, day) : week(learner), left = useDayLeft();
+  const { best, goal, freezes } = learner.streak;
+  const line = on ? 'Done for today! Come back tomorrow to keep it going.'
+    : streak > 0 ? `Play a lesson in the next ${left || '…'} to keep it.` : 'Play a lesson today to start one.';
+  return (
+    <StatSheet tone="toneStreak" id="streak-h" hero={<Flame on={on || streak > 0} size={86} />} onClose={onClose}
+      title={streak ? `${streak} day streak` : 'No streak yet'}>
+      <p className={s.heartLine}>{line}</p>
+      <div className={s.sheetWeek}><Week days={days} /></div>
+      <ul className={s.facts}>
+        <li><b>{Math.max(best, streak)}</b><span>Best</span></li>
+        <li><b>{goal ? `${Math.min(streak, goal)}/${goal}` : '–'}</b><span>Goal</span></li>
+        <li><b className={s.factFreeze}><Freeze size={18} />{freezes}</b><span>Freezes</span></li>
+      </ul>
+      <p className={s.heartSoon}>A streak freeze keeps your streak safe on a day you miss.</p>
+      {!on && canPlay
+        ? <button type="button" className={s.statGo} onClick={onPlay}>Play today’s lesson</button>
+        : <Link href="/marketplace?tab=power-ups" className={s.statGo}>Get a streak freeze <span><Spark size={22} />{FREEZE_PRICE}</span></Link>}
+      {!on && canPlay
+        ? <Link href="/marketplace?tab=power-ups" className={s.heartLater}>Get a streak freeze</Link>
+        : <button type="button" className={s.heartLater} onClick={onClose}>Got it</button>}
+    </StatSheet>
+  );
+}
+
+function SparksSheet({ sparks, onClose }: { sparks: number; onClose: () => void }) {
+  return (
+    <StatSheet tone="toneSparks" id="sparks-h" hero={<Spark size={86} />} onClose={onClose}
+      title={`${sparks.toLocaleString()} Spark${sparks === 1 ? '' : 's'}`}>
+      <p className={s.heartLine}>Spend them in the Marketplace on new characters, hearts and streak freezes.</p>
+      <ul className={s.earn} aria-label="How to earn Sparks">
+        <li><span>A new lesson</span><b>+{LESSON_SPARKS}</b></li>
+        <li><span>No mistakes in it</span><b>+{PERFECT_SPARKS}</b></li>
+        <li><span>A new level or a streak milestone</span><b>Bonus</b></li>
+      </ul>
+      <Link href="/marketplace" className={s.statGo}>Go to the Marketplace</Link>
+      <button type="button" className={s.heartLater} onClick={onClose}>Got it</button>
+    </StatSheet>
+  );
+}
+
+function LevelSheet({ xp, level, canPlay, onPlay, onClose }: { xp: number; level: number; canPlay: boolean; onPlay: () => void; onClose: () => void }) {
+  const into = Math.max(0, xp - xpAt(level)), need = xpToNext(level), prize = Math.min(100, 10 * (level + 1));
+  return (
+    <StatSheet tone="toneLevel" id="level-h" hero={<Medal level={level} size={86} />} onClose={onClose} title={`Level ${level}`}>
+      <p className={s.heartLine}>{need - into} XP to level {level + 1}. Every lesson you finish gives you XP.</p>
+      <div className={s.sheetBar}>
+        <div className={`${s.bar} ${s.barLevel}`} role="progressbar" aria-valuemin={0} aria-valuemax={need} aria-valuenow={into} aria-label={`XP towards level ${level + 1}`}>
+          <i style={{ width: `${(into / need) * 100}%` }} />
+        </div>
+        <small>{into}/{need} XP</small>
+      </div>
+      <p className={s.heartSoon}>Reaching level {level + 1} gives you <b className={s.prize}><Spark size={16} />{prize}</b> Sparks.</p>
+      {canPlay
+        ? <button type="button" className={s.statGo} onClick={onPlay}>Play a lesson</button>
+        : <Link href="/marketplace" className={s.statGo}>Spend your Sparks</Link>}
+      <button type="button" className={s.heartLater} onClick={onClose}>Got it</button>
+    </StatSheet>
   );
 }
 
@@ -646,13 +893,12 @@ function HeartSheet({ hearts, bought, sparks, onBought, onClose }: {
 
 function Footer() {
   const links = [
-    { label: 'About', href: HOME_HREF },
-    { label: 'Lab on Wheels', href: LINKS.site },
     ...(isParked('/simulator') ? [] : [{ label: 'Simulator', href: '/simulator' }]),
     { label: 'Careers', href: LINKS.careers },
     { label: 'Terms', href: LINKS.terms },
     { label: 'Privacy', href: LINKS.privacy },
   ].filter(l => l.href);
+  if (!links.length) return null;
   return <nav className={s.footer} aria-label="StemGrid">{links.map(l => <a key={l.label} href={l.href}>{l.label}</a>)}</nav>;
 }
 

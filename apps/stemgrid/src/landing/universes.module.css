@@ -1,9 +1,9 @@
 /* The Universes: deep space, one line of words, four planets floating in a row, a trail of what's next. */
 .universes {
   --w: 255, 255, 255; --text: #f3f0ff; --muted: #b5aedb;
-  position: relative; isolation: isolate; overflow: hidden; min-height: 100vh; min-height: 100dvh;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(24px, 5svh, 56px);
-  padding: calc(var(--bar, 64px) + clamp(24px, 4svh, 48px)) clamp(16px, 4vw, 64px) clamp(32px, 6svh, 64px);
+  position: relative; isolation: isolate; overflow: hidden; height: 100vh; height: 100dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 4svh, 56px);
+  padding: calc(var(--bar, 64px) + clamp(12px, 3svh, 48px)) clamp(16px, 4vw, 64px) clamp(20px, 4svh, 64px);
   background: #08071a; color: var(--text); font-family: 'Bricolage Grotesque', system-ui, sans-serif; text-align: center;
 }
 /* stars drifting, and a glow of each live universe's colour along the row */
@@ -26,7 +26,7 @@
 .lede { margin: clamp(12px, 2svh, 20px) auto 0; max-width: 26em; color: var(--muted); font-size: clamp(18px, 1.6vw, 22px); line-height: 1.45; font-weight: 600; text-wrap: balance; }
 
 /* the four planets */
-.planets { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 1240px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 32px); }
+.planets { list-style: none; margin: 0; padding: 0; width: 100%; max-width: min(1240px, 148svh); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 32px); }
 .planets li { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 .float { width: 100%; animation: bob 6s ease-in-out infinite; animation-delay: calc(var(--i) * -1.5s); }
 @keyframes bob { 50% { translate: 0 -12px; } }
@@ -48,7 +48,7 @@
 
 @media (max-width: 860px) {
   .head h2 { font-size: min(13vw, 64px); }
-  .planets { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; max-width: 520px; }
+  .planets { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(8px, 2svh, 28px); max-width: min(520px, 42svh); }
   .planets h3 { font-size: 22px; }
   .dots { gap: 8px; }
   .dots i { width: 8px; height: 8px; }

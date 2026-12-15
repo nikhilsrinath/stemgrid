@@ -50,11 +50,11 @@ function SideNav({ name, avatarUrl, active, where }: { name: string; avatarUrl: 
   }, [more]);
 
   const items = ([
-    { href: '/universes', label: 'Universes', icon: 'learn' },
-    { href: '/marketplace', label: 'Marketplace', icon: 'market' },
-    { href: '/simulator', label: 'Simulator', icon: 'sim' },
-    { href: '/projects', label: 'Projects', icon: 'projects' },
-  ] as { href: string; label: string; icon: NavIcon }[]).filter(it => !isParked(it.href));
+    { href: '/universes', label: 'Universes', tab: 'Universes', icon: 'learn' },
+    { href: '/marketplace', label: 'Marketplace', tab: 'Market', icon: 'market' },
+    { href: '/simulator', label: 'Simulator', tab: 'Simulator', icon: 'sim' },
+    { href: '/projects', label: 'Projects', tab: 'Projects', icon: 'projects' },
+  ] as { href: string; label: string; tab: string; icon: NavIcon }[]).filter(it => !isParked(it.href));
   const on = (href: string) => href === active || (href === '/universes' && active === '/learn');
   return (
     <nav className={s.side} aria-label="Main"
@@ -64,11 +64,11 @@ function SideNav({ name, avatarUrl, active, where }: { name: string; avatarUrl: 
       <div className={s.navList}>
         {items.map(it => (
           <Link key={it.href} href={it.href} className={`${s.navItem} ${on(it.href) ? s.navOn : ''}`} aria-current={it.href === active ? 'page' : undefined}>
-            <Nav name={it.icon} /><span>{it.label}</span>
+            <Nav name={it.icon} /><span>{it.label}</span><small className={s.tabLabel} aria-hidden="true">{it.tab}</small>
           </Link>
         ))}
         <span className={`${s.navItem} ${s.navSoon}`} aria-disabled="true" title="Leagues are coming soon">
-          <Nav name="leagues" /><span>Leagues</span><i>Soon</i>
+          <Nav name="leagues" /><span>Leagues</span><i>Soon</i><small className={s.tabLabel} aria-hidden="true">Leagues</small>
         </span>
       </div>
 
@@ -89,10 +89,11 @@ function SideNav({ name, avatarUrl, active, where }: { name: string; avatarUrl: 
 
       <div className={s.account} ref={moreRef}>
         <Link href="/profile" className={`${s.navItem} ${s.accountMe} ${active === '/profile' ? s.navOn : ''}`} aria-current={active === '/profile' ? 'page' : undefined} title="Profile">
-          <span className={s.navAvatar}><Avatar name={name} url={avatarUrl} size={34} /></span><span>{name || 'Profile'}</span>
+          <span className={s.navAvatar}><Avatar name={name} url={avatarUrl} size={34} /></span><span>{name || 'Profile'}</span><small className={s.tabLabel} aria-hidden="true">Me</small>
         </Link>
         <button type="button" className={`${s.navItem} ${s.accountMore}`} aria-expanded={more} aria-haspopup="menu" aria-label="More" title="More" onClick={() => setMore(m => !m)}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="2.2" fill="currentColor" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><circle cx="19" cy="12" r="2.2" fill="currentColor" /></svg>
+          <small className={s.tabLabel} aria-hidden="true">More</small>
         </button>
         {more && (
           <div className={s.moreMenu} role="menu">
