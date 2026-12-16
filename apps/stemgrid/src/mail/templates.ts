@@ -26,7 +26,7 @@ function wrap(c: Ctx, subject: string, preview: string, body: string, lines: str
   return {
     subject, preview,
     html: shell({ preview, body, settings, unsubscribe }),
-    text: [...lines, '', '— Max, StemGrid', '', `Email settings: ${settings}`, `Unsubscribe: ${unsubscribe}`].join('\n'),
+    text: [...lines, '', 'Max, StemGrid', '', `Email settings: ${settings}`, `Unsubscribe: ${unsubscribe}`].join('\n'),
   };
 }
 
@@ -163,29 +163,38 @@ const weekly: Make = c => {
   const qz = quizFor(c.here.n);
   const body = hero({ bg: '#1c1636', bgImage: 'linear-gradient(170deg,#141029,#2b1f52)', color: '#fff' }, 'your week in volts',
     `${w.lessons} ${w.lessons === 1 ? 'lesson' : 'lessons'}. ${w.xp} XP. one very proud robot.`, `Here’s your week, ${esc(c.first)}. Screenshot it, we won’t tell.`, { src: asset('max-cool.png'), width: 200 }, chart)
-    + gap(10) + stats([['🔥', String(c.streak), 'Day streak'], ['⭐', String(w.xp), 'XP'], ['⚡', `+${w.sparks}`, 'Sparks']])
+    + gap(10) + stats([['🔥', String(c.streak), 'Day streak'], ['⏱️', w.timeShort, 'Minutes'], ['⭐', String(w.xp), 'XP'], ['⚡', `+${w.sparks}`, 'Sparks']])
     + (w.best ? card(label('Your best moment') + `<b style="font-size:13px">${w.best.accuracy >= 100 ? `Aced “${esc(w.best.title)}” first try. Big brain energy.` : `Nailed ${w.best.accuracy}% first try in “${esc(w.best.title)}”.`}</b>`) : '')
     + card(label('10-second quiz · bet you get it') + quiz(qz.q, qz.answers.map((a, i) => ({ text: a, href: quizUrl(qz.id, i, c) }))))
     + card(bar(`Level ${c.level}`, `${Math.max(0, c.xpNeed - c.xpInto)} XP to Level ${c.level + 1}`, (100 * c.xpInto) / c.xpNeed))
     + button('start next week strong', go());
   return wrap(c, 'your week in volts ⚡', `${w.lessons} ${w.lessons === 1 ? 'lesson' : 'lessons'}, ${w.xp} XP and one very proud robot`, body,
-    [`Your week: ${w.lessons} lessons, ${w.xp} XP, +${w.sparks} Sparks, ${c.streak}-day streak.`, `Keep going: ${go()}`]);
+    [`Your week: ${w.lessons} ${w.lessons === 1 ? 'lesson' : 'lessons'}, ${w.time} of learning, ${w.xp} XP, +${w.sparks} Sparks, ${c.streak}-day streak.`, `Keep going: ${go()}`]);
 };
 
-/* 12 Parent weekly report */
+/* 12 Parent weekly report: lessons, time, streak and what was learned (the landing's promise). A quiet week still
+   gets one, warm and with no guilt: what's next and the dinner question. */
 const parentWeekly: Make = c => {
-  const w = c.weekly, qz = quizFor(c.here.n);
-  const learned = [...new Set(w.titles)].slice(0, 5).map(t => p(`✅ ${esc(t)}`, 'margin:0 0 6px')).join('');
-  const body = hero({ bg: '#eef8ff', color: '#1f1a17' }, `${c.first}’s week`, `${w.lessons} ${w.lessons === 1 ? 'lesson' : 'lessons'} this week 💡`,
-    `Here’s what ${esc(c.first)} built and learned, in 1 minute of reading.`, { src: asset('max-happy.png') })
-    + gap(10) + stats([['📚', String(w.lessons), 'Lessons'], ['🔥', String(c.streak), 'Day streak'], ['⭐', String(c.level), 'Level'], ['✨', String(w.xp), 'XP']])
-    + (learned ? card(label('What they worked on') + learned) : '')
+  const w = c.weekly, qz = quizFor(c.here.n), quiet = w.lessons === 0;
+  const many = (n: number) => `${n} ${n === 1 ? 'lesson' : 'lessons'}`;
+  const learned = w.learned.map(l => `<div style="margin:0 0 10px"><b style="font-size:14px">✅ ${esc(l.title)}</b>${l.idea ? `<div style="color:#6b625b;font-weight:600;font-size:13px;margin:2px 0 0 24px">${esc(l.idea)}</div>` : ''}</div>`).join('');
+  const body = (quiet
+    ? hero({ bg: '#eef8ff', color: '#1f1a17' }, `${c.first}’s week`, 'a chill week 🌙',
+      `No lessons this week, and that’s totally fine. ${esc(c.first)}’s bench is saved for whenever they’re ready.`, { src: asset('max-charging.png') })
+    : hero({ bg: '#eef8ff', color: '#1f1a17' }, `${c.first}’s week`, `${many(w.lessons)} this week 💡`,
+      `${esc(c.first)} spent ${w.time} learning. Here’s what they built, in 1 minute of reading.`, { src: asset('max-happy.png') }))
+    + gap(10) + stats([['📚', String(w.lessons), w.lessons === 1 ? 'Lesson' : 'Lessons'], ['⏱️', w.timeShort, w.minutes === 1 && w.timeShort === '1' ? 'Minute' : 'Minutes'], ['🔥', String(c.streak), 'Day streak'], ['⭐', String(c.level), 'Level']])
+    + (learned ? card(label('What they learned') + learned)
+      : quiet && c.next ? card(`${label(`Up next · ${c.here.world}`)}<b style="font-size:14px;display:block;margin-bottom:4px">${esc(c.next.title)}</b><div style="color:#6b625b;font-weight:600;font-size:13px">About 3 minutes. Even more fun side by side.</div>`) : '')
     + card(label('Ask at dinner') + `<b style="font-size:14px;display:block;margin-bottom:12px">“${esc(qz.parent)}”</b>`
       + reveal('tap to see the answer', `(no peeking before ${c.first} explains it 😄)`, tap(c, 'dinner', qz.id, `/mail/quiz?q=${qz.id}&p=1`), '#d99a00'), { bg: '#fff1d6', border: '#ffe2a3' })
     + card(label('This week') + week(c.week))
     + button(`see ${c.first}’s progress`, settingsUrl(c.uid, 'parent'));
-  return wrap(c, `${c.first}’s week: ${w.lessons} ${w.lessons === 1 ? 'lesson' : 'lessons'} 💡`, 'plus one question to ask at dinner', body,
-    [`${c.first}'s week on StemGrid: ${w.lessons} lessons, ${w.xp} XP, a ${c.streak}-day streak.`, `Ask at dinner: "${qz.parent}"`, `Progress: ${settingsUrl(c.uid, 'parent')}`]);
+  const subject = quiet ? `${c.first}’s week: a chill one 🌙` : `${c.first}’s week: ${many(w.lessons)}, ${w.time} 💡`;
+  return wrap(c, subject, quiet ? 'their bench is saved. plus one question for dinner' : 'what they learned, plus one question to ask at dinner', body, [
+    quiet ? `${c.first} had a quiet week on StemGrid, and that's fine. Their progress is saved.` : `${c.first}'s week on StemGrid: ${many(w.lessons)}, ${w.time} of learning, a ${c.streak}-day streak.`,
+    ...w.learned.map(l => `- ${l.title}${l.idea ? `: ${l.idea}` : ''}`),
+    `Ask at dinner: "${qz.parent}"`, `Progress: ${settingsUrl(c.uid, 'parent')}`]);
 };
 
 /* 13 Max saved your bench (3 days away) */

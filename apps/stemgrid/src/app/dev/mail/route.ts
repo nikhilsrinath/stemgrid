@@ -5,19 +5,22 @@ import { loadCourse, type Ctx, type Universe } from '@/mail/context';
 import { deliver } from '@/mail/deliver';
 import type { Audience } from '@/mail/links';
 import { TEMPLATES } from '@/mail/templates';
+import { learnedOf } from '@/mail/week';
 import { approvalMail } from '@/lib/parent-consent';
 import { AUTH_SUBJECTS, confirmTemplate, recoveryTemplate } from '@/mail/auth';
 
 /* Development only. /dev/mail lists Max's emails; /dev/mail?k=<kind>&a=learner|parent shows one with the mock
    learners of the approved designs (Aarav, 19; Diya, 12, and her mum Priya); add &send=1 to email it to MAIL_TEST_TO
-   (k=all sends every one). Links in it point at the app but carry a pretend learner id. */
+   (k=all sends every one). The weekly emails take &w=busy (default), quiet (0 lessons) or one (1 lesson).
+   Links in it point at the app but carry a pretend learner id. */
 export const dynamic = 'force-dynamic';
 
 const PARENT_KINDS = ['parent_welcome', 'streak_milestone', 'level_up', 'universe_complete', 'parent_weekly', 'comeback_3', 'comeback_7', 'farewell'];
 const LEARNER_KINDS = ['welcome', 'streak_danger', 'streak_milestone', 'level_up', 'universe_complete', 'afford', 'weekly', 'comeback_3', 'comeback_7', 'farewell'];
 const DATA: Record<string, Record<string, unknown>> = { streak_milestone: { days: 7 }, level_up: { level: 6 }, universe_complete: { universe: 3 }, afford: { item: 'nikolas' } };
 
-function mock(kind: string, aud: Audience, universes: Universe[]): Ctx {
+type WeekKind = 'busy' | 'quiet' | 'one';
+function mock(kind: string, aud: Audience, universes: Universe[], wk: WeekKind = 'busy'): Ctx {
   const lit = universes.slice(0, 2).flatMap(u => u.stops).concat(universes[2]?.stops.slice(0, 3) ?? []);
   const lessons = Object.fromEntries(lit.map((s, i) => [s.id, { xp: 15, accuracy: i % 3 ? 88 : 100, at: new Date(Date.now() - (i % 6) * 864e5).toISOString() }]));
   const here = universes[2] ?? universes[0];
@@ -28,8 +31,16 @@ function mock(kind: string, aud: Audience, universes: Universe[]): Ctx {
     lessons, tz: 'Asia/Kolkata', week: ['on', 'on', 'on', 'on', 'on', 'today', ''], universes, here,
     next: here.stops.find(s => !lessons[s.id]),
     doneIn: u => u.stops.filter(s => lessons[s.id]).length,
-    weekly: { lessons: 5, xp: 140, sparks: 85, perDay: [1, 2, 0, 1, 1, 0, 0], titles: here.stops.slice(0, 3).map(s => s.title), best: { title: here.stops[2]?.title ?? 'Meet the LED', accuracy: 100 } },
+    weekly: mockWeek(wk, here),
+    ...(wk === 'quiet' ? { streak: 0, week: ['', '', '', '', '', 'today', ''] as Ctx['week'] } : wk === 'one' ? { streak: 1, week: ['', '', 'on', '', '', 'today', ''] as Ctx['week'] } : {}),
   };
+}
+
+function mockWeek(wk: WeekKind, here: Universe): Ctx['weekly'] {
+  const learned = (n: number) => here.stops.slice(0, n).map(s => learnedOf([here], s.id)!).filter(Boolean);
+  if (wk === 'quiet') return { lessons: 0, xp: 0, sparks: 0, perDay: [0, 0, 0, 0, 0, 0, 0], titles: [], minutes: 0, time: '0 min', timeShort: '0', learned: [] };
+  if (wk === 'one') return { lessons: 1, xp: 15, sparks: 10, perDay: [0, 0, 1, 0, 0, 0, 0], titles: [here.stops[0]?.title ?? 'Meet the LED'], minutes: 4, time: '4 min', timeShort: '4', learned: learned(1), best: { title: here.stops[0]?.title ?? 'Meet the LED', accuracy: 88 } };
+  return { lessons: 5, xp: 140, sparks: 85, perDay: [1, 2, 0, 1, 1, 0, 0], titles: here.stops.slice(0, 3).map(s => s.title), minutes: 38, time: '38 min', timeShort: '38', learned: learned(4), best: { title: here.stops[2]?.title ?? 'Meet the LED', accuracy: 100 } };
 }
 
 export async function GET(req: NextRequest) {
@@ -37,7 +48,8 @@ export async function GET(req: NextRequest) {
   const db = supabaseAdmin();
   if (!db) return new Response('SUPABASE_SECRET_KEY is needed to read the course', { status: 500 });
   const universes = await loadCourse(db);
-  const q = req.nextUrl.searchParams, k = q.get('k'), aud = (q.get('a') === 'parent' ? 'parent' : 'learner') as Audience;
+  const q = req.nextUrl.searchParams, k = q.get('k'), aud = (q.get('a') === 'parent' || (!q.get('a') && k?.startsWith('parent_')) ? 'parent' : 'learner') as Audience;
+  const wk = (['quiet', 'one'].includes(q.get('w') ?? '') ? q.get('w') : 'busy') as WeekKind;
 
   if (!k) {
     const row = (kinds: string[], a: Audience) => kinds.map(x => `<li><a href="?k=${x}&a=${a}">${x}</a> · <a href="?k=${x}&a=${a}&send=1">send</a></li>`).join('');
@@ -70,7 +82,7 @@ export async function GET(req: NextRequest) {
     if (!to) return new Response('Set MAIL_TEST_TO in .env.local', { status: 400 });
     const out = [];
     for (const [kind, a] of list) {
-      const mail = TEMPLATES[kind]?.(mock(kind, a, universes));
+      const mail = TEMPLATES[kind]?.(mock(kind, a, universes, wk));
       if (mail) out.push({ kind, a, ...(await deliver(to, { ...mail, subject: `[test${q.get("tag") ? ` ${q.get("tag")}` : ""}] ${mail.subject}` }, { uid: '00000000-0000-4000-8000-000000000000', aud: a })) });
       await new Promise(r => setTimeout(r, 600));   // Resend allows a few a second
     }
@@ -78,5 +90,5 @@ export async function GET(req: NextRequest) {
   }
   const make = TEMPLATES[k];
   if (!make) notFound();
-  return new Response(make(mock(k, aud, universes)).html, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+  return new Response(make(mock(k, aud, universes, wk)).html, { headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
