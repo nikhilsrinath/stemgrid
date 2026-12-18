@@ -615,6 +615,9 @@ a.heartLater { text-decoration: none; box-sizing: border-box; }
   --H: calc(100svh - var(--stick));
   container: scene / size;
   position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; height: max(var(--H), 380px);
+  /* the planet hangs far below the scene (only its top shows): clip it there, or the page grows and scrolls down into
+     it. Top and bottom only, so it still runs on sideways behind the nav and the dock. */
+  overflow-y: clip;
 }
 .scene > * {
   --cap: clamp(176px, 31cqh, 400px); --D: max(calc(var(--cap) / .35), 108cqw);

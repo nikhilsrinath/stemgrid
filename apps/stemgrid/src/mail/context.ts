@@ -2,13 +2,14 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { xpAt, xpToNext } from '@/lib/learner';
 import type { Audience } from './links';
+import { learnedThisWeek, learningMs, minutesOf, WEEK_MS, type Attempt, type GuideNote, type Learned } from './week';
 
 /* Everything an email needs to know about its learner, read with the secret key at send time (never from what was
    queued, so the numbers are the latest): who reads it, their progress, the course, this week. */
 
 export type Theme = { c: string; c2: string; dk: string; ink: string; day?: boolean };
 export type Stop = { id: string; title: string; kind: 'lesson' | 'project'; status: 'live' | 'soon' };
-export type Universe = { n: number; world: string; part: string; theme: Theme; stops: Stop[] };
+export type Universe = { n: number; world: string; part: string; hook?: string; guide?: GuideNote[]; theme: Theme; stops: Stop[] };
 export type Done = Record<string, { xp: number; accuracy: number; at: string }>;
 export type Day = 'on' | 'frz' | 'today' | '';
 
@@ -25,7 +26,11 @@ export type Ctx = {
   here: Universe;           // the one they're in
   next?: Stop;              // their next live stop there
   doneIn: (u: Universe) => number;
-  weekly: { lessons: number; xp: number; sparks: number; perDay: number[]; titles: string[]; best?: { title: string; accuracy: number } };
+  weekly: {
+    lessons: number; xp: number; sparks: number; perDay: number[]; titles: string[]; best?: { title: string; accuracy: number };
+    minutes: number; time: string; timeShort: string;   // real learning time, e.g. 12 / "12 min" / "12" ("under 1 min" / "<1")
+    learned: Learned[];                                 // up to 4 lessons finished, each with its one-line idea
+  };
 };
 
 export const firstName = (name: string | null | undefined, fallback = 'there') => (name ?? '').trim().split(/\s+/)[0] || fallback;
@@ -36,11 +41,12 @@ const addDays = (day: string, n: number) => { const d = new Date(`${day}T12:00:0
 
 export async function loadCourse(db: SupabaseClient): Promise<Universe[]> {
   const [{ data: us }, { data: ls }] = await Promise.all([
-    db.from('course_universes').select('n, world, part, theme').eq('published', true).order('n'),
+    db.from('course_universes').select('n, world, part, hook, theme, guide').eq('published', true).order('n'),
     db.from('course_lessons').select('id, universe, title, kind, status, position').in('status', ['live', 'soon']).order('position'),
   ]);
   return (us ?? []).map(u => ({
-    n: u.n, world: u.world, part: u.part, theme: u.theme as Theme,
+    n: u.n, world: u.world, part: u.part, hook: u.hook ?? undefined, theme: u.theme as Theme,
+    guide: (Array.isArray(u.guide) ? u.guide : []).filter((g: GuideNote) => g?.title && g?.note).map((g: GuideNote) => ({ title: g.title, note: g.note })),
     stops: (ls ?? []).filter(l => l.universe === u.n).map(l => ({ id: l.id, title: l.title, kind: l.kind, status: l.status })),
   }));
 }
@@ -54,8 +60,8 @@ export async function loadCtx(db: SupabaseClient, row: { user_id: string; audien
     db.auth.admin.getUserById(uid),
     loadCourse(db),
     db.from('sparks_ledger').select('amount').eq('user_id', uid).gt('amount', 0).gt('created_at', new Date(Date.now() - 7 * 864e5).toISOString()),
-    // every lesson finished in the last 7 days, replays included (lesson_attempts)
-    db.from('lesson_attempts').select('lesson_id, finished_at').eq('user_id', uid).gt('finished_at', new Date(Date.now() - 7 * 864e5).toISOString()),
+    // this learner's attempts of the last 7 days (started or finished in it): finishes, replays included, and time
+    weekAttempts(db, uid),
   ]);
   if (!prof) return { skip: 'no profile' };
   const minor = prof.age != null && prof.age < 18;
@@ -89,7 +95,10 @@ export async function loadCtx(db: SupabaseClient, row: { user_id: string; audien
   // the new lessons among them (a replay earns no XP)
   const since = Date.now() - 7 * 864e5;
   const recent = Object.entries(lessons).filter(([, v]) => v?.at && Date.parse(v.at) > since);
-  const finishes: { lesson_id: string; finished_at: string }[] = runs ?? recent.map(([id, v]) => ({ lesson_id: id, finished_at: v.at }));
+  const finishes: { lesson_id: string; finished_at: string }[] = runs
+    ? runs.filter(a => a.finished_at && Date.parse(a.finished_at) > since).map(a => ({ lesson_id: a.lesson_id, finished_at: a.finished_at! }))
+    : recent.map(([id, v]) => ({ lesson_id: id, finished_at: v.at }));
+  const time = minutesOf(runs ? learningMs(runs) : 0);
   const title = (id: string) => universes.flatMap(u => u.stops).find(s => s.id === id)?.title ?? (id === 'first-circuit' ? 'Your first circuit' : id);
   const perDay = Array(7).fill(0);
   for (const f of finishes) { const d = localDay(new Date(f.finished_at), tz); const i = (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7; perDay[i]++; }
@@ -111,6 +120,17 @@ export async function loadCtx(db: SupabaseClient, row: { user_id: string; audien
       sparks: (ledger ?? []).reduce((a, r) => a + r.amount, 0), perDay,
       titles: finishes.map(f => title(f.lesson_id)),
       best: bestRun ? { title: title(bestRun[0]), accuracy: bestRun[1].accuracy } : undefined,
+      minutes: time.minutes, time: time.text, timeShort: time.short,
+      learned: learnedThisWeek(universes, finishes),
     },
   };
+}
+
+/** One learner's lesson attempts started or finished in the last 7 days. Only ever called with the id of the reader's
+    own learner (a verified email link or queued row), with the secret key, so no other learner's rows are read. */
+export async function weekAttempts(db: SupabaseClient, uid: string): Promise<{ data: Attempt[] | null }> {
+  const since = new Date(Date.now() - WEEK_MS).toISOString();
+  const { data, error } = await db.from('lesson_attempts').select('lesson_id, source, started_at, finished_at, quit_at, seen_at')
+    .eq('user_id', uid).or(`started_at.gt.${since},finished_at.gt.${since}`).limit(1000);
+  return { data: error ? null : (data as Attempt[]) };
 }
