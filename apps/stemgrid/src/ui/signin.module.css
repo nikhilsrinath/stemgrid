@@ -80,8 +80,23 @@
 /* "Continue with Google" (GoogleSignIn.tsx): Google's own button, drawn in its iframe and centred. The row keeps
    its height while the script loads, so nothing below jumps when the button appears. */
 .gsi { display: grid; justify-items: center; gap: 10px; }
-.gsiButton { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; transition: opacity .15s; }
-.gsiButton[aria-busy] { opacity: .55; pointer-events: none; }
+/* our plain face, the onboarding's white chunky button; Google's own button sits over it, see-through, and takes the tap */
+.gsiPlain { position: relative; width: 100%; height: clamp(44px, 7vh, 52px); border-radius: 16px; transition: opacity .15s, transform .08s; }
+.gsiPlain[aria-busy] { opacity: .55; pointer-events: none; }
+.gsiFace {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px;
+  border: 2px solid var(--line2); border-radius: 16px; background: #fff; box-shadow: 0 4px 0 var(--line2);
+  color: #3f3f46; font: 800 16px/1 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: .01em; pointer-events: none;
+  transition: background-color .15s, box-shadow .08s, transform .08s;
+}
+.gsiPlain:hover .gsiFace { background: var(--soft); }
+.gsiPlain:active .gsiFace { transform: translateY(4px); box-shadow: 0 0 0 var(--line2); }
+.gsiPlain:focus-within .gsiFace { outline: 3px solid #9ad4ff; outline-offset: 3px; }
+.gsiButton {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  border-radius: 16px; opacity: .001;
+}
+.gsiButton > * { transform: scale(1.35); }   /* Google's 40px button stretched over our taller face, so no edge misses */
 .gsiNote, .gsiError { margin: 0; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.45; }
 .gsiNote { color: var(--sub); }
 .gsiError { padding: 10px 14px; border: 2px solid #f5b5b7; border-radius: 14px; background: var(--rose-tint); color: #9f1d22; }

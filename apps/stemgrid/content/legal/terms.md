@@ -72,6 +72,6 @@ We will tell you about important changes by email or in the app before they take
 
 These terms are governed by the laws of India. Please write to us first so that we can try to settle any problem. If we cannot, the courts at Chennai, Tamil Nadu have jurisdiction.
 
-## 15. Contact and Grievance Officer
+## 15. Contact
 
-Nikhil Srinath S, Grievance Officer, StemGrid, Chennai, Tamil Nadu, India. Email: info@stemgrid.in
+Nikhil Srinath S, Chief Executive Officer, StemGrid, Chennai, Tamil Nadu, India. Email: info@stemgrid.in

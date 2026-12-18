@@ -17,7 +17,7 @@ export const LINKS = {
   privacy: v(process.env.NEXT_PUBLIC_PRIVACY_URL),
   blog: v(process.env.NEXT_PUBLIC_BLOG_URL),
   instagram: v(process.env.NEXT_PUBLIC_INSTAGRAM_URL) || 'https://www.instagram.com/stemgrid.in/',
-  youtube: v(process.env.NEXT_PUBLIC_YOUTUBE_URL),
+  youtube: v(process.env.NEXT_PUBLIC_YOUTUBE_URL) || 'https://www.youtube.com/@stemgrid',
   linkedin: v(process.env.NEXT_PUBLIC_LINKEDIN_URL) || 'https://www.linkedin.com/company/stemgrideducation',
   x: v(process.env.NEXT_PUBLIC_X_URL) || 'https://x.com/stemgrid',
   facebook: v(process.env.NEXT_PUBLIC_FACEBOOK_URL),

@@ -10,10 +10,13 @@ import { appHref, APP_URL, HOME_URL } from '@/lib/hosts';
 import { LINKS } from '@/lib/links';
 import { isParked } from '@/lib/parked';
 import { MaxHead } from '@/ui/MaxLogo';
+import Contact from './Contact';
+import HomeLogo from './HomeLogo';
 import f from './footer.module.css';
 
-// `page`: a plain page of this site that isn't a Next.js route (the guides are static HTML), so a normal link
-type Item = { label: ReactNode; href?: string; soon?: boolean; page?: boolean };
+// `page`: a plain page of this site that isn't a Next.js route, so a normal link (the guides, opened in a new tab).
+// `contact`: opens the contact panel over this page (Contact.tsx) instead of going anywhere.
+type Item = { label: ReactNode; href?: string; soon?: boolean; page?: boolean; contact?: boolean };
 type Group = { title: string; items: Item[] };
 
 const tel = (p: string) => `tel:${p.replace(/[^\d+]/g, '')}`;
@@ -27,9 +30,10 @@ const ICONS: Record<string, ReactNode> = {
   Facebook: <path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z" />,
 };
 
-function Entry({ label, href, soon, page }: Item) {
+function Entry({ label, href, soon, page, contact }: Item) {
   if (soon) return <li><span className={f.soon}>{label}<small>Soon</small></span></li>;
-  if (page) return <li><a href={href}>{label}</a></li>;
+  if (contact) return <li><Contact /></li>;
+  if (page) return <li><a href={href} target="_blank" rel="noopener">{label}</a></li>;
   const inApp = href!.startsWith('/') || (!!APP_URL && href!.startsWith(APP_URL));
   if (inApp) return <li><Link href={href!}>{label}</Link></li>;
   const away = /^https?:/.test(href!);
@@ -37,7 +41,7 @@ function Entry({ label, href, soon, page }: Item) {
 }
 
 function Column({ title, items }: Group) {
-  const shown = items.filter(i => i.href || i.soon);
+  const shown = items.filter(i => i.href || i.soon || i.contact);
   if (!shown.length) return null;
   const id = `ft-${title.toLowerCase().replace(/\W+/g, '-')}`;
   return (
@@ -53,14 +57,14 @@ export default function Footer() {
   const about: Group = { title: 'About us', items: [
     { label: 'Guides', href: `${HOME_URL}/guides`, page: true },
     ...(isParked('/course') ? [] : [{ label: 'Courses', href: appHref('/course') }]),
-    { label: 'Lab on Wheels', href: L.site },
     { label: 'Careers', href: L.careers },
-    { label: 'Contact us', href: `${L.site}/#contact` },
+    { label: 'Contact us', contact: true },
   ] };
   const products: Group = { title: 'Products', items: [
     ...(isParked('/simulator') ? [] : [{ label: 'StemGrid Simulator', href: appHref('/simulator') }]),
     ...(isParked('/tinkerai') ? [] : [{ label: 'TinkerAI tutorials', href: appHref('/tinkerai') }]),
     { label: 'StemGrid for Schools', href: appHref('/signup?as=institution') },
+    { label: 'Lab on Wheels', href: L.site },
   ] };
   // hidden until the store links are set (NEXT_PUBLIC_ANDROID_APP_URL, NEXT_PUBLIC_IOS_APP_URL)
   const apps: Group = { title: 'Apps', items: [
@@ -89,7 +93,7 @@ export default function Footer() {
       <div className={f.in}>
         <div className={f.top}>
           <div className={f.brand}>
-            <Link href="/" className={f.logo} aria-label="StemGrid home"><MaxHead />stemgrid</Link>
+            <HomeLogo className={f.logo}><MaxHead />stemgrid</HomeLogo>
             <p>StemGrid, the most fun and easiest way to learn electronics.</p>
             {social.length > 0 && (
               <ul className={f.social} aria-label="StemGrid on social media">
