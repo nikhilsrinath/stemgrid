@@ -245,7 +245,7 @@
 .svg { display: block; width: 100%; max-width: 600px; height: auto; overflow: visible; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 /* a scene's picture fills the card's free height, drawn centred at the largest size that fits */
 .scene > .svg { flex: 1 1 0; min-height: 0; height: 100%; }
-.scene:has(> .bats) { flex-grow: 0; }     /* the battery cards hug their pictures */
+.pane .scene:has(> .bats), .scene:has(> .bats) { flex: 0 1 auto; }     /* the battery cards hug their pictures (auto basis: a 0 basis with no grow squashed them to nothing) */
 .tappable { cursor: pointer; outline: none; }
 .tappable:focus-visible { filter: drop-shadow(0 0 6px #9ad4ff); }
 .cue {
@@ -584,7 +584,7 @@
 .dockPic { width: 40px; height: 48px; }
 
 /* the station's machines */
-.machScene { max-height: none; flex-grow: 0; gap: 10px; }
+.pane .machScene, .machScene { max-height: none; flex: 0 1 auto; gap: 10px; }
 .machines { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; }
 .mach {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 8px 10px; border-radius: 18px;
