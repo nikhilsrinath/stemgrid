@@ -103,7 +103,9 @@ export default function Contact({ label = 'Contact us' }: { label?: string }) {
                 ))}
               </ul>
             )}
-            <p className={c.where}>Chennai, Tamil Nadu, India</p>
+            {/* Max hiding below the panel's bottom edge, only his head up: a still picture, no motion */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={c.peek} src="/market/characters/max.webp" alt="" width={720} height={720} loading="lazy" decoding="async" />
           </aside>
 
           <div className={c.main}>

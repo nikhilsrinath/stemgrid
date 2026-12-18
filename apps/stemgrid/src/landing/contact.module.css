@@ -66,7 +66,13 @@
 .side .ways a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .ways small { display: block; margin-bottom: 2px; color: var(--brand); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .wayIcon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--brand); color: #24150C; }
-.where { margin: auto 0 0; padding-top: 20px; color: rgb(243 217 194 / .55); font-size: 13px; font-weight: 500; }
+/* Max peeking up from the bottom edge: only his head shows (his face ends ~64% down the picture) */
+.side { padding-bottom: calc(clamp(24px, 4.5vh, 40px) + 150px); }
+.peek {
+  position: absolute; z-index: -1; left: 50%; bottom: 0; width: 240px; height: auto; pointer-events: none; user-select: none;
+  transform: translate(-50%, 43%); filter: drop-shadow(0 -6px 22px rgb(255 131 3 / .35));
+}
+.side .max { display: none; }
 
 /* right: the note */
 .main { padding: clamp(24px, 4.5vh, 40px) clamp(22px, 3vw, 36px); display: flex; flex-direction: column; justify-content: center; }
@@ -125,7 +131,9 @@
   .max { width: 44px; }
   .h { margin-top: 10px; font-size: 28px; }
   .ways { margin-top: 16px; gap: 8px; }
-  .where { display: none; }
+  .side { padding-bottom: 20px; }
+  .side .max { display: block; }
+  .peek { display: none; }
   .main { padding: 22px 20px 24px; }
   .topics legend { float: none; width: 100%; margin: 0 0 2px; }
   .topics button { flex: 1; padding: 0 8px; }
