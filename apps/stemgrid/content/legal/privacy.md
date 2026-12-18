@@ -74,6 +74,6 @@ We use only essential cookies, to keep you signed in.
 
 We will tell you about important changes by email or in the app before they take effect. If we change how we use Google user data, we will ask for your consent again.
 
-## 13. Contact and Grievance Officer
+## 13. Contact
 
-Nikhil Srinath S, Grievance Officer, StemGrid, Chennai, Tamil Nadu, India. Email: info@stemgrid.in
+Nikhil Srinath S, Chief Executive Officer, StemGrid, Chennai, Tamil Nadu, India. Email: info@stemgrid.in

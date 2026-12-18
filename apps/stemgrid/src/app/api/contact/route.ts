@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 
 /* The business contact form on lab.stemgrid.in posts here (the marketing site is static, so it has
-   no server of its own). Stores the message in public.business_contacts, then emails the team
+   no server of its own), and so does the landing footer's contact panel (src/landing/Contact.tsx). That one asks
+   who is writing (topic: Learner, Parent, School, Other) instead of a company, and the topic fills the company column. Stores the message in public.business_contacts, then emails the team
    through Resend when RESEND_API_KEY, ENQUIRY_NOTIFY_TO and ENQUIRY_NOTIFY_FROM are set. */
 
 const ORIGINS = new Set(['https://lab.stemgrid.in', 'https://stemgrid.in', 'https://www.stemgrid.in', 'http://localhost:4321']);
@@ -34,15 +35,17 @@ export async function POST(req: Request) {
 
   if (s('company_fax', 100)) return reply(req, 200, { ok: true });   // honeypot: bots fill every box
 
+  const TOPICS = ['Learner', 'Parent', 'School', 'Other'];
+  const topic = TOPICS.includes(s('topic', 20)) ? s('topic', 20) : '';
   const row = {
     name: s('name', 80),
-    company: s('company', 120),
+    company: s('company', 120) || topic,
     email: s('email', 160).toLowerCase(),
     phone: s('phone', 20) || null,
     message: s('message', 2000),
   };
   if (row.name.length < 2) return reply(req, 422, { error: 'Tell us your name.' });
-  if (row.company.length < 2) return reply(req, 422, { error: 'Add your company or organisation.' });
+  if (row.company.length < 2) return reply(req, 422, { error: topic === '' && 'topic' in f ? 'Pick who you are.' : 'Add your company or organisation.' });
   if (!EMAIL.test(row.email)) return reply(req, 422, { error: "That email address doesn't look right." });
   if (row.phone && !PHONE.test(row.phone)) return reply(req, 422, { error: 'Check the phone number, or leave it empty.' });
   if (row.message.length < 5) return reply(req, 422, { error: 'Tell us a little about what you need.' });
@@ -64,7 +67,7 @@ async function notifyTeam(r: { name: string; company: string; email: string; pho
   if (!key || !to || !from) return;
   const esc = (v: unknown) => String(v ?? '—').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   const rows: [string, unknown][] = [['Name', r.name], ['Company', r.company], ['Email', r.email], ['Phone', r.phone], ['Message', r.message]];
-  const html = `<h2>New business contact from lab.stemgrid.in</h2><table cellpadding="6" style="border-collapse:collapse;font:14px sans-serif">${
+  const html = `<h2>New contact from StemGrid</h2><table cellpadding="6" style="border-collapse:collapse;font:14px sans-serif">${
     rows.map(([k, v]) => `<tr><td style="color:#666;vertical-align:top">${k}</td><td style="white-space:pre-wrap">${esc(v)}</td></tr>`).join('')}</table>`;
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',

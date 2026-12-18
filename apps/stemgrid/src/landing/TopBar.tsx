@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { appHref } from '@/lib/hosts';
 import { MascotHead as Head } from '@/ui/BrandLogo';
+import HomeLogo from './HomeLogo';
 import s from './hero.module.css';
 
 const SLACK = 6;             // px of travel before a change of direction counts, so a tremble doesn't flicker it
@@ -32,7 +33,7 @@ export default function TopBar() {
   return (
     <div className={s.bar} data-away={away || undefined}>
       <nav className={s.barIn} aria-label="Main">
-        <Link href="/" className={s.logo} aria-label="StemGrid home"><Head />stemgrid</Link>
+        <HomeLogo className={s.logo}><Head />stemgrid</HomeLogo>
         <div className={s.barGo}>
           <Link href={appHref('/login?next=/learn')} className={s.login}>Log in</Link>
           <Link href={appHref('/start')} className={s.start}>Get started</Link>
