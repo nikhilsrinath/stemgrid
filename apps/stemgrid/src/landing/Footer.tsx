@@ -6,7 +6,7 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { appHref, APP_URL, HOME_URL } from '@/lib/hosts';
+import { appHref, APP_URL, HOME_HREF, HOME_URL } from '@/lib/hosts';
 import { LINKS } from '@/lib/links';
 import { isParked } from '@/lib/parked';
 import { MaxHead } from '@/ui/MaxLogo';
@@ -19,6 +19,9 @@ import f from './footer.module.css';
 type Item = { label: ReactNode; href?: string; soon?: boolean; page?: boolean; contact?: boolean };
 type Group = { title: string; items: Item[] };
 
+/* `plain`: every link is a plain <a> (no client-side navigation), for the /guides pages, whose global stylesheet
+   must never follow the reader onto another page. */
+
 const tel = (p: string) => `tel:${p.replace(/[^\d+]/g, '')}`;
 
 /* Social icons, 24-unit glyphs drawn in currentColor */
@@ -30,32 +33,33 @@ const ICONS: Record<string, ReactNode> = {
   Facebook: <path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z" />,
 };
 
-function Entry({ label, href, soon, page, contact }: Item) {
+function Entry({ label, href, soon, page, contact, plain }: Item & { plain?: boolean }) {
   if (soon) return <li><span className={f.soon}>{label}<small>Soon</small></span></li>;
   if (contact) return <li><Contact /></li>;
   if (page) return <li><a href={href} target="_blank" rel="noopener">{label}</a></li>;
-  const inApp = href!.startsWith('/') || (!!APP_URL && href!.startsWith(APP_URL));
+  const inApp = !plain && (href!.startsWith('/') || (!!APP_URL && href!.startsWith(APP_URL)));
   if (inApp) return <li><Link href={href!}>{label}</Link></li>;
   const away = /^https?:/.test(href!);
   return <li><a href={href} {...(away ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{label}</a></li>;
 }
 
-function Column({ title, items }: Group) {
+function Column({ title, items, plain }: Group & { plain?: boolean }) {
   const shown = items.filter(i => i.href || i.soon || i.contact);
   if (!shown.length) return null;
   const id = `ft-${title.toLowerCase().replace(/\W+/g, '-')}`;
   return (
     <nav aria-labelledby={id} className={f.group}>
       <h3 id={id}>{title}</h3>
-      <ul>{shown.map((i, n) => <Entry key={n} {...i} />)}</ul>
+      <ul>{shown.map((i, n) => <Entry key={n} {...i} plain={plain} />)}</ul>
     </nav>
   );
 }
 
-export default function Footer() {
+/** `guides: false` leaves out the Guides link (the /guides pages themselves); `plain` as above. */
+export default function Footer({ guides = true, plain = false }: { guides?: boolean; plain?: boolean } = {}) {
   const L = LINKS;
   const about: Group = { title: 'About us', items: [
-    { label: 'Guides', href: `${HOME_URL}/guides`, page: true },
+    ...(guides ? [{ label: 'Guides', href: `${HOME_URL}/guides`, page: true }] : []),
     ...(isParked('/course') ? [] : [{ label: 'Courses', href: appHref('/course') }]),
     { label: 'Careers', href: L.careers },
     { label: 'Contact us', contact: true },
@@ -93,7 +97,9 @@ export default function Footer() {
       <div className={f.in}>
         <div className={f.top}>
           <div className={f.brand}>
-            <HomeLogo className={f.logo}><MaxHead />stemgrid</HomeLogo>
+            {plain
+              ? <a href={HOME_HREF} className={f.logo} aria-label="StemGrid home"><MaxHead />stemgrid</a>
+              : <HomeLogo className={f.logo}><MaxHead />stemgrid</HomeLogo>}
             <p>StemGrid, the most fun and easiest way to learn electronics.</p>
             {social.length > 0 && (
               <ul className={f.social} aria-label="StemGrid on social media">
@@ -108,16 +114,16 @@ export default function Footer() {
             )}
           </div>
           <div className={f.cols}>
-            <Column {...about} />
-            <Column {...products} />
-            <Column {...apps} />
-            <Column {...help} />
+            <Column {...about} plain={plain} />
+            <Column {...products} plain={plain} />
+            <Column {...apps} plain={plain} />
+            <Column {...help} plain={plain} />
           </div>
         </div>
         <div className={f.last}>
-          <Link href="/terms">Terms of Use</Link>
+          {plain ? <a href={`${HOME_URL}/terms`}>Terms of Use</a> : <Link href="/terms">Terms of Use</Link>}
           <i aria-hidden="true" />
-          <Link href="/privacy">Privacy Policy</Link>
+          {plain ? <a href={`${HOME_URL}/privacy`}>Privacy Policy</a> : <Link href="/privacy">Privacy Policy</Link>}
           <i aria-hidden="true" />
           <span>© {new Date().getFullYear()} StemGrid</span>
         </div>
