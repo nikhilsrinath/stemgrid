@@ -48,6 +48,7 @@ export async function POST(req: Request) {
   if (row.company.length < 2) return reply(req, 422, { error: topic === '' && 'topic' in f ? 'Pick who you are.' : 'Add your company or organisation.' });
   if (!EMAIL.test(row.email)) return reply(req, 422, { error: "That email address doesn't look right." });
   if (row.phone && !PHONE.test(row.phone)) return reply(req, 422, { error: 'Check the phone number, or leave it empty.' });
+  if (topic && row.message === '') row.message = '(No message left)';   // the footer panel asks only name and email
   if (row.message.length < 5) return reply(req, 422, { error: 'Tell us a little about what you need.' });
 
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {

@@ -125,9 +125,19 @@ export default function Contact({ label = 'Contact us' }: { label?: string }) {
                     <button key={t} type="button" aria-pressed={topic === t} onClick={() => { setTopic(t); setError(null); }}>{t}</button>
                   ))}
                 </fieldset>
-                <input className={c.input} name="name" placeholder="Your name" aria-label="Your name" autoComplete="name" required minLength={2} maxLength={80} />
-                <input className={c.input} name="email" type="email" placeholder="Email" aria-label="Email" autoComplete="email" required maxLength={160} />
-                <textarea className={`${c.input} ${c.area}`} name="message" placeholder="How can we help?" aria-label="Message" required minLength={5} maxLength={2000} rows={4} />
+                <label className={c.field}>
+                  <input className={c.input} name="name" placeholder="Your name" aria-label="Your name (required)" autoComplete="name" required minLength={2} maxLength={80} />
+                  <span className={c.req} aria-hidden="true">*</span>
+                </label>
+                <div className={c.pair}>
+                  <label className={c.field}>
+                    <input className={c.input} name="email" type="email" placeholder="Email" aria-label="Email (required)" autoComplete="email" required maxLength={160} />
+                    <span className={c.req} aria-hidden="true">*</span>
+                  </label>
+                  <input className={c.input} name="phone" type="tel" inputMode="tel" placeholder="Mobile (optional)" aria-label="Mobile number (optional)" autoComplete="tel" maxLength={20} pattern="\+?[0-9 ()\-]{7,20}" title="Digits only, like +91 98765 43210" />
+                </div>
+                <textarea className={`${c.input} ${c.area}`} name="message" placeholder="How can we help?" aria-label="Message" maxLength={2000} rows={4} />
+                <p className={c.reqNote}><span aria-hidden="true">*</span> Name and email are required</p>
                 <input name="company_fax" tabIndex={-1} autoComplete="off" className={c.trap} aria-hidden="true" />
                 {error && <p className={c.err} role="alert">{error}</p>}
                 <button type="submit" className={c.go} disabled={busy}>
