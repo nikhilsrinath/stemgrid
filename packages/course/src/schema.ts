@@ -285,10 +285,10 @@ export const SCENES = {
     props: { light: { type: 'enum', label: 'Which light', options: ['tower', 'harbour'], labels: ['The lighthouse beam', 'The harbour light'] } },
   },
   /* ---- Universe 0, Basics of Electronics, lesson 1: Electronics in the real world (play/basics1.tsx) */
-  gadgetRoom: { label: 'What electronics do', about: 'Told in beats: a room with a lamp, a speaker, a fan and a TV, all off. 1 the lamp lights, 2 the speaker plays, 3 the fan spins, 4 the TV shows a picture.', props: {} },
-  everywhere: { label: 'Electronics everywhere', about: 'Told in beats: a picture that slides from a home (0) to a street with a traffic light (1), a hospital heart monitor (2) and a satellite in space (3).', props: {} },
+  gadgetRoom: { label: 'What electronics do', about: 'A lamp, a speaker, a fan and a TV on one wall switch, all off. One tap on the switch: all four come on at once, then their jobs pop up (light, sound, move, pictures).', props: {} },
+  everywhere: { label: 'Electronics everywhere', about: 'Plays by itself (a watch task, nothing to tap): one picture sliding from a home to a street with a traffic light, a hospital heart monitor and a satellite in space.', props: {} },
   torchInside: { label: 'Inside a torch', about: 'Told in beats: a torch. 1 its case turns see-through and the battery glows (power), 2 the wires glow with flowing charges (the path), 3 the light shines (the job).', props: {} },
-  needsPower: { label: 'Which need electricity?', about: 'Six things (phone, fan, lamp, book, apple, ball): tap the three that need electricity. Each one wakes up when found; a wrong one shakes. Done when all three are found.', props: {} },
+  phoneCharge: { label: 'Charge the phone', about: 'A dark phone with an empty battery and its charger in the wall: tap the plug, it goes into the phone, the battery fills and the screen wakes. One tap.', props: {} },
   powerUp: { label: 'Power the fan', about: 'A fan with an empty battery holder and a 1.5 V battery beside it: tap the battery, it slides in and the fan spins. One tap.', props: {} },
   voltTease: { label: 'Next up: voltage', about: 'Post-credit: the fan spinning slowly on one 1.5 V cell, and two cells in a row (3 V) to tap. They swap in, the fan spins faster and Voltage pops up as the next lesson.', props: {} },
 } as const satisfies Record<string, SceneSpec>;

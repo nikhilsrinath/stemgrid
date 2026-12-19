@@ -90,27 +90,22 @@
 .bulbGlow { opacity: 0; transition: opacity .4s; transform-box: fill-box; transform-origin: center; }
 .bulbOn { opacity: 1; transform: scale(2); }
 
-/* ---------------------------------------------------------------- which need electricity? */
-.gridScene { justify-content: center; }
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.6vw, 14px); width: 100%; max-width: 540px; }
-.card {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 10px;
-  border: 2px solid var(--rim); border-radius: 18px; background: var(--panel); box-shadow: 0 4px 0 var(--rim);
-  color: var(--text); font: 800 14px/1.1 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer;
-  transition: transform .15s, border-color .25s, background .25s, box-shadow .25s;
-}
-.card:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--rim); }
-.card:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
-.cardArt { width: 100%; max-width: 132px; aspect-ratio: 124 / 156; max-height: 20vh; }
-.card .breeze, .card .halo { display: none; }
-.cardOn { border-color: #3cc46c; background: #effbf2; box-shadow: 0 4px 0 #3cc46c; cursor: default; }
-.cardNo { animation: shake .4s, redEdge 1.2s; }
-@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
-@keyframes redEdge { 0%, 60% { border-color: #ec6a6e; } }
-.bolt { position: absolute; top: 6px; right: 8px; font-style: normal; font-size: 18px; animation: boltIn .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+/* ---------------------------------------------------------------- the switch and its cable */
+.cable path { fill: none; stroke: #c3cbd8; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; transition: stroke .25s; }
+.cableOn path { stroke: var(--tone); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tone) 70%, transparent)); }
+.rocker { fill: var(--tone); stroke: var(--tone-dk); stroke-width: 1.5; transition: y .2s; }
+.rockerTxt { fill: #52637f; font-size: 10px; font-weight: 900; letter-spacing: .08em; }
+/* the jobs pop up one after another, all four already on */
+.late .tagOn { transition-delay: calc(.6s + var(--i) * .38s); }
+
+/* ---------------------------------------------------------------- the phone */
+.cord { transition: d .65s cubic-bezier(.3, 1.1, .4, 1); }
+.fill { fill: #5ccf6a; transform-box: fill-box; transform-origin: left center; transform: scaleX(.12); }
+.fill:not(.fillOn) { fill: #ec6a6e; }
+.fillOn { transform: scaleX(1); transition: transform 1s .6s ease-out; }
+.boltIn { transform-box: fill-box; transform-origin: center; animation: boltIn .45s .6s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes boltIn { from { opacity: 0; transform: scale(.3); } }
 .count { margin: 0; font-size: 15px; font-weight: 800; color: var(--muted); }
-.countNo { color: var(--bad-txt); animation: shake .4s; }
 
 /* ---------------------------------------------------------------- the fan bench */
 .sign { font-size: 20px; font-weight: 900; }
@@ -130,8 +125,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fresh, .on .cone, .on .note, .on .spinA, .fast .spinB, .on .breeze path, .flicker, .red, .amber, .green, .ecg, .star, .sat, .blink,
-  .tapMe, .ring, .cardNo, .countNo, .place, .bolt { animation: none; }
+  .tapMe, .ring, .place, .boltIn { animation: none; }
   .on .breeze path, .on .note { opacity: .6; }
   .light { opacity: 1; }
-  .strip, .slide, .tag, .next, .case, .inside { transition: none; }
+  .strip, .slide, .tag, .next, .case, .inside, .cord, .fillOn { transition: none; }
 }

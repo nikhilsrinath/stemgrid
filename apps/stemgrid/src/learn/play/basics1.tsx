@@ -2,13 +2,15 @@
 
 /* Universe 0, Basics of Electronics, lesson 1: Electronics in the real world (owner's request, 19 Dec 2026). The
    lesson's flow is the owner's: the basic idea told in animated scenes (one Continue each), a few activities on what
-   was just shown, then a post-credit that teases the next lesson. It must play in under 1.7 minutes, so every stage
-   settles in under a second and every task is one tap or three.
+   was just shown, then a post-credit that teases the next lesson. It must play in under 1.7 minutes, and before the
+   torch it takes at most four touches (owner, 19 Dec 2026): the first scenes play by themselves after one tap, and
+   every activity is one focal thing and one tap, like the fan (no grids of pictures).
 
-   - gadgetRoom (told): a lamp, a speaker, a fan and a TV, all off; one wakes per beat: light, sound, move, pictures
-   - everywhere (told): one picture sliding from a home to a street, a hospital and space
+   - gadgetRoom (one tap): a lamp, a speaker, a fan and a TV on one switch; tap it and all four come on: light,
+     sound, move, pictures
+   - everywhere (watch): one picture sliding by itself from a home to a street, a hospital and space
    - torchInside (told): a torch turns see-through: the battery (power), the wires (the path), then the light shines
-   - needsPower (do): six things, tap the three that need electricity
+   - phoneCharge (do): a dead phone; tap the charger plug and it wakes
    - powerUp (do): a fan with nothing on its battery clip; tap the battery and it spins
    - voltTease (post-credit): the fan turning slowly on one 1.5 V cell; tap two cells in a row (3 V) and it spins
      faster: that push is voltage, the next lesson
@@ -143,37 +145,6 @@ export function Phone({ on }: { on: boolean }) {
   );
 }
 
-function Book() {
-  return (
-    <g transform="rotate(-8)">
-      <rect x="-30" y="-78" width="60" height="74" rx="4" fill="#e5484d" />
-      <rect x="-30" y="-78" width="10" height="74" rx="3" fill="#b8323a" />
-      <rect x="-12" y="-62" width="34" height="8" rx="3" fill="#fff" opacity=".85" />
-      <rect x="-12" y="-48" width="24" height="5" rx="2.5" fill="#fff" opacity=".55" />
-      <path d="M30 -74v68" stroke="#f4ece0" strokeWidth="5" />
-    </g>
-  );
-}
-function Apple() {
-  return (
-    <g>
-      <path d="M0 -58c-14 -10 -40 -6 -40 20c0 22 18 38 28 36c6 -1 8 -3 12 -3s6 2 12 3c10 2 28 -14 28 -36c0 -26 -26 -30 -40 -20z" fill="#e5484d" />
-      <path d="M-26 -40c2 -10 10 -14 16 -12" stroke="#fff" strokeOpacity=".5" strokeWidth="4" strokeLinecap="round" fill="none" />
-      <path d="M0 -58c0 -8 2 -14 6 -18" stroke="#6b4423" strokeWidth="4" strokeLinecap="round" fill="none" />
-      <path d="M6 -70c10 -8 20 -6 22 -2c-6 6 -14 8 -22 2z" fill="#3cae55" />
-    </g>
-  );
-}
-function Ball() {
-  return (
-    <g>
-      <circle cy="-38" r="36" fill="#ffb02e" />
-      <path d="M-36 -38h72M0 -74v72" stroke="#fff" strokeWidth="5" />
-      <path d="M-26 -63c14 12 14 38 0 50M26 -63c-14 12 -14 38 0 50" stroke="#fff" strokeWidth="5" fill="none" />
-      <circle cx="-14" cy="-54" r="8" fill="#fff" opacity=".35" />
-    </g>
-  );
-}
 
 /** The shared gradients: Shades (steel, brass…) plus a warm lamp glow and the fan blade. */
 function Defs({ id }: { id: string }) {
@@ -208,34 +179,52 @@ function Tag({ x, y, text, show, tone }: { x: number; y: number; text: string; s
   );
 }
 
-/* ================================================================ 1. what electronics do (told) */
-const ROOM: { label: string; sound: () => void }[] = [
-  { label: 'Light', sound: () => sfx.hum() },
-  { label: 'Sound', sound: () => sfx.twinkle() },
-  { label: 'Move', sound: () => sfx.whoosh() },
-  { label: 'Pictures', sound: () => sfx.click() },
-];
+/* ================================================================ 1. what electronics do (one tap) */
+const JOBS = ['Light', 'Sound', 'Move', 'Pictures'];
 
-export function GadgetRoom({ beat }: { beat: number }) {
+/** A dark shelf of four gadgets on one cable from a wall switch. Tap the switch: the cable lights and all four come on
+    at once (closing a switch starts the flow everywhere at the same moment), then their jobs pop up one by one. */
+export function GadgetRoom({ onTask }: { onTask?: Task }) {
   const id = svgId();
-  const lit = Math.min(beat, 4);
-  useEffect(() => { if (lit > 0) ROOM[lit - 1].sound(); }, [lit]);
-  const xs = [66, 182, 298, 414];
+  const [on, setOn] = useState(false);
+  const later = useLater();
+  const go = () => {
+    if (on) return;
+    sfx.click(); setOn(true);
+    later(() => sfx.hum(), 120);
+    JOBS.forEach((_, i) => later(() => sfx.blip(i * 4), 700 + i * 380));
+    later(() => onTask?.(true), 700 + JOBS.length * 380 + 300);
+  };
+  const xs = [126, 222, 318, 420];
   return (
     <div className={p.scene}>
-      <svg viewBox="0 0 480 250" className={`${p.svg} ${b.wide}`} role="img"
-        aria-label={lit ? `Gadgets that ${['make light', 'make sound', 'make things move', 'show pictures'].slice(0, lit).join(', ')}` : 'A lamp, a speaker, a fan and a TV, all switched off'}>
+      <svg viewBox="-14 0 494 250" className={`${p.svg} ${b.wide}`} role="img"
+        aria-label={on ? 'All four gadgets are on: light, sound, moving and pictures' : 'A lamp, a speaker, a fan and a TV, all off, and a switch'}>
         <Defs id={id} />
-        <rect x="10" y="186" width="460" height="14" rx="7" className={b.shelf} />
+        {/* the cable: from the switch, down and along the back of the shelf, one drop to each gadget */}
+        <g className={`${b.cable} ${on ? b.cableOn : ''}`}>
+          <path d={`M40 150 V176 H${xs[3]} ${xs.map(x => `M${x} 176 V184`).join(' ')}`} />
+        </g>
+        <rect x="70" y="186" width="400" height="14" rx="7" className={b.shelf} />
         {xs.map((x, i) => (
-          <g key={x} transform={`translate(${x} 186)`}><g className={i === lit - 1 ? b.fresh : ''}>
-            {i === 0 && <Lamp id={id} on={lit > 0} />}
-            {i === 1 && <Speaker on={lit > 1} />}
-            {i === 2 && <Fan id={id} speed={lit > 2 ? 1 : 0} size={.82} />}
-            {i === 3 && <Tv on={lit > 3} />}
-          </g></g>
+          <g key={x} transform={`translate(${x} 186)`}>
+            {i === 0 && <Lamp id={id} on={on} />}
+            {i === 1 && <Speaker on={on} />}
+            {i === 2 && <Fan id={id} speed={on ? 1 : 0} size={.82} />}
+            {i === 3 && <Tv on={on} />}
+          </g>
         ))}
-        {xs.map((x, i) => <Tag key={x} x={x} y={226} text={ROOM[i].label} show={i < lit} />)}
+        {xs.map((x, i) => (
+          <g key={x} style={{ ['--i' as string]: i }} className={b.late}><Tag x={x} y={228} text={JOBS[i]} show={on} /></g>
+        ))}
+        {/* the wall switch */}
+        <g transform="translate(40 112)" className={on ? '' : b.tapMe} {...(on ? {} : { ...press(go), 'data-hint': '', 'aria-label': 'Tap the switch' })}>
+          {!on && <rect x="-34" y="-46" width="68" height="92" rx="22" className={b.ring} />}
+          <rect x="-24" y="-36" width="48" height="72" rx="10" fill="#fff" stroke="#c3d4e8" strokeWidth="2.5" />
+          <rect x="-12" y="-24" width="24" height="48" rx="6" fill="#e9eff7" stroke="#b6c4d6" strokeWidth="1.5" />
+          <rect x="-10" y={on ? -22 : 0} width="20" height="22" rx="5" className={b.rocker} />
+          <text y={on ? 14 : -8} textAnchor="middle" className={b.rockerTxt}>{on ? 'ON' : 'OFF'}</text>
+        </g>
       </svg>
     </div>
   );
@@ -243,11 +232,20 @@ export function GadgetRoom({ beat }: { beat: number }) {
 
 /* ================================================================ 2. electronics everywhere (told) */
 const PLACES = ['At home', 'On the street', 'In hospitals', 'In space'];
+const PLACE_MS = 1500;
 
-export function Everywhere({ beat }: { beat: number }) {
+/** One picture that slides by itself from a home to a street, a hospital and space, then the task is done (a "watch"
+    step: nothing to tap but Continue at the end). */
+export function Everywhere({ onTask }: { onTask?: Task }) {
   const id = svgId();
-  const at = Math.min(beat, 3);
-  useEffect(() => { if (at > 0) sfx.whoosh(); }, [at]);
+  const [at, setAt] = useState(0);
+  const later = useLater();
+  // one place at a time, each timed from when it was shown, so a busy moment (Max's 3D loading) can delay the next
+  // place but never skip one
+  useEffect(() => {
+    if (at < 3) later(() => { sfx.whoosh(); setAt(at + 1); }, PLACE_MS);
+    else later(() => onTask?.(true), 900);
+  }, [at]);   // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={p.scene}>
       <svg viewBox="0 0 480 260" className={`${p.svg} ${b.wide}`} role="img" aria-label={`Electronics ${PLACES[at].toLowerCase()}`}>
@@ -438,67 +436,65 @@ export function TorchInside({ beat }: { beat: number }) {
   );
 }
 
-/* ================================================================ 4. which need electricity? (do) */
-type Thing = { key: string; name: string; electric: boolean; no?: string };
-const THINGS: Thing[] = [
-  { key: 'book', name: 'Book', electric: false, no: 'A book needs no electricity.' },
-  { key: 'phone', name: 'Phone', electric: true },
-  { key: 'apple', name: 'Apple', electric: false, no: 'An apple needs no electricity.' },
-  { key: 'fan', name: 'Fan', electric: true },
-  { key: 'ball', name: 'Ball', electric: false, no: 'A ball needs no electricity.' },
-  { key: 'lamp', name: 'Lamp', electric: true },
-];
-
-export function NeedsPower({ onTask }: { onTask?: Task }) {
-  const id = svgId();
-  const [found, setFound] = useState<string[]>([]);
-  const [shake, setShake] = useState<{ key: string; n: number } | null>(null);
-  const [line, setLine] = useState<string | null>(null);
-  const clean = useRef(true);
-  const paid = useRef(false);
+/* ================================================================ 4. charge the phone (do) */
+/** A phone standing dark, its battery empty, and a charger in the wall socket with its plug lying on the floor. Tap the
+    plug: it rises into the phone's port, the battery fills and the screen wakes. One tap. */
+export function PhoneCharge({ onTask }: { onTask?: Task }) {
+  const [plugged, setPlugged] = useState(false);
+  const [awake, setAwake] = useState(false);
   const later = useLater();
-  const total = THINGS.filter(t => t.electric).length;
-  const next = THINGS.find(t => t.electric && !found.includes(t.key));
-  const tap = (t: Thing) => {
-    if (paid.current || found.includes(t.key)) return;
-    if (!t.electric) { sfx.wrong(); clean.current = false; setShake(s => ({ key: t.key, n: (s?.n ?? 0) + 1 })); setLine(t.no ?? null); return; }
-    const now = [...found, t.key];
-    setFound(now); setLine(null);
-    if (t.key === 'lamp') sfx.hum(); else if (t.key === 'fan') sfx.whoosh(); else sfx.click();
-    later(() => sfx.right(), 150);
-    if (now.length === total) {
-      paid.current = true;
-      later(() => sfx.fanfare(), 700);
-      later(() => onTask?.(clean.current), 1100);
-    }
+  const go = () => {
+    if (plugged) return;
+    sfx.whoosh(); setPlugged(true);
+    later(() => { sfx.snap(); sfx.charge(); }, 650);
+    later(() => { sfx.twinkle(); setAwake(true); }, 1500);
+    later(() => onTask?.(true), 2100);
   };
+  // the phone stands on the floor at x 150..230, its port at (190, 232); the charger hangs in the socket at (380, 150)
+  const cable = plugged ? 'M190 266 C 190 276, 300 274, 380 202' : 'M308 252 C 340 258, 366 246, 380 202';
   return (
-    <div className={`${p.scene} ${b.gridScene}`}>
-      <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}><Defs id={id} /></svg>
-      <div className={b.grid}>
-        {THINGS.map(t => {
-          const on = found.includes(t.key);
-          return (
-            <button key={t.key} type="button" onClick={() => tap(t)} aria-pressed={on}
-              aria-label={on ? `${t.name}: needs electricity` : t.name}
-              className={`${b.card} ${on ? b.cardOn : ''} ${shake?.key === t.key ? b.cardNo : ''}`}
-              data-hint={next?.key === t.key ? '' : undefined} data-hint-late={next?.key === t.key ? '' : undefined}>
-              <svg key={shake?.key === t.key ? shake.n : 0} viewBox="-62 -146 124 156" className={b.cardArt} aria-hidden="true">
-                {t.key === 'book' && <Book />}
-                {t.key === 'phone' && <Phone on={on} />}
-                {t.key === 'apple' && <Apple />}
-                {t.key === 'fan' && <Fan id={id} speed={on ? 1 : 0} size={.9} />}
-                {t.key === 'ball' && <Ball />}
-                {t.key === 'lamp' && <Lamp id={id} on={on} />}
-              </svg>
-              <span>{t.name}</span>
-              {on && <i className={b.bolt} aria-hidden="true">⚡</i>}
-            </button>
-          );
-        })}
-      </div>
+    <div className={p.scene}>
+      <svg viewBox="0 0 440 284" className={`${p.svg} ${b.wide}`} role="img"
+        aria-label={awake ? 'The phone is charging and its screen is on' : 'A phone with no power, and its charger plug on the floor'}>
+        <ellipse cx="230" cy="262" rx="190" ry="8" fill="#000" opacity=".06" />
+        {/* the wall socket and the charger in it */}
+        <rect x="350" y="106" width="60" height="78" rx="12" fill="#fff" stroke="#c3d4e8" strokeWidth="2.5" />
+        <rect x="362" y="130" width="36" height="46" rx="8" fill="#f2f6fb" />
+        <rect x="364" y="138" width="32" height="62" rx="8" fill="#eef1f6" stroke="#b6c4d6" strokeWidth="2" />
+        <path d="M374 168 l6 -12 h-5 l4 -10" fill="none" stroke="#9aabc3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={cable} fill="none" stroke="#f4f6fa" strokeWidth="7" strokeLinecap="round" className={b.cord} />
+        <path d={cable} fill="none" stroke="#c9d3e1" strokeWidth="7" strokeLinecap="round" strokeDasharray="0 0" opacity=".45" className={b.cord} />
+        {/* the phone */}
+        <g className={awake ? b.on : ''} transform="translate(0 26)">
+          <rect x="150" y="40" width="80" height="166" rx="16" fill="#1c2232" />
+          <rect x="156" y="48" width="68" height="150" rx="11" fill="#0d121e" />
+          <g className={b.picture}>
+            <rect x="156" y="48" width="68" height="150" rx="11" fill="#6ea8ff" />
+            <circle cx="190" cy="124" r="20" fill="#ffd34d" />
+            <circle cx="183" cy="119" r="2.6" fill="#3a2a00" /><circle cx="197" cy="119" r="2.6" fill="#3a2a00" />
+            <path d="M181 129 q9 8 18 0" fill="none" stroke="#3a2a00" strokeWidth="2.6" strokeLinecap="round" />
+          </g>
+          {/* the battery icon: red and empty, filling green once plugged in */}
+          <g transform="translate(176 64)">
+            <rect width="26" height="13" rx="3" fill="none" stroke={plugged ? '#5ccf6a' : '#ec6a6e'} strokeWidth="2" />
+            <rect x="26" y="4" width="3" height="5" rx="1" fill={plugged ? '#5ccf6a' : '#ec6a6e'} />
+            <rect x="2.5" y="2.5" width="21" height="8" rx="1.5" className={`${b.fill} ${plugged ? b.fillOn : ''}`} />
+          </g>
+          {plugged && <path d="M192 80 l-6 12 h5 l-3 9 8 -13 h-5 l3 -8 z" fill="#ffd34d" className={b.boltIn} />}
+          <rect x="182" y="203" width="16" height="4" rx="2" fill="#3a4258" />
+        </g>
+        {/* the plug: lying on the floor, then up in the port */}
+        <g className={b.slide} style={{ transform: plugged ? 'translate(190px, 236px) rotate(0deg) scale(1.35)' : 'translate(278px, 252px) rotate(-90deg) scale(1.35)' }}>
+          <g className={plugged ? '' : b.tapMe} {...(plugged ? {} : { ...press(go), 'data-hint': '', 'aria-label': 'Tap the charger plug' })}>
+            {!plugged && <circle cx="0" cy="12" r="30" className={b.ring} />}
+            <circle cx="0" cy="12" r="30" fill="transparent" />
+            <rect x="-4" y="-6" width="8" height="7" rx="1.5" fill="#b3b9c8" />
+            <rect x="-8" y="0" width="16" height="22" rx="4" fill="#f4f6fa" stroke="#c3cbd8" strokeWidth="1.5" />
+          </g>
+        </g>
+      </svg>
       <div className={p.caption} aria-live="polite">
-        <p className={`${b.count} ${line ? b.countNo : ''}`}>{line ?? `${found.length} of ${total} found`}</p>
+        <p className={b.count}>{awake ? 'Charging!' : 'No power'}</p>
       </div>
     </div>
   );
