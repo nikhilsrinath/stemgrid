@@ -8,7 +8,8 @@
 
    - gadgetRoom (one tap): a lamp, a speaker, a fan and a TV on one switch; tap it and all four come on: light,
      sound, move, pictures
-   - everywhere (watch): one picture sliding by itself from a home to a street, a hospital and space
+   - everywhere (watch): one street at evening: a car stops at a red light while lights come on in a home, the
+     street and a hospital, a satellite crosses the sky, then the light turns green
    - torchInside (told): a torch turns see-through: the battery (power), the wires (the path), then the light shines
    - phoneCharge (do): a dead phone; tap the charger plug and it wakes
    - powerUp (do): a fan with nothing on its battery clip; tap the battery and it spins
@@ -182,8 +183,9 @@ function Tag({ x, y, text, show, tone }: { x: number; y: number; text: string; s
 /* ================================================================ 1. what electronics do (one tap) */
 const JOBS = ['Light', 'Sound', 'Move', 'Pictures'];
 
-/** A dark shelf of four gadgets on one cable from a wall switch. Tap the switch: the cable lights and all four come on
-    at once (closing a switch starts the flow everywhere at the same moment), then their jobs pop up one by one. */
+/** A shelf of four gadgets on one cable from a power strip standing on the shelf's end. Tap its switch: the cable lights
+    and all four come on at once (closing a switch starts the flow everywhere at the same moment), then their jobs pop
+    up one by one. The strip sits still on the shelf (owner, 19 Dec 2026: no floating, pulsing button). */
 export function GadgetRoom({ onTask }: { onTask?: Task }) {
   const id = svgId();
   const [on, setOn] = useState(false);
@@ -198,14 +200,14 @@ export function GadgetRoom({ onTask }: { onTask?: Task }) {
   const xs = [126, 222, 318, 420];
   return (
     <div className={p.scene}>
-      <svg viewBox="-14 0 494 250" className={`${p.svg} ${b.wide}`} role="img"
-        aria-label={on ? 'All four gadgets are on: light, sound, moving and pictures' : 'A lamp, a speaker, a fan and a TV, all off, and a switch'}>
+      <svg viewBox="0 0 480 250" className={`${p.svg} ${b.wide}`} role="img"
+        aria-label={on ? 'All four gadgets are on: light, sound, moving and pictures' : 'A lamp, a speaker, a fan and a TV, all off, and a power strip'}>
         <Defs id={id} />
-        {/* the cable: from the switch, down and along the back of the shelf, one drop to each gadget */}
+        {/* the cable: from the strip along the back of the shelf, one drop to each gadget */}
         <g className={`${b.cable} ${on ? b.cableOn : ''}`}>
-          <path d={`M40 150 V176 H${xs[3]} ${xs.map(x => `M${x} 176 V184`).join(' ')}`} />
+          <path d={`M80 178 H${xs[3]} ${xs.map(x => `M${x} 178 V184`).join(' ')}`} />
         </g>
-        <rect x="70" y="186" width="400" height="14" rx="7" className={b.shelf} />
+        <rect x="10" y="186" width="460" height="14" rx="7" className={b.shelf} />
         {xs.map((x, i) => (
           <g key={x} transform={`translate(${x} 186)`}>
             {i === 0 && <Lamp id={id} on={on} />}
@@ -217,155 +219,162 @@ export function GadgetRoom({ onTask }: { onTask?: Task }) {
         {xs.map((x, i) => (
           <g key={x} style={{ ['--i' as string]: i }} className={b.late}><Tag x={x} y={228} text={JOBS[i]} show={on} /></g>
         ))}
-        {/* the wall switch */}
-        <g transform="translate(40 112)" className={on ? '' : b.tapMe} {...(on ? {} : { ...press(go), 'data-hint': '', 'aria-label': 'Tap the switch' })}>
-          {!on && <rect x="-34" y="-46" width="68" height="92" rx="22" className={b.ring} />}
-          <rect x="-24" y="-36" width="48" height="72" rx="10" fill="#fff" stroke="#c3d4e8" strokeWidth="2.5" />
-          <rect x="-12" y="-24" width="24" height="48" rx="6" fill="#e9eff7" stroke="#b6c4d6" strokeWidth="1.5" />
-          <rect x="-10" y={on ? -22 : 0} width="20" height="22" rx="5" className={b.rocker} />
-          <text y={on ? 14 : -8} textAnchor="middle" className={b.rockerTxt}>{on ? 'ON' : 'OFF'}</text>
+        {/* the power strip, standing on the shelf: a rocker switch and a little light that comes on with it */}
+        <g transform="translate(46 186) scale(1.3)" className={on ? '' : b.tap} {...(on ? {} : { ...press(go), 'data-hint': '', 'aria-label': 'Tap the switch' })}>
+          <rect x="-30" y="-36" width="60" height="44" fill="transparent" />
+          <rect x="-26" y="-26" width="52" height="26" rx="7" fill="#fff" stroke="#c3d4e8" strokeWidth="2.5" />
+          <rect x="-17" y="-21" width="22" height="16" rx="4" fill="#e9eff7" stroke="#b6c4d6" strokeWidth="1.5" />
+          <rect x={on ? -15 : -6} y="-19" width="9" height="12" rx="2.5" className={`${b.rocker} ${on ? b.rockerOn : ''}`} />
+          <circle cx="15" cy="-13" r="3.6" className={`${b.pilot} ${on ? b.pilotOn : ''}`} />
         </g>
       </svg>
     </div>
   );
 }
 
-/* ================================================================ 2. electronics everywhere (told) */
-const PLACES = ['At home', 'On the street', 'In hospitals', 'In space'];
-const PLACE_MS = 1500;
+/* ================================================================ 2. electronics everywhere (watch) */
+/* One street, no slides (owner, 19 Dec 2026: realistic animation, not a slideshow). A car drives up, the traffic light
+   turns amber and red and it stops; evening falls and the electronics come on all over: the windows of a home (one
+   flickers blue with a TV), the street lamp, the car's headlights, the hospital's sign, while a heart monitor keeps
+   beating in its window; stars come out and a satellite crosses the sky; the light turns green and the car drives on.
+   Each moment is timed from the one before, so a busy moment can delay the story but never skip a part of it. */
+const STREET: [number, number][] = [[150, 1], [800, 2], [500, 3], [700, 4], [1600, 5], [300, 6], [1300, 7]];
+const CAR = { from: -120, stop: 142, to: 520 };
 
-/** One picture that slides by itself from a home to a street, a hospital and space, then the task is done (a "watch"
-    step: nothing to tap but Continue at the end). */
 export function Everywhere({ onTask }: { onTask?: Task }) {
   const id = svgId();
-  const [at, setAt] = useState(0);
+  const [st, setSt] = useState(0);
   const later = useLater();
-  // one place at a time, each timed from when it was shown, so a busy moment (Max's 3D loading) can delay the next
-  // place but never skip one
   useEffect(() => {
-    if (at < 3) later(() => { sfx.whoosh(); setAt(at + 1); }, PLACE_MS);
-    else later(() => onTask?.(true), 900);
-  }, [at]);   // eslint-disable-line react-hooks/exhaustive-deps
+    const next = STREET.find(([, k]) => k === st + 1);
+    if (!next) return;
+    later(() => {
+      if (next[1] === 2 || next[1] === 3 || next[1] === 5) sfx.blip(next[1]);
+      if (next[1] === 4) sfx.twinkle();
+      if (next[1] === 1 || next[1] === 6) sfx.whoosh();
+      if (next[1] === 7) onTask?.(true); else setSt(next[1]);
+    }, next[0]);
+  }, [st]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  const lit = st >= 3, night = st >= 1;
+  const light = st >= 5 || st < 2 ? 'g' : st === 2 ? 'a' : 'r';
+  const carX = st >= 6 ? CAR.to : st >= 1 ? CAR.stop : CAR.from;
+  const car = { transform: `translateX(${carX}px)`, transition: st >= 6 ? 'transform 1.5s cubic-bezier(.5, 0, .9, .6)' : 'transform 2s cubic-bezier(.2, .6, .3, 1)' };
+  const rolling = st < 4 || st >= 6;
+  const on = (d = 0) => ({ className: `${b.lit} ${lit ? b.litOn : ''}`, style: { transitionDelay: lit ? `${d}s` : '0s' } });
   return (
     <div className={p.scene}>
-      <svg viewBox="0 0 480 260" className={`${p.svg} ${b.wide}`} role="img" aria-label={`Electronics ${PLACES[at].toLowerCase()}`}>
+      <svg viewBox="0 0 480 260" className={`${p.svg} ${b.wide}`} role="img"
+        aria-label="A street at evening: lights come on in a home, on the street and in a hospital, and a satellite crosses the sky">
         <Defs id={id} />
-        <clipPath id={`${id}win`}><rect x="0" y="0" width="480" height="260" rx="20" /></clipPath>
-        <g clipPath={`url(#${id}win)`}>
-          <g className={b.strip} style={{ transform: `translateX(${-at * 480}px)` }}>
-            <Home id={id} />
-            <g transform="translate(480 0)"><Street /></g>
-            <g transform="translate(960 0)"><Hospital id={id} /></g>
-            <g transform="translate(1440 0)"><Space /></g>
+        <clipPath id={`${id}town`}><rect width="480" height="260" rx="20" /></clipPath>
+        <g clipPath={`url(#${id}town)`}>
+          {/* ---- the day: sky, sun, town, road */}
+          <rect width="480" height="260" fill="#cfeeff" />
+          <circle cx="410" cy="48" r="20" fill="#ffe27a" className={`${b.sun} ${night ? b.sunDown : ''}`} />
+          <rect x="150" y="112" width="50" height="90" fill="#b8c9dd" /><rect x="204" y="134" width="40" height="68" fill="#a9bbd2" />
+          <rect y="200" width="480" height="16" fill="#9fdc8a" />
+          <rect y="214" width="480" height="8" fill="#c9d3e1" />
+          <rect y="222" width="480" height="38" fill="#4b5672" />
+          <path d="M0 241h480" stroke="#fff" strokeWidth="3" strokeDasharray="22 20" opacity=".8" />
+          {/* home */}
+          <path d="M26 142l56 -44 56 44z" fill="#e5484d" />
+          <rect x="36" y="138" width="92" height="64" fill="#fff6ea" />
+          <rect x="46" y="150" width="24" height="20" rx="2" fill="#5b6b88" /><rect x="94" y="150" width="24" height="20" rx="2" fill="#5b6b88" />
+          <rect x="74" y="172" width="16" height="30" rx="2" fill="#a0673a" />
+          {/* street lamp and traffic light poles */}
+          <path d="M140 218V118q0 -8 8 -8h12" fill="none" stroke="#3b4560" strokeWidth="5" strokeLinecap="round" />
+          <rect x="158" y="106" width="20" height="8" rx="3" fill="#3b4560" />
+          <rect x="250" y="150" width="5" height="68" fill="#3b4560" />
+          <rect x="241" y="104" width="23" height="54" rx="7" fill="#2a3146" />
+          {/* hospital */}
+          <rect x="330" y="104" width="134" height="98" fill="#fdfdff" stroke="#d5deea" strokeWidth="2" />
+          <rect x="384" y="72" width="26" height="26" rx="5" fill="#fff" stroke="#e5484d" strokeWidth="2" />
+          <path d="M397 77v16M389 85h16" stroke="#e5484d" strokeWidth="5" strokeLinecap="round" />
+          <rect x="344" y="122" width="72" height="50" rx="3" fill="#dfe8f3" />
+          <rect x="428" y="122" width="24" height="24" rx="2" fill="#5b6b88" /><rect x="428" y="156" width="24" height="24" rx="2" fill="#5b6b88" />
+          <rect x="384" y="180" width="26" height="22" fill="#9fb4cf" />
+          {/* the car's body (its headlights are drawn over the evening, below) */}
+          <g style={car}>
+            <g transform="translate(0 236)">
+              <path d="M0 0h96v-18q-3 -11 -16 -13l-13 -15h-38l-15 15q-11 2 -14 13z" fill="#ff9f43" />
+              <path d="M32 -43h31l11 12h-53z" fill="#cfeeff" />
+              {[22, 74].map(x => (
+                <g key={x} transform={`translate(${x} 2)`}>
+                  <g className={`${b.wheel} ${rolling ? '' : b.parked}`}>
+                    <circle r="10" fill="#232a3d" /><circle r="4" fill="#9aa6bd" /><path d="M0 -9v18M-9 0h18" stroke="#5b6680" strokeWidth="2" />
+                  </g>
+                </g>
+              ))}
+            </g>
           </g>
-        </g>
-        <g key={at} className={b.place}>
-          <rect x="164" y="14" width="152" height="32" rx="16" className={b.placeBg} />
-          <text x="240" y="36" textAnchor="middle" className={b.placeTxt}>{PLACES[at]}</text>
-        </g>
-        <g transform="translate(240 246)">
-          {[0, 1, 2, 3].map(i => <circle key={i} cx={(i - 1.5) * 16} r="4.5" className={`${b.dot} ${i === at ? b.dotOn : ''}`} />)}
+
+          {/* ---- evening falls over all of it */}
+          <rect width="480" height="260" fill="#16204a" className={`${b.dusk} ${night ? b.duskOn : ''}`} />
+
+          {/* ---- what shines in the evening: stars and a satellite */}
+          <g className={`${b.lit} ${st >= 4 ? b.litOn : ''}`}>
+            {[[30, 24], [96, 60], [170, 30], [236, 70], [300, 22], [360, 52], [440, 90], [130, 96]].map(([x, y], i) => (
+              <circle key={i} cx={x} cy={y} r={i % 3 ? 1.4 : 2.2} fill="#fff" className={b.star} style={{ ['--i' as string]: i }} />
+            ))}
+          </g>
+          <g className={b.orbit} style={{ transform: st >= 4 ? 'translate(540px, 26px)' : 'translate(-60px, 50px)', transition: st >= 4 ? 'transform 4.2s linear' : 'none' }}>
+            <g transform="rotate(-8)">
+              <rect x="-34" y="-5" width="24" height="10" rx="1.5" fill="#2f5bd6" stroke="#9fb7ff" strokeWidth="1" />
+              <rect x="10" y="-5" width="24" height="10" rx="1.5" fill="#2f5bd6" stroke="#9fb7ff" strokeWidth="1" />
+              <rect x="-10" y="-1" width="20" height="2" fill="#c3cbd8" />
+              <rect x="-7" y="-8" width="14" height="16" rx="3" fill="#ffd34d" />
+              <circle cy="-11" r="2.4" fill="#ff5a5f" className={b.blink} />
+            </g>
+          </g>
+          {/* town windows */}
+          {[[156, 122], [176, 122], [156, 146], [176, 170], [212, 144], [226, 166]].map(([x, y], i) => (
+            <rect key={i} x={x} y={y} width="10" height="12" rx="1.5" fill="#ffd76a" {...on(.15 + i * .12)} />
+          ))}
+          {/* home: a lamp in one window, a TV flickering blue in the other */}
+          <g {...on(0)}>
+            <circle cx="58" cy="160" r="22" fill={`url(#${id}warm)`} />
+            <rect x="46" y="150" width="24" height="20" rx="2" fill="#ffd76a" />
+          </g>
+          <g {...on(.2)}>
+            <rect x="94" y="150" width="24" height="20" rx="2" fill="#8fc8ff" className={b.tvGlow} />
+          </g>
+          {/* the street lamp's light */}
+          <g {...on(.1)}>
+            <path d="M160 114 L130 214 H210 L176 114z" fill="#fff3b0" opacity=".28" />
+            <rect x="160" y="112" width="16" height="4" rx="2" fill="#fff3b0" />
+          </g>
+          {/* the hospital's sign and windows; its heart monitor beats day and night */}
+          <g {...on(.3)}>
+            <circle cx="397" cy="85" r="24" fill="#ff8a8e" opacity=".35" />
+            <rect x="384" y="72" width="26" height="26" rx="5" fill="#fff" />
+            <path d="M397 77v16M389 85h16" stroke="#e5484d" strokeWidth="5" strokeLinecap="round" />
+            <rect x="428" y="122" width="24" height="24" rx="2" fill="#fff0c2" /><rect x="428" y="156" width="24" height="24" rx="2" fill="#fff0c2" />
+            <rect x="344" y="122" width="72" height="50" rx="3" fill="#eaf3ff" opacity=".9" />
+          </g>
+          <rect x="352" y="128" width="56" height="34" rx="4" fill="#2a3146" />
+          <rect x="355" y="131" width="50" height="28" rx="2" fill="#0f1a24" />
+          <clipPath id={`${id}beat`}><rect x="355" y="131" width="50" height="28" rx="2" /></clipPath>
+          <g clipPath={`url(#${id}beat)`}>
+            <path className={b.beat} d="M355 147h10l3 -3 3 3h4l3 -12 3 20 3 -8h10l3 -3 3 3h4l3 -12 3 20 3 -8h10l3 -3 3 3h4l3 -12 3 20 3 -8h10"
+              fill="none" stroke="#5ccf6a" strokeWidth="2" strokeLinejoin="round" />
+          </g>
+          {/* the traffic light */}
+          {(['r', 'a', 'g'] as const).map((c, i) => (
+            <circle key={c} cx="252.5" cy={117 + i * 15} r="5.6" fill={c === 'r' ? '#ff4d4d' : c === 'a' ? '#ffc43d' : '#4fdc6a'}
+              className={`${b.signal} ${light === c ? b.signalOn : ''}`} />
+          ))}
+          {/* the car's headlights */}
+          <g style={car}>
+            <g transform="translate(0 236)" {...on(.05)}>
+              <path d="M94 -16 L150 -30 V0 Z" fill="#fff3b0" opacity=".4" />
+              <circle cx="93" cy="-16" r="3.4" fill="#fff6c8" />
+              <circle cx="2" cy="-14" r="2.6" fill="#ff5a5f" />
+            </g>
+          </g>
         </g>
       </svg>
     </div>
-  );
-}
-
-function Home({ id }: { id: string }) {
-  return (
-    <g>
-      <rect width="480" height="260" fill="#cfeeff" />
-      <circle cx="400" cy="56" r="22" fill="#ffe27a" />
-      <rect y="206" width="480" height="54" fill="#9fdc8a" />
-      <path d="M150 206V116l90 -62 90 62v90z" fill="#fff6ea" />
-      <path d="M134 120l106 -76 106 76" fill="none" stroke="#e5484d" strokeWidth="16" strokeLinejoin="round" strokeLinecap="round" />
-      <rect x="168" y="128" width="44" height="38" rx="4" className={b.window} />
-      <rect x="268" y="128" width="44" height="38" rx="4" className={b.window} />
-      <path d="M190 128v38M168 147h44M290 128v38M268 147h44" stroke="#fff6ea" strokeWidth="3" />
-      <rect x="222" y="160" width="36" height="46" rx="4" fill="#a0673a" />
-      <circle cx="250" cy="184" r="2.6" fill="#ffd34d" />
-      {/* a lamp glowing in the window, and a TV's light */}
-      <circle cx="190" cy="147" r="14" fill={`url(#${id}warm)`} className={b.flicker} />
-      <circle cx="380" cy="186" r="26" fill="#3cae55" /><rect x="376" y="196" width="8" height="18" fill="#7a5131" />
-      <circle cx="96" cy="190" r="18" fill="#3cae55" /><rect x="92" y="196" width="8" height="14" fill="#7a5131" />
-    </g>
-  );
-}
-
-function Street() {
-  return (
-    <g>
-      <rect width="480" height="260" fill="#d9ecff" />
-      <rect x="20" y="70" width="70" height="136" fill="#b8c9dd" /><rect x="96" y="100" width="56" height="106" fill="#a9bbd2" />
-      <rect x="380" y="84" width="84" height="122" fill="#b8c9dd" />
-      {[0, 1, 2].map(r => [0, 1].map(c => <rect key={`${r}${c}`} x={32 + c * 26} y={86 + r * 34} width="18" height="20" rx="2" fill="#fff" opacity=".7" />))}
-      <rect y="206" width="480" height="54" fill="#4b5672" />
-      <path d="M0 233h480" stroke="#fff" strokeWidth="4" strokeDasharray="26 22" />
-      {/* the traffic light, changing red, yellow, green */}
-      <rect x="236" y="96" width="8" height="112" fill="#3b4560" />
-      <rect x="216" y="40" width="48" height="104" rx="12" fill="#2a3146" />
-      <circle cx="240" cy="64" r="12" className={`${b.light} ${b.red}`} />
-      <circle cx="240" cy="92" r="12" className={`${b.light} ${b.amber}`} />
-      <circle cx="240" cy="120" r="12" className={`${b.light} ${b.green}`} />
-      {/* a car waiting */}
-      <g transform="translate(300 212)">
-        <path d="M0 0h104v-22q-4 -12 -18 -14l-14 -16h-42l-16 16q-12 2 -14 14z" fill="#ff9f43" />
-        <path d="M34 -48h34l12 13h-58z" fill="#cfeeff" />
-        <circle cx="24" cy="2" r="11" fill="#232a3d" /><circle cx="80" cy="2" r="11" fill="#232a3d" />
-        <circle cx="100" cy="-18" r="4" fill="#fff3b0" />
-      </g>
-    </g>
-  );
-}
-
-function Hospital({ id }: { id: string }) {
-  return (
-    <g>
-      <rect width="480" height="260" fill="#eef6ff" />
-      <rect y="206" width="480" height="54" fill="#cfdcec" />
-      <g transform="translate(60 54)">
-        <rect width="56" height="56" rx="12" fill="#fff" stroke="#e5484d" strokeWidth="3" />
-        <path d="M28 12v32M12 28h32" stroke="#e5484d" strokeWidth="9" strokeLinecap="round" />
-      </g>
-      {/* the heart monitor: a screen on a stand, its line running */}
-      <rect x="276" y="150" width="8" height="58" fill="#8d97ad" />
-      <path d="M252 206h56" stroke="#8d97ad" strokeWidth="8" strokeLinecap="round" />
-      <rect x="166" y="54" width="228" height="104" rx="12" fill="#2a3146" />
-      <rect x="176" y="64" width="208" height="84" rx="6" fill="#0f1a24" />
-      <clipPath id={`${id}ecg`}><rect x="176" y="64" width="208" height="84" rx="6" /></clipPath>
-      <g clipPath={`url(#${id}ecg)`}>
-        <g className={b.ecg}>
-          <path d="M176 110h40l8 -6 8 6h10l6 -34 8 58 6 -24h40l8 -6 8 6h10l6 -34 8 58 6 -24h40l8 -6 8 6h10l6 -34 8 58 6 -24h40l8 -6 8 6h10l6 -34 8 58 6 -24h40"
-            fill="none" stroke="#5ccf6a" strokeWidth="3" strokeLinejoin="round" />
-        </g>
-      </g>
-      <text x="370" y="84" textAnchor="end" className={b.bpm}>72 ♥</text>
-    </g>
-  );
-}
-
-function Space() {
-  return (
-    <g>
-      <rect width="480" height="260" fill="#16204a" />
-      {[[40, 30], [120, 70], [210, 24], [330, 50], [440, 90], [70, 150], [400, 170], [180, 120], [300, 140]].map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={i % 3 ? 1.6 : 2.4} fill="#fff" className={b.star} style={{ ['--i' as string]: i }} />
-      ))}
-      <circle cx="240" cy="470" r="250" fill="#3a8ee6" />
-      <path d="M40 250q60 -40 120 -30t70 -10q40 8 60 0t80 20" fill="#5ccf6a" opacity=".8" />
-      <circle cx="240" cy="470" r="256" fill="none" stroke="#9fd4ff" strokeWidth="6" opacity=".5" />
-      {/* the satellite, drifting slowly */}
-      <g className={b.sat}>
-        <g transform="translate(240 104) rotate(-14)">
-          <rect x="-104" y="-14" width="70" height="28" rx="3" fill="#2f5bd6" stroke="#9fb7ff" strokeWidth="2" />
-          <rect x="34" y="-14" width="70" height="28" rx="3" fill="#2f5bd6" stroke="#9fb7ff" strokeWidth="2" />
-          <path d="M-86 -14v28M-68 -14v28M-50 -14v28M52 -14v28M70 -14v28M88 -14v28M-104 0h70M34 0h70" stroke="#9fb7ff" strokeWidth="1" />
-          <rect x="-34" y="-3" width="68" height="6" fill="#c3cbd8" />
-          <rect x="-20" y="-22" width="40" height="44" rx="6" fill="#ffd34d" stroke="#c99a1c" strokeWidth="2" />
-          <path d="M0 -22v-12" stroke="#c3cbd8" strokeWidth="3" /><circle cy="-36" r="5" fill="#e5484d" className={b.blink} />
-        </g>
-      </g>
-    </g>
   );
 }
 
