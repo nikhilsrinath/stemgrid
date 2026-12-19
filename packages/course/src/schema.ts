@@ -285,8 +285,8 @@ export const SCENES = {
     props: { light: { type: 'enum', label: 'Which light', options: ['tower', 'harbour'], labels: ['The lighthouse beam', 'The harbour light'] } },
   },
   /* ---- Universe 0, Basics of Electronics, lesson 1: Electronics in the real world (play/basics1.tsx) */
-  gadgetRoom: { label: 'What electronics do', about: 'A lamp, a speaker, a fan and a TV on one wall switch, all off. One tap on the switch: all four come on at once, then their jobs pop up (light, sound, move, pictures).', props: {} },
-  everywhere: { label: 'Electronics everywhere', about: 'Plays by itself (a watch task, nothing to tap): one picture sliding from a home to a street with a traffic light, a hospital heart monitor and a satellite in space.', props: {} },
+  gadgetRoom: { label: 'What electronics do', about: 'A lamp, a speaker, a fan and a TV on one power strip, all off. One tap on the switch: all four come on at once, then their jobs pop up (light, sound, move, pictures).', props: {} },
+  everywhere: { label: 'Electronics everywhere', about: 'Plays by itself (a watch task, nothing to tap): one street at evening; a car stops at a red light, lights come on in a home, the street lamp, the car and a hospital (its heart monitor beating), a satellite crosses the sky, then the car drives on.', props: {} },
   torchInside: { label: 'Inside a torch', about: 'Told in beats: a torch. 1 its case turns see-through and the battery glows (power), 2 the wires glow with flowing charges (the path), 3 the light shines (the job).', props: {} },
   phoneCharge: { label: 'Charge the phone', about: 'A dark phone with an empty battery and its charger in the wall: tap the plug, it goes into the phone, the battery fills and the screen wakes. One tap.', props: {} },
   powerUp: { label: 'Power the fan', about: 'A fan with an empty battery holder and a 1.5 V battery beside it: tap the battery, it slides in and the fan spins. One tap.', props: {} },
