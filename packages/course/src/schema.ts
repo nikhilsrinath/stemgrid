@@ -13,8 +13,11 @@ export const PROLOGUE = { id: 'first-circuit', title: 'First Spark', note: 'Your
 
 /** The six galaxies the universes fall into, five universes each (docs/universe-plan.html). */
 export const GALAXIES = ['Power & Light', 'Build & Measure', 'Control & Motion', 'Energy & Switching', 'Senses', 'Time, Logic & the Brain'] as const;
-/** The galaxy (0 to 5) a universe sits in. */
-export const galaxyOf = (n: number) => Math.floor((n - 1) / 5);
+/** The galaxy (0 to 5) a universe sits in. Universe 0, Basics of Electronics (owner's request, 19 Dec 2026: the
+    ground floor before Battery Planet), opens the first galaxy. */
+export const galaxyOf = (n: number) => (n < 1 ? 0 : Math.floor((n - 1) / 5));
+/** The planned universes counted in "Universe N of 30": Universe 0 comes before them, so it isn't one of the 30. */
+export const counted = (atlas: readonly { n: number }[]) => atlas.filter(a => a.n >= 1).length;
 
 /* ---------------------------------------------------------------- vocabularies */
 
@@ -56,17 +59,19 @@ export const PICS = [
 ] as const;
 export type PicId = (typeof PICS)[number];
 
-/** A lesson's four phases, in order: Max always teaches before he asks. */
-export const PHASES = ['meet', 'play', 'do', 'check'] as const;
+/** A lesson's phases, in order: Max always teaches before he asks. `next` is the post-credit (owner's request,
+    19 Dec 2026): a short interactive tease of the next lesson, after everything else. A lesson uses the ones it needs. */
+export const PHASES = ['meet', 'play', 'do', 'check', 'next'] as const;
 export type Phase = (typeof PHASES)[number];
 
 /** draft: only on the console. soon: on the map, locked, "coming soon". live: playable. */
 export const STATUSES = ['draft', 'soon', 'live'] as const;
 export type Status = (typeof STATUSES)[number];
 
-/** A universe's shape: its planet has one ring per lesson (four, in Planet.tsx and the 3D shows), then one ending
-    project. Drafts don't count. */
-export const LESSONS_PER_UNIVERSE = 4;
+/** A universe's shape: its planet has one ring per lesson (Planet.tsx draws as many as it has), then at most one
+    ending project. Most universes have four lessons; Basics of Electronics has six, the most a planet can carry.
+    Drafts don't count. */
+export const LESSONS_PER_UNIVERSE = 6;
 
 export const STOP_KINDS = ['lesson', 'project'] as const;
 export type StopKind = (typeof STOP_KINDS)[number];
@@ -279,6 +284,13 @@ export const SCENES = {
     label: 'Build a harbour light', about: 'A 9 V loop, an empty resistor spot and a drawer of four resistors that show only their stripes. The beam: turn the white LED the right way round, pick the bright-but-safe resistor (470 Ω), switch on. The harbour light: a red LED that should glow gently (4.7 kΩ). Done when the light is right.',
     props: { light: { type: 'enum', label: 'Which light', options: ['tower', 'harbour'], labels: ['The lighthouse beam', 'The harbour light'] } },
   },
+  /* ---- Universe 0, Basics of Electronics, lesson 1: Electronics in the real world (play/basics1.tsx) */
+  gadgetRoom: { label: 'What electronics do', about: 'Told in beats: a room with a lamp, a speaker, a fan and a TV, all off. 1 the lamp lights, 2 the speaker plays, 3 the fan spins, 4 the TV shows a picture.', props: {} },
+  everywhere: { label: 'Electronics everywhere', about: 'Told in beats: a picture that slides from a home (0) to a street with a traffic light (1), a hospital heart monitor (2) and a satellite in space (3).', props: {} },
+  torchInside: { label: 'Inside a torch', about: 'Told in beats: a torch. 1 its case turns see-through and the battery glows (power), 2 the wires glow with flowing charges (the path), 3 the light shines (the job).', props: {} },
+  needsPower: { label: 'Which need electricity?', about: 'Six things (phone, fan, lamp, book, apple, ball): tap the three that need electricity. Each one wakes up when found; a wrong one shakes. Done when all three are found.', props: {} },
+  powerUp: { label: 'Power the fan', about: 'A fan with an empty battery holder and a 1.5 V battery beside it: tap the battery, it slides in and the fan spins. One tap.', props: {} },
+  voltTease: { label: 'Next up: voltage', about: 'Post-credit: the fan spinning slowly on one 1.5 V cell, and two cells in a row (3 V) to tap. They swap in, the fan spins faster and Voltage pops up as the next lesson.', props: {} },
 } as const satisfies Record<string, SceneSpec>;
 export type SceneId = keyof typeof SCENES;
 export const SCENE_IDS = Object.keys(SCENES) as SceneId[];

@@ -77,7 +77,7 @@ function Grid({ tiles, home, base }: { tiles: Tile[]; home: number; base: string
             <>
               <span className={m.orb}>
                 {here && <MaxSpot size={120} className={m.spot} />}
-                <span className={m.ball}><Planet theme={t.theme} size={180} lit={t.lit} /></span>
+                <span className={m.ball}><Planet theme={t.theme} size={180} rings={t.u ? t.u.stops.filter(st => st.kind === 'lesson').length || 4 : 4} lit={t.lit} /></span>
               </span>
               <small>Universe {t.n}</small>
               <b>{t.world}</b>

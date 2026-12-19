@@ -15,7 +15,7 @@ import { FIRST_LESSON, type PartName } from '@/lib/learner';
 
 export type { AtlasEntry, Glyph, Lesson, Stop, Theme, Universe } from '@stemgrid/course';
 export type { Course } from '@stemgrid/course';
-export { PROLOGUE, GALAXIES, galaxyOf } from '@stemgrid/course';
+export { PROLOGUE, GALAXIES, galaxyOf, counted } from '@stemgrid/course';
 
 /* ---- compile-time: the package's vocabularies match what this app draws (a mismatch fails the build) */
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;

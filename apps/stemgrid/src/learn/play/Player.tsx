@@ -31,7 +31,10 @@ import p from './play.module.css';
 type Screen = 'steps' | 'recap' | 'ring' | 'universe' | 'complete' | 'levelup' | 'streak' | 'streakgoal';
 const PHASES: { id: Phase; label: string }[] = [
   { id: 'meet', label: 'Meet' }, { id: 'play', label: 'Play' }, { id: 'do', label: 'Do' }, { id: 'check', label: 'Check' },
+  { id: 'next', label: 'Next up' },
 ];
+/** The rings on a universe's planet: one per lesson (four in most universes, six in Basics of Electronics). */
+const ringsOf = (u: Universe) => u.stops.filter(s => s.kind === 'lesson').length || 4;
 
 /* Every lesson is light, in every universe (owner's request, 15 Dec 2026: the same lesson look everywhere): the day
    sky and white cards, in the universe's own colours. Night universes stay night on /learn and in their 3D shows. */
@@ -122,7 +125,7 @@ function Run({ lesson, universe, next, preview, member, screen, setScreen, at, s
       const lessons = universe.stops.filter(s => s.kind === 'lesson');
       const lit = lessons.filter(s => learner.lessons[s.id]).length;
       const fresh = lessons.findIndex(s => s.id === lesson.id);
-      view = <Ring universe={universe} lit={lit} fresh={fresh} text={lesson.ring} onNext={() => go('complete')} />;
+      view = <Ring universe={universe} rings={ringsOf(universe)} lit={lit} fresh={fresh} text={lesson.ring} onNext={() => go('complete')} />;
       break;
     }
     case 'universe':
@@ -264,7 +267,7 @@ function Steps({ lesson, at, onNext, onExit }: { lesson: Lesson; at: number; onN
           </div>
           <SoundToggle />
         </div>
-        <Phases now={step.phase} />
+        <Phases now={step.phase} steps={lesson.steps} />
       </header>
 
       <main className={p.lesson}>
@@ -321,11 +324,14 @@ function Foot({ left, children, tone }: { left?: React.ReactNode; children: Reac
   );
 }
 
-function Phases({ now }: { now: Phase }) {
-  const k = PHASES.findIndex(x => x.id === now);
+/** The lesson's phases along the top: only the ones it uses (a project has no Play; Basics of Electronics' lessons
+    end with Next up, the post-credit). */
+function Phases({ now, steps }: { now: Phase; steps: readonly Step[] }) {
+  const used = PHASES.filter(x => steps.some(s => s.phase === x.id));
+  const k = used.findIndex(x => x.id === now);
   return (
     <ol className={p.phases} aria-label="Lesson phases">
-      {PHASES.map((x, i) => (
+      {used.map((x, i) => (
         <li key={x.id} className={i < k ? p.phaseDone : i === k ? p.phaseNow : ''} aria-current={i === k ? 'step' : undefined}>
           <span>{i < k ? '✓' : i + 1}</span>{x.label}
         </li>
@@ -414,7 +420,7 @@ function ringSize() {
     ? Math.round(Math.max(320, Math.min(600, Math.min(w, 1240) - 600, h - 300)))
     : Math.round(Math.max(220, Math.min(460, w - 24, h - 360)));
 }
-function Ring({ universe, lit, fresh, text, onNext }: { universe: Universe; lit: number; fresh: number; text: string; onNext: () => void }) {
+function Ring({ universe, rings, lit, fresh, text, onNext }: { universe: Universe; rings: number; lit: number; fresh: number; text: string; onNext: () => void }) {
   useKeys();
   const reduced = typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [count, setCount] = useState(reduced ? lit : lit - 1);
@@ -443,12 +449,12 @@ function Ring({ universe, lit, fresh, text, onNext }: { universe: Universe; lit:
           <div className={p.ringStage}>
             <span className={p.rays} aria-hidden="true" />
             <span className={p.ringBloom} aria-hidden="true" />
-            <Planet theme={universe.theme} size={size} lit={lit} fresh={fresh} alive className={p.ringPlanet} />
+            <Planet theme={universe.theme} size={size} rings={rings} lit={lit} fresh={fresh} alive className={p.ringPlanet} />
           </div>
           <div className={p.ringTally}>
-            <b className={p.ringCount}><span key={count} className={count === lit ? p.ringNum : undefined}>{count}</span> of 4 rings lit</b>
+            <b className={p.ringCount}><span key={count} className={count === lit ? p.ringNum : undefined}>{count}</span> of {rings} rings lit</b>
             <span className={p.pips} aria-hidden="true">
-              {[0, 1, 2, 3].map(i => <i key={i} className={`${i < count ? p.pipOn : ''} ${i === fresh && count === lit ? p.pipNew : ''}`} />)}
+              {Array.from({ length: rings }, (_, i) => <i key={i} className={`${i < count ? p.pipOn : ''} ${i === fresh && count === lit ? p.pipNew : ''}`} />)}
             </span>
           </div>
         </div>
@@ -523,10 +529,10 @@ function Finale({ universe, next, text, onNext }: { universe: Universe; next: At
               <div className={p.ringStage}>
                 <span className={p.rays} aria-hidden="true" />
                 <span className={p.ringBloom} aria-hidden="true" />
-                <Planet theme={universe.theme} size={size} lit={4} alive className={p.ringPlanet} />
+                <Planet theme={universe.theme} size={size} rings={ringsOf(universe)} lit={ringsOf(universe)} alive className={p.ringPlanet} />
               </div>
               <div className={p.ringTally}>
-                <span className={p.pips} aria-hidden="true">{[0, 1, 2, 3].map(i => <i key={i} className={p.pipOn} />)}</span>
+                <span className={p.pips} aria-hidden="true">{Array.from({ length: ringsOf(universe) }, (_, i) => <i key={i} className={p.pipOn} />)}</span>
                 {next && <span className={p.nextWorld}>Next: <b style={{ color: next.c }}>{next.world}</b></span>}
               </div>
             </div>
