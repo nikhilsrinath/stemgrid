@@ -86,7 +86,7 @@ export default function Profile({ profile, parent, name, usesPassword, planets, 
               {planets.map(pl => (
                 <li key={pl.n} data-done={pl.done || undefined} data-here={pl.n === here || undefined} data-none={!pl.lit && !pl.done || undefined}
                   style={{ '--c': pl.theme.c } as CSSProperties}>
-                  <Planet theme={pl.theme} size={150} lit={pl.lit} dim={!pl.lit && !pl.done && pl.n !== here} className={s.planet} />
+                  <Planet theme={pl.theme} size={150} rings={pl.total || 4} lit={pl.lit} dim={!pl.lit && !pl.done && pl.n !== here} className={s.planet} />
                   <b>{pl.world}</b>
                   <small>{pl.done ? 'Complete' : `${pl.lit} of ${pl.total} lessons`}</small>
                 </li>

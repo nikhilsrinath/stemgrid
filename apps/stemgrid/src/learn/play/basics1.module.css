@@ -1,0 +1,137 @@
+/* Basics of Electronics, lesson 1 (basics1.tsx). Motion is transform and opacity only; loops stop with reduced motion
+   (end of file). Lessons are always light, so the art is drawn for a white card. */
+
+.wide.wide { max-width: 680px; }
+.shelf { fill: #e3ecf6; stroke: #cfdcec; stroke-width: 1.5; }
+
+/* ---------------------------------------------------------------- word tags */
+.tag { opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+.tagOn { opacity: 1; transform: none; }
+.tag rect { fill: var(--tone); stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .14)); }
+.tag text { fill: var(--tone-ink, #10210f); font-size: 14px; font-weight: 900; letter-spacing: .02em; }
+.tagBad rect { fill: #ffe1e1; stroke: #ec6a6e; }
+.tagBad text { fill: #a3262b; }
+
+/* the gadget that has just woken gives a little hop */
+.fresh { animation: hop .55s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes hop { 40% { transform: translateY(-8px); } }
+.fresh { transform-box: fill-box; transform-origin: center bottom; }
+
+/* ---------------------------------------------------------------- the gadgets */
+.halo { opacity: 0; transition: opacity .5s; }
+.on .halo { opacity: 1; }
+.bulb { fill: #e8edf4; transition: fill .3s; }
+.on .bulb { fill: #fff3b0; }
+.shade { fill: #f2e3c8; transition: fill .3s; }
+.on .shade { fill: #ffe7a6; }
+
+.cone { transform-box: fill-box; transform-origin: center; }
+.on .cone { animation: pump .32s ease-in-out infinite; }
+@keyframes pump { 50% { transform: scale(1.1); } }
+.note { fill: var(--tone-dk); font-size: 22px; font-weight: 900; opacity: 0; }
+.on .note { animation: noteUp 1.6s calc(var(--i) * .45s) ease-out infinite; }
+@keyframes noteUp { 0% { opacity: 0; transform: translateY(8px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px); } }
+
+/* each spinning group holds an empty circle round the hub, so its box is centred on the hub */
+.spinA, .spinB { transform-box: fill-box; transform-origin: center; }
+.on .spinA { animation: spin 1.1s linear infinite; }
+.fast .spinB { animation: spin .5s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.breeze path { fill: none; stroke: var(--tone-dk); stroke-width: 3; stroke-linecap: round; opacity: 0; }
+.on .breeze path { animation: breeze 1.2s calc(var(--i) * .2s) ease-out infinite; }
+.fast .breeze path { animation-duration: .6s; }
+@keyframes breeze { 0% { opacity: 0; transform: translateX(-6px); } 40% { opacity: .7; } 100% { opacity: 0; transform: translateX(14px); } }
+
+.picture { opacity: 0; transition: opacity .45s; }
+.on .picture { opacity: 1; }
+
+/* ---------------------------------------------------------------- everywhere */
+.strip { transition: transform .8s cubic-bezier(.6, 0, .25, 1); }
+.place { animation: placeIn .5s .25s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes placeIn { from { opacity: 0; transform: translateY(-8px); } }
+.placeBg { fill: #fff; stroke: var(--tone); stroke-width: 2.5; filter: drop-shadow(0 4px 10px rgba(28, 64, 120, .18)); }
+.placeTxt { fill: var(--tone-txt, #17253f); font-size: 16px; font-weight: 900; }
+.dot { fill: #fff; opacity: .6; transition: opacity .3s, transform .3s; transform-box: fill-box; transform-origin: center; }
+.dotOn { fill: var(--tone); opacity: 1; transform: scale(1.3); }
+.window { fill: #ffe9a0; }
+.flicker { animation: flicker 3s ease-in-out infinite; }
+@keyframes flicker { 50% { opacity: .55; } }
+.light { opacity: .18; }
+.red { fill: #ff4d4d; animation: red 4.5s infinite; }
+.amber { fill: #ffc43d; animation: amber 4.5s infinite; }
+.green { fill: #4fdc6a; animation: green 4.5s infinite; }
+@keyframes red { 0%, 38% { opacity: 1; } 40%, 100% { opacity: .18; } }
+@keyframes amber { 0%, 38% { opacity: .18; } 40%, 52% { opacity: 1; } 54%, 100% { opacity: .18; } }
+@keyframes green { 0%, 52% { opacity: .18; } 54%, 98% { opacity: 1; } 100% { opacity: .18; } }
+.ecg { animation: ecg 2.4s linear infinite; }
+@keyframes ecg { to { transform: translateX(-104px); } }
+.bpm { fill: #5ccf6a; font-size: 16px; font-weight: 900; }
+.star { animation: twinkle 2.4s calc(var(--i) * .3s) ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: .3; } }
+.sat { animation: drift 6s ease-in-out infinite; }
+@keyframes drift { 50% { transform: translate(8px, -6px); } }
+.blink { animation: twinkle 1s steps(2) infinite; }
+
+/* ---------------------------------------------------------------- the torch */
+.case { transition: opacity .7s; }
+.caseOpen { opacity: .16; }
+.inside { opacity: 0; transition: opacity .6s .15s; }
+.insideOn { opacity: 1; }
+.part { transition: opacity .4s, filter .4s; }
+[data-stage='2'] .part:not(.partNow), [data-stage='1'] .part:not(.partNow) { opacity: .55; }
+.partNow { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tone) 70%, transparent)); }
+.wire { stroke: #c98a4a; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.wireGlow { stroke: var(--tone); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .4s; }
+[data-stage='2'] .wireGlow, [data-stage='3'] .wireGlow { opacity: .9; }
+.lever { transition: d .3s; }
+.charge { fill: #ffd34d; stroke: #b07a00; stroke-width: 1; }
+.beam { opacity: 0; transition: opacity .5s; }
+.beamOn { opacity: 1; }
+.bulbGlow { opacity: 0; transition: opacity .4s; transform-box: fill-box; transform-origin: center; }
+.bulbOn { opacity: 1; transform: scale(2); }
+
+/* ---------------------------------------------------------------- which need electricity? */
+.gridScene { justify-content: center; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.6vw, 14px); width: 100%; max-width: 540px; }
+.card {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 10px;
+  border: 2px solid var(--rim); border-radius: 18px; background: var(--panel); box-shadow: 0 4px 0 var(--rim);
+  color: var(--text); font: 800 14px/1.1 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer;
+  transition: transform .15s, border-color .25s, background .25s, box-shadow .25s;
+}
+.card:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--rim); }
+.card:focus-visible { outline: 3px solid #9ad4ff; outline-offset: 2px; }
+.cardArt { width: 100%; max-width: 132px; aspect-ratio: 124 / 156; max-height: 20vh; }
+.card .breeze, .card .halo { display: none; }
+.cardOn { border-color: #3cc46c; background: #effbf2; box-shadow: 0 4px 0 #3cc46c; cursor: default; }
+.cardNo { animation: shake .4s, redEdge 1.2s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes redEdge { 0%, 60% { border-color: #ec6a6e; } }
+.bolt { position: absolute; top: 6px; right: 8px; font-style: normal; font-size: 18px; animation: boltIn .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes boltIn { from { opacity: 0; transform: scale(.3); } }
+.count { margin: 0; font-size: 15px; font-weight: 800; color: var(--muted); }
+.countNo { color: var(--bad-txt); animation: shake .4s; }
+
+/* ---------------------------------------------------------------- the fan bench */
+.sign { font-size: 20px; font-weight: 900; }
+.volts { fill: var(--tone-txt, #17253f); font-size: 12px; font-weight: 900; }
+.slide { transition: transform .65s cubic-bezier(.3, 1.1, .4, 1), opacity .5s; }
+.tapMe { cursor: pointer; outline: none; transform-box: fill-box; transform-origin: center; animation: nudge 1.8s ease-in-out infinite; }
+.tapMe:focus-visible { filter: drop-shadow(0 0 6px #9ad4ff); }
+@keyframes nudge { 50% { transform: scale(1.05); } }
+.ring { fill: none; stroke: var(--tone); stroke-width: 3; opacity: .7; transform-box: fill-box; transform-origin: center; animation: ring 1.8s ease-out infinite; }
+@keyframes ring { 0% { transform: scale(.9); opacity: .8; } 100% { transform: scale(1.15); opacity: 0; } }
+.next { opacity: 0; transform: scale(.6); transform-box: fill-box; transform-origin: center; pointer-events: none;
+  transition: opacity .35s, transform .55s cubic-bezier(.3, 1.6, .5, 1); }
+.nextOn { opacity: 1; transform: none; }
+.nextBg { fill: var(--tone); stroke: #fff; stroke-width: 4; filter: drop-shadow(0 6px 0 var(--tone-dk)); }
+.nextKick { fill: var(--tone-ink, #10210f); font-size: 12px; font-weight: 900; letter-spacing: .16em; opacity: .75; }
+.nextWord { fill: var(--tone-ink, #10210f); font-size: 30px; font-weight: 900; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fresh, .on .cone, .on .note, .on .spinA, .fast .spinB, .on .breeze path, .flicker, .red, .amber, .green, .ecg, .star, .sat, .blink,
+  .tapMe, .ring, .cardNo, .countNo, .place, .bolt { animation: none; }
+  .on .breeze path, .on .note { opacity: .6; }
+  .light { opacity: 1; }
+  .strip, .slide, .tag, .next, .case, .inside { transition: none; }
+}

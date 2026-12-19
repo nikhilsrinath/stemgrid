@@ -56,7 +56,7 @@ export default function UniverseEditor({ row, n, base, revisions, hasLessons }: 
           <div className={s.form}>
             <div className={s.formRow}>
               <F label="Number" hint={row ? 'Fixed once created.' : 'Its place in the course.'}>
-                <input className={s.input} type="number" min={1} max={99} value={u.n} disabled={!!row} onChange={e => set({ n: Number(e.target.value) })} {...invalid(problems, 'n')} />
+                <input className={s.input} type="number" min={0} max={99} value={u.n} disabled={!!row} onChange={e => set({ n: Number(e.target.value) })} {...invalid(problems, 'n')} />
               </F>
               <F label="Part" hint="What it is about: Battery, Wire, LED…">
                 <input className={s.input} value={u.part} maxLength={LIMITS.part} onChange={e => set({ part: e.target.value })} {...invalid(problems, 'part')} />

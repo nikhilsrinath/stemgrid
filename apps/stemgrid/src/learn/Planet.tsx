@@ -1,4 +1,5 @@
-/* A universe's planet: a glowing sphere in its colours with four rings, one per lesson. Lit rings glow in the
+/* A universe's planet: a glowing sphere in its colours with a ring per lesson (four in most universes; `rings` says
+   how many, six for Basics of Electronics). Lit rings glow in the
    universe's colour; `fresh` draws one ring lighting up (the end of a lesson). The rings pass behind the planet and
    in front of it, so the front halves are drawn again on top. Each ring is one loop: the back half runs left to right
    over the top, the front half right to left under the bottom.
@@ -10,6 +11,8 @@ import type { Theme } from './course';
 import s from './planet.module.css';
 
 const RINGS = [52, 61, 70, 79];
+/** The rings' sizes: the usual four, or more spread over a little more room. */
+const ringsFor = (n: number) => (n === 4 ? RINGS : Array.from({ length: n }, (_, i) => n === 1 ? 66 : 50 + (i * 32) / (n - 1)));
 /* the fresh ring: the back half draws from DRAW for HALF seconds, then the front half; it's lit at IGNITE */
 export const DRAW = 0.5, HALF = 0.6, IGNITE = DRAW + 2 * HALF;
 const SPARKS = Array.from({ length: 18 }, (_, i) => {
@@ -17,8 +20,8 @@ const SPARKS = Array.from({ length: 18 }, (_, i) => {
   return { x: Math.cos(a) * d, y: Math.sin(a) * d * 0.7, r: 1.4 + (i % 3) * 0.7, w: (i % 4) * 0.05 };
 });
 
-export default function Planet({ theme, size = 120, lit = 0, fresh, dim, alive, className }: {
-  theme: Theme; size?: number; lit?: number; fresh?: number; dim?: boolean; alive?: boolean; className?: string;
+export default function Planet({ theme, size = 120, rings = 4, lit = 0, fresh, dim, alive, className }: {
+  theme: Theme; size?: number; rings?: number; lit?: number; fresh?: number; dim?: boolean; alive?: boolean; className?: string;
 }) {
   const id = useId().replace(/:/g, '');
   const reduced = typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,14 +65,14 @@ export default function Planet({ theme, size = 120, lit = 0, fresh, dim, alive, 
           <circle r="36" className={s.ripple} />
         </g>
       )}
-      <g transform="rotate(-16)">{RINGS.map((rx, i) => ring(rx, i, false))}</g>
+      <g transform="rotate(-16)">{ringsFor(rings).map((rx, i) => ring(rx, i, false))}</g>
       <circle r="34" fill={`url(#${id}g)`} />
       <g clipPath={`url(#${id}c)`} opacity=".22" fill="none" stroke={theme.dk} strokeWidth="5">
         <path d="M-40 -8c20 7 60 7 80 0M-40 12c20 6 60 6 80 0" />
       </g>
       <circle r="34" fill="none" stroke="#fff" strokeOpacity=".25" strokeWidth="1.5" />
       {show && fresh != null && <circle r="34" fill="#fff" className={s.flash} style={{ ['--t' as string]: `${IGNITE}s` }} />}
-      <g transform="rotate(-16)">{RINGS.map((rx, i) => ring(rx, i, true))}</g>
+      <g transform="rotate(-16)">{ringsFor(rings).map((rx, i) => ring(rx, i, true))}</g>
       {show && fresh != null && (
         <g style={{ ['--t' as string]: `${IGNITE}s` }}>
           {SPARKS.map((p, i) => (

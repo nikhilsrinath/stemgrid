@@ -20,6 +20,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const MOODS = ['happy', 'excited', 'cool', 'sleepy', 'celebrating', 'charging', 'love', 'thinking', 'surprised', 'winking'];
 const UNIVERSES = [
+  { n: 0, theme: { c: '#5ccf6a', c2: '#2fae7a', dk: '#1f7a3a', day: true }, rings: 6 },
   { n: 1, theme: { c: '#f7c948', c2: '#ff9f1c', dk: '#c9921a', day: true } },
   { n: 2, theme: { c: '#e8833a', c2: '#f3462f', dk: '#bb5b16', day: true } },
   { n: 3, theme: { c: '#ff4f8b', c2: '#8b5cff', dk: '#c2185b' } },
@@ -50,12 +51,14 @@ const maxCelebrating = fileUrl(path.join(OUT, 'max-celebrating.png'));
 
 // 2. planets (Planet.tsx's drawing, every ring lit)
 const RINGS = [52, 61, 70, 79];
-function planet({ c, c2, dk }, { stars = true } = {}) {
+const ringsFor = n => (n === 4 ? RINGS : Array.from({ length: n }, (_, i) => 50 + (i * 32) / (n - 1)));   // as Planet.tsx
+function planet({ c, c2, dk }, { stars = true, count = 4 } = {}) {
+  const RS = ringsFor(count);
   const arc = (rx, front) => { const ry = rx * 0.26; return front ? `M${rx} 0A${rx} ${ry} 0 0 1 ${-rx} 0` : `M${-rx} 0A${rx} ${ry} 0 0 1 ${rx} 0`; };
-  const rings = front => RINGS.map(rx => `<path d="${arc(rx, front)}" fill="none" stroke="${c}" stroke-width="3" filter="url(#glow)"/><path d="${arc(rx, front)}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>`).join('');
+  const rings = front => RS.map(rx => `<path d="${arc(rx, front)}" fill="none" stroke="${c}" stroke-width="3" filter="url(#glow)"/><path d="${arc(rx, front)}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>`).join('');
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const dots = stars ? Array.from({ length: 45 }, () => `<circle cx="${(rnd() * 180 - 90).toFixed(1)}" cy="${(rnd() * 124 - 122).toFixed(1)}" r="${[0.4, 0.5, 0.7, 0.9][Math.floor(rnd() * 4)]}" fill="#fff" opacity="${(0.35 + rnd() * 0.55).toFixed(2)}"/>`).join('') : '';
-  const moons = RINGS.map((rx, i) => { const a = [0.6, 2.3, 4.1, 1.2][i]; const x = (rx * Math.cos(a)).toFixed(1), y = (rx * 0.26 * Math.sin(a)).toFixed(1); return `<circle cx="${x}" cy="${y}" r="2.2" fill="${c}"/><circle cx="${x}" cy="${y}" r="1" fill="#fff"/>`; }).join('');
+  const moons = RS.map((rx, i) => { const a = [0.6, 2.3, 4.1, 1.2, 3.2, 5.3][i]; const x = (rx * Math.cos(a)).toFixed(1), y = (rx * 0.26 * Math.sin(a)).toFixed(1); return `<circle cx="${x}" cy="${y}" r="2.2" fill="${c}"/><circle cx="${x}" cy="${y}" r="1" fill="#fff"/>`; }).join('');
   return `<svg viewBox="-90 -62 180 124" width="100%" style="display:block;overflow:visible">
 <defs><radialGradient id="g" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff8dc"/><stop offset=".32" stop-color="${c}"/><stop offset=".72" stop-color="${c2}"/><stop offset="1" stop-color="${dk}"/></radialGradient>
 <radialGradient id="a"><stop offset=".45" stop-color="${c}" stop-opacity=".22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
@@ -64,15 +67,15 @@ ${dots}<circle r="58" fill="url(#a)"/><g transform="rotate(-16)">${rings(false)}
 <circle r="34" fill="url(#g)"/><g clip-path="url(#cl)" opacity=".22" fill="none" stroke="${dk}" stroke-width="5"><path d="M-40 -8c20 7 60 7 80 0M-40 12c20 6 60 6 80 0"/></g>
 <circle r="34" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5"/><g transform="rotate(-16)">${rings(true)}${moons}</g></svg>`;
 }
-for (const { n, theme } of UNIVERSES) {
+for (const { n, theme, rings = 4 } of UNIVERSES) {
   const sky = theme.day
     ? 'radial-gradient(circle at 50% 62%,#ffffff 0,#e6f5ff 30%,#cfeaff 62%)'
     : 'radial-gradient(circle at 50% 60%,#3a2470 0,#141033 62%)';
   const clouds = theme.day ? [[40, 300, 150], [430, 250, 130], [80, 120, 90], [470, 90, 80]].map(([x, y, w]) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w * 0.34}px;background:#fff;border-radius:99px;opacity:.85;box-shadow:${w * 0.25}px ${-w * 0.12}px 0 ${w * 0.02}px #fff"></div>`).join('') : '';
   shot(`<div style="position:relative;width:600px;height:520px;overflow:hidden;background:${theme.day ? '#cfeaff' : '#141033'};background-image:${sky}">${clouds}
-    <div style="position:absolute;left:0;top:70px;width:600px">${planet(theme, { stars: !theme.day })}</div>
+    <div style="position:absolute;left:0;top:70px;width:600px">${planet(theme, { stars: !theme.day, count: rings })}</div>
     <img src="${maxCelebrating}" style="position:absolute;left:190px;top:-6px;width:220px"></div>`, 600, 520, path.join(OUT, `universe-${n}.jpg`));
-  shot(`<div style="width:128px;height:128px;display:flex;align-items:center"><div style="width:128px">${planet(theme, { stars: false })}</div></div>`, 128, 128, path.join(OUT, `planet-${n}.png`), { transparent: true });
+  shot(`<div style="width:128px;height:128px;display:flex;align-items:center"><div style="width:128px">${planet(theme, { stars: false, count: rings })}</div></div>`, 128, 128, path.join(OUT, `planet-${n}.png`), { transparent: true });
 }
 
 // 3. characters on their store sunburst (src/market/market.module.css .portrait)

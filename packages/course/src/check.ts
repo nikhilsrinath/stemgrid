@@ -272,7 +272,7 @@ export function checkLesson(raw: unknown): Checked<Lesson> {
   r.keys(raw, '', LESSON_FIELDS);
   if (typeof raw.id !== 'string' || !LESSON_ID_RE.test(raw.id)) r.err('id', 'The address must be 3–60 lowercase letters, numbers or dashes, like volts-push.');
   else if (raw.id === PROLOGUE.id) r.err('id', `“${PROLOGUE.id}” is the onboarding’s lesson.`);
-  if (!(Number.isInteger(raw.universe) && (raw.universe as number) >= 1)) r.err('universe', 'Choose the universe.');
+  if (!(Number.isInteger(raw.universe) && (raw.universe as number) >= 0)) r.err('universe', 'Choose the universe.');
   if (!has(STOP_KINDS, raw.kind)) r.err('kind', 'Choose lesson or project.');
   r.text(raw, 'title', '', LIMITS.title, 'a title');
   r.text(raw, 'note', '', LIMITS.note, 'a one-line note for the map');
@@ -296,7 +296,7 @@ export function checkLesson(raw: unknown): Checked<Lesson> {
       let at = 0;
       list.forEach((s, i) => {
         const k = PHASES.indexOf(s.phase);
-        if (k < at) r.warn(join(join('steps', i), 'phase'), `This ${s.phase} step comes after a ${PHASES[at]} step: lessons go Meet, Play, Do, Check.`);
+        if (k < at) r.warn(join(join('steps', i), 'phase'), `This ${s.phase} step comes after a ${PHASES[at]} step: lessons go Meet, Play, Do, Check, then Next.`);
         at = Math.max(at, k);
       });
       if (list[0].kind !== 'teach') r.warn(join('steps', 0), 'Lessons start with Max teaching, before anything is asked.');
@@ -333,7 +333,7 @@ export function checkUniverse(raw: unknown): Checked<UniverseInfo> {
   r.keys(raw, '', UNIVERSE_FIELDS);
   const pub = raw.published === true;
   if (typeof raw.published !== 'boolean') r.err('published', '“published” must be true or false.');
-  if (!(Number.isInteger(raw.n) && (raw.n as number) >= 1 && (raw.n as number) <= 99)) r.err('n', 'The universe number must be from 1 to 99.');
+  if (!(Number.isInteger(raw.n) && (raw.n as number) >= 0 && (raw.n as number) <= 99)) r.err('n', 'The universe number must be from 0 to 99.');
   r.text(raw, 'part', '', LIMITS.part, 'the part it is about');
   r.text(raw, 'world', '', LIMITS.world, 'the world’s name');
   if (typeof raw.hook !== 'string') r.err('hook', 'The hook must be text.');

@@ -3,7 +3,7 @@
    part, planted in the ground like a monument. Both drawn here in SVG, in the universe's colours.
 
    - BigPlanet: the world. Lit from above and darker towards the bottom of the window (the next lesson and Start sit on
-     it), its surface turning slowly (transform only), and four orbit arcs over the horizon, one lit per lesson done.
+     it), its surface turning slowly (transform only), and an orbit arc per lesson over the horizon (four, or six in Basics), one lit per lesson done.
    - PartProp: the part the universe is about (Battery, Wire, LED, Resistor; a crystal bolt for any other), each showing
      the lessons done its own way: a battery's charge bars, an LED's glow, a spool's spark, a resistor's bands. */
 import { useId } from 'react';
@@ -11,7 +11,7 @@ import type { Theme } from './course';
 import s from './world.module.css';
 
 /** The world under Max's feet. Its viewBox is the whole ball (radius 100); the page shows its top. */
-export function BigPlanet({ theme: t, lit, className }: { theme: Theme; lit: number; className?: string }) {
+export function BigPlanet({ theme: t, rings = 4, lit, className }: { theme: Theme; rings?: number; lit: number; className?: string }) {
   const id = useId().replace(/:/g, '');
   return (
     <svg viewBox="-100 -100 200 200" className={`${s.planet} ${className ?? ''}`} aria-hidden="true">
@@ -40,7 +40,7 @@ export function BigPlanet({ theme: t, lit, className }: { theme: Theme; lit: num
 
       {/* the glow of its air, and an orbit arc per lesson over the horizon */}
       <circle r="128" fill={`url(#${id}h)`} className={s.halo} />
-      {[106, 111.5, 117, 122.5].map((r, i) => (
+      {Array.from({ length: rings || 4 }, (_, i) => 106 + i * (rings > 4 ? 22 / (rings - 1) : 5.5)).map((r, i) => (
         <circle key={r} r={r} fill="none" className={`${s.orbit} ${i < lit ? s.orbitOn : ''}`} style={{ ['--c' as string]: t.c }} />
       ))}
 

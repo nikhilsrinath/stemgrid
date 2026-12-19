@@ -653,8 +653,8 @@ a.heartLater { text-decoration: none; box-sizing: border-box; }
 
 /* the universe's stops on one line, lit up to where you are */
 .track {
-  --b: clamp(34px, 5.4cqh, 46px); --line: 10%;
-  position: relative; display: grid; grid-template-columns: repeat(5, 1fr); width: min(420px, 100%); margin: clamp(8px, 2.4cqh, 24px) 0 0; padding: 0; list-style: none;
+  --b: clamp(34px, 5.4cqh, 46px); --line: calc(50% / var(--n, 5));   /* --n: the universe's stops (5, or 6 in Basics) */
+  position: relative; display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); width: min(calc(84px * var(--n, 5)), 100%); margin: clamp(8px, 2.4cqh, 24px) 0 0; padding: 0; list-style: none;
 }
 .track::before, .track::after { content: ''; position: absolute; left: var(--line); top: calc(var(--b) / 2 - 2px); height: 4px; border-radius: 4px; }
 .track::before { right: var(--line); background: rgba(var(--w), .14); }

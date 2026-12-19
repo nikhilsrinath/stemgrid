@@ -33,6 +33,12 @@ The usual rhythm, for example lesson 4 of LED Land (*Pop!*):
 4. **Do**: a rescue with four LEDs and only two resistors. Give them to the ones that need them, then power on.
 5. **Check**: 5–6 questions (pictures, fill-the-gap, sort safe / not safe).
 
+Basics of Electronics (Universe 0) uses the owner's shorter flow (19 Dec 2026): **Meet** (told scenes), **Do** (a few
+activities on what was just shown, no questions) and **Next up** (phase `next`: a post-credit, one interactive scene that
+teases the next lesson, e.g. two cells in a row spin the fan faster: "that push is called voltage"). Every lesson must
+finish within 1.7 minutes when each Continue or answer is pressed about 1 s after its slide appears, so each told stage
+settles in under a second and each task is one to three taps.
+
 A project (the universe's last stop) skips Play. It tells the kit, then has two or three bigger Do tasks that combine
 the whole universe, then a celebration scene (in LED Land, the city lights up again with fireworks).
 

@@ -55,8 +55,10 @@ function localFiles(): ContentFile[] {
 function withLocal(row: CatalogRow): CatalogRow {
   const files = localFiles().filter(f => f.universe.published && !row?.universes?.some(u => u.n === f.universe.n));
   if (!files.length) return row;
+  const atlas = row?.atlas ?? [];
   return {
-    atlas: row?.atlas ?? [],
+    // a new universe isn't on the star map yet either
+    atlas: [...atlas, ...files.filter(f => !atlas.some(a => a.n === f.universe.n)).map(f => ({ n: f.universe.n, part: f.universe.part, world: f.universe.world, c: f.universe.theme.c }))],
     universes: [...(row?.universes ?? []), ...files.map(({ universe: { published: _p, ...u }, lessons }) => ({
       ...u,
       stops: lessons.filter(l => l.status !== 'draft').map(l => ({ kind: l.kind, id: l.id, title: l.title, note: l.note, glyph: l.glyph, live: l.status === 'live' })),

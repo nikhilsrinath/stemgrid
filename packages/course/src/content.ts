@@ -26,7 +26,7 @@ export function checkContent(raw: ContentFile): string[] {
     ids.add(l.id);
   });
   const shown = raw.lessons.filter(l => l.status !== 'draft');
-  if (shown.filter(l => l.kind === 'lesson').length > LESSONS_PER_UNIVERSE) out.push('more than four lessons that aren’t drafts (one per planet ring)');
+  if (shown.filter(l => l.kind === 'lesson').length > LESSONS_PER_UNIVERSE) out.push(`more than ${LESSONS_PER_UNIVERSE} lessons that aren’t drafts (one per planet ring)`);
   const projects = raw.lessons.filter(l => l.kind === 'project');
   if (projects.length > 1) out.push('more than one project');
   if (projects.length && raw.lessons[raw.lessons.length - 1].kind !== 'project') out.push('the project must be the last stop');

@@ -30,7 +30,7 @@ import { Icon } from '@/onboard/icons';
 import BrandLogo from '@/ui/BrandLogo';
 import { Freeze, Heart, Spark } from '@/market/icons';
 import o from '@/onboard/onboard.module.css';
-import { PROLOGUE, type AtlasEntry, type Course as CourseMap, type Glyph, type Universe } from './course';
+import { PROLOGUE, counted, type AtlasEntry, type Course as CourseMap, type Glyph, type Universe } from './course';
 import { Check, Flame, GlyphIcon, Lock, Medal } from './art';
 import Planet from './Planet';
 import { BigPlanet, PartProp } from './World';
@@ -160,7 +160,7 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
           </div>
         </div>
 
-        <PinnedTitle universe={u} total={ATLAS.length} head={uHead} cardHead={uHead} />
+        <PinnedTitle universe={u} total={counted(ATLAS)} head={uHead} cardHead={uHead} />
 
         <div className={s.body}>
           <main className={`${s.center} ${arrived ? s.arrive : ''}`} style={themeVars(u)}>
@@ -172,17 +172,17 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
             )}
             <section className={s.scene} aria-label="Your next step">
               {/* the universe's world fills the bottom of the window, behind the side nav and the dock */}
-              <BigPlanet theme={u.theme} lit={lit} className={s.ground} />
+              <BigPlanet theme={u.theme} rings={total} lit={lit} className={s.ground} />
               <div className={s.top}>
                 <header className={s.uHead} ref={uHead}>
-                  <small>Universe {u.n} of {ATLAS.length}</small>
+                  <small>Universe {u.n} of {counted(ATLAS)}</small>
                   <h1 id="universe">{u.world}</h1>
                 </header>
                 <button type="button" className={s.guideBtn} aria-label={`${u.world} field guide`} title="Field guide" onClick={() => { sfx.tap(); setGuide(u); }}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M9 8h7M9 12h7M9 16h4M3 7h3M3 12h3M3 17h3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
                 </button>
                 {/* the universe's stops: the lessons to light, tap one to bring it onto the planet */}
-                <ol className={s.track} aria-label={`${u.world}: ${lit} of ${total} lessons done`} style={{ '--p': reach / Math.max(1, steps.length - 1) } as CSSProperties}>
+                <ol className={s.track} aria-label={`${u.world}: ${lit} of ${total} lessons done`} style={{ '--p': reach / Math.max(1, steps.length - 1), '--n': steps.length } as CSSProperties}>
                   {steps.map(m => {
                     const st = states.get(m.id)!;
                     const name = `${m.kind === 'project' ? 'Project' : `Lesson ${m.n}`}: ${m.title}`;
@@ -507,7 +507,7 @@ function Complete({ universe: u, next, coming, first, onNext }: {
     <>
       <div className={s.next}>
         <small>Universe complete</small>
-        <h2>All four rings lit!</h2>
+        <h2>All {u.stops.filter(st => st.kind === 'lesson').length} rings lit!</h2>
         <div className={s.pair}>
           <Link href={href} className={`${s.go} ${s.goQuiet}`} onClick={e => launch.go(e, href, '#d8efff')}>Practise again</Link>
           {next

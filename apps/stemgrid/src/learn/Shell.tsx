@@ -75,7 +75,7 @@ function SideNav({ name, avatarUrl, active, where }: { name: string; avatarUrl: 
       {where && (
         <Link href="/learn#universe" className={s.beacon} title={`You’re in Universe ${where.n}, ${where.world}`}
           style={{ '--tone': where.theme.c, '--tone-dk': where.theme.dk, '--tone-2': where.theme.c2 } as CSSProperties}>
-          <span className={s.beaconPlanet}><Planet theme={where.theme} size={72} lit={where.lit} /></span>
+          <span className={s.beaconPlanet}><Planet theme={where.theme} size={72} rings={where.total || 4} lit={where.lit} /></span>
           <span className={s.beaconText}>
             <small><i aria-hidden="true" />You’re in</small>
             <b>{where.world}</b>

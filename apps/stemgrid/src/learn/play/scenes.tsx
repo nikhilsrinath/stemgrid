@@ -35,6 +35,7 @@ import { DimLab, DimmerTrio, KiloOhm, MatchGlow, PipeModel } from './res2';
 import { Anywhere, Goldilocks, PopCheck, SafeLab } from './res3';
 import { ColourLadder, DrawerSort, ReadBands, RingBuilder } from './res4';
 import { Lighthouse, LighthouseBuild } from './res5';
+import { Everywhere, GadgetRoom, NeedsPower, PowerUp, TorchInside, VoltTease } from './basics1';
 import p from './play.module.css';
 
 /** A question answered in the scene itself: what's picked, whether it's been checked, and how to pick. */
@@ -45,6 +46,12 @@ export type Answer = { choice: number | null; status: 'answering' | 'right' | 'w
     parts one per Continue; without it they are tapped to explore. */
 export function Scene({ id, props, onTask, answer, told }: { id: SceneId; props?: SceneProps; onTask?: Task; answer?: Answer; told?: number }) {
   const beat = told ?? 0;
+  if (id === 'gadgetRoom') return <GadgetRoom beat={beat} />;
+  if (id === 'everywhere') return <Everywhere beat={beat} />;
+  if (id === 'torchInside') return <TorchInside beat={beat} />;
+  if (id === 'needsPower') return <NeedsPower onTask={onTask} />;
+  if (id === 'powerUp') return <PowerUp onTask={onTask} />;
+  if (id === 'voltTease') return <VoltTease onTask={onTask} />;
   if (id === 'cutaway') return <Cutaway still={!!props?.still} onTask={onTask} answer={answer} told={told} ends={{ plus: Number(props?.plus ?? 0), minus: Number(props?.minus ?? 1) }} />;
   if (id === 'loop') return <ChargeLoop startClosed={!!props?.closed} interactive={!!props?.interactive} tracer={!!props?.tracer} onTask={onTask} />;
   if (id === 'volts') return <VoltsBench set={String(props?.set ?? 'trio')} onTask={onTask} />;
