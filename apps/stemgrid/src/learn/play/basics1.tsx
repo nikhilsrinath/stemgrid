@@ -520,31 +520,6 @@ export function Everywhere({ onTask }: { onTask?: Task }) {
           <path d="M382 76v16M374 84h16" stroke="#e5484d" strokeWidth="5" strokeLinecap="round" />
           <rect x="380" y="98" width="4" height="6" fill="#b6c4d6" />
 
-          {/* ---- the car: shadow, body, wheels (its lights are drawn over the night, below) */}
-          <g style={drive}>
-            <g transform="translate(0 246)">
-              <ellipse cx="52" cy="1" rx="54" ry="4.5" fill={u('shade')} />
-              <g className={`${b.carBody} ${st === 3 ? b.brake : ''}`}>
-                <path d="M4 -13 Q4 -23 15 -25 L31 -28 L43 -39 Q47 -43 53 -43 L75 -43 Q81 -43 85 -39 L94 -29 Q101 -27 101 -19 L101 -13 Q101 -8 96 -8 L9 -8 Q4 -8 4 -13Z" fill={u('body')} />
-                <path d="M36 -29 L45 -37 Q47 -39 50 -39 L62 -39 L62 -29Z M66 -39 L75 -39 Q79 -39 82 -36 L89 -29 L66 -29Z" fill={u('carGlass')} />
-                <path d="M10 -21 H96" stroke="#ffd9a8" strokeWidth="1.4" opacity=".8" />
-                <path d="M63 -27v16" stroke="#d96b16" strokeWidth="1" />
-                <rect x="97" y="-21" width="4" height="4" rx="1" fill="#fff5d6" />
-                <rect x="4" y="-21" width="3.5" height="4" rx="1" fill="#d23b3b" />
-              </g>
-              {[22, 80].map(x => (
-                <g key={x} transform={`translate(${x} -9)`}>
-                  <circle r="9.5" fill="#1d2232" />
-                  <g className={`${b.wheel} ${rolling ? '' : b.parked}`}>
-                    <circle r="5.4" fill="#c9d1de" />
-                    {[0, 72, 144, 216, 288].map(a => <rect key={a} x="-.9" y="-5" width="1.8" height="4" fill="#7d889f" transform={`rotate(${a})`} />)}
-                    <circle r="1.8" fill="#7d889f" />
-                  </g>
-                </g>
-              ))}
-            </g>
-          </g>
-
           {/* ---- sunset, then night, laid over the whole street (multiply keeps the colours rich, not grey) */}
           <rect x="-2000" y="-2000" width="4480" height="4480" fill="#ffb48a" className={`${b.tint} ${dusk ? b.tintSet : ''}`} />
           <rect x="-2000" y="-2000" width="4480" height="4480" fill="#3a4790" className={`${b.tint} ${night ? b.tintNight : ''}`} />
@@ -613,6 +588,35 @@ export function Everywhere({ onTask }: { onTask?: Task }) {
               </g>
             );
           })}
+          {/* ---- the car: shadow, body, wheels, in front of the street's lights (it drives on the near side of the road,
+              so nothing on the far pavement may be drawn over it); it carries its own dusk and night shading */}
+          <g style={drive}>
+            <g transform="translate(0 246)">
+              <ellipse cx="52" cy="1" rx="54" ry="4.5" fill={u('shade')} />
+              <g className={`${b.carBody} ${st === 3 ? b.brake : ''}`}>
+                <path d="M4 -13 Q4 -23 15 -25 L31 -28 L43 -39 Q47 -43 53 -43 L75 -43 Q81 -43 85 -39 L94 -29 Q101 -27 101 -19 L101 -13 Q101 -8 96 -8 L9 -8 Q4 -8 4 -13Z" fill={u('body')} />
+                <path d="M36 -29 L45 -37 Q47 -39 50 -39 L62 -39 L62 -29Z M66 -39 L75 -39 Q79 -39 82 -36 L89 -29 L66 -29Z" fill={u('carGlass')} />
+                <path d="M10 -21 H96" stroke="#ffd9a8" strokeWidth="1.4" opacity=".8" />
+                <path d="M63 -27v16" stroke="#d96b16" strokeWidth="1" />
+                <rect x="97" y="-21" width="4" height="4" rx="1" fill="#fff5d6" />
+                <rect x="4" y="-21" width="3.5" height="4" rx="1" fill="#d23b3b" />
+                <path d="M4 -13 Q4 -23 15 -25 L31 -28 L43 -39 Q47 -43 53 -43 L75 -43 Q81 -43 85 -39 L94 -29 Q101 -27 101 -19 L101 -13 Q101 -8 96 -8 L9 -8 Q4 -8 4 -13Z" fill="#ffb48a" className={`${b.tint} ${dusk ? b.tintSet : ''}`} />
+                <path d="M4 -13 Q4 -23 15 -25 L31 -28 L43 -39 Q47 -43 53 -43 L75 -43 Q81 -43 85 -39 L94 -29 Q101 -27 101 -19 L101 -13 Q101 -8 96 -8 L9 -8 Q4 -8 4 -13Z" fill="#3a4790" className={`${b.tint} ${night ? b.tintNight : ''}`} />
+              </g>
+              {[22, 80].map(x => (
+                <g key={x} transform={`translate(${x} -9)`}>
+                  <circle r="9.5" fill="#1d2232" />
+                  <g className={`${b.wheel} ${rolling ? '' : b.parked}`}>
+                    <circle r="5.4" fill="#c9d1de" />
+                    {[0, 72, 144, 216, 288].map(a => <rect key={a} x="-.9" y="-5" width="1.8" height="4" fill="#7d889f" transform={`rotate(${a})`} />)}
+                    <circle r="1.8" fill="#7d889f" />
+                  </g>
+                  <circle r="9.5" fill="#3a4790" className={`${b.tint} ${night ? b.tintNight : ''}`} />
+                </g>
+              ))}
+            </g>
+          </g>
+
           {/* the car's lights, riding with it */}
           <g style={drive}>
             <g transform="translate(0 246)">
