@@ -64,43 +64,23 @@
         {
           "kind": "teach",
           "phase": "meet",
-          "say": "Electronics are things that work with electricity.",
+          "say": "Electronics work with electricity. Tap the switch!",
           "scene": "gadgetRoom",
           "mood": "happy",
-          "beats": [
-            {
-              "say": "Some make light."
-            },
-            {
-              "say": "Some make sound.",
-              "mood": "excited"
-            },
-            {
-              "say": "Some make things move."
-            },
-            {
-              "say": "Some show pictures.",
-              "mood": "cool"
-            }
-          ]
+          "task": true,
+          "hint": "Tap the switch",
+          "after": "Light, sound, movement and pictures, all from electricity!",
+          "afterMood": "excited"
         },
         {
           "kind": "teach",
           "phase": "meet",
-          "say": "Electronics are all around us, like at home.",
+          "say": "Electronics are all around us. Look!",
           "scene": "everywhere",
-          "beats": [
-            {
-              "say": "On the street, they keep cars safe."
-            },
-            {
-              "say": "In hospitals, they help doctors."
-            },
-            {
-              "say": "They even fly in space!",
-              "mood": "surprised"
-            }
-          ]
+          "task": true,
+          "hint": "Watch",
+          "after": "At home, on the street, in hospitals, even in space!",
+          "afterMood": "surprised"
         },
         {
           "kind": "teach",
@@ -124,10 +104,10 @@
         {
           "kind": "do",
           "phase": "do",
-          "say": "Which ones need electricity? Tap all three.",
-          "scene": "needsPower",
-          "hint": "Tap the ones that use electricity",
-          "after": "Yes! The phone, fan and lamp all need electricity."
+          "say": "This phone has no power. Plug in the charger!",
+          "scene": "phoneCharge",
+          "hint": "Tap the plug",
+          "after": "It wakes up! The phone gets electricity from the socket."
         },
         {
           "kind": "do",
