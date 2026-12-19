@@ -36,6 +36,53 @@ function useLater() {
 
 const svgId = () => useId().replace(/:/g, '');   // eslint-disable-line react-hooks/rules-of-hooks
 
+/** Is the scene's card taller than it is wide (a phone held upright)? The wide scenes then draw a tall layout of the
+    same idea, so the card is filled (owner, 19 Dec 2026: no empty white space on a phone). */
+function useTall() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [tall, setTall] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => { const { width: w, height: h } = e.contentRect; if (w && h) setTall(h > w * 1.08); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, tall] as const;
+}
+
+/** Every scene of this lesson fills its card edge to edge (`b.bleed`): its backdrop is drawn far past the picture,
+    so on any card shape the space round the picture is more of the same world, never a white box. A wall and a
+    wooden desk, its top from `top` to `top + depth`; a framed picture hangs above, seen only on tall cards. */
+function Backdrop({ id, top, depth = 40 }: { id: string; top: number; depth?: number }) {
+  const f = top + depth;
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${id}bdWall`} gradientUnits="userSpaceOnUse" x1="0" y1={top - 260} x2="0" y2={top}><stop offset="0" stopColor="#f4f8fd" /><stop offset="1" stopColor="#dce6f2" /></linearGradient>
+        <linearGradient id={`${id}bdTop`} gradientUnits="userSpaceOnUse" x1="0" y1={top} x2="0" y2={f}><stop offset="0" stopColor="#f0d3ac" /><stop offset="1" stopColor="#d8ad7c" /></linearGradient>
+        <linearGradient id={`${id}bdFront`} gradientUnits="userSpaceOnUse" x1="0" y1={f} x2="0" y2={f + 90}><stop offset="0" stopColor="#b98450" /><stop offset="1" stopColor="#87592f" /></linearGradient>
+        <radialGradient id={`${id}bdShade`}><stop offset="0" stopColor="#3a2410" stopOpacity=".3" /><stop offset="1" stopColor="#3a2410" stopOpacity="0" /></radialGradient>
+        <linearGradient id={`${id}bdArt`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8fd0ff" /><stop offset="1" stopColor="#d7f0ff" /></linearGradient>
+      </defs>
+      <rect x="-2000" y="-2000" width="4480" height={2000 + top} fill={`url(#${id}bdWall)`} />
+      <g transform={`translate(96 ${top - 330})`}>
+        <rect x="-4" y="6" width="96" height="70" rx="4" fill="#000" opacity=".06" />
+        <rect width="88" height="64" rx="4" fill="#fff" stroke="#d3dde9" strokeWidth="2" />
+        <rect x="8" y="8" width="72" height="48" rx="2" fill={`url(#${id}bdArt)`} />
+        <circle cx="62" cy="22" r="7" fill="#ffd34d" /><path d="M8 48q18 -16 34 -4t38 -6v18H8z" fill="#5ccf6a" />
+      </g>
+      <rect x="-2000" y={top - 3} width="4480" height="3" fill="#000" opacity=".05" />
+      <rect x="-2000" y={top} width="4480" height={depth} fill={`url(#${id}bdTop)`} />
+      <rect x="-2000" y={top} width="4480" height="1.5" fill="#fff" opacity=".55" />
+      <rect x="-2000" y={f} width="4480" height="2000" fill={`url(#${id}bdFront)`} />
+      <rect x="-2000" y={f} width="4480" height="2.5" fill="#e7bf8f" />
+      <path d={`M-2000 ${f + 70}H2480`} stroke="#6f4826" strokeWidth="1.5" opacity=".5" />
+      {[90, 240, 390].map(x => <rect key={x} x={x - 14} y={f + 36} width="28" height="5" rx="2.5" fill="#6f4826" opacity=".7" />)}
+    </g>
+  );
+}
+
 /* ================================================================ the gadgets (each drawn standing on y = 0) */
 
 /** A table lamp: a weighted base, a brass stand and a fabric shade; on, the bulb glows and the shade is lit from inside. */
@@ -190,6 +237,7 @@ const JOBS = ['Light', 'Sound', 'Move', 'Pictures'];
 export function GadgetRoom({ onTask }: { onTask?: Task }) {
   const id = svgId();
   const u = (n: string) => `url(#${id}${n})`;
+  const [ref, tall] = useTall();
   const [on, setOn] = useState(false);
   const later = useLater();
   const go = () => {
@@ -199,36 +247,48 @@ export function GadgetRoom({ onTask }: { onTask?: Task }) {
     JOBS.forEach((_, i) => later(() => sfx.blip(i * 4), 800 + i * 380));
     later(() => onTask?.(true), 800 + JOBS.length * 380 + 300);
   };
+  // where everything goes: wide, the four on one sideboard; tall, two shelves of two
   const xs = [138, 226, 318, 414];
-  const wire = `M44 150 V160 H${xs[3]}`;
+  const L = tall
+    ? { vb: '0 0 300 410', floor: 392, win: [244, 14], sw: [34, 150], shelves: [206, 344],
+        g: [[110, 206, .78], [220, 206, .78], [110, 344, .78], [222, 344, .78]],
+        wires: ['M34 184 V194 H220', 'M34 194 V332 H222'], drops: [[110, 194, 206], [220, 194, 206], [110, 332, 344], [222, 332, 344]],
+        tags: [[110, 232], [220, 232], [110, 370], [222, 370]], lamp: [110, 112], tv: [222, 300] }
+    : { vb: '0 0 480 260', floor: 232, win: [412, 4], sw: [44, 126], shelves: [] as number[],
+        g: xs.map(x => [x, 186, 1]), wires: [`M44 150 V160 H${xs[3]}`], drops: xs.map(x => [x, 160, 184]),
+        tags: xs.map(x => [x, 212]), lamp: [138, 72], tv: [414, 146] };
+  const wirePath = `${L.wires.join(' ')} ${L.drops.map(([x, a, z]) => `M${x} ${a} V${z}`).join(' ')}`;
+  const fl = L.floor;
   return (
-    <div className={p.scene}>
-      <svg viewBox="0 0 480 260" className={`${p.svg} ${b.wide}`} role="img"
+    <div className={`${p.scene} ${b.bleed}`} ref={ref}>
+      <svg viewBox={L.vb} className={`${p.svg} ${b.wide}`} role="img"
         aria-label={on ? 'The room is lit: the lamp shines, the speaker plays, the fan turns and the TV shows a picture' : 'A dark room with a lamp, a speaker, a fan and a TV, and a switch on the wall'}>
         <Defs id={id} />
         <defs>
-          <linearGradient id={`${id}wallG`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fbf3e8" /><stop offset="1" stopColor="#ecdcc6" /></linearGradient>
-          <linearGradient id={`${id}floor`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d9a873" /><stop offset="1" stopColor="#b77f4c" /></linearGradient>
+          <linearGradient id={`${id}wallG`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={fl}><stop offset="0" stopColor="#fbf3e8" /><stop offset="1" stopColor="#ecdcc6" /></linearGradient>
+          <linearGradient id={`${id}floor`} gradientUnits="userSpaceOnUse" x1="0" y1={fl} x2="0" y2={fl + 60}><stop offset="0" stopColor="#d9a873" /><stop offset="1" stopColor="#a8703f" /></linearGradient>
+          <pattern id={`${id}stripes`} width="30" height="10" patternUnits="userSpaceOnUse"><rect x="12" width="6" height="10" fill="#c9a77d" opacity=".07" /></pattern>
+          <pattern id={`${id}planks`} width="120" height="9" patternUnits="userSpaceOnUse"><path d="M0 8.5h120M60 0v8.5" stroke="#8a5a30" strokeWidth=".8" opacity=".35" /></pattern>
           <linearGradient id={`${id}wood`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c98f58" /><stop offset="1" stopColor="#a8703f" /></linearGradient>
           <linearGradient id={`${id}top`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e3b07a" /><stop offset="1" stopColor="#c8915a" /></linearGradient>
           <linearGradient id={`${id}eve`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#24306e" /><stop offset=".65" stopColor="#8a5a8e" /><stop offset="1" stopColor="#f29a74" /></linearGradient>
           <linearGradient id={`${id}curtain`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#7fc9b4" /><stop offset=".5" stopColor="#a6dccb" /><stop offset="1" stopColor="#6fb9a4" /></linearGradient>
           <linearGradient id={`${id}plate`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#e4e9f1" /></linearGradient>
           <radialGradient id={`${id}shadeG`}><stop offset="0" stopColor="#3a2410" stopOpacity=".32" /><stop offset="1" stopColor="#3a2410" stopOpacity="0" /></radialGradient>
-          <radialGradient id={`${id}roomLight`} cx=".29" cy=".28" r=".75"><stop offset="0" stopColor="#ffe6a6" stopOpacity=".55" /><stop offset=".5" stopColor="#ffe6a6" stopOpacity=".12" /><stop offset="1" stopColor="#ffe6a6" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}roomLight`} gradientUnits="userSpaceOnUse" cx={L.lamp[0]} cy={L.lamp[1]} r="320">
+            <stop offset="0" stopColor="#ffe6a6" stopOpacity=".55" /><stop offset=".45" stopColor="#ffe6a6" stopOpacity=".14" /><stop offset="1" stopColor="#ffe6a6" stopOpacity="0" />
+          </radialGradient>
           <radialGradient id={`${id}pilot`}><stop offset="0" stopColor="#ffb347" stopOpacity=".8" /><stop offset="1" stopColor="#ffb347" stopOpacity="0" /></radialGradient>
           <radialGradient id={`${id}tvLight`}><stop offset="0" stopColor="#9fd4ff" stopOpacity=".45" /><stop offset="1" stopColor="#9fd4ff" stopOpacity="0" /></radialGradient>
-          <clipPath id={`${id}room`}><rect width="480" height="260" rx="22" /></clipPath>
         </defs>
-        <g clipPath={u('room')}>
-          {/* ---- the room */}
-          <rect width="480" height="232" fill={u('wallG')} />
-          {Array.from({ length: 16 }, (_, k) => <rect key={k} x={k * 30 + 12} width="6" height="226" fill="#c9a77d" opacity=".07" />)}
-          <rect y="226" width="480" height="6" fill="#fffaf2" /><rect y="231" width="480" height="2" fill="#d8c4a6" />
-          <rect y="232" width="480" height="28" fill={u('floor')} />
-          {[0, 1, 2].map(k => <path key={k} d={`M0 ${240 + k * 8}h480`} stroke="#9c6a3c" strokeWidth=".8" opacity=".35" />)}
-          {/* the window: evening outside */}
-          <g transform="translate(412 4) scale(.82) translate(-412 -4)">
+        {/* ---- the room, drawn far past the picture so it fills any card */}
+        <rect x="-2000" y="-2000" width="4480" height={2000 + fl} fill={u('wallG')} />
+        <rect x="-2000" y="-2000" width="4480" height={2000 + fl - 6} fill={u('stripes')} />
+        <rect x="-2000" y={fl - 6} width="4480" height="6" fill="#fffaf2" /><rect x="-2000" y={fl - 1} width="4480" height="2" fill="#d8c4a6" />
+        <rect x="-2000" y={fl} width="4480" height="2000" fill={u('floor')} />
+        <rect x="-2000" y={fl} width="4480" height="2000" fill={u('planks')} />
+        {/* the window: evening outside */}
+        <g transform={`translate(${L.win[0]} ${L.win[1]}) scale(.82) translate(-412 -4)`}>
           <rect x="370" y="12" width="84" height="62" rx="3" fill="#fff" />
           <rect x="374" y="16" width="76" height="54" rx="2" fill={u('eve')} />
           {[[386, 26], [404, 34], [432, 22], [444, 40]].map(([x, y], k) => <circle key={k} cx={x} cy={y} r="1.1" fill="#fff" opacity=".8" />)}
@@ -238,58 +298,66 @@ export function GadgetRoom({ onTask }: { onTask?: Task }) {
           <path d="M356 8h112" stroke="#9c6a3c" strokeWidth="3" strokeLinecap="round" />
           <path d="M358 10h16q-3 32 2 64q-12 2 -20 -2q-4 -30 2 -62z" fill={u('curtain')} />
           <path d="M466 10h-16q3 32 -2 64q12 2 20 -2q4 -30 -2 -62z" fill={u('curtain')} />
+        </g>
+        {/* the wire, along the wall behind the gadgets, and the charges in it */}
+        <path d={wirePath} fill="none" stroke="#c3cbd8" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={wirePath} fill="none" stroke="var(--tone)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" className={`${b.lit} ${on ? b.litOn : ''}`} />
+        {on && L.wires.map((w, n) => (
+          <g key={n}>
+            {Array.from({ length: tall ? 9 : 14 }, (_, k) => (
+              <circle key={k} r="2.6" className={b.charge}>
+                <animateMotion dur={tall ? '2s' : '2.8s'} repeatCount="indefinite" begin={`-${(k * 0.22).toFixed(2)}s`} path={w} />
+              </circle>
+            ))}
           </g>
-          {/* the wire, along the wall behind the gadgets */}
-          <path d={`${wire} ${xs.map(x => `M${x} 160 V184`).join(' ')}`} fill="none" stroke="#c3cbd8" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-          <path d={`${wire} ${xs.map(x => `M${x} 160 V184`).join(' ')}`} fill="none" stroke="var(--tone)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"
-            className={`${b.lit} ${on ? b.litOn : ''}`} />
-          {/* charges flowing along the whole wire at once (behind the gadgets, like the wire) */}
-          {on && (
-            <g>
-              {Array.from({ length: 14 }, (_, k) => (
-                <circle key={k} r="2.6" className={b.charge}>
-                  <animateMotion dur="2.8s" repeatCount="indefinite" begin={`-${(k * 0.2).toFixed(1)}s`} path={wire} />
-                </circle>
-              ))}
-            </g>
-          )}
-          {/* the sideboard */}
-          <ellipse cx="282" cy="236" rx="200" ry="7" fill={u('shadeG')} />
-          <rect x="96" y="194" width="372" height="36" rx="3" fill={u('wood')} />
-          <path d="M220 198v28M344 198v28" stroke="#8e5c31" strokeWidth="1.5" opacity=".6" />
-          {[158, 282, 406].map(x => <rect key={x} x={x - 9} y="208" width="18" height="3" rx="1.5" fill="#8e5c31" opacity=".8" />)}
-          <rect x="90" y="186" width="384" height="9" rx="3" fill={u('top')} />
-          <rect x="104" y="230" width="6" height="4" fill="#8e5c31" /><rect x="454" y="230" width="6" height="4" fill="#8e5c31" />
-          {/* the gadgets, each with a soft shadow */}
-          {xs.map((x, k) => (
-            <g key={x} transform={`translate(${x} 186)`}>
-              <ellipse cy="1" rx={k === 3 ? 30 : 36} ry="4" fill={u('shadeG')} />
-              {k === 0 && <Lamp id={id} on={on} />}
-              {k === 1 && <Speaker on={on} />}
-              {k === 2 && <Fan id={id} speed={on ? 1 : 0} size={.82} />}
-              {k === 3 && <Tv on={on} />}
-            </g>
-          ))}
-          {/* ---- the dark of the evening, until the switch is on; then the lamp and the TV light the room */}
-          <rect width="480" height="260" fill="#33408a" className={`${b.tint} ${on ? '' : b.tintNight}`} style={{ transitionDuration: '.6s' }} />
-          <g className={`${b.lit} ${on ? b.litOn : ''}`}>
-            <rect width="480" height="260" fill={u('roomLight')} />
-            <circle cx="414" cy="146" r="60" fill={u('tvLight')} />
+        ))}
+        {/* the furniture: a sideboard, or two wall shelves */}
+        {!tall && (
+          <g>
+            <ellipse cx="282" cy="236" rx="200" ry="7" fill={u('shadeG')} />
+            <rect x="96" y="194" width="372" height="36" rx="3" fill={u('wood')} />
+            <path d="M220 198v28M344 198v28" stroke="#8e5c31" strokeWidth="1.5" opacity=".6" />
+            {[158, 282, 406].map(x => <rect key={x} x={x - 9} y="208" width="18" height="3" rx="1.5" fill="#8e5c31" opacity=".8" />)}
+            <rect x="90" y="186" width="384" height="9" rx="3" fill={u('top')} />
+            <rect x="104" y="230" width="6" height="4" fill="#8e5c31" /><rect x="454" y="230" width="6" height="4" fill="#8e5c31" />
           </g>
-          {xs.map((x, k) => (
-            <g key={x} style={{ ['--i' as string]: k }} className={b.late}><Tag x={x} y={212} text={JOBS[k]} show={on} /></g>
-          ))}
-          {/* the wall switch, with its little light that glows in the dark */}
-          <g transform="translate(44 126)" className={on ? '' : b.tap} {...(on ? {} : { ...press(go), 'data-hint': '', 'aria-label': 'Tap the switch' })}>
-            <rect x="-26" y="-34" width="52" height="68" fill="transparent" />
-            <rect x="-17" y="-24" width="34" height="48" rx="7" fill={u('plate')} stroke="#cdd5e1" strokeWidth="1.5" />
-            <rect x="-17" y="21" width="34" height="3" rx="1.5" fill="#000" opacity=".08" />
-            <rect x="-9" y="-15" width="18" height="30" rx="4" fill="#dfe5ee" />
-            <rect x="-8" y={on ? -14 : -1} width="16" height="15" rx="3.5" fill={on ? '#ffffff' : '#f3f6fa'} stroke="#c3ccd9" strokeWidth="1" className={b.rocker} />
-            <circle cy="-19" r="6" fill={u('pilot')} className={`${b.lit} ${on ? '' : b.litOn}`} />
-            <circle cy="-19" r="1.6" fill={on ? '#5ccf6a' : '#ffb347'} />
-            <path d="M0 24V34" stroke="#c3cbd8" strokeWidth="4" strokeLinecap="round" />
+        )}
+        {L.shelves.map(y => (
+          <g key={y}>
+            <rect x="62" y={y + 6} width="236" height="8" fill="#000" opacity=".06" />
+            {[86, 272].map(x => <path key={x} d={`M${x - 3} ${y + 8}h6l-6 16z`} fill="#8e5c31" />)}
+            <rect x="58" y={y} width="240" height="9" rx="3" fill={u('top')} />
           </g>
+        ))}
+        {/* the gadgets, each with a soft shadow */}
+        {L.g.map(([x, y, sc], k) => (
+          <g key={k} transform={`translate(${x} ${y}) scale(${sc})`}>
+            <ellipse cy="1" rx={k === 3 ? 30 : 36} ry="4" fill={u('shadeG')} />
+            {k === 0 && <Lamp id={id} on={on} />}
+            {k === 1 && <Speaker on={on} />}
+            {k === 2 && <Fan id={id} speed={on ? 1 : 0} size={.82} />}
+            {k === 3 && <Tv on={on} />}
+          </g>
+        ))}
+        {/* ---- the dark of the evening, until the switch is on; then the lamp and the TV light the room */}
+        <rect x="-2000" y="-2000" width="4480" height="4480" fill="#33408a" className={`${b.tint} ${on ? '' : b.tintNight}`} style={{ transitionDuration: '.6s' }} />
+        <g className={`${b.lit} ${on ? b.litOn : ''}`}>
+          <rect x="-2000" y="-2000" width="4480" height="4480" fill={u('roomLight')} />
+          <circle cx={L.tv[0]} cy={L.tv[1]} r="60" fill={u('tvLight')} />
+        </g>
+        {L.tags.map(([x, y], k) => (
+          <g key={k} style={{ ['--i' as string]: k }} className={b.late}><Tag x={x} y={y} text={JOBS[k]} show={on} /></g>
+        ))}
+        {/* the wall switch, with its little light that glows in the dark */}
+        <g transform={`translate(${L.sw[0]} ${L.sw[1]})`} className={on ? '' : b.tap} {...(on ? {} : { ...press(go), 'data-hint': '', 'aria-label': 'Tap the switch' })}>
+          <rect x="-26" y="-34" width="52" height="68" fill="transparent" />
+          <rect x="-17" y="-24" width="34" height="48" rx="7" fill={u('plate')} stroke="#cdd5e1" strokeWidth="1.5" />
+          <rect x="-17" y="21" width="34" height="3" rx="1.5" fill="#000" opacity=".08" />
+          <rect x="-9" y="-15" width="18" height="30" rx="4" fill="#dfe5ee" />
+          <rect x="-8" y={on ? -14 : -1} width="16" height="15" rx="3.5" fill={on ? '#ffffff' : '#f3f6fa'} stroke="#c3ccd9" strokeWidth="1" className={b.rocker} />
+          <circle cy="-19" r="6" fill={u('pilot')} className={`${b.lit} ${on ? '' : b.litOn}`} />
+          <circle cy="-19" r="1.6" fill={on ? '#5ccf6a' : '#ffb347'} />
+          <path d="M0 24V34" stroke="#c3cbd8" strokeWidth="4" strokeLinecap="round" />
         </g>
       </svg>
     </div>
@@ -339,12 +407,12 @@ export function Everywhere({ onTask }: { onTask?: Task }) {
   const halo = (cx: number, cy: number, r: number, g: string) => <circle cx={cx} cy={cy} r={r} fill={u(g)} />;
 
   return (
-    <div className={p.scene}>
+    <div className={`${p.scene} ${b.bleed}`}>
       <svg viewBox="0 0 480 260" className={`${p.svg} ${b.wide}`} role="img"
         aria-label="A street at sunset turning to night: lights come on in a home, on the street and in a hospital, and a satellite crosses the sky">
         <defs>
-          <linearGradient id={`${id}day`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5fb8f5" /><stop offset="1" stopColor="#cdeeff" /></linearGradient>
-          <linearGradient id={`${id}set`} x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={`${id}day`} gradientUnits="userSpaceOnUse" x1="0" y1="-60" x2="0" y2="200"><stop offset="0" stopColor="#5fb8f5" /><stop offset="1" stopColor="#cdeeff" /></linearGradient>
+          <linearGradient id={`${id}set`} gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2="200">
             <stop offset="0" stopColor="#3b4aa0" /><stop offset=".45" stopColor="#c46a9a" /><stop offset=".75" stopColor="#ff9b6a" /><stop offset="1" stopColor="#ffd59a" />
           </linearGradient>
           <radialGradient id={`${id}sun`}><stop offset="0" stopColor="#fff6c9" /><stop offset=".55" stopColor="#ffd45c" /><stop offset="1" stopColor="#ffb347" /></radialGradient>
@@ -357,8 +425,8 @@ export function Everywhere({ onTask }: { onTask?: Task }) {
           <linearGradient id={`${id}hosp`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#e2eaf4" /></linearGradient>
           <linearGradient id={`${id}hospSide`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c9d6e6" /><stop offset="1" stopColor="#b3c3d8" /></linearGradient>
           <linearGradient id={`${id}leaf`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7ddc76" /><stop offset="1" stopColor="#2f9e4c" /></linearGradient>
-          <linearGradient id={`${id}grass`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9fe08a" /><stop offset="1" stopColor="#74c66a" /></linearGradient>
-          <linearGradient id={`${id}road`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5a6480" /><stop offset="1" stopColor="#3d4560" /></linearGradient>
+          <linearGradient id={`${id}grass`} gradientUnits="userSpaceOnUse" x1="0" y1="194" x2="0" y2="208"><stop offset="0" stopColor="#9fe08a" /><stop offset="1" stopColor="#74c66a" /></linearGradient>
+          <linearGradient id={`${id}road`} gradientUnits="userSpaceOnUse" x1="0" y1="218" x2="0" y2="262"><stop offset="0" stopColor="#5a6480" /><stop offset="1" stopColor="#3d4560" /></linearGradient>
           <linearGradient id={`${id}metal`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#56617d" /><stop offset=".45" stopColor="#7d88a3" /><stop offset="1" stopColor="#353e57" /></linearGradient>
           <linearGradient id={`${id}box`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#2d3550" /><stop offset=".5" stopColor="#3e4867" /><stop offset="1" stopColor="#232a40" /></linearGradient>
           <linearGradient id={`${id}body`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffbe6b" /><stop offset=".55" stopColor="#ff9330" /><stop offset="1" stopColor="#e0701a" /></linearGradient>
@@ -375,29 +443,40 @@ export function Everywhere({ onTask }: { onTask?: Task }) {
           <linearGradient id={`${id}cone`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff3b8" stopOpacity=".7" /><stop offset="1" stopColor="#fff3b8" stopOpacity="0" /></linearGradient>
           <linearGradient id={`${id}beam`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff6c8" stopOpacity=".75" /><stop offset="1" stopColor="#fff6c8" stopOpacity="0" /></linearGradient>
           <linearGradient id={`${id}winLit`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffeaa8" /><stop offset="1" stopColor="#ffc45a" /></linearGradient>
-          <clipPath id={`${id}town`}><rect width="480" height="260" rx="22" /></clipPath>
+          <linearGradient id={`${id}lawn`} gradientUnits="userSpaceOnUse" x1="0" y1="284" x2="0" y2="420"><stop offset="0" stopColor="#8fd77c" /><stop offset="1" stopColor="#5fb45a" /></linearGradient>
           <clipPath id={`${id}beat`}><rect x="337" y="117" width="34" height="22" rx="2" /></clipPath>
         </defs>
 
-        <g clipPath={u('town')}>
-          {/* ---- the sky: day, then the sunset fades in over it; the sun sinks behind the city */}
-          <rect width="480" height="260" fill={u('day')} />
-          <rect width="480" height="260" fill={u('set')} className={`${b.fade} ${dusk ? b.fadeIn : ''}`} />
+        <g>
+          {/* ---- the sky: day, then the sunset fades in over it; the sun sinks behind the city. Drawn far past the
+              picture, like the ground below, so the street fills any card. */}
+          <rect x="-2000" y="-2000" width="4480" height="2260" fill={u('day')} />
+          <rect x="-2000" y="-2000" width="4480" height="2260" fill={u('set')} className={`${b.fade} ${dusk ? b.fadeIn : ''}`} />
           <g className={`${b.sunGo} ${dusk ? b.sunDown : ''}`}>
             <circle cx="300" cy="62" r="40" fill={u('sunHalo')} />
             <circle cx="300" cy="62" r="17" fill={u('sun')} />
           </g>
           <g className={b.cloudA}><path d="M60 52a12 12 0 0 1 22 -6a15 15 0 0 1 27 4a10 10 0 0 1 4 19h-50a9 9 0 0 1 -3 -17z" fill="#fff" opacity=".9" /></g>
           <g className={b.cloudB}><path d="M250 34a9 9 0 0 1 16 -5a12 12 0 0 1 21 3a8 8 0 0 1 3 15h-38a7 7 0 0 1 -2 -13z" fill="#fff" opacity=".75" /></g>
+          <g className={b.cloudB}><path d="M330 -70a12 12 0 0 1 22 -6a15 15 0 0 1 27 4a10 10 0 0 1 4 19h-50a9 9 0 0 1 -3 -17z" fill="#fff" opacity=".8" /></g>
+          <g className={b.cloudA}><path d="M70 -150a9 9 0 0 1 16 -5a12 12 0 0 1 21 3a8 8 0 0 1 3 15h-38a7 7 0 0 1 -2 -13z" fill="#fff" opacity=".7" /></g>
 
           {/* ---- the city far away */}
-          {SKYLINE.map(([x, w, t], i) => <rect key={i} x={x} y={t} width={w} height={200 - t} fill={u('far')} />)}
+          {[...SKYLINE, [-60, 30, 146], [-28, 26, 132], [488, 30, 150], [520, 24, 128]].map(([x, w, t], i) => <rect key={i} x={x} y={t} width={w} height={200 - t} fill={u('far')} />)}
 
           {/* ---- ground */}
-          <rect y="194" width="480" height="14" fill={u('grass')} />
-          <rect y="206" width="480" height="9" fill="#d5dde8" /><rect y="214" width="480" height="4" fill="#aab6c7" />
-          <rect y="218" width="480" height="42" fill={u('road')} />
-          <path d="M0 240h480" stroke="#e9eef6" strokeWidth="2.6" strokeDasharray="20 18" opacity=".8" />
+          <rect x="-2000" y="194" width="4480" height="14" fill={u('grass')} />
+          <rect x="-2000" y="206" width="4480" height="9" fill="#d5dde8" /><rect x="-2000" y="214" width="4480" height="4" fill="#aab6c7" />
+          <rect x="-2000" y="218" width="4480" height="44" fill={u('road')} />
+          <path d="M-2000 240H2480" stroke="#e9eef6" strokeWidth="2.6" strokeDasharray="20 18" opacity=".8" />
+          {/* the near pavement and a lawn with bushes, seen on tall cards */}
+          <rect x="-2000" y="262" width="4480" height="4" fill="#aab6c7" /><rect x="-2000" y="266" width="4480" height="18" fill="#d5dde8" />
+          <path d="M-2000 275H2480" stroke="#c3cdda" strokeWidth="1" strokeDasharray="1 30" />
+          <rect x="-2000" y="284" width="4480" height="2000" fill={u('lawn')} />
+          {[[40, 300], [118, 306], [206, 298], [300, 304], [392, 300], [460, 306]].map(([x, y], k) => (
+            <g key={k}><ellipse cx={x} cy={y + 9} rx="22" ry="4" fill={u('shade')} />
+              <circle cx={x - 9} cy={y} r="10" fill={u('leaf')} /><circle cx={x + 8} cy={y + 1} r="11" fill={u('leaf')} /><circle cx={x} cy={y - 6} r="11" fill={u('leaf')} /></g>
+          ))}
 
           {/* ---- home, with its side in shade and a soft shadow on the grass */}
           <ellipse cx="90" cy="198" rx="72" ry="6" fill={u('shade')} />
@@ -467,12 +546,12 @@ export function Everywhere({ onTask }: { onTask?: Task }) {
           </g>
 
           {/* ---- sunset, then night, laid over the whole street (multiply keeps the colours rich, not grey) */}
-          <rect width="480" height="260" fill="#ffb48a" className={`${b.tint} ${dusk ? b.tintSet : ''}`} />
-          <rect width="480" height="260" fill="#3a4790" className={`${b.tint} ${night ? b.tintNight : ''}`} />
+          <rect x="-2000" y="-2000" width="4480" height="4480" fill="#ffb48a" className={`${b.tint} ${dusk ? b.tintSet : ''}`} />
+          <rect x="-2000" y="-2000" width="4480" height="4480" fill="#3a4790" className={`${b.tint} ${night ? b.tintNight : ''}`} />
 
           {/* ---- what shines at night */}
           <g {...on(late)}>
-            {[[28, 22], [128, 30], [150, 82], [232, 70], [300, 20], [340, 54], [446, 84], [124, 96], [470, 30]].map(([x, y], k) => (
+            {[[28, 22], [128, 30], [150, 82], [232, 70], [300, 20], [340, 54], [446, 84], [124, 96], [470, 30], [60, -40], [200, -20], [380, -50], [120, -110], [300, -130], [440, -100], [30, -190], [250, -200], [410, -170]].map(([x, y], k) => (
               <circle key={k} cx={x} cy={y} r={k % 3 ? 1.2 : 1.9} fill="#fff" className={b.star} style={{ ['--i' as string]: k }} />
             ))}
             <circle cx="186" cy="44" r="26" fill={u('moonGlow')} />
@@ -565,14 +644,17 @@ export function TorchInside({ beat }: { beat: number }) {
   // back to the spring at the tail → battery −
   const loop = 'M266 120 H330 V101 H50 V120 H56';
   const glass = st >= 1, shine = st === 3;
+  const [ref, tall] = useTall();
+  // tall: the same torch stood on its tail, (x, y) → (y, 480 − x), so the beam shines up the card
+  const at = (x: number, y: number) => (tall ? [y, 480 - x] : [x, y]);
   return (
-    <div className={p.scene}>
-      <svg viewBox="0 0 480 240" className={`${p.svg} ${b.wide}`} data-stage={st} role="img"
+    <div className={`${p.scene} ${b.bleed}`} ref={ref}>
+      <svg viewBox={tall ? '0 0 240 480' : '0 0 480 240'} className={`${p.svg} ${b.wide}`} data-stage={st} role="img"
         aria-label={['A torch, switched off', 'Inside the torch: the battery gives the power', 'The wires carry it to the light', 'The torch shines'][st]}>
         <Defs id={id} />
         <defs>
-          <linearGradient id={`${id}night`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1b2448" /><stop offset="1" stopColor="#2c3a6a" /></linearGradient>
-          <radialGradient id={`${id}vig`} cx=".4" cy=".45" r=".75"><stop offset=".55" stopColor="#0b1230" stopOpacity="0" /><stop offset="1" stopColor="#0b1230" stopOpacity=".55" /></radialGradient>
+          <linearGradient id={`${id}night`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={tall ? 480 : 240}><stop offset="0" stopColor="#1b2448" /><stop offset="1" stopColor="#2c3a6a" /></linearGradient>
+          <radialGradient id={`${id}vig`} gradientUnits="userSpaceOnUse" cx={tall ? 120 : 220} cy={tall ? 250 : 120} r="330"><stop offset=".55" stopColor="#0b1230" stopOpacity="0" /><stop offset="1" stopColor="#0b1230" stopOpacity=".55" /></radialGradient>
           <linearGradient id={`${id}alu`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#8994a8" /><stop offset=".16" stopColor="#f4f7fb" /><stop offset=".34" stopColor="#c9d1dd" /><stop offset=".7" stopColor="#8b96aa" /><stop offset="1" stopColor="#5a647a" />
           </linearGradient>
@@ -594,17 +676,21 @@ export function TorchInside({ beat }: { beat: number }) {
           <pattern id={`${id}knurl`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="6" height="6" fill="none" /><path d="M0 0V6M0 0H6" stroke="#4c566c" strokeWidth="1.1" opacity=".55" />
           </pattern>
-          <clipPath id={`${id}panel`}><rect width="480" height="240" rx="22" /></clipPath>
         </defs>
-        <g clipPath={u('panel')}>
-          <rect width="480" height="240" fill={u('night')} />
+        <g>
+          <rect x="-2000" y="-2000" width="4480" height="4480" fill={u('night')} />
+          {/* drifting specks of dust in the dark, far past the picture */}
+          {[[-40, 30], [30, -60], [120, 210], [210, -30], [300, 200], [400, -70], [460, 220], [520, 40], [-80, 190], [60, 300], [180, 360], [260, -140], [350, 330], [440, 410], [90, -190], [20, 430], [200, 520], [-30, 90]].map(([x, y], k) => (
+            <circle key={k} cx={x} cy={y} r={k % 3 ? 1.3 : 2} fill="#b9c8e0" opacity=".35" className={b.star} style={{ ['--i' as string]: k }} />
+          ))}
+          <ellipse cx={tall ? 120 : 196} cy={tall ? 470 : 160} rx={tall ? 56 : 176} ry={tall ? 7 : 9} fill={u('floorShade')} />
+          <g transform={tall ? 'translate(0 480) rotate(-90)' : undefined}>
           {/* the beam, and where it lands */}
           <g className={`${b.lit} ${shine ? b.litOn : ''}`}>
             <path d="M362 84 L480 20 V220 L362 156Z" fill={u('ray')} />
             <path d="M362 104 L480 84 V156 L362 136Z" fill={u('core')} className={b.shimmer} />
             <circle cx="362" cy="120" r="46" fill={u('hot')} />
           </g>
-          <ellipse cx="196" cy="160" rx="176" ry="9" fill={u('floorShade')} />
 
           {/* ---- inside: the spring, two cells, the metal path, the switch, the bulb in its mirror */}
           <g className={`${b.inside} ${glass ? b.insideOn : ''}`}>
@@ -674,11 +760,12 @@ export function TorchInside({ beat }: { beat: number }) {
           </g>
           {/* the scan line that turns it to glass */}
           {glass && <rect x="-30" y="70" width="30" height="100" fill={u('scan')} className={b.scan} />}
-          <rect width="480" height="240" fill={u('vig')} pointerEvents="none" />
+          </g>
+          <rect x="-2000" y="-2000" width="4480" height="4480" fill={u('vig')} pointerEvents="none" />
         </g>
-        <Tag x={158} y={60} text="Power" show={st >= 1} />
-        <Tag x={120} y={196} text="Path" show={st >= 2} />
-        <Tag x={418} y={196} text="Light" show={st >= 3} />
+        {(() => { const [x, y] = tall ? [44, 300] : at(158, 60); return <Tag x={x} y={y} text="Power" show={st >= 1} />; })()}
+        {(() => { const [x, y] = tall ? [196, 372] : at(120, 196); return <Tag x={x} y={y} text="Path" show={st >= 2} />; })()}
+        {(() => { const [x, y] = tall ? [196, 70] : at(418, 196); return <Tag x={x} y={y} text="Light" show={st >= 3} />; })()}
       </svg>
     </div>
   );
@@ -688,6 +775,7 @@ export function TorchInside({ beat }: { beat: number }) {
 /** A phone standing dark, its battery empty, and a charger in the wall socket with its plug lying on the floor. Tap the
     plug: it rises into the phone's port, the battery fills and the screen wakes. One tap. */
 export function PhoneCharge({ onTask }: { onTask?: Task }) {
+  const id = svgId();
   const [plugged, setPlugged] = useState(false);
   const [awake, setAwake] = useState(false);
   const later = useLater();
@@ -698,13 +786,15 @@ export function PhoneCharge({ onTask }: { onTask?: Task }) {
     later(() => { sfx.twinkle(); setAwake(true); }, 1500);
     later(() => onTask?.(true), 2100);
   };
-  // the phone stands on the floor at x 150..230, its port at (190, 232); the charger hangs in the socket at (380, 150)
-  const cable = plugged ? 'M190 266 C 190 276, 300 274, 380 202' : 'M308 252 C 340 258, 366 246, 380 202';
+  // the phone stands on the desk at x 150..230, its port at (190, 244); the charger hangs in the socket at (380, 150)
+  const cable = plugged ? 'M190 278 C 192 292, 300 288, 380 202' : 'M320 264 C 352 270, 372 250, 380 202';
   return (
-    <div className={p.scene}>
+    <div className={`${p.scene} ${b.bleed}`}>
       <svg viewBox="0 0 440 284" className={`${p.svg} ${b.wide}`} role="img"
         aria-label={awake ? 'The phone is charging and its screen is on' : 'A phone with no power, and its charger plug on the floor'}>
-        <ellipse cx="230" cy="262" rx="190" ry="8" fill="#000" opacity=".06" />
+        <Backdrop id={id} top={236} />
+        <ellipse cx="190" cy="246" rx="52" ry="5" fill={`url(#${id}bdShade)`} />
+        <rect x="352" y="110" width="60" height="78" rx="12" fill="#000" opacity=".06" />
         {/* the wall socket and the charger in it */}
         <rect x="350" y="106" width="60" height="78" rx="12" fill="#fff" stroke="#c3d4e8" strokeWidth="2.5" />
         <rect x="362" y="130" width="36" height="46" rx="8" fill="#f2f6fb" />
@@ -713,7 +803,7 @@ export function PhoneCharge({ onTask }: { onTask?: Task }) {
         <path d={cable} fill="none" stroke="#f4f6fa" strokeWidth="7" strokeLinecap="round" className={b.cord} />
         <path d={cable} fill="none" stroke="#c9d3e1" strokeWidth="7" strokeLinecap="round" strokeDasharray="0 0" opacity=".45" className={b.cord} />
         {/* the phone */}
-        <g className={awake ? b.on : ''} transform="translate(0 26)">
+        <g className={awake ? b.on : ''} transform="translate(0 38)">
           <rect x="150" y="40" width="80" height="166" rx="16" fill="#1c2232" />
           <rect x="156" y="48" width="68" height="150" rx="11" fill="#0d121e" />
           <g className={b.picture}>
@@ -732,7 +822,7 @@ export function PhoneCharge({ onTask }: { onTask?: Task }) {
           <rect x="182" y="203" width="16" height="4" rx="2" fill="#3a4258" />
         </g>
         {/* the plug: lying on the floor, then up in the port */}
-        <g className={b.slide} style={{ transform: plugged ? 'translate(190px, 236px) rotate(0deg) scale(1.35)' : 'translate(278px, 252px) rotate(-90deg) scale(1.35)' }}>
+        <g className={b.slide} style={{ transform: plugged ? 'translate(190px, 248px) rotate(0deg) scale(1.35)' : 'translate(290px, 264px) rotate(-90deg) scale(1.35)' }}>
           <g className={plugged ? '' : b.tapMe} {...(plugged ? {} : { ...press(go), 'data-hint': '', 'aria-label': 'Tap the charger plug' })}>
             {!plugged && <circle cx="0" cy="12" r="30" className={b.ring} />}
             <circle cx="0" cy="12" r="30" fill="transparent" />
@@ -756,7 +846,9 @@ function FanBench({ id, cell, children }: { id: string; cell: 0 | 1 | 2; childre
     <svg viewBox="0 0 440 260" className={`${p.svg} ${b.wide}`} role="img"
       aria-label={cell === 0 ? 'A fan with nothing on its battery clip' : cell === 1 ? 'The fan turning on a 1.5 volt battery' : 'The fan spinning fast on a 3 volt battery'}>
       <Defs id={id} />
-      <ellipse cx="220" cy="240" rx="200" ry="10" fill="#000" opacity=".06" />
+      <Backdrop id={id} top={222} depth={46} />
+      <ellipse cx="112" cy="238" rx="58" ry="6" fill={`url(#${id}bdShade)`} />
+      <ellipse cx="278" cy="249" rx="76" ry="6" fill={`url(#${id}bdShade)`} />
       <g transform="translate(110 236)"><Fan id={id} speed={cell} size={1.25} /></g>
       {/* the leads, from the fan's base to the clip */}
       <path d="M140 228 C 170 236, 190 214, 214 214" fill="none" stroke="#e5484d" strokeWidth="5" strokeLinecap="round" />
@@ -802,7 +894,7 @@ export function PowerUp({ onTask }: { onTask?: Task }) {
     later(() => onTask?.(true), 1500);
   };
   return (
-    <div className={p.scene}>
+    <div className={`${p.scene} ${b.bleed}`}>
       <FanBench id={id} cell={on ? 1 : 0}>
         <g className={b.slide} style={{ transform: placed ? 'translate(220px, 222px)' : 'translate(250px, 96px)' }}>
           <g className={placed ? '' : b.tapMe} {...(placed ? {} : { ...press(go), 'data-hint': '', 'aria-label': 'Tap the battery' })}>
@@ -833,7 +925,7 @@ export function VoltTease({ onTask }: { onTask?: Task }) {
     later(() => onTask?.(true), 2000);
   };
   return (
-    <div className={p.scene}>
+    <div className={`${p.scene} ${b.bleed}`}>
       <FanBench id={id} cell={fast ? 2 : 1}>
         {/* the 1.5 V cell leaves the clip as the 3 V pack slides in */}
         <g className={b.slide} style={{ transform: swapped ? 'translate(250px, 300px)' : 'translate(220px, 222px)', opacity: swapped ? 0 : 1 }}>

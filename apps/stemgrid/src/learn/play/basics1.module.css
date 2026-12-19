@@ -2,6 +2,14 @@
    (end of file). Lessons are always light, so the art is drawn for a white card. */
 
 .wide.wide { max-width: 680px; }
+
+/* every scene fills its card edge to edge: the svg takes the whole card and draws its backdrop past the picture
+   (overflow visible), the card's rounded corners clip it; the caption floats over the bottom as a pill */
+.bleed.bleed.bleed { padding: 0; gap: 0; overflow: hidden; border-color: transparent; background: #dfe8f2; isolation: isolate; }
+.bleed.bleed.bleed > svg { flex: 1 1 0; width: 100%; height: 100%; min-height: 0; max-width: none; max-height: none; }
+.bleed.bleed.bleed > div { position: absolute; left: 0; right: 0; bottom: 12px; min-height: 0; z-index: 1; pointer-events: none; }
+.bleed .count { display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: #2a3450;
+  box-shadow: 0 4px 14px rgba(20, 30, 60, .18); }
 .shelf { fill: #e3ecf6; stroke: #cfdcec; stroke-width: 1.5; }
 
 /* ---------------------------------------------------------------- word tags */
