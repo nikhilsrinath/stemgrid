@@ -95,7 +95,7 @@ const lotus = await institute({ slug: 'lotus-learning', name: 'Lotus Learning Hu
 
 // subscriptions
 must(await db.from('subscriptions').insert([
-  { institute_id: bright.id, status: 'pending', billing_day: 1 },
+  { institute_id: bright.id, status: 'pending', billing_day: 1, peak_active: 0 },
   { institute_id: spark.id, plan_code: 'starter', price_paise: price('founding', 'starter'), status: 'past_due', billing_day: 5, current_period_start: iso(sparkEnds), current_period_end: iso(days(-3)), plan_confirmed_at: iso(days(-45)), peak_active: 24 },
   { institute_id: orbit.id, plan_code: 'starter', price_paise: price('founding', 'starter'), status: 'active', billing_day: 10, current_period_start: iso(days(-10)), current_period_end: iso(days(20)), plan_confirmed_at: iso(days(-75)), peak_active: 18 },
   { institute_id: nova.id, plan_code: 'growth', price_paise: price('charter', 'growth'), status: 'active', billing_day: 15, current_period_start: iso(days(-15)), current_period_end: iso(days(15)), plan_confirmed_at: iso(days(-65)), peak_active: 86 },
