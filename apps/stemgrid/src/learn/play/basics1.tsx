@@ -233,143 +233,251 @@ export function GadgetRoom({ onTask }: { onTask?: Task }) {
 }
 
 /* ================================================================ 2. electronics everywhere (watch) */
-/* One street, no slides (owner, 19 Dec 2026: realistic animation, not a slideshow). A car drives up, the traffic light
-   turns amber and red and it stops; evening falls and the electronics come on all over: the windows of a home (one
-   flickers blue with a TV), the street lamp, the car's headlights, the hospital's sign, while a heart monitor keeps
-   beating in its window; stars come out and a satellite crosses the sky; the light turns green and the car drives on.
-   Each moment is timed from the one before, so a busy moment can delay the story but never skip a part of it. */
-const STREET: [number, number][] = [[150, 1], [800, 2], [500, 3], [700, 4], [1600, 5], [300, 6], [1300, 7]];
-const CAR = { from: -120, stop: 142, to: 520 };
+/* One street, no slides (owner, 19 Dec 2026: realistic, smooth, properly shaded, not a slideshow). A car drives up as
+   the sun sets, the traffic light turns amber and red and it brakes (its nose dips, the brake lights brighten); night
+   falls and the electronics come on all over: the street lamp flickers on, a home's windows and porch light (one
+   window flickers blue with a TV), the city's windows, the hospital's sign, the car's headlights, while a heart
+   monitor keeps beating in the hospital's window; the moon and stars come out and a satellite crosses the sky; the
+   light turns green and the car drives on. Light and shade are gradients (no filters, so it stays smooth): the day is
+   tinted by two multiply layers (sunset, then night) and everything that shines is drawn above them. Each moment is
+   timed from the one before, so a busy moment can delay the story but never skip a part of it. */
+const STREET: [number, number][] = [[150, 1], [900, 2], [700, 3], [800, 4], [1500, 5], [300, 6], [1500, 7]];
+const CAR = { from: -130, stop: 146, to: 520 };
+const SKYLINE: [number, number, number][] = [[0, 26, 150], [28, 22, 136], [52, 30, 158], [178, 26, 128], [206, 34, 146],
+  [242, 22, 120], [266, 30, 150], [298, 20, 138], [452, 28, 140]];
 
 export function Everywhere({ onTask }: { onTask?: Task }) {
   const id = svgId();
+  const u = (n: string) => `url(#${id}${n})`;
   const [st, setSt] = useState(0);
   const later = useLater();
   useEffect(() => {
     const next = STREET.find(([, k]) => k === st + 1);
     if (!next) return;
     later(() => {
-      if (next[1] === 2 || next[1] === 3 || next[1] === 5) sfx.blip(next[1]);
-      if (next[1] === 4) sfx.twinkle();
-      if (next[1] === 1 || next[1] === 6) sfx.whoosh();
-      if (next[1] === 7) onTask?.(true); else setSt(next[1]);
+      const k = next[1];
+      if (k === 2 || k === 3 || k === 5) sfx.blip(k);
+      if (k === 4) sfx.twinkle();
+      if (k === 1 || k === 6) sfx.whoosh();
+      if (k === 7) onTask?.(true); else setSt(k);
     }, next[0]);
   }, [st]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const lit = st >= 3, night = st >= 1;
+  const dusk = st >= 1, night = st >= 3, late = st >= 4;
   const light = st >= 5 || st < 2 ? 'g' : st === 2 ? 'a' : 'r';
   const carX = st >= 6 ? CAR.to : st >= 1 ? CAR.stop : CAR.from;
-  const car = { transform: `translateX(${carX}px)`, transition: st >= 6 ? 'transform 1.5s cubic-bezier(.5, 0, .9, .6)' : 'transform 2s cubic-bezier(.2, .6, .3, 1)' };
-  const rolling = st < 4 || st >= 6;
-  const on = (d = 0) => ({ className: `${b.lit} ${lit ? b.litOn : ''}`, style: { transitionDelay: lit ? `${d}s` : '0s' } });
+  const drive = { transform: `translateX(${carX}px)`,
+    transition: st >= 6 ? 'transform 1.7s cubic-bezier(.55, 0, .85, .55)' : 'transform 2.3s cubic-bezier(.2, .65, .25, 1)' };
+  const rolling = st < 3 || st >= 6;
+  const on = (show: boolean, d = 0, flick = false) => ({
+    className: `${b.lit} ${show ? b.litOn : ''} ${show && flick ? b.flickOn : ''}`,
+    style: { transitionDelay: show ? `${d}s` : '0s', animationDelay: `${d}s` } });
+  const halo = (cx: number, cy: number, r: number, g: string) => <circle cx={cx} cy={cy} r={r} fill={u(g)} />;
+
   return (
     <div className={p.scene}>
       <svg viewBox="0 0 480 260" className={`${p.svg} ${b.wide}`} role="img"
-        aria-label="A street at evening: lights come on in a home, on the street and in a hospital, and a satellite crosses the sky">
-        <Defs id={id} />
-        <clipPath id={`${id}town`}><rect width="480" height="260" rx="20" /></clipPath>
-        <g clipPath={`url(#${id}town)`}>
-          {/* ---- the day: sky, sun, town, road */}
-          <rect width="480" height="260" fill="#cfeeff" />
-          <circle cx="410" cy="48" r="20" fill="#ffe27a" className={`${b.sun} ${night ? b.sunDown : ''}`} />
-          <rect x="150" y="112" width="50" height="90" fill="#b8c9dd" /><rect x="204" y="134" width="40" height="68" fill="#a9bbd2" />
-          <rect y="200" width="480" height="16" fill="#9fdc8a" />
-          <rect y="214" width="480" height="8" fill="#c9d3e1" />
-          <rect y="222" width="480" height="38" fill="#4b5672" />
-          <path d="M0 241h480" stroke="#fff" strokeWidth="3" strokeDasharray="22 20" opacity=".8" />
-          {/* home */}
-          <path d="M26 142l56 -44 56 44z" fill="#e5484d" />
-          <rect x="36" y="138" width="92" height="64" fill="#fff6ea" />
-          <rect x="46" y="150" width="24" height="20" rx="2" fill="#5b6b88" /><rect x="94" y="150" width="24" height="20" rx="2" fill="#5b6b88" />
-          <rect x="74" y="172" width="16" height="30" rx="2" fill="#a0673a" />
-          {/* street lamp and traffic light poles */}
-          <path d="M140 218V118q0 -8 8 -8h12" fill="none" stroke="#3b4560" strokeWidth="5" strokeLinecap="round" />
-          <rect x="158" y="106" width="20" height="8" rx="3" fill="#3b4560" />
-          <rect x="250" y="150" width="5" height="68" fill="#3b4560" />
-          <rect x="241" y="104" width="23" height="54" rx="7" fill="#2a3146" />
-          {/* hospital */}
-          <rect x="330" y="104" width="134" height="98" fill="#fdfdff" stroke="#d5deea" strokeWidth="2" />
-          <rect x="384" y="72" width="26" height="26" rx="5" fill="#fff" stroke="#e5484d" strokeWidth="2" />
-          <path d="M397 77v16M389 85h16" stroke="#e5484d" strokeWidth="5" strokeLinecap="round" />
-          <rect x="344" y="122" width="72" height="50" rx="3" fill="#dfe8f3" />
-          <rect x="428" y="122" width="24" height="24" rx="2" fill="#5b6b88" /><rect x="428" y="156" width="24" height="24" rx="2" fill="#5b6b88" />
-          <rect x="384" y="180" width="26" height="22" fill="#9fb4cf" />
-          {/* the car's body (its headlights are drawn over the evening, below) */}
-          <g style={car}>
-            <g transform="translate(0 236)">
-              <path d="M0 0h96v-18q-3 -11 -16 -13l-13 -15h-38l-15 15q-11 2 -14 13z" fill="#ff9f43" />
-              <path d="M32 -43h31l11 12h-53z" fill="#cfeeff" />
-              {[22, 74].map(x => (
-                <g key={x} transform={`translate(${x} 2)`}>
+        aria-label="A street at sunset turning to night: lights come on in a home, on the street and in a hospital, and a satellite crosses the sky">
+        <defs>
+          <linearGradient id={`${id}day`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5fb8f5" /><stop offset="1" stopColor="#cdeeff" /></linearGradient>
+          <linearGradient id={`${id}set`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#3b4aa0" /><stop offset=".45" stopColor="#c46a9a" /><stop offset=".75" stopColor="#ff9b6a" /><stop offset="1" stopColor="#ffd59a" />
+          </linearGradient>
+          <radialGradient id={`${id}sun`}><stop offset="0" stopColor="#fff6c9" /><stop offset=".55" stopColor="#ffd45c" /><stop offset="1" stopColor="#ffb347" /></radialGradient>
+          <radialGradient id={`${id}sunHalo`}><stop offset="0" stopColor="#fff1b0" stopOpacity=".7" /><stop offset="1" stopColor="#fff1b0" stopOpacity="0" /></radialGradient>
+          <linearGradient id={`${id}far`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b3cbe3" /><stop offset="1" stopColor="#9ab6d3" /></linearGradient>
+          <linearGradient id={`${id}wall`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fffaf2" /><stop offset="1" stopColor="#efdcc4" /></linearGradient>
+          <linearGradient id={`${id}wallSide`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e3cdb0" /><stop offset="1" stopColor="#cfb592" /></linearGradient>
+          <linearGradient id={`${id}roof`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f2675f" /><stop offset="1" stopColor="#c9373a" /></linearGradient>
+          <linearGradient id={`${id}glass`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#d6efff" /><stop offset=".5" stopColor="#9fd0f2" /><stop offset="1" stopColor="#79b5e2" /></linearGradient>
+          <linearGradient id={`${id}hosp`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#e2eaf4" /></linearGradient>
+          <linearGradient id={`${id}hospSide`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c9d6e6" /><stop offset="1" stopColor="#b3c3d8" /></linearGradient>
+          <linearGradient id={`${id}leaf`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7ddc76" /><stop offset="1" stopColor="#2f9e4c" /></linearGradient>
+          <linearGradient id={`${id}grass`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9fe08a" /><stop offset="1" stopColor="#74c66a" /></linearGradient>
+          <linearGradient id={`${id}road`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5a6480" /><stop offset="1" stopColor="#3d4560" /></linearGradient>
+          <linearGradient id={`${id}metal`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#56617d" /><stop offset=".45" stopColor="#7d88a3" /><stop offset="1" stopColor="#353e57" /></linearGradient>
+          <linearGradient id={`${id}box`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#2d3550" /><stop offset=".5" stopColor="#3e4867" /><stop offset="1" stopColor="#232a40" /></linearGradient>
+          <linearGradient id={`${id}body`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffbe6b" /><stop offset=".55" stopColor="#ff9330" /><stop offset="1" stopColor="#e0701a" /></linearGradient>
+          <linearGradient id={`${id}carGlass`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e6f6ff" /><stop offset="1" stopColor="#8fbfe0" /></linearGradient>
+          <radialGradient id={`${id}shade`}><stop offset="0" stopColor="#0b1530" stopOpacity=".34" /><stop offset="1" stopColor="#0b1530" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}warmGlow`}><stop offset="0" stopColor="#ffd56b" stopOpacity=".75" /><stop offset="1" stopColor="#ffb340" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}blueGlow`}><stop offset="0" stopColor="#8fd0ff" stopOpacity=".6" /><stop offset="1" stopColor="#8fd0ff" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}redGlow`}><stop offset="0" stopColor="#ff5a5f" stopOpacity=".75" /><stop offset="1" stopColor="#ff5a5f" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}amberGlow`}><stop offset="0" stopColor="#ffc43d" stopOpacity=".8" /><stop offset="1" stopColor="#ffc43d" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}greenGlow`}><stop offset="0" stopColor="#4fdc6a" stopOpacity=".8" /><stop offset="1" stopColor="#4fdc6a" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}pool`}><stop offset="0" stopColor="#fff0b0" stopOpacity=".6" /><stop offset="1" stopColor="#fff0b0" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}moon`} cx=".35" cy=".35"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dfe6ff" /></radialGradient>
+          <radialGradient id={`${id}moonGlow`}><stop offset="0" stopColor="#dfe6ff" stopOpacity=".45" /><stop offset="1" stopColor="#dfe6ff" stopOpacity="0" /></radialGradient>
+          <linearGradient id={`${id}cone`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff3b8" stopOpacity=".7" /><stop offset="1" stopColor="#fff3b8" stopOpacity="0" /></linearGradient>
+          <linearGradient id={`${id}beam`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff6c8" stopOpacity=".75" /><stop offset="1" stopColor="#fff6c8" stopOpacity="0" /></linearGradient>
+          <linearGradient id={`${id}winLit`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffeaa8" /><stop offset="1" stopColor="#ffc45a" /></linearGradient>
+          <clipPath id={`${id}town`}><rect width="480" height="260" rx="22" /></clipPath>
+          <clipPath id={`${id}beat`}><rect x="337" y="117" width="34" height="22" rx="2" /></clipPath>
+        </defs>
+
+        <g clipPath={u('town')}>
+          {/* ---- the sky: day, then the sunset fades in over it; the sun sinks behind the city */}
+          <rect width="480" height="260" fill={u('day')} />
+          <rect width="480" height="260" fill={u('set')} className={`${b.fade} ${dusk ? b.fadeIn : ''}`} />
+          <g className={`${b.sunGo} ${dusk ? b.sunDown : ''}`}>
+            <circle cx="300" cy="62" r="40" fill={u('sunHalo')} />
+            <circle cx="300" cy="62" r="17" fill={u('sun')} />
+          </g>
+          <g className={b.cloudA}><path d="M60 52a12 12 0 0 1 22 -6a15 15 0 0 1 27 4a10 10 0 0 1 4 19h-50a9 9 0 0 1 -3 -17z" fill="#fff" opacity=".9" /></g>
+          <g className={b.cloudB}><path d="M250 34a9 9 0 0 1 16 -5a12 12 0 0 1 21 3a8 8 0 0 1 3 15h-38a7 7 0 0 1 -2 -13z" fill="#fff" opacity=".75" /></g>
+
+          {/* ---- the city far away */}
+          {SKYLINE.map(([x, w, t], i) => <rect key={i} x={x} y={t} width={w} height={200 - t} fill={u('far')} />)}
+
+          {/* ---- ground */}
+          <rect y="194" width="480" height="14" fill={u('grass')} />
+          <rect y="206" width="480" height="9" fill="#d5dde8" /><rect y="214" width="480" height="4" fill="#aab6c7" />
+          <rect y="218" width="480" height="42" fill={u('road')} />
+          <path d="M0 240h480" stroke="#e9eef6" strokeWidth="2.6" strokeDasharray="20 18" opacity=".8" />
+
+          {/* ---- home, with its side in shade and a soft shadow on the grass */}
+          <ellipse cx="90" cy="198" rx="72" ry="6" fill={u('shade')} />
+          <path d="M122 144 L142 136 V198 H122z" fill={u('wallSide')} />
+          <path d="M76 100 L96 92 L150 134 L128 144z" fill="#a82d31" />
+          <rect x="100" y="98" width="10" height="20" fill="#b9474a" />
+          <rect x="30" y="140" width="92" height="58" fill={u('wall')} />
+          <path d="M22 144 L76 100 L130 144z" fill={u('roof')} /><path d="M22 144 L76 100 L130 144" fill="none" stroke="#9e2a2e" strokeWidth="2" strokeLinejoin="round" />
+          {[[40, 152], [90, 152]].map(([x, y], k) => (
+            <g key={k}><rect x={x - 2} y={y - 2} width="26" height="22" rx="2" fill="#fff" /><rect x={x} y={y} width="22" height="18" rx="1" fill={u('glass')} /></g>
+          ))}
+          <rect x="66" y="168" width="18" height="30" rx="2" fill="#93613a" /><rect x="68" y="170" width="14" height="12" rx="1" fill="#a87346" />
+          <circle cx="80" cy="184" r="1.4" fill="#ffd34d" />
+
+          {/* ---- a tree */}
+          <ellipse cx="160" cy="199" rx="20" ry="4" fill={u('shade')} />
+          <rect x="157" y="168" width="5" height="30" rx="2" fill="#7a5131" />
+          <circle cx="160" cy="160" r="16" fill={u('leaf')} /><circle cx="150" cy="168" r="10" fill={u('leaf')} /><circle cx="170" cy="167" r="11" fill={u('leaf')} />
+
+          {/* ---- the street lamp and the traffic light */}
+          <ellipse cx="188" cy="208" rx="10" ry="2.5" fill={u('shade')} />
+          <path d="M188 208V116q0 -10 10 -10h8" fill="none" stroke={u('metal')} strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M200 103h18q4 0 4 4v2h-26v-2q0 -4 4 -4z" fill={u('box')} />
+          <ellipse cx="264" cy="208" rx="10" ry="2.5" fill={u('shade')} />
+          <rect x="262" y="148" width="4.5" height="60" fill={u('metal')} />
+          <rect x="252" y="96" width="24" height="56" rx="7" fill={u('box')} />
+          {[0, 1, 2].map(k => <path key={k} d={`M254 ${107 + k * 16}q10 -10 20 0`} fill="none" stroke="#1b2133" strokeWidth="3" strokeLinecap="round" />)}
+
+          {/* ---- the hospital */}
+          <ellipse cx="392" cy="198" rx="84" ry="6" fill={u('shade')} />
+          <path d="M440 104 L458 96 V198 H440z" fill={u('hospSide')} />
+          <path d="M322 104 L340 96 H458 L440 104z" fill="#d7e1ee" />
+          <rect x="322" y="104" width="118" height="94" fill={u('hosp')} />
+          <rect x="331" y="112" width="46" height="32" rx="3" fill="#cfdbea" />
+          {[[386, 112], [412, 112], [386, 136], [412, 136], [334, 156], [412, 160]].map(([x, y], k) => (
+            <rect key={k} x={x} y={y} width="20" height="16" rx="2" fill={u('glass')} />
+          ))}
+          <rect x="356" y="160" width="50" height="5" rx="2" fill="#e5484d" />
+          <rect x="364" y="165" width="34" height="33" fill="#9fc2e2" /><path d="M381 165v33" stroke="#e8f1fa" strokeWidth="1.5" />
+          <rect x="368" y="70" width="28" height="28" rx="6" fill="#fff" stroke="#e8c6c8" strokeWidth="1.5" />
+          <path d="M382 76v16M374 84h16" stroke="#e5484d" strokeWidth="5" strokeLinecap="round" />
+          <rect x="380" y="98" width="4" height="6" fill="#b6c4d6" />
+
+          {/* ---- the car: shadow, body, wheels (its lights are drawn over the night, below) */}
+          <g style={drive}>
+            <g transform="translate(0 246)">
+              <ellipse cx="52" cy="1" rx="54" ry="4.5" fill={u('shade')} />
+              <g className={`${b.carBody} ${st === 3 ? b.brake : ''}`}>
+                <path d="M4 -13 Q4 -23 15 -25 L31 -28 L43 -39 Q47 -43 53 -43 L75 -43 Q81 -43 85 -39 L94 -29 Q101 -27 101 -19 L101 -13 Q101 -8 96 -8 L9 -8 Q4 -8 4 -13Z" fill={u('body')} />
+                <path d="M36 -29 L45 -37 Q47 -39 50 -39 L62 -39 L62 -29Z M66 -39 L75 -39 Q79 -39 82 -36 L89 -29 L66 -29Z" fill={u('carGlass')} />
+                <path d="M10 -21 H96" stroke="#ffd9a8" strokeWidth="1.4" opacity=".8" />
+                <path d="M63 -27v16" stroke="#d96b16" strokeWidth="1" />
+                <rect x="97" y="-21" width="4" height="4" rx="1" fill="#fff5d6" />
+                <rect x="4" y="-21" width="3.5" height="4" rx="1" fill="#d23b3b" />
+              </g>
+              {[22, 80].map(x => (
+                <g key={x} transform={`translate(${x} -9)`}>
+                  <circle r="9.5" fill="#1d2232" />
                   <g className={`${b.wheel} ${rolling ? '' : b.parked}`}>
-                    <circle r="10" fill="#232a3d" /><circle r="4" fill="#9aa6bd" /><path d="M0 -9v18M-9 0h18" stroke="#5b6680" strokeWidth="2" />
+                    <circle r="5.4" fill="#c9d1de" />
+                    {[0, 72, 144, 216, 288].map(a => <rect key={a} x="-.9" y="-5" width="1.8" height="4" fill="#7d889f" transform={`rotate(${a})`} />)}
+                    <circle r="1.8" fill="#7d889f" />
                   </g>
                 </g>
               ))}
             </g>
           </g>
 
-          {/* ---- evening falls over all of it */}
-          <rect width="480" height="260" fill="#16204a" className={`${b.dusk} ${night ? b.duskOn : ''}`} />
+          {/* ---- sunset, then night, laid over the whole street (multiply keeps the colours rich, not grey) */}
+          <rect width="480" height="260" fill="#ffb48a" className={`${b.tint} ${dusk ? b.tintSet : ''}`} />
+          <rect width="480" height="260" fill="#3a4790" className={`${b.tint} ${night ? b.tintNight : ''}`} />
 
-          {/* ---- what shines in the evening: stars and a satellite */}
-          <g className={`${b.lit} ${st >= 4 ? b.litOn : ''}`}>
-            {[[30, 24], [96, 60], [170, 30], [236, 70], [300, 22], [360, 52], [440, 90], [130, 96]].map(([x, y], i) => (
-              <circle key={i} cx={x} cy={y} r={i % 3 ? 1.4 : 2.2} fill="#fff" className={b.star} style={{ ['--i' as string]: i }} />
+          {/* ---- what shines at night */}
+          <g {...on(late)}>
+            {[[28, 22], [128, 30], [150, 82], [232, 70], [300, 20], [340, 54], [446, 84], [124, 96], [470, 30]].map(([x, y], k) => (
+              <circle key={k} cx={x} cy={y} r={k % 3 ? 1.2 : 1.9} fill="#fff" className={b.star} style={{ ['--i' as string]: k }} />
             ))}
+            <circle cx="186" cy="44" r="26" fill={u('moonGlow')} />
+            <path d="M190 32a12 12 0 1 0 8 21a10 10 0 1 1 -8 -21z" fill={u('moon')} />
           </g>
-          <g className={b.orbit} style={{ transform: st >= 4 ? 'translate(540px, 26px)' : 'translate(-60px, 50px)', transition: st >= 4 ? 'transform 4.2s linear' : 'none' }}>
+          <g style={{ transform: late ? 'translate(540px, 24px)' : 'translate(-60px, 52px)', transition: late ? 'transform 4.5s linear' : 'none' }}>
             <g transform="rotate(-8)">
-              <rect x="-34" y="-5" width="24" height="10" rx="1.5" fill="#2f5bd6" stroke="#9fb7ff" strokeWidth="1" />
-              <rect x="10" y="-5" width="24" height="10" rx="1.5" fill="#2f5bd6" stroke="#9fb7ff" strokeWidth="1" />
+              <rect x="-32" y="-5" width="22" height="10" rx="1.5" fill="#2f5bd6" stroke="#9fb7ff" strokeWidth=".8" />
+              <rect x="10" y="-5" width="22" height="10" rx="1.5" fill="#2f5bd6" stroke="#9fb7ff" strokeWidth=".8" />
+              <path d="M-25 -5v10M-17 -5v10M17 -5v10M25 -5v10" stroke="#9fb7ff" strokeWidth=".6" />
               <rect x="-10" y="-1" width="20" height="2" fill="#c3cbd8" />
-              <rect x="-7" y="-8" width="14" height="16" rx="3" fill="#ffd34d" />
-              <circle cy="-11" r="2.4" fill="#ff5a5f" className={b.blink} />
+              <rect x="-6" y="-7" width="12" height="14" rx="3" fill="#ffd34d" /><rect x="-6" y="-7" width="5" height="14" rx="2" fill="#ffe58a" />
+              <circle cy="-10" r="2" fill="#ff5a5f" className={b.blink} />
             </g>
           </g>
-          {/* town windows */}
-          {[[156, 122], [176, 122], [156, 146], [176, 170], [212, 144], [226, 166]].map(([x, y], i) => (
-            <rect key={i} x={x} y={y} width="10" height="12" rx="1.5" fill="#ffd76a" {...on(.15 + i * .12)} />
+          {/* the city's windows */}
+          {[[6, 160], [14, 176], [184, 140], [192, 160], [212, 156], [224, 176], [248, 132], [272, 162], [302, 150], [460, 152], [466, 172]].map(([x, y], k) => (
+            <rect key={k} x={x} y={y} width="5" height="6" rx="1" fill="#ffd77a" {...on(night, .3 + (k % 6) * .14)} />
           ))}
-          {/* home: a lamp in one window, a TV flickering blue in the other */}
-          <g {...on(0)}>
-            <circle cx="58" cy="160" r="22" fill={`url(#${id}warm)`} />
-            <rect x="46" y="150" width="24" height="20" rx="2" fill="#ffd76a" />
+          {/* home: lamp-lit window, the TV's blue window, the porch light */}
+          <g {...on(night, .25)}>
+            {halo(51, 161, 26, 'warmGlow')}<rect x="40" y="152" width="22" height="18" rx="1" fill={u('winLit')} />
+            <path d="M51 152v18M40 161h22" stroke="#e8b25a" strokeWidth="1.2" />
           </g>
-          <g {...on(.2)}>
-            <rect x="94" y="150" width="24" height="20" rx="2" fill="#8fc8ff" className={b.tvGlow} />
+          <g {...on(night, .45)}>
+            {halo(101, 161, 24, 'blueGlow')}<rect x="90" y="152" width="22" height="18" rx="1" fill="#9fd4ff" className={b.tvGlow} />
           </g>
-          {/* the street lamp's light */}
-          <g {...on(.1)}>
-            <path d="M160 114 L130 214 H210 L176 114z" fill="#fff3b0" opacity=".28" />
-            <rect x="160" y="112" width="16" height="4" rx="2" fill="#fff3b0" />
+          <g {...on(night, .6)}>{halo(88, 176, 12, 'warmGlow')}<circle cx="88" cy="176" r="2" fill="#fff1b0" /></g>
+          {/* the street lamp: flickers on, then a cone of light and a pool on the pavement */}
+          <g {...on(night, 0, true)}>
+            <path d="M200 109 L170 216 H252 L218 109z" fill={u('cone')} />
+            <ellipse cx="210" cy="216" rx="46" ry="7" fill={u('pool')} />
+            {halo(209, 110, 16, 'warmGlow')}
+            <rect x="198" y="108" width="22" height="3" rx="1.5" fill="#fff6c8" />
           </g>
-          {/* the hospital's sign and windows; its heart monitor beats day and night */}
-          <g {...on(.3)}>
-            <circle cx="397" cy="85" r="24" fill="#ff8a8e" opacity=".35" />
-            <rect x="384" y="72" width="26" height="26" rx="5" fill="#fff" />
-            <path d="M397 77v16M389 85h16" stroke="#e5484d" strokeWidth="5" strokeLinecap="round" />
-            <rect x="428" y="122" width="24" height="24" rx="2" fill="#fff0c2" /><rect x="428" y="156" width="24" height="24" rx="2" fill="#fff0c2" />
-            <rect x="344" y="122" width="72" height="50" rx="3" fill="#eaf3ff" opacity=".9" />
+          {/* the hospital: its sign glows red, its windows light up */}
+          <g {...on(night, .35)}>
+            {halo(382, 84, 34, 'redGlow')}
+            <rect x="368" y="70" width="28" height="28" rx="6" fill="#fff" /><path d="M382 76v16M374 84h16" stroke="#ff3b3f" strokeWidth="5" strokeLinecap="round" />
           </g>
-          <rect x="352" y="128" width="56" height="34" rx="4" fill="#2a3146" />
-          <rect x="355" y="131" width="50" height="28" rx="2" fill="#0f1a24" />
-          <clipPath id={`${id}beat`}><rect x="355" y="131" width="50" height="28" rx="2" /></clipPath>
-          <g clipPath={`url(#${id}beat)`}>
-            <path className={b.beat} d="M355 147h10l3 -3 3 3h4l3 -12 3 20 3 -8h10l3 -3 3 3h4l3 -12 3 20 3 -8h10l3 -3 3 3h4l3 -12 3 20 3 -8h10"
-              fill="none" stroke="#5ccf6a" strokeWidth="2" strokeLinejoin="round" />
-          </g>
-          {/* the traffic light */}
-          {(['r', 'a', 'g'] as const).map((c, i) => (
-            <circle key={c} cx="252.5" cy={117 + i * 15} r="5.6" fill={c === 'r' ? '#ff4d4d' : c === 'a' ? '#ffc43d' : '#4fdc6a'}
-              className={`${b.signal} ${light === c ? b.signalOn : ''}`} />
+          {[[386, 112], [412, 112], [386, 136], [412, 136], [334, 156], [412, 160]].map(([x, y], k) => (
+            <rect key={k} x={x} y={y} width="20" height="16" rx="2" fill={u('winLit')} {...on(night, .5 + k * .1)} />
           ))}
-          {/* the car's headlights */}
-          <g style={car}>
-            <g transform="translate(0 236)" {...on(.05)}>
-              <path d="M94 -16 L150 -30 V0 Z" fill="#fff3b0" opacity=".4" />
-              <circle cx="93" cy="-16" r="3.4" fill="#fff6c8" />
-              <circle cx="2" cy="-14" r="2.6" fill="#ff5a5f" />
+          <rect x="364" y="165" width="34" height="33" fill="#fff1c2" {...on(night, .4)} />
+          {/* the heart monitor beats day and night */}
+          <rect x="334" y="114" width="40" height="28" rx="3" fill="#2a3146" />
+          <rect x="337" y="117" width="34" height="22" rx="2" fill="#0d1620" />
+          <g clipPath={u('beat')}>
+            <path className={b.beat} d="M337 130h7l2 -2 2 2h3l2 -9 3 15 2 -6h7l2 -2 2 2h3l2 -9 3 15 2 -6h7l2 -2 2 2h3l2 -9 3 15 2 -6h7"
+              fill="none" stroke="#5ff07a" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
+          </g>
+          {/* the traffic light's lamps */}
+          {(['r', 'a', 'g'] as const).map((c, k) => {
+            const cy = 110 + k * 16, lit = light === c;
+            return (
+              <g key={c}>
+                <g className={`${b.lit} ${lit ? b.litOn : ''}`}>{halo(264, cy, 15, c === 'r' ? 'redGlow' : c === 'a' ? 'amberGlow' : 'greenGlow')}</g>
+                <circle cx="264" cy={cy} r="5.4" fill={c === 'r' ? '#ff4d4d' : c === 'a' ? '#ffc43d' : '#4fdc6a'} className={`${b.signal} ${lit ? b.signalOn : ''}`} />
+              </g>
+            );
+          })}
+          {/* the car's lights, riding with it */}
+          <g style={drive}>
+            <g transform="translate(0 246)">
+              <g {...on(night, .1)}>
+                <path d="M100 -19 L178 -30 V6 L100 -15z" fill={u('beam')} />
+                {halo(100, -19, 8, 'warmGlow')}
+              </g>
+              <g className={`${b.lit} ${night || st === 2 ? b.litOn : ''}`}>{halo(5, -19, st === 3 ? 11 : 7, 'redGlow')}</g>
             </g>
           </g>
         </g>
