@@ -551,67 +551,134 @@ export function Everywhere({ onTask }: { onTask?: Task }) {
 }
 
 /* ================================================================ 3. inside a torch (told) */
-/** A torch lying down, its head on the right. Beat 1: the case turns see-through and its two cells glow (power).
-    Beat 2: the wires and metal strip light up (the path). Beat 3: the switch is on, charges flow round the whole loop
-    and the light shines out (the job). The charges only move once the light shines: a loop either flows or doesn't. */
+/** A brushed-metal torch lying in the dark, its head on the right (owner, 19 Dec 2026: make the torch cool). Beat 1: a
+    scan line sweeps along it and the case turns to glass: the two cells glow (power). Beat 2: the metal path lights up
+    from the cells to the bulb and back (the path). Beat 3: the switch clicks, charges flow round the whole loop, the
+    bulb lights in its mirror and a beam shines out (the job). The charges only move once the light shines: a loop
+    either flows or doesn't. */
 export function TorchInside({ beat }: { beat: number }) {
   const id = svgId();
+  const u = (n: string) => `url(#${id}${n})`;
   const st = Math.min(beat, 3);
   useEffect(() => { if (st === 1) sfx.whoosh(); if (st === 2) sfx.pick(); if (st === 3) { sfx.click(); setTimeout(() => sfx.hum(), 120); } }, [st]);
-  // the loop: battery + (right end of the cells) → bulb → down the head → the strip along the bottom → switch →
-  // the spring at the back → battery −
-  const loop = 'M306 122 H352 V108 H372 M372 136 H352 V160 H220 M196 160 H86 V122 H96';
+  // the loop: battery + (the second cell's nose) → the bulb → up to the strip along the top → through the switch →
+  // back to the spring at the tail → battery −
+  const loop = 'M266 120 H330 V101 H50 V120 H56';
+  const glass = st >= 1, shine = st === 3;
   return (
     <div className={p.scene}>
       <svg viewBox="0 0 480 240" className={`${p.svg} ${b.wide}`} data-stage={st} role="img"
-        aria-label={['A torch, closed', 'Inside the torch: the battery gives the power', 'The wires carry it to the light', 'The torch shines'][st]}>
+        aria-label={['A torch, switched off', 'Inside the torch: the battery gives the power', 'The wires carry it to the light', 'The torch shines'][st]}>
         <Defs id={id} />
-        {/* the beam */}
-        <path d="M418 98 L480 54 V190 L418 146 Z" fill={`url(#${id}beam)`} className={`${b.beam} ${st === 3 ? b.beamOn : ''}`} />
-        {/* inside: the cells, the strip, the spring, the bulb */}
-        <g className={`${b.inside} ${st >= 1 ? b.insideOn : ''}`}>
-          <g className={`${b.part} ${st === 1 ? b.partNow : ''}`}>
-            <g transform="translate(98 122)"><AA id={id} x0={0} len={96} r={19} /></g>
-            <g transform="translate(206 122)"><AA id={id} x0={0} len={96} r={19} /></g>
+        <defs>
+          <linearGradient id={`${id}night`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1b2448" /><stop offset="1" stopColor="#2c3a6a" /></linearGradient>
+          <radialGradient id={`${id}vig`} cx=".4" cy=".45" r=".75"><stop offset=".55" stopColor="#0b1230" stopOpacity="0" /><stop offset="1" stopColor="#0b1230" stopOpacity=".55" /></radialGradient>
+          <linearGradient id={`${id}alu`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#8994a8" /><stop offset=".16" stopColor="#f4f7fb" /><stop offset=".34" stopColor="#c9d1dd" /><stop offset=".7" stopColor="#8b96aa" /><stop offset="1" stopColor="#5a647a" />
+          </linearGradient>
+          <linearGradient id={`${id}ano`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#1f7a3a" /><stop offset=".18" stopColor="#7be08a" /><stop offset=".4" stopColor="#3cbf5c" /><stop offset=".8" stopColor="#1f7a3a" /><stop offset="1" stopColor="#14532a" />
+          </linearGradient>
+          <linearGradient id={`${id}rubber`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4a536b" /><stop offset=".3" stopColor="#2c3347" /><stop offset="1" stopColor="#171c2a" /></linearGradient>
+          <linearGradient id={`${id}lens`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#eaf4ff" /><stop offset=".5" stopColor="#9cb8d8" /><stop offset="1" stopColor="#5d7698" /></linearGradient>
+          <linearGradient id={`${id}lensOn`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#fff1a8" /></linearGradient>
+          <linearGradient id={`${id}cell`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2f8f4a" /><stop offset=".2" stopColor="#8ee39a" /><stop offset=".45" stopColor="#4cc566" /><stop offset="1" stopColor="#1d6a35" /></linearGradient>
+          <linearGradient id={`${id}cap`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9aa4b6" /><stop offset=".25" stopColor="#f2f5f9" /><stop offset="1" stopColor="#7b869a" /></linearGradient>
+          <linearGradient id={`${id}mirror`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#7d889c" /><stop offset=".6" stopColor="#e8edf4" /><stop offset="1" stopColor="#b8c2d0" /></linearGradient>
+          <linearGradient id={`${id}ray`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff8d6" stopOpacity=".85" /><stop offset=".55" stopColor="#fff1b0" stopOpacity=".3" /><stop offset="1" stopColor="#fff1b0" stopOpacity="0" /></linearGradient>
+          <linearGradient id={`${id}core`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#ffffff" stopOpacity=".9" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" /></linearGradient>
+          <linearGradient id={`${id}scan`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#7be08a" stopOpacity="0" /><stop offset=".7" stopColor="#7be08a" stopOpacity=".55" /><stop offset="1" stopColor="#e6ffe9" stopOpacity=".95" /></linearGradient>
+          <radialGradient id={`${id}cellGlow`}><stop offset="0" stopColor="#7be08a" stopOpacity=".5" /><stop offset="1" stopColor="#7be08a" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}hot`}><stop offset="0" stopColor="#fffbe6" /><stop offset=".35" stopColor="#ffe680" stopOpacity=".85" /><stop offset="1" stopColor="#ffd34d" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}floorShade`}><stop offset="0" stopColor="#05091a" stopOpacity=".55" /><stop offset="1" stopColor="#05091a" stopOpacity="0" /></radialGradient>
+          <pattern id={`${id}knurl`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="6" height="6" fill="none" /><path d="M0 0V6M0 0H6" stroke="#4c566c" strokeWidth="1.1" opacity=".55" />
+          </pattern>
+          <clipPath id={`${id}panel`}><rect width="480" height="240" rx="22" /></clipPath>
+        </defs>
+        <g clipPath={u('panel')}>
+          <rect width="480" height="240" fill={u('night')} />
+          {/* the beam, and where it lands */}
+          <g className={`${b.lit} ${shine ? b.litOn : ''}`}>
+            <path d="M362 84 L480 20 V220 L362 156Z" fill={u('ray')} />
+            <path d="M362 104 L480 84 V156 L362 136Z" fill={u('core')} className={b.shimmer} />
+            <circle cx="362" cy="120" r="46" fill={u('hot')} />
           </g>
-          <path d="M86 108 l5 6 -5 6 5 6 -5 6 5 6" fill="none" stroke="#b3b9c8" strokeWidth="3" />
-          <g className={`${b.part} ${st === 2 ? b.partNow : ''}`}>
-            <path d={loop} fill="none" className={b.wire} />
-            <path d={loop} fill="none" className={b.wireGlow} />
-          </g>
-          {/* the switch, on top of the strip */}
-          <g transform="translate(208 160)">
-            <rect x="-14" y="-6" width="28" height="12" rx="4" fill="#3b4560" />
-            <path d={st === 3 ? 'M-12 0 L12 0' : 'M-12 0 L10 -9'} stroke="#b3b9c8" strokeWidth="4" strokeLinecap="round" className={b.lever} />
-          </g>
-          {/* charges, flowing round the whole loop only when it shines */}
-          {st === 3 && !reduced() && (
-            <g className={b.flow}>
-              {Array.from({ length: 12 }, (_, i) => (
-                <circle key={i} r="3.4" className={b.charge}>
-                  <animateMotion dur="3.6s" repeatCount="indefinite" begin={`-${(i * 0.3).toFixed(1)}s`} path={loop} />
-                </circle>
+          <ellipse cx="196" cy="160" rx="176" ry="9" fill={u('floorShade')} />
+
+          {/* ---- inside: the spring, two cells, the metal path, the switch, the bulb in its mirror */}
+          <g className={`${b.inside} ${glass ? b.insideOn : ''}`}>
+            <path d="M44 106 l6 5 -6 5 6 5 -6 5 6 5 -6 5" fill="none" stroke="#c9d1dd" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            <g className={`${b.part} ${st === 1 ? b.partNow : ''}`}>
+              {st >= 1 && <ellipse cx="158" cy="120" rx="120" ry="34" fill={u('cellGlow')} className={st === 1 ? b.breathe : ''} />}
+              {[56, 160].map(x => (
+                <g key={x} transform={`translate(${x} 120)`}>
+                  <rect x="0" y="-16" width="98" height="32" rx="5" fill={u('cell')} />
+                  <rect x="70" y="-16" width="28" height="32" rx="3" fill={u('cap')} />
+                  <rect x="98" y="-6" width="6" height="12" rx="2" fill={u('cap')} />
+                  <rect x="4" y="-11" width="62" height="3" rx="1.5" fill="#fff" opacity=".35" />
+                  <text x="34" y="5" textAnchor="middle" className={b.cellTxt}>1.5V</text>
+                  <text x="84" y="5" textAnchor="middle" className={b.cellPlus}>+</text>
+                </g>
               ))}
             </g>
-          )}
-          <g transform="translate(386 122)">
-            <circle r="16" fill={`url(#${id}warm)`} className={`${b.bulbGlow} ${st === 3 ? b.bulbOn : ''}`} />
-            <circle r="9" fill={st === 3 ? '#ffe14d' : '#e5e9f0'} stroke={st === 3 ? '#e0a800' : '#b3b9c8'} strokeWidth="2" />
-            <rect x="-14" y="-6" width="6" height="12" fill="#b3b9c8" />
+            <g className={`${b.part} ${st === 2 ? b.partNow : ''}`}>
+              <path d={loop} fill="none" className={b.wire} />
+              <path d={loop} fill="none" className={b.wireGlow} />
+            </g>
+            {/* the mirror and the bulb */}
+            <path d="M326 108 L352 88 V152 L326 132Z" fill={u('mirror')} opacity=".9" />
+            <circle cx="333" cy="120" r="30" fill={u('hot')} className={`${b.lit} ${shine ? b.litOn : ''}`} />
+            <circle cx="333" cy="120" r="7.5" fill={shine ? '#fff6c8' : '#e5e9f0'} stroke={shine ? '#ffd34d' : '#9aa5bb'} strokeWidth="1.6" />
+            <rect x="322" y="116" width="6" height="8" rx="1" fill="#c9d1dd" />
+            {/* charges, round the whole loop only when it shines */}
+            {shine && !reduced() && (
+              <g>
+                {Array.from({ length: 14 }, (_, k) => (
+                  <circle key={k} r="3" className={b.charge}>
+                    <animateMotion dur="3.4s" repeatCount="indefinite" begin={`-${(k * 0.24).toFixed(2)}s`} path={loop} />
+                  </circle>
+                ))}
+              </g>
+            )}
           </g>
+
+          {/* ---- the case: tail cap, knurled aluminium tube, finned anodized head, glass lens */}
+          <g className={`${b.case} ${glass ? b.caseOpen : ''}`}>
+            <rect x="16" y="94" width="20" height="52" rx="8" fill={u('rubber')} />
+            {[20, 25, 30].map(x => <rect key={x} x={x} y="96" width="1.6" height="48" fill="#5d6782" opacity=".6" />)}
+            <rect x="34" y="96" width="250" height="48" rx="4" fill={u('alu')} />
+            <rect x="58" y="96" width="96" height="48" fill={u('knurl')} />
+            <rect x="166" y="96" width="5" height="48" fill={u('ano')} /><rect x="250" y="96" width="5" height="48" fill={u('ano')} />
+            <path d="M284 96 L300 90 V150 L284 144Z" fill={u('alu')} />
+            <path d="M300 90 L350 80 V160 L300 150Z" fill={u('ano')} />
+            {[306, 314, 322].map(x => <rect key={x} x={x} y={88 - (x - 300) * .2} width="3" height={64 + (x - 300) * .4} rx="1.5" fill="#14532a" opacity=".55" />)}
+            <path d="M350 80 L360 78 V162 L350 160Z" fill={u('alu')} />
+            <ellipse cx="361" cy="120" rx="6" ry="41" fill={u('lens')} />
+          </g>
+          {/* the glass outline the case leaves behind */}
+          <g className={`${b.lit} ${glass ? b.litOn : ''}`} fill="none" stroke="#b9c8e0" strokeWidth="1.6" opacity=".9">
+            <rect x="16" y="94" width="20" height="52" rx="8" strokeOpacity=".5" />
+            <path d="M36 96 H284 L300 90 L350 80 L360 78 V162 L350 160 L300 150 L284 144 H36" strokeLinejoin="round" />
+            <path d="M40 100 H280" stroke="#fff" strokeOpacity=".35" strokeWidth="2.5" strokeLinecap="round" />
+          </g>
+          <ellipse cx="361" cy="120" rx="6" ry="41" fill={u('lensOn')} className={`${b.lit} ${shine ? b.litOn : ''}`} />
+          {/* the switch: a rubber button on top that clicks in, its ring lit once it's on */}
+          <g transform="translate(200 96)">
+            <ellipse cy="0" rx="17" ry="4" fill="#0e1322" opacity=".45" />
+            <g className={`${b.button} ${shine ? b.buttonIn : ''}`}>
+              <path d="M-14 0 Q-14 -9 0 -9 Q14 -9 14 0Z" fill={u('rubber')} />
+              <path d="M-9 -5 Q0 -9 9 -5" fill="none" stroke="#6a7591" strokeWidth="1.4" strokeLinecap="round" />
+            </g>
+            <ellipse cy="0" rx="15" ry="2.6" fill="none" stroke={shine ? '#7be08a' : '#3b4560'} strokeWidth="1.6" />
+          </g>
+          {/* the scan line that turns it to glass */}
+          {glass && <rect x="-30" y="70" width="30" height="100" fill={u('scan')} className={b.scan} />}
+          <rect width="480" height="240" fill={u('vig')} pointerEvents="none" />
         </g>
-        {/* the case: solid, then see-through */}
-        <g className={`${b.case} ${st >= 1 ? b.caseOpen : ''}`}>
-          <rect x="70" y="92" width="290" height="60" rx="16" fill="var(--tone)" />
-          <path d="M360 86 H404 L418 96 V148 L404 158 H360 Z" fill="var(--tone-dk)" />
-          <rect x="70" y="92" width="290" height="60" rx="16" fill={`url(#${id}sv)`} />
-          <rect x="188" y="84" width="40" height="12" rx="5" fill="#3b4560" />
-          {[0, 1, 2, 3, 4].map(i => <rect key={i} x={96 + i * 16} y="98" width="5" height="48" rx="2.5" fill="#000" opacity=".12" />)}
-        </g>
-        <rect x="414" y="96" width="8" height="52" rx="3" fill="#dfe8f5" opacity=".9" />
-        <Tag x={202} y={56} text="Power" show={st >= 1} />
-        <Tag x={150} y={196} text="Path" show={st >= 2} />
-        <Tag x={396} y={196} text="Light" show={st >= 3} />
+        <Tag x={158} y={60} text="Power" show={st >= 1} />
+        <Tag x={120} y={196} text="Path" show={st >= 2} />
+        <Tag x={418} y={196} text="Light" show={st >= 3} />
       </svg>
     </div>
   );
