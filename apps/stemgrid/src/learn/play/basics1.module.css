@@ -45,25 +45,36 @@
 .picture { opacity: 0; transition: opacity .45s; }
 .on .picture { opacity: 1; }
 
-/* ---------------------------------------------------------------- everywhere: one street at evening */
+/* ---------------------------------------------------------------- everywhere: one street, sunset to night */
 .window { fill: #ffe9a0; }
 .flicker { animation: flicker 3s ease-in-out infinite; }
 @keyframes flicker { 50% { opacity: .55; } }
-.sun { transition: transform 2.2s ease-in, opacity 2.2s; }
-.sunDown { transform: translateY(70px); opacity: 0; }
-.dusk { opacity: 0; transition: opacity 2.2s ease-in-out; pointer-events: none; }
-.duskOn { opacity: .62; }
-.lit { opacity: 0; transition: opacity .5s; }
+.fade { opacity: 0; transition: opacity 2.2s ease-in-out; }
+.fadeIn { opacity: 1; }
+.sunGo { transition: transform 3.2s cubic-bezier(.45, 0, .55, 1); }
+.sunDown { transform: translateY(118px); }
+.cloudA { animation: cloud 26s ease-in-out infinite alternate; }
+.cloudB { animation: cloud 34s ease-in-out infinite alternate-reverse; }
+@keyframes cloud { to { transform: translateX(34px); } }
+.tint { opacity: 0; mix-blend-mode: multiply; pointer-events: none; transition: opacity 2.4s ease-in-out; }
+.tintSet { opacity: .5; }
+.tintNight { opacity: .9; }
+.lit { opacity: 0; transition: opacity .7s ease-out; }
 .litOn { opacity: 1; }
-.tvGlow { animation: tv 1.1s steps(3) infinite; }
-@keyframes tv { 33% { opacity: .7; fill: #b9dcff; } 66% { opacity: .9; fill: #7fb6f0; } }
-.signal { opacity: .16; transition: opacity .25s; }
-.signalOn { opacity: 1; filter: drop-shadow(0 0 4px currentColor); }
-.wheel { transform-box: fill-box; transform-origin: center; animation: roll .45s linear infinite; }
+.flickOn { animation: lampOn .9s steps(1) both; }
+@keyframes lampOn { 0% { opacity: 0; } 15% { opacity: .8; } 25% { opacity: .1; } 40% { opacity: 1; } 50% { opacity: .3; } 62%, 100% { opacity: 1; } }
+.tvGlow { animation: tv 1.3s steps(4) infinite; }
+@keyframes tv { 25% { opacity: .75; } 50% { opacity: 1; fill: #c2e4ff; } 75% { opacity: .85; fill: #7fb6f0; } }
+.signal { opacity: .22; transition: opacity .3s; }
+.signalOn { opacity: 1; }
+.carBody { transform-box: fill-box; transform-origin: 90% 100%; }
+.brake { animation: brake .7s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes brake { 35% { transform: rotate(1.6deg); } }
+.wheel { animation: roll .42s linear infinite; }
 .parked { animation-play-state: paused; }
 @keyframes roll { to { transform: rotate(360deg); } }
-.beat { animation: beat 1.6s linear infinite; }
-@keyframes beat { to { transform: translateX(-30px); } }
+.beat { animation: beat 1.5s linear infinite; }
+@keyframes beat { to { transform: translateX(-21px); } }
 .star { animation: twinkle 2.4s calc(var(--i) * .3s) ease-in-out infinite; }
 @keyframes twinkle { 50% { opacity: .3; } }
 .blink { animation: twinkle 1s steps(2) infinite; }
@@ -124,8 +135,8 @@
 .nextWord { fill: var(--tone-ink, #10210f); font-size: 30px; font-weight: 900; }
 
 @media (prefers-reduced-motion: reduce) {
-  .fresh, .on .cone, .on .note, .on .spinA, .fast .spinB, .on .breeze path, .flicker, .tvGlow, .wheel, .beat, .star, .blink,
+  .fresh, .on .cone, .on .note, .on .spinA, .fast .spinB, .on .breeze path, .flicker, .tvGlow, .wheel, .beat, .star, .blink, .cloudA, .cloudB, .flickOn, .brake,
   .tapMe, .ring, .place, .boltIn { animation: none; }
   .on .breeze path, .on .note { opacity: .6; }
-  .sun, .dusk, .lit, .signal, .slide, .tag, .next, .case, .inside, .cord, .fillOn { transition: none; }
+  .fade, .sunGo, .tint, .lit, .signal, .slide, .tag, .next, .case, .inside, .cord, .fillOn { transition: none; }
 }
