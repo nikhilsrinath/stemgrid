@@ -24,6 +24,7 @@ import { Lock } from './art';
 import Planet from './Planet';
 import Shell from './Shell';
 import { useStanding } from './standing';
+import { useFreshOnReturn } from './fresh';
 import { cover, lightOf } from './veil';
 import s from './learn.module.css';
 import m from './universes.module.css';
@@ -35,6 +36,7 @@ export default function Universes({ learner, name, avatarUrl, course, base = '/l
   learner: Learner; name: string; avatarUrl: string | null; course: CourseMap; base?: string;
 }) {
   const { states, home } = useStanding(course, learner.lessons);
+  useFreshOnReturn();
   const published = new Map(course.universes.map(u => [u.n, u]));
   const litOf = (u: Universe) => u.stops.filter(st => st.kind === 'lesson' && states.get(st.id) === 'done').length;
   const playable = (u: Universe | undefined) => !!u && u.stops.some(st => st.live);

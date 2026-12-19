@@ -36,6 +36,7 @@ import Planet from './Planet';
 import { BigPlanet, PartProp } from './World';
 import Shell from './Shell';
 import { useStanding, type State } from './standing';
+import { useFreshOnReturn } from './fresh';
 import { covered, uncover } from './veil';
 import s from './learn.module.css';
 
@@ -74,8 +75,9 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
   };
 
   // where the learner stands: every stop's state and the universe they are in (shared with the Universes map)
-  const { states, current, ahead, before, done, home, entered } = useStanding(course, learner.lessons);
+  const { states, current, resume, open, ahead, before, done, home, entered } = useStanding(course, learner.lessons);
   const firstLoad = useFirstLoad();
+  useFreshOnReturn();
   // the learner can look at any published universe: back at the ones before theirs (arrows beside the planet; Max
   // skates there and back), or ahead from the Universes map, its lessons locked ("Finish … first")
   const [view, setView] = useState<number | null>(look != null && look !== home.n ? look : null);
@@ -99,8 +101,8 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
   const here = away ? null : done;               // the universe complete card shows only on the learner's own universe
   const at = reached.indexOf(u);
   const back = at > 0 ? reached[at - 1] : null, forth = at >= 0 && at < reached.length - 1 ? reached[at + 1] : null;
-  // a universe past the learner's own: its lessons wait until the one before it is finished
-  const gate = UNIVERSES.indexOf(u) > UNIVERSES.indexOf(home) ? UNIVERSES[UNIVERSES.indexOf(u) - 1] ?? null : null;
+  // a universe past the learner's own that they haven't started: its lessons wait until the one before it is finished
+  const gate = !open.has(u.n) && UNIVERSES.indexOf(u) > UNIVERSES.indexOf(home) ? UNIVERSES[UNIVERSES.indexOf(u) - 1] ?? null : null;
   // where Next universe goes: the next one you can play in, else the next planned one (coming soon)
   const after = done && (done === before ? ahead : UNIVERSES.find(v => v.n > done.n && v.stops.some(st => st.live)) ?? null);
   const coming = done && !after ? ATLAS.find(a => a.n > done.n) ?? null : null;
@@ -115,9 +117,10 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
   const reach = Math.max(0, steps.reduce((r, m, i) => (states.get(m.id) !== 'locked' ? i : r), -1));
   const prologue: Step = { id: PROLOGUE.id, title: PROLOGUE.title, glyph: 'led', kind: 'prologue', n: 0 };
 
-  // the card shows the next step: the current lesson (the Prologue first, if it's still to do), else the next one coming;
-  // in a finished universe it shows the universe complete, until a stop is tapped
-  const next = here ? null : away ? steps[0]?.id ?? PROLOGUE.id : current === PROLOGUE.id ? PROLOGUE.id : current ?? steps.find(m => states.get(m.id) !== 'done')?.id ?? steps[steps.length - 1]?.id ?? PROLOGUE.id;
+  // the card shows where this universe carries on from (standing.ts `resume`): its first lesson not done, never lesson 1
+  // while one is left to do (the Prologue first, on their own universe, if it's still to do); in a finished universe it
+  // shows the universe complete, until a stop is tapped
+  const next = here ? null : !away && current === PROLOGUE.id ? PROLOGUE.id : resume(u) ?? PROLOGUE.id;
   const [picked, setPicked] = useState<string | null>(null);
   const selId = picked ?? next;
   const sel = selId === PROLOGUE.id ? prologue : steps.find(m => m.id === selId) ?? steps[0] ?? prologue;
@@ -133,8 +136,8 @@ export default function Learn({ learner, name, avatarUrl, course, outOfHearts, p
   const aboutCard = useRef<HTMLDivElement>(null);
   const [about, setAbout] = useAbout(aboutCard);
   useEffect(() => setAbout(false), [u, setAbout]);
-  // a lesson is waiting on the learner's own universe, so a sheet can send them to Start
-  const canPlay = !away && !here && !!current;
+  // a lesson is waiting on the card, so a sheet can send them to Start
+  const canPlay = !here && next != null && states.get(next) === 'current';
   const stats = <Stats streak={streak} on={practisedToday} hearts={hearts} sparks={sparks} xp={learner.xp} level={level} onOpen={openSheet} />;
 
   return (<>
