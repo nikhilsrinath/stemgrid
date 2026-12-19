@@ -6,8 +6,8 @@
    torch it takes at most four touches (owner, 19 Dec 2026): the first scenes play by themselves after one tap, and
    every activity is one focal thing and one tap, like the fan (no grids of pictures).
 
-   - gadgetRoom (one tap): a lamp, a speaker, a fan and a TV on one switch; tap it and all four come on: light,
-     sound, move, pictures
+   - gadgetRoom (one tap): a dim living room, four gadgets on one wire from a wall switch; tap it, charges flow and all
+     four come on: light, sound, move, pictures
    - everywhere (watch): one street at evening: a car stops at a red light while lights come on in a home, the
      street and a hospital, a satellite crosses the sky, then the light turns green
    - torchInside (told): a torch turns see-through: the battery (power), the wires (the path), then the light shines
@@ -183,49 +183,113 @@ function Tag({ x, y, text, show, tone }: { x: number; y: number; text: string; s
 /* ================================================================ 1. what electronics do (one tap) */
 const JOBS = ['Light', 'Sound', 'Move', 'Pictures'];
 
-/** A shelf of four gadgets on one cable from a power strip standing on the shelf's end. Tap its switch: the cable lights
-    and all four come on at once (closing a switch starts the flow everywhere at the same moment), then their jobs pop
-    up one by one. The strip sits still on the shelf (owner, 19 Dec 2026: no floating, pulsing button). */
+/** A living room in the evening, dim, with four gadgets on a sideboard and one wire from the wall switch behind them.
+    The switch's little light glows in the dark so it is easy to find (owner, 19 Dec 2026: easy, informative, cool, no
+    floating button). Tap it: charges flow along the whole wire at once (closing a switch starts the flow everywhere
+    at the same moment), so all four come on together, the lamp lights the room, and their jobs pop up one by one. */
 export function GadgetRoom({ onTask }: { onTask?: Task }) {
   const id = svgId();
+  const u = (n: string) => `url(#${id}${n})`;
   const [on, setOn] = useState(false);
   const later = useLater();
   const go = () => {
     if (on) return;
     sfx.click(); setOn(true);
     later(() => sfx.hum(), 120);
-    JOBS.forEach((_, i) => later(() => sfx.blip(i * 4), 700 + i * 380));
-    later(() => onTask?.(true), 700 + JOBS.length * 380 + 300);
+    JOBS.forEach((_, i) => later(() => sfx.blip(i * 4), 800 + i * 380));
+    later(() => onTask?.(true), 800 + JOBS.length * 380 + 300);
   };
-  const xs = [126, 222, 318, 420];
+  const xs = [138, 226, 318, 414];
+  const wire = `M44 150 V160 H${xs[3]}`;
   return (
     <div className={p.scene}>
-      <svg viewBox="0 0 480 250" className={`${p.svg} ${b.wide}`} role="img"
-        aria-label={on ? 'All four gadgets are on: light, sound, moving and pictures' : 'A lamp, a speaker, a fan and a TV, all off, and a power strip'}>
+      <svg viewBox="0 0 480 260" className={`${p.svg} ${b.wide}`} role="img"
+        aria-label={on ? 'The room is lit: the lamp shines, the speaker plays, the fan turns and the TV shows a picture' : 'A dark room with a lamp, a speaker, a fan and a TV, and a switch on the wall'}>
         <Defs id={id} />
-        {/* the cable: from the strip along the back of the shelf, one drop to each gadget */}
-        <g className={`${b.cable} ${on ? b.cableOn : ''}`}>
-          <path d={`M80 178 H${xs[3]} ${xs.map(x => `M${x} 178 V184`).join(' ')}`} />
-        </g>
-        <rect x="10" y="186" width="460" height="14" rx="7" className={b.shelf} />
-        {xs.map((x, i) => (
-          <g key={x} transform={`translate(${x} 186)`}>
-            {i === 0 && <Lamp id={id} on={on} />}
-            {i === 1 && <Speaker on={on} />}
-            {i === 2 && <Fan id={id} speed={on ? 1 : 0} size={.82} />}
-            {i === 3 && <Tv on={on} />}
+        <defs>
+          <linearGradient id={`${id}wallG`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fbf3e8" /><stop offset="1" stopColor="#ecdcc6" /></linearGradient>
+          <linearGradient id={`${id}floor`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d9a873" /><stop offset="1" stopColor="#b77f4c" /></linearGradient>
+          <linearGradient id={`${id}wood`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c98f58" /><stop offset="1" stopColor="#a8703f" /></linearGradient>
+          <linearGradient id={`${id}top`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e3b07a" /><stop offset="1" stopColor="#c8915a" /></linearGradient>
+          <linearGradient id={`${id}eve`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#24306e" /><stop offset=".65" stopColor="#8a5a8e" /><stop offset="1" stopColor="#f29a74" /></linearGradient>
+          <linearGradient id={`${id}curtain`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#7fc9b4" /><stop offset=".5" stopColor="#a6dccb" /><stop offset="1" stopColor="#6fb9a4" /></linearGradient>
+          <linearGradient id={`${id}plate`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#e4e9f1" /></linearGradient>
+          <radialGradient id={`${id}shadeG`}><stop offset="0" stopColor="#3a2410" stopOpacity=".32" /><stop offset="1" stopColor="#3a2410" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}roomLight`} cx=".29" cy=".28" r=".75"><stop offset="0" stopColor="#ffe6a6" stopOpacity=".55" /><stop offset=".5" stopColor="#ffe6a6" stopOpacity=".12" /><stop offset="1" stopColor="#ffe6a6" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}pilot`}><stop offset="0" stopColor="#ffb347" stopOpacity=".8" /><stop offset="1" stopColor="#ffb347" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}tvLight`}><stop offset="0" stopColor="#9fd4ff" stopOpacity=".45" /><stop offset="1" stopColor="#9fd4ff" stopOpacity="0" /></radialGradient>
+          <clipPath id={`${id}room`}><rect width="480" height="260" rx="22" /></clipPath>
+        </defs>
+        <g clipPath={u('room')}>
+          {/* ---- the room */}
+          <rect width="480" height="232" fill={u('wallG')} />
+          {Array.from({ length: 16 }, (_, k) => <rect key={k} x={k * 30 + 12} width="6" height="226" fill="#c9a77d" opacity=".07" />)}
+          <rect y="226" width="480" height="6" fill="#fffaf2" /><rect y="231" width="480" height="2" fill="#d8c4a6" />
+          <rect y="232" width="480" height="28" fill={u('floor')} />
+          {[0, 1, 2].map(k => <path key={k} d={`M0 ${240 + k * 8}h480`} stroke="#9c6a3c" strokeWidth=".8" opacity=".35" />)}
+          {/* the window: evening outside */}
+          <g transform="translate(412 4) scale(.82) translate(-412 -4)">
+          <rect x="370" y="12" width="84" height="62" rx="3" fill="#fff" />
+          <rect x="374" y="16" width="76" height="54" rx="2" fill={u('eve')} />
+          {[[386, 26], [404, 34], [432, 22], [444, 40]].map(([x, y], k) => <circle key={k} cx={x} cy={y} r="1.1" fill="#fff" opacity=".8" />)}
+          <path d="M374 62q14 -8 26 -2t24 -4t26 2V70H374z" fill="#3b2f5c" />
+          <path d="M412 16v54M374 43h76" stroke="#fff" strokeWidth="3" />
+          <rect x="364" y="73" width="96" height="5" rx="2" fill="#fff" /><rect x="364" y="77" width="96" height="2" fill="#d8c4a6" />
+          <path d="M356 8h112" stroke="#9c6a3c" strokeWidth="3" strokeLinecap="round" />
+          <path d="M358 10h16q-3 32 2 64q-12 2 -20 -2q-4 -30 2 -62z" fill={u('curtain')} />
+          <path d="M466 10h-16q3 32 -2 64q12 2 20 -2q4 -30 -2 -62z" fill={u('curtain')} />
           </g>
-        ))}
-        {xs.map((x, i) => (
-          <g key={x} style={{ ['--i' as string]: i }} className={b.late}><Tag x={x} y={228} text={JOBS[i]} show={on} /></g>
-        ))}
-        {/* the power strip, standing on the shelf: a rocker switch and a little light that comes on with it */}
-        <g transform="translate(46 186) scale(1.3)" className={on ? '' : b.tap} {...(on ? {} : { ...press(go), 'data-hint': '', 'aria-label': 'Tap the switch' })}>
-          <rect x="-30" y="-36" width="60" height="44" fill="transparent" />
-          <rect x="-26" y="-26" width="52" height="26" rx="7" fill="#fff" stroke="#c3d4e8" strokeWidth="2.5" />
-          <rect x="-17" y="-21" width="22" height="16" rx="4" fill="#e9eff7" stroke="#b6c4d6" strokeWidth="1.5" />
-          <rect x={on ? -15 : -6} y="-19" width="9" height="12" rx="2.5" className={`${b.rocker} ${on ? b.rockerOn : ''}`} />
-          <circle cx="15" cy="-13" r="3.6" className={`${b.pilot} ${on ? b.pilotOn : ''}`} />
+          {/* the wire, along the wall behind the gadgets */}
+          <path d={`${wire} ${xs.map(x => `M${x} 160 V184`).join(' ')}`} fill="none" stroke="#c3cbd8" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d={`${wire} ${xs.map(x => `M${x} 160 V184`).join(' ')}`} fill="none" stroke="var(--tone)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"
+            className={`${b.lit} ${on ? b.litOn : ''}`} />
+          {/* charges flowing along the whole wire at once (behind the gadgets, like the wire) */}
+          {on && (
+            <g>
+              {Array.from({ length: 14 }, (_, k) => (
+                <circle key={k} r="2.6" className={b.charge}>
+                  <animateMotion dur="2.8s" repeatCount="indefinite" begin={`-${(k * 0.2).toFixed(1)}s`} path={wire} />
+                </circle>
+              ))}
+            </g>
+          )}
+          {/* the sideboard */}
+          <ellipse cx="282" cy="236" rx="200" ry="7" fill={u('shadeG')} />
+          <rect x="96" y="194" width="372" height="36" rx="3" fill={u('wood')} />
+          <path d="M220 198v28M344 198v28" stroke="#8e5c31" strokeWidth="1.5" opacity=".6" />
+          {[158, 282, 406].map(x => <rect key={x} x={x - 9} y="208" width="18" height="3" rx="1.5" fill="#8e5c31" opacity=".8" />)}
+          <rect x="90" y="186" width="384" height="9" rx="3" fill={u('top')} />
+          <rect x="104" y="230" width="6" height="4" fill="#8e5c31" /><rect x="454" y="230" width="6" height="4" fill="#8e5c31" />
+          {/* the gadgets, each with a soft shadow */}
+          {xs.map((x, k) => (
+            <g key={x} transform={`translate(${x} 186)`}>
+              <ellipse cy="1" rx={k === 3 ? 30 : 36} ry="4" fill={u('shadeG')} />
+              {k === 0 && <Lamp id={id} on={on} />}
+              {k === 1 && <Speaker on={on} />}
+              {k === 2 && <Fan id={id} speed={on ? 1 : 0} size={.82} />}
+              {k === 3 && <Tv on={on} />}
+            </g>
+          ))}
+          {/* ---- the dark of the evening, until the switch is on; then the lamp and the TV light the room */}
+          <rect width="480" height="260" fill="#33408a" className={`${b.tint} ${on ? '' : b.tintNight}`} style={{ transitionDuration: '.6s' }} />
+          <g className={`${b.lit} ${on ? b.litOn : ''}`}>
+            <rect width="480" height="260" fill={u('roomLight')} />
+            <circle cx="414" cy="146" r="60" fill={u('tvLight')} />
+          </g>
+          {xs.map((x, k) => (
+            <g key={x} style={{ ['--i' as string]: k }} className={b.late}><Tag x={x} y={212} text={JOBS[k]} show={on} /></g>
+          ))}
+          {/* the wall switch, with its little light that glows in the dark */}
+          <g transform="translate(44 126)" className={on ? '' : b.tap} {...(on ? {} : { ...press(go), 'data-hint': '', 'aria-label': 'Tap the switch' })}>
+            <rect x="-26" y="-34" width="52" height="68" fill="transparent" />
+            <rect x="-17" y="-24" width="34" height="48" rx="7" fill={u('plate')} stroke="#cdd5e1" strokeWidth="1.5" />
+            <rect x="-17" y="21" width="34" height="3" rx="1.5" fill="#000" opacity=".08" />
+            <rect x="-9" y="-15" width="18" height="30" rx="4" fill="#dfe5ee" />
+            <rect x="-8" y={on ? -14 : -1} width="16" height="15" rx="3.5" fill={on ? '#ffffff' : '#f3f6fa'} stroke="#c3ccd9" strokeWidth="1" className={b.rocker} />
+            <circle cy="-19" r="6" fill={u('pilot')} className={`${b.lit} ${on ? '' : b.litOn}`} />
+            <circle cy="-19" r="1.6" fill={on ? '#5ccf6a' : '#ffb347'} />
+            <path d="M0 24V34" stroke="#c3cbd8" strokeWidth="4" strokeLinecap="round" />
+          </g>
         </g>
       </svg>
     </div>
